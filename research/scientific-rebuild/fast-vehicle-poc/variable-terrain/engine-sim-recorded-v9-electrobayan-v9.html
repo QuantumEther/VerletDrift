@@ -3156,7 +3156,7 @@ $('eb8Restore').addEventListener('click',()=>{const s=EB8.saved;if(!s)return;$('
    engine-excited tuned bandpass resonators, no note oscillators. Wet path
    is parallel to the unmodified carrier and returns through the engine bus.
    Theoretical order alignment is a gain mask, not pitch detection. */
-const EB9={score:null,playing:false,pos:0,last:null,ui:0,track:'all',index:0,active:[],cursor:0,slots:[],bus:null,comp:null,initialized:false,error:null,loadToken:0,starting:false};
+const EB9={score:null,playing:false,pos:0,last:null,ui:0,track:'all',index:0,active:[],cursor:0,slots:[],bus:null,comp:null,initialized:false,error:null,loadToken:0,starting:false,transportToken:0};
 const eb9V=k=>Number($('eb9'+k).value);
 function eb9Parse(buffer){
  const a=new Uint8Array(buffer),d=new DataView(buffer);let p=0;
@@ -3277,7 +3277,7 @@ function eb9Init(){
   const filter=AC.createBiquadFilter(),g=AC.createGain();filter.type='bandpass';filter.frequency.value=220;filter.Q.value=12;g.gain.value=0;
   LOOP_BUS.connect(filter);filter.connect(g);g.connect(bus);EB9.slots.push({filter,g,key:null,last:-1});
  }
- EB9.bus=out;EB9.comp=comp;EB9.initialized=true;
+ EB9.bus=out;EB9.drive=bus;EB9.comp=comp;EB9.initialized=true;
 }
 function eb9Quiet(now,hard=false){
  if(!EB9.initialized)return;
@@ -3300,7 +3300,8 @@ function eb9Render(targets,now,decay,boost,mix){
   s.g.gain.setTargetAtTime(t.amp,now,.018);s.last=now;
  }
  // Finite gain budget, with compression confined to the additional wet path.
- EB9.bus.gain.setTargetAtTime(mix*10**(boost/20),now,.025);
+ EB9.drive.gain.setTargetAtTime(10**(boost/20),now,.025);
+ EB9.bus.gain.setTargetAtTime(mix,now,.025);
 }
 function eb9Clock(s){s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function eb9Name(n){return ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n%12]+(Math.floor(n/12)-1);}
@@ -3340,7 +3341,7 @@ function eb9Update(ts){
 }
 $('eb9File').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- const token=++EB9.loadToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);$('eb9FileInfo').textContent='READING MIDI…';
+ const token=++EB9.loadToken;++EB9.transportToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);$('eb9FileInfo').textContent='READING MIDI…';
  try{if(file.size>16*1024*1024)throw Error('MIDI file exceeds 16 MiB');const buf=await file.arrayBuffer();if(token!==EB9.loadToken)return;
   const score=eb9Parse(buf);EB9.score=score;EB9.error=null;EB9.pos=0;
   const sel=$('eb9Track');sel.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All melodic tracks';sel.append(all);
@@ -3351,11 +3352,11 @@ $('eb9File').addEventListener('change',async e=>{
 });
 $('eb9Track').addEventListener('change',eb9Select);
 $('eb9Seek').addEventListener('input',()=>{eb9Seek(eb9V('Seek'));if(AC)eb9Quiet(AC.currentTime,true);});
-$('eb9Play').addEventListener('click',async()=>{if(!EB9.score||EB9.starting)return;EB9.starting=true;try{await ensureAudio();eb9Init();if(EB9.pos>=EB9.score.duration)eb9Seek(0);EB9.error=null;EB9.last=AC.currentTime;EB9.playing=true;}catch(e){EB9.error=e.message;}finally{EB9.starting=false;}});
-$('eb9Pause').addEventListener('click',()=>{EB9.playing=false;if(AC)eb9Quiet(AC.currentTime);});
-$('eb9Stop').addEventListener('click',()=>{EB9.playing=false;eb9Seek(0);if(AC)eb9Quiet(AC.currentTime,true);});
+$('eb9Play').addEventListener('click',async()=>{if(!EB9.score||EB9.starting)return;EB9.starting=true;const token=++EB9.transportToken;try{await ensureAudio();if(token!==EB9.transportToken||!EB9.score)return;eb9Init();if(EB9.pos>=EB9.score.duration)eb9Seek(0);EB9.error=null;EB9.last=AC.currentTime;EB9.playing=true;}catch(e){EB9.error=e.message;}finally{EB9.starting=false;}});
+$('eb9Pause').addEventListener('click',()=>{++EB9.transportToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime);});
+$('eb9Stop').addEventListener('click',()=>{++EB9.transportToken;EB9.playing=false;eb9Seek(0);if(AC)eb9Quiet(AC.currentTime,true);});
 $('eb9Bypass').addEventListener('click',()=>{$('eb9On').checked=!$('eb9On').checked;if(!$('eb9On').checked&&AC)eb9Quiet(AC.currentTime);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++EB9.transportToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);}});
 for(const [id,fmt] of [['Mix',v=>Math.round(v*100)+'%'],['Sync',v=>Math.round(v*100)+'%'],['Over',v=>Math.round(v*100)+'%'],['Decay',v=>v+' ms'],['Tol',v=>v+'¢'],['Boost',v=>v+' dB'],['Transpose',v=>v+' st'],['Speed',v=>v.toFixed(2)+'×']]){
  $('eb9'+id).addEventListener('input',()=>{$('eb9'+id+'Out').textContent=fmt(eb9V(id));});
 }
