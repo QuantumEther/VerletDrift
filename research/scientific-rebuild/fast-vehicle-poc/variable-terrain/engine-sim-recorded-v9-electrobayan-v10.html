@@ -1073,8 +1073,10 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <label class="v4-range">Cathedral reflections <output id="eb10RoomOut">45%</output><input id="eb10Room" type="range" min="0" max="1" step=".01" value=".45"></label>
 <label class="v4-range">Resonant material <select id="eb10Material"><option value="organ">Cathedral pipes</option><option value="reed">Reed / bayan-inspired</option><option value="string">Sympathetic strings</option><option value="metal">Metallic rods</option></select></label>
 <div class="v4-stats"><span>Field elongation<b id="eb10Stretch">1.00×</b></span><span>Spatial bodies<b id="eb10Bodies">0</b></span><span>Audio renderer<b id="eb10Backend">STANDBY</b></span></div>
-<canvas id="eb10Field" width="520" height="260" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px" aria-label="Top view of elastic spatial resonance field"></canvas>
-<p>Gold bodies are MIDI resonators; blue lines are estimated excitation paths. Geometry follows speed; score timing does not.</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="brand-sub">SPATIAL FIELD / LIVE</span><button type="button" id="eb10Expand" aria-expanded="false">EXPAND FIELD</button></div>
+<canvas id="eb10Field" width="720" height="460" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px;display:block" aria-label="Perspective field: car, active acoustic resonators, and upcoming score notes"></canvas>
+<p>Amber: excited bodies · cyan: upcoming score geometry · dashed lines: illustrative excitation paths. Rods represent spatial positions, not physical wave displacement. Score time is independent of speed.</p>
+<style>#eb10Field.expanded{position:fixed;inset:5vh 5vw;width:90vw;height:90vh;object-fit:contain;z-index:1000;box-shadow:0 0 0 10vw #05080bed;cursor:zoom-out}#eb10Expand{touch-action:manipulation}.v4-panel input[type=range]{touch-action:pan-y}.v4-panel input[type=number]{user-select:text;-webkit-user-select:text;touch-action:manipulation}</style>
 </div><div class="v4-stats"><span>Transport / DSP<b id="eb9Status" role="status">LOAD MIDI</b></span><span>Harmonic match (estimated)<b id="eb9Match">—</b></span><span>Active score notes<b id="eb9Notes">—</b></span><span>Firing reference<b id="eb9Fire">—</b></span></div>
 <canvas id="eb9Plot" width="520" height="130" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px" aria-label="Theoretical engine harmonics and current MIDI target frequencies"></canvas>
 <p>Orange: estimated firing harmonics · cyan: score pitches. The engine remains audible even when imprint is bypassed.</p>
@@ -3607,16 +3609,45 @@ function eb10Render(bodies,now,decay,boost,mix,scale,spatial,room,rich,material,
  EB10.frame=bodies;eb10Solo($('eb10WetSolo').checked,now);
 }
 function eb10Draw(bodies,scale,stretch){
- const c=$('eb10Field'),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2;
- g.fillStyle='#080c12';g.fillRect(0,0,w,h);
- const sx=14/Math.max(1,scale),sz=8/Math.max(1,scale);
- g.strokeStyle='#263647';g.lineWidth=1;
- for(let k=-6;k<=6;k++){const z=cy+k*22*stretch;if(z<8||z>h-8)continue;g.beginPath();g.ellipse(cx,z,140,13,0,0,Math.PI*2);g.stroke();}
- g.strokeStyle='#586477';g.setLineDash([5,5]);g.beginPath();g.moveTo(cx,0);g.lineTo(cx,h);g.stroke();g.setLineDash([]);
- for(const b of bodies){const x=cx+b.x*sx,y=cy+b.z*sz;g.globalAlpha=.2+.8*b.gate;g.strokeStyle='#6c9cba';g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.fillStyle='#e5b575';g.beginPath();g.arc(x,y,4+4*b.gate,0,Math.PI*2);g.fill();g.fillStyle='#ecdbc2';g.font='11px system-ui';g.fillText(eb9Name(b.note),x+8,y-4);}
- g.globalAlpha=1;g.fillStyle='#b98955';g.fillRect(cx-10,cy-17,20,34);g.fillStyle='#263647';g.fillRect(cx-7,cy-10,14,12);
- g.fillStyle='#9ba8b7';g.font='11px system-ui';g.fillText('FORWARD ↑',10,15);g.fillText('TOP VIEW · ELEVATION ENCODED IN AUDIO',10,h-9);
+ const c=$('eb10Field'),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2;
+ const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0e1926');bg.addColorStop(.55,'#080f17');bg.addColorStop(1,'#0d1820');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ // Camera schematic: positive longitudinal coordinate = ahead of car.
+ const project=(x,y,z)=>{const k=420/Math.max(100,420+z*20);return [cx+x*30*k,h*.48+(90-y*26-z*9)*k,k];};
+ const line=(a,b,col,width=1)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=col;g.lineWidth=width;g.stroke();};
+ const poly=(pts,fill,stroke)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke();}};
+ const gridScale=Math.max(.5,scale),near=-7,far=38;
+ g.save();g.beginPath();g.rect(0,53,w,h-84);g.clip();
+ for(let x=-7;x<=7;x++)line(project(x*gridScale,-2,near),project(x*gridScale,-2,far),x===0?'#436679':'#243745');
+ for(let z=-4;z<far;z+=Math.max(1.4,3*stretch))line(project(-7*gridScale,-2,z),project(7*gridScale,-2,z),'#263c4a');
+ for(let z=5;z<far;z+=8){const pts=[];for(let i=0;i<=24;i++){const a=Math.PI*i/24;pts.push(project(Math.cos(a)*6*gridScale,Math.sin(a)*5*gridScale-2,z));}for(let i=1;i<pts.length;i++)line(pts[i-1],pts[i],'#233b49');}
+ const selected=EB9.selected||[],pos=EB9.pos,active=new Set(bodies.map(b=>b.id));
+ let lo=0,hi=selected.length;while(lo<hi){const m=(lo+hi)>>1;if(selected[m].start<pos)lo=m+1;else hi=m;}
+ const scene=[];for(let i=lo;i<Math.min(selected.length,lo+90);i++){const n=selected[i];if(n.start>pos+4)break;if(active.has(i))continue;const b=eb10Body(n,i,pos,stretch,scale,0,0);b.note+=eb9V('Transpose');if(b.note<0||b.note>127)continue;scene.push({...b,z:-Math.min(35,(n.start-pos)*9*stretch*scale),preview:true});}
+ for(const b of bodies)scene.push({...b,preview:false});
+ scene.sort((a,b)=>a.z-b.z);
+ const car=project(0,-.9,0);
+ const labels=[];
+ for(const b of scene){const z=-b.z;if(z<near||z>far)continue;const len=.6+Math.min(2.3,(b.end-b.start)*1.2),p=project(b.x,b.y-len*.5,z),q=project(b.x,b.y+len*.5,z);
+ const k=p[2],strength=b.preview?0:Math.max(0,Math.min(1,b.amp*2)),r=Math.max(2,4.5*k);
+ if(!b.preview){g.setLineDash([4,6]);line(car,p,'rgba(226,174,101,'+(.18+strength*.45)+')');g.setLineDash([]);}
+ g.lineCap='round';line(p,q,b.preview?'rgba(82,159,180,.45)':'#f3b86b',r*2);line([p[0]-r*.35,p[1]],[q[0]-r*.35,q[1]],b.preview?'#7dc1cf':'#ffdfac',Math.max(1,r*.55));g.lineCap='butt';
+ if(!b.preview){g.fillStyle='rgba(255,194,116,'+(.10+strength*.18)+')';g.beginPath();g.arc(q[0],q[1],r*(2+strength*2),0,Math.PI*2);g.fill();labels.push({x:q[0]+r+4,y:q[1]-3,name:eb9Name(b.note)});}
+ }
+ // Schematic vehicle with a bank of resonators showing excitation envelopes.
+ const cp=(x,z)=>project(x,-1.5,z);const body=[cp(-.85,-2),cp(.85,-2),cp(1,-.75),cp(.85,1.9),cp(.6,2.35),cp(-.6,2.35),cp(-.85,1.9),cp(-1,-.75)];
+ for(const x of [-1,1])for(const z of [-1.3,1.25]){const p=cp(x,z);g.fillStyle='#080b10';g.fillRect(p[0]-6,p[1]-11,12,22);}
+ poly(body,'#8d633f','#f8c788');poly([project(-.68,-.7,-.6),project(.68,-.7,-.6),project(.6,-.7,.85),project(-.6,-.7,.85)],'#152836','#7292a0');
+ for(let i=0;i<5;i++){const b=bodies.length?bodies[i%bodies.length]:null;const energy=b?Math.min(1,b.amp*2):0;const v=Math.sin(EB9.pos*20+i*2)*energy*.09;const p=project((i-2)*.26,-.65,-1.25),q=project((i-2)*.26+v,-.15-energy*.15,-1.25);line(p,q,b?'#ffd398':'#556674',4);}
+ g.font='600 12px system-ui';g.fillStyle='#f8dfb9';const used=[];for(const l of labels){const x=Math.max(4,Math.min(w-35,l.x));let y=l.y;for(let i=0;i<6&&used.some(p=>Math.abs(p[0]-x)<32&&Math.abs(p[1]-y)<14);i++)y+=14;if(y>h-35||y<55)continue;used.push([x,y]);g.fillText(l.name,x,y);}
+ g.restore();
+ g.fillStyle='#b7c9d4';g.font='600 12px system-ui';g.fillText('HARMONIC CATHEDRAL  /  PERSPECTIVE',18,25);
+ g.font='11px system-ui';g.fillStyle='#8096a6';g.fillText('SCORE '+eb9Clock(pos)+'  ·  FIELD '+stretch.toFixed(2)+'×',18,44);
+ g.textAlign='right';g.fillStyle='#e5edf3';g.font='600 16px system-ui';g.fillText(Math.abs(STATE.speed*3.6).toFixed(0)+' KM/H',w-18,25);g.font='11px system-ui';g.fillStyle='#8096a6';g.fillText(Math.round(STATE.rpm)+' RPM  /  '+gearName(STATE.gear),w-18,44);g.textAlign='left';
+ g.fillStyle='#101c26';g.fillRect(0,h-30,w,30);g.font='11px system-ui';g.fillStyle='#f3b86b';g.fillText('● ACTIVE '+bodies.length,18,h-11);g.fillStyle='#7dc1cf';g.fillText('● UPCOMING',130,h-11);g.fillStyle='#a2b2c0';g.fillText('SCHEMATIC · 4 s SCORE PREVIEW · CLICK / ESC TO CLOSE',255,h-11);
 }
+const fieldCanvas=$('eb10Field'),expandField=$('eb10Expand');
+function toggleField(force){const open=force??!fieldCanvas.classList.contains('expanded');fieldCanvas.classList.toggle('expanded',open);expandField.textContent=open?'CLOSE FIELD':'EXPAND FIELD';expandField.setAttribute('aria-expanded',String(open));}
+expandField.addEventListener('click',()=>toggleField());fieldCanvas.addEventListener('click',()=>{if(fieldCanvas.classList.contains('expanded'))toggleField(false);});window.addEventListener('keydown',e=>{if(e.key==='Escape')toggleField(false);});
 function eb10Update(ts){
  const running=!!AC&&STATE.mode==='running'&&STATE.rpm>0,now=AC?.currentTime??0;
  const dt=EB9.last===null?0:Math.max(0,now-EB9.last);EB9.last=now;
@@ -3644,7 +3675,7 @@ function eb10Update(ts){
  $('eb9Notes').textContent=bodies.length?[...new Set(bodies.map(b=>b.note))].map(eb9Name).join(' · '):'—';
  $('eb9Time').textContent=eb9Clock(EB9.pos)+' / '+eb9Clock(EB9.score?.duration);if(EB9.score)$('eb9Seek').value=EB9.pos;
  $('eb10Stretch').textContent=EB10.stretch.toFixed(2)+'×';$('eb10Bodies').textContent=String(bodies.length);
- if(ts-EB10.lastDraw>50){EB10.lastDraw=ts;eb10Draw(bodies,scale,EB10.stretch);eb9Plot(fire,bodies.map(b=>({f:b.f,h:1,align:b.align})));}
+ if(ts-EB10.lastDraw>30){EB10.lastDraw=ts;eb10Draw(bodies,scale,EB10.stretch);eb9Plot(fire,bodies.map(b=>({f:b.f,h:1,align:b.align})));}
 }
 for(const [id,fmt] of [['Spatial',v=>Math.round(v*100)+'%'],['Scale',v=>v.toFixed(2)+'×'],['Room',v=>Math.round(v*100)+'%'],['Excite',v=>Math.round(v*100)+'%'],['Ahead',v=>v+' ms'],['Behind',v=>v+' ms']]){
  $('eb10'+id).addEventListener('input',()=>{$('eb10'+id+'Out').textContent=fmt(eb9V(id));});
