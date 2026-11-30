@@ -1,0 +1,3052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>APEX DYNO V9 — ElectroBayan Experimental 07</title>
+<style>
+  :root {
+    --bg: #06080b;
+    --panel: #0c1016;
+    --panel-2: #111821;
+    --line: #1d2632;
+    --line-2: #2a3645;
+    --text: #edf3fa;
+    --dim: #7d8a9a;
+    --dim-2: #4e5a68;
+    --orange: #ff6b1a;
+    --orange-2: #ffb26b;
+    --red: #ff354b;
+    --green: #43f5a0;
+    --cyan: #65e0ff;
+    --amber: #ffc45e;
+    --vol: 70%;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      radial-gradient(circle at 50% -15%, #18212d 0%, #090c11 45%, #05070a 100%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 105%, rgba(255, 107, 26, 0.08), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 82% 8%, rgba(101, 224, 255, 0.04), transparent 70%);
+  }
+  .ambient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.24;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 0%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 0%, transparent 80%);
+  }
+  .ambient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, transparent 40%, rgba(0,0,0,0.55) 100%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: min(458px, 100vw);
+    max-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* ---------------------------------------------------------------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 31px;
+    padding: 0 3px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    position: relative;
+    background: linear-gradient(145deg, #202a36, #0d1219 72%);
+    border: 1px solid #2a3645;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 18px -8px #000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2.5px;
+    padding-bottom: 7px;
+    overflow: hidden;
+  }
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 35% 0%, rgba(255,107,26,0.35), transparent 55%);
+  }
+  .brand-mark span {
+    position: relative;
+    z-index: 1;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--orange-2), var(--orange));
+    box-shadow: 0 0 7px rgba(255,107,26,0.45);
+  }
+  .brand-mark span:nth-child(1) { height: 7px; opacity: 0.65; }
+  .brand-mark span:nth-child(2) { height: 11px; }
+  .brand-mark span:nth-child(3) { height: 8px; opacity: 0.78; }
+  .brand-name {
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 850;
+    letter-spacing: 0.19em;
+  }
+  .brand-name b { color: var(--orange); font-weight: 850; }
+  .brand-sub {
+    margin-top: 4px;
+    color: var(--dim-2);
+    font-size: 7.5px;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    background: rgba(13, 18, 25, 0.6);
+    border-radius: 999px;
+    color: var(--dim);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .status i {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: var(--dim-2);
+    box-shadow: 0 0 0 transparent;
+    transition: background .2s ease, box-shadow .2s ease;
+  }
+  .status[data-state="run"] { color: #b5ffe7; border-color: rgba(67,245,160,0.22); }
+  .status[data-state="run"] i { background: var(--green); box-shadow: 0 0 10px rgba(67,245,160,0.9); }
+  .status[data-state="load"] { color: var(--orange-2); border-color: rgba(255,107,26,0.26); }
+  .status[data-state="load"] i { background: var(--orange); box-shadow: 0 0 10px rgba(255,107,26,0.9); }
+  .status[data-state="overrun"] { color: #ffb07e; border-color: rgba(255,107,26,0.32); }
+  .status[data-state="overrun"] i { background: var(--orange-2); box-shadow: 0 0 10px rgba(255,178,107,0.9); }
+  .status[data-state="cranking"] { color: var(--amber); border-color: rgba(255,196,94,0.24); }
+  .status[data-state="cranking"] i { background: var(--amber); box-shadow: 0 0 10px rgba(255,196,94,0.8); animation: dotPulse .65s ease-in-out infinite alternate; }
+  .status[data-state="limit"] { color: #ff9aa5; border-color: rgba(255,53,75,0.4); }
+  .status[data-state="limit"] i { background: var(--red); box-shadow: 0 0 12px rgba(255,53,75,1); animation: dotPulse .18s ease-in-out infinite alternate; }
+  .status[data-state="shift"] { color: var(--amber); border-color: rgba(255,196,94,0.34); }
+  .status[data-state="shift"] i { background: var(--amber); box-shadow: 0 0 10px rgba(255,196,94,0.8); animation: dotPulse .28s ease-in-out infinite alternate; }
+
+  /* ---------------------------------------------------------------- */
+  .pod {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(19, 26, 35, 0.97) 0%, rgba(9, 12, 17, 0.99) 100%);
+    border: 1px solid #212a36;
+    border-radius: 23px;
+    padding: 13px 13px 12px;
+    box-shadow:
+      0 30px 60px -30px #000,
+      0 2px 0 rgba(255,255,255,0.035) inset,
+      0 -1px 0 rgba(0,0,0,0.7) inset;
+    overflow: hidden;
+  }
+  .pod::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+    pointer-events: none;
+  }
+
+  .pod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 1px 2px 10px;
+  }
+  .engine-id { min-width: 0; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--dim-2);
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .eyebrow .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 7px rgba(255,107,26,0.8);
+  }
+  .engine-id h1 {
+    margin: 5px 0 2px;
+    font-size: 19px;
+    line-height: 1.05;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .engine-id p {
+    margin: 0;
+    color: var(--dim);
+    font-size: 9.5px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .power {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 73px;
+    justify-content: center;
+    padding: 10px 11px;
+    border-radius: 11px;
+    border: 1px solid #2a3542;
+    background: linear-gradient(180deg, #161e28, #0e131a);
+    color: #9aa8b8;
+    font-family: inherit;
+    font-size: 8.5px;
+    font-weight: 850;
+    letter-spacing: 0.13em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -6px #000, inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .12s ease;
+  }
+  .power svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+  .power:hover { color: #dbe6f3; border-color: #3a4859; }
+  .power:active { transform: translateY(1px); }
+  .power.running {
+    color: var(--orange-2);
+    border-color: rgba(255,107,26,0.46);
+    background: linear-gradient(180deg, rgba(255,107,26,0.14), rgba(255,107,26,0.045));
+    box-shadow: 0 0 20px -8px rgba(255,107,26,0.7), inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .power.cranking {
+    color: var(--amber);
+    border-color: rgba(255,196,94,0.42);
+    background: linear-gradient(180deg, rgba(255,196,94,0.12), rgba(255,196,94,0.03));
+  }
+  .power:disabled { opacity: 0.55; cursor: default; }
+
+  /* ---------------------------------------------------------------- */
+  .gaugeWrap {
+    position: relative;
+    border: 1px solid #1c2430;
+    border-radius: 17px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255,255,255,0.035), transparent 50%),
+      linear-gradient(180deg, #0c1118 0%, #080b10 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.035),
+      inset 0 -20px 30px -20px #000;
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .gaugeWrap[data-limiter="1"] {
+    border-color: rgba(255,53,75,0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.035),
+      0 0 30px -10px rgba(255,53,75,0.36),
+      inset 0 -20px 30px -20px #000;
+  }
+  .gaugeWrap[data-shift="1"] {
+    border-color: rgba(255,196,94,0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.035),
+      0 0 26px -12px rgba(255,196,94,0.45),
+      inset 0 -20px 30px -20px #000;
+  }
+  #gauge {
+    display: block;
+    width: 100%;
+    height: 296px;
+  }
+  .gauge-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(116deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.01) 27%, transparent 28%, transparent 73%, rgba(255,255,255,0.015) 100%);
+    mix-blend-mode: screen;
+  }
+
+  .scopeWrap {
+    position: relative;
+    padding: 7px 11px 9px;
+    border-top: 1px solid rgba(255,255,255,0.045);
+    background: linear-gradient(180deg, rgba(255,255,255,0.018), rgba(0,0,0,0.15));
+  }
+  .scopeLabel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 3px;
+    color: var(--dim-2);
+    font-size: 7px;
+    font-weight: 850;
+    letter-spacing: 0.19em;
+  }
+  .scopeLive {
+    color: var(--dim-2);
+    transition: color .2s ease;
+  }
+  .scopeLive[data-live="1"] { color: rgba(67,245,160,0.72); }
+  #scope { display: block; width: 100%; height: 38px; }
+
+  /* ---------------------------------------------------------------- */
+  .specs {
+    display: grid;
+    grid-template-columns: 2fr 0.92fr 0.62fr;
+    gap: 7px;
+    margin-top: 9px;
+  }
+  .specs > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 7px 9px 6px;
+    border: 1px solid rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.018);
+    border-radius: 8px;
+  }
+  .specs b {
+    color: #cbd7e5;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .specs em {
+    color: var(--dim-2);
+    font-style: normal;
+    font-size: 6.5px;
+    font-weight: 850;
+    letter-spacing: 0.15em;
+  }
+
+  /* ---------------------------------------------------------------- */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 3px;
+  }
+  .control-row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+  .control-row > label {
+    width: 53px;
+    flex: none;
+    color: var(--dim-2);
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .select-wrap { position: relative; flex: 1; }
+  select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #151d27, #0f141b);
+    color: #d6e0ec;
+    border-radius: 10px;
+    padding: 9px 34px 9px 11px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    outline: none;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.045);
+    transition: border-color .18s ease;
+  }
+  select:hover, select:focus { border-color: #344354; }
+  select option { background: #10161e; color: #edf3fa; }
+  .chev {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    stroke: var(--dim);
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.04);
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange) var(--vol), #1c2530 var(--vol), #1c2530 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffb06c, #e95613);
+    border: 1px solid #ffc99d;
+    box-shadow: 0 2px 8px rgba(255,107,26,0.4);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange) var(--vol), #1c2530 var(--vol), #1c2530 100%);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffb06c, #e95613);
+    border: 1px solid #ffc99d;
+  }
+  .vol-val {
+    width: 33px;
+    flex: none;
+    text-align: right;
+    color: var(--dim);
+    font-size: 9.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+  }
+
+  /* ---------------------------------------------------------------- */
+  .transmission {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(17, 24, 33, 0.94), rgba(10, 14, 19, 0.98));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
+  }
+  .trans-label {
+    width: 49px;
+    flex: none;
+    color: var(--dim-2);
+    font-size: 7.5px;
+    font-weight: 850;
+    letter-spacing: 0.15em;
+  }
+  .trans-btn, .shift-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 28px;
+    padding: 0 7px;
+    border: 1px solid #283442;
+    border-radius: 7px;
+    background: #111821;
+    color: #718091;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .trans-btn:hover, .shift-btn:hover { color: #ccd8e7; border-color: #3a4a5b; }
+  .trans-btn:disabled, .shift-btn:disabled { opacity: 0.32; cursor: default; box-shadow: none; }
+  .trans-btn.active {
+    color: var(--orange-2);
+    border-color: rgba(255,107,26,0.55);
+    background: rgba(255,107,26,0.11);
+    box-shadow: 0 0 12px -5px rgba(255,107,26,0.9), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .shift-stepper {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    border: 1px solid #283442;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #0e151d;
+  }
+  .shift-stepper .shift-btn {
+    height: 24px;
+    min-width: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1;
+    color: #8190a1;
+  }
+  .shift-stepper .shift-btn:hover { background: rgba(255,255,255,0.045); color: #fff; }
+  .gear-badge {
+    min-width: 24px;
+    text-align: center;
+    color: #dbe6f3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .trans-mode {
+    margin-left: auto;
+    color: var(--dim-2);
+    font-size: 6.5px;
+    font-weight: 850;
+    letter-spacing: 0.15em;
+    white-space: nowrap;
+  }
+  .transmission.shifting { border-color: rgba(255,196,94,0.34); }
+  .transmission.shifting .gear-badge { color: var(--amber); }
+  .transmission.auto .trans-mode { color: rgba(101,224,255,0.68); }
+
+  /* ---------------------------------------------------------------- */
+  .pedal {
+    --pedalFill: 0%;
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 17px;
+    border-radius: 15px;
+    border: 1px solid #3a2719;
+    background:
+      linear-gradient(180deg, #1c140f 0%, #100b08 100%);
+    color: #ff9a5c;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: none;
+    box-shadow:
+      0 12px 26px -16px #000,
+      inset 0 1px 0 rgba(255,150,80,0.13);
+    transition: border-color .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  .pedal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(255,107,26,0.055), transparent 42%);
+    pointer-events: none;
+  }
+  .pedal::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--pedalFill);
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255,107,26,0.05), rgba(255,107,26,0.27));
+    border-right: 1px solid rgba(255,160,95,0.22);
+    pointer-events: none;
+    transition: width .06s linear;
+  }
+  .pedal-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
+  .pedal-copy b { font-size: 12px; font-weight: 850; letter-spacing: 0.18em; line-height: 1; }
+  .pedal-copy small { font-size: 7px; font-weight: 800; letter-spacing: 0.18em; color: #94694e; }
+  .pedal-pct {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    color: #a77555;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pedal:hover { border-color: #5a3922; }
+  .pedal.down {
+    border-color: rgba(255,157,90,0.76);
+    color: #fff4ea;
+    background: linear-gradient(180deg, #d9510d 0%, #a63808 100%);
+    box-shadow:
+      0 0 34px -8px rgba(255,107,26,0.8),
+      inset 0 2px 10px rgba(255,255,255,0.16);
+  }
+  .pedal.down .pedal-copy small, .pedal.down .pedal-pct { color: rgba(255,244,234,0.72); }
+  .pedal.down::after { background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.22)); border-right-color: rgba(255,255,255,0.4); }
+  .pedal.limited { animation: pedalLimit .17s steps(2, end) infinite; }
+  .pedal:active { transform: none; } .pedal { cursor: ew-resize; user-select:none; } .pedal.down { background:linear-gradient(180deg,#432013,#21100a); } .pedal.down::after {background:linear-gradient(90deg,#ff792f22,#ff792f66);border-right:2px solid #ff9a5c;}
+
+  .hint {
+    text-align: center;
+    color: #46515e;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.5;
+    margin-top: -2px;
+  }
+  .hint kbd {
+    display: inline-block;
+    padding: 2px 4px;
+    margin: 0 1px;
+    border: 1px solid #25303d;
+    border-radius: 4px;
+    background: #0f151d;
+    color: #788797;
+    font-family: inherit;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    vertical-align: 1px;
+  }
+
+  /* ---------------------------------------------------------------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background:
+      radial-gradient(circle at 50% 36%, rgba(26, 35, 47, 0.92) 0%, rgba(6, 8, 11, 0.98) 62%, #05070a 100%);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    transition: opacity .5s ease, visibility .5s ease;
+  }
+  .overlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .overlay-inner {
+    width: min(380px, 100%);
+    text-align: center;
+    animation: riseIn .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .overlay-kicker {
+    color: var(--dim-2);
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+  .overlay h2 {
+    margin: 17px 0 10px;
+    color: var(--text);
+    font-size: clamp(36px, 10vw, 50px);
+    line-height: 0.95;
+    font-weight: 780;
+    letter-spacing: -0.055em;
+  }
+  .overlay p {
+    margin: 0 auto 26px;
+    max-width: 295px;
+    color: var(--dim);
+    font-size: 11px;
+    line-height: 1.7;
+    letter-spacing: 0.015em;
+  }
+  .start-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 214px;
+    padding: 16px 26px;
+    border-radius: 999px;
+    border: 1px solid #ffad72;
+    background: linear-gradient(180deg, #ff7a2b 0%, #cf470b 100%);
+    color: #1b0c04;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.17em;
+    cursor: pointer;
+    box-shadow:
+      0 0 55px -12px rgba(255,107,26,0.9),
+      inset 0 1px 0 rgba(255,255,255,0.32);
+    transition: transform .16s ease, box-shadow .2s ease, filter .2s ease;
+  }
+  .start-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+  .start-btn:hover { transform: translateY(-1px) scale(1.015); box-shadow: 0 0 75px -10px rgba(255,107,26,1), inset 0 1px 0 rgba(255,255,255,0.38); }
+  .start-btn:active { transform: scale(.985); }
+  .start-btn:disabled { cursor: default; filter: saturate(0.7) brightness(0.8); transform: none; }
+  .overlay-note {
+    margin-top: 19px;
+    color: #4f5b69;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    min-height: 13px;
+    line-height: 1.5;
+  }
+  .overlay-note.error { color: #ff8c99; }
+
+  @keyframes dotPulse {
+    from { opacity: 0.38; transform: scale(0.82); }
+    to { opacity: 1; transform: scale(1.1); }
+  }
+  @keyframes pedalLimit {
+    0% { border-color: rgba(255,53,75,0.75); }
+    100% { border-color: rgba(255,53,75,0.2); }
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------------------------------------------------------------- */
+  @media (max-height: 790px) {
+    .app { gap: 9px; padding-top: 10px; padding-bottom: 12px; }
+    .pod { padding: 11px 11px 10px; }
+    #gauge { height: 247px; }
+    #scope { height: 32px; }
+    .scopeWrap { padding-top: 6px; padding-bottom: 7px; }
+    .pod-head { padding-bottom: 8px; }
+    .overlay h2 { font-size: 40px; }
+    .pedal { padding: 14px 16px; }
+  }
+  @media (max-height: 690px) {
+    .app { gap: 7px; padding-top: 8px; padding-bottom: 10px; }
+    .brand-sub { display: none; }
+    .topbar { min-height: 26px; }
+    .pod { padding: 9px 10px 9px; border-radius: 19px; }
+    #gauge { height: 218px; }
+    #scope { height: 26px; }
+    .transmission { min-height: 35px; padding: 5px 8px; }
+    .trans-label { font-size: 6.5px; width: 43px; }
+    .scopeWrap { padding: 5px 10px 6px; }
+    .scopeLabel { font-size: 6.5px; margin-bottom: 2px; }
+    .specs { margin-top: 7px; gap: 6px; }
+    .specs > span { padding: 6px 8px 5px; }
+    .specs b { font-size: 9.5px; }
+    .specs em { font-size: 6px; }
+    .pod-head { padding-bottom: 6px; }
+    .engine-id h1 { font-size: 17px; margin-top: 4px; }
+    .engine-id p { font-size: 8.5px; }
+    .power { padding: 8px 9px; min-width: 66px; }
+    .overlay h2 { font-size: 34px; margin-top: 12px; }
+    .overlay p { margin-bottom: 19px; font-size: 10px; }
+    .start-btn { padding: 14px 22px; }
+    .pedal { padding: 12px 14px; }
+    .pedal-copy b { font-size: 11px; }
+    .hint { font-size: 8px; }
+  }
+  @media (max-height: 660px) {
+    #gauge { height: 205px; }
+    .specs { display: none; }
+  }
+  @media (max-height: 620px) {
+    #gauge { height: 174px; }
+    .scopeWrap, .specs { display: none; }
+    .controls { gap: 5px; }
+    .control-row { min-height: 28px; }
+    .pedal { padding: 10px 13px; }
+    .hint { display: none; }
+    .topbar { display: none; }
+    .app { padding-top: 8px; padding-bottom: 8px; gap: 7px; }
+    .overlay h2 { font-size: 29px; }
+    .overlay p { display: none; }
+  }
+  @media (max-height: 500px) {
+    .app { gap: 5px; padding-top: 6px; padding-bottom: 6px; }
+    .pod { padding: 7px 9px; }
+    #gauge { height: 142px; }
+    .scopeWrap, .specs, .hint, .topbar { display: none; }
+    .pod-head { padding-bottom: 4px; }
+    .engine-id p { display: none; }
+    .engine-id h1 { font-size: 15px; margin: 2px 0 0; }
+    .power { padding: 6px 8px; min-width: 58px; font-size: 7.5px; }
+    .transmission { min-height: 31px; padding: 4px 7px; }
+    .trans-label { width: 38px; font-size: 6px; }
+    .control-row { min-height: 26px; }
+    select { padding: 6px 30px 6px 9px; font-size: 10px; }
+    .pedal { padding: 9px 12px; }
+    .pedal-copy b { font-size: 10px; }
+  }
+  @media (max-width: 370px) {
+    .app { padding-left: 11px; padding-right: 11px; }
+    .engine-id h1 { font-size: 17px; }
+    .status { font-size: 7.5px; padding: 6px 8px; }
+    .control-row > label { width: 47px; }
+    .specs { grid-template-columns: 2.1fr 0.9fr 0.6fr; }
+    .specs b { font-size: 8.5px; }
+    .trans-mode { font-size: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .overlay-inner { animation: none; }
+    .status i { animation: none !important; }
+    .pedal.limited { animation: none; }
+    .start-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <div class="brand-name">APEX <b>DYNO</b></div>
+        <div class="brand-sub">ACOUSTIC ENGINE CELL</div>
+      </div>
+    </div>
+    <div class="status" id="status" data-state="off" aria-live="polite">
+      <i></i><span id="statusText">STANDBY</span>
+    </div>
+  </header>
+
+  <section class="pod" aria-label="Engine tachometer">
+    <div class="pod-head">
+      <div class="engine-id">
+        <div class="eyebrow">
+          <span id="podLayout">VW · TURBO</span>
+          <span class="dot"></span>
+          <span id="podDisplacement">1.0 L</span>
+        </div>
+        <h1 id="engLabel">VW 1.0L · Recorded</h1>
+        <p id="engNote">Recorded acoustics · load-sensitive drivetrain</p>
+      </div>
+      <button class="power" id="powerBtn" type="button" aria-label="Start or stop engine">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg>
+        <span id="powerText">START</span>
+      </button>
+    </div>
+
+    <div class="gaugeWrap">
+      <canvas id="gauge" aria-label="Tachometer"></canvas>
+      <div class="gauge-glass" aria-hidden="true"></div>
+      <div class="scopeWrap">
+        <div class="scopeLabel"><span>EXHAUST NOTE</span><span class="scopeLive" id="scopeLive">STANDBY</span></div>
+        <canvas id="scope"></canvas>
+      </div>
+    </div>
+
+    <div class="specs">
+      <span><b id="specFire">930</b><em>IDLE RPM</em></span>
+      <span><b id="specRedline">6,500</b><em>REDLINE RPM</em></span>
+      <span><b id="specPower">4,000</b><em>AUDIO MAX</em></span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Engine controls">
+    <div class="control-row">
+      <label for="engine">Key throttle</label>
+      <div class="select-wrap">
+        <select id="engine">
+          <option value="1">Rapid throttle · 100%</option><option value="0.25">Gentle throttle · 25%</option><option value="0.55">Moderate throttle · 55%</option></select>
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg>
+      </div>
+    </div>
+    <div class="control-row">
+      <label for="vol">Volume</label>
+      <input type="range" id="vol" min="0" max="1" step="0.01" value="0.70" aria-label="Master volume">
+      <output class="vol-val" id="volVal" for="vol">70%</output>
+    </div>
+  </section>
+
+  <section class="transmission" aria-label="Manual gearbox controls">
+    <span class="trans-label">GEARBOX</span>
+    <button class="trans-btn" id="neutralBtn" type="button" title="Select neutral">N</button>
+    <button class="trans-btn" id="autoBtn" type="button" title="Select reverse">R</button>
+    <div class="shift-stepper">
+      <button class="shift-btn" id="downBtn" type="button" title="Downshift" aria-label="Downshift">−</button>
+      <span class="gear-badge" id="gearBadge">N</span>
+      <button class="shift-btn" id="upBtn" type="button" title="Upshift" aria-label="Upshift">+</button>
+    </div>
+    <span class="trans-mode" id="transMode">NEUTRAL</span>
+  </section>
+
+  <button class="pedal" id="pedal" type="button" aria-label="Variable throttle: hold and drag left to right, release to lift">
+    <span class="pedal-copy"><b>THROTTLE · DRAG</b><small id="pedalSub">0% LEFT · 100% RIGHT · RELEASE TO LIFT</small></span>
+    <span class="pedal-pct" id="pedalPct">0%</span>
+  </button>
+  <div class="hint">Mouse: press anywhere on throttle, drag horizontally, release to lift. Keyboard: selected key-throttle level.</div><div id="assetInfo" aria-live="polite">SOURCE NOT LOADED</div><div class="hint"><kbd>W/D</kbd> throttle · <kbd>A</kbd> clutch · <kbd>S</kbd> brake · <kbd>1–6</kbd> gears · <kbd>N</kbd> neutral · <kbd>7</kbd> reverse</div>
+</div>
+<aside class="v4-panel" aria-label="Manual transmission and audio controls">
+ <header><div class="brand-sub">APEX DYNO · DRIVER / ACOUSTICS</div><h2>Manual cell <small>V9</small></h2></header>
+ <div class="v4-section"><h3>Extended RPM range</h3>
+ <div class="v4-pedals"><button id="loadHigh">LOAD 1.5× / 2× / 2.5× WAVS</button></div>
+ <div id="highStatus" class="brand-sub">ORIGINAL RANGE · 4,000 RPM</div><div id="blendRead" class="brand-sub">1× 100%</div>
+ <label class="v4-toggle"><input type="checkbox" id="extendedRev"> Extended rev test · 10,000 RPM</label>
+ <p>Redline 6,500 RPM; extended test 10,000 RPM. Four overlapping recorded banks blend gradually. Missing sources fall back to pitch extrapolation, never a lower mechanical limit. Stop engine before replacing a source.</p>
+ </div>
+ <div class="v4-section"><h3>Powertrain presets</h3>
+ <label class="v4-range">Vehicle configuration<select id="carPreset" style="grid-column:span 2;width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line-2);padding:8px;border-radius:6px">
+ <option value="city">City · 100 hp</option><option value="sport">Sport · 180 hp</option><option value="performance" selected>Performance · 300 hp</option><option value="track">Track · 450 hp</option><option value="super">High power · 650 hp</option><option value="custom">Custom</option></select></label>
+ <label class="v4-range">Rated engine power <output id="hpPowerOut">300 hp</output><input id="hpPower" type="range" min="60" max="750" step="5" value="300"></label>
+ <label class="v4-range">Vehicle mass <output id="massOut">1300 kg</output><input id="mass" type="range" min="800" max="2200" step="25" value="1300"></label>
+ <label class="v4-range">Final drive <output id="finalDriveOut">4.10</output><input id="finalDrive" type="range" min="2.8" max="5.2" step=".05" value="4.1"></label>
+ <label class="v4-range">Engine inertia <output id="engineInertiaOut">0.32 kg·m²</output><input id="engineInertia" type="range" min=".12" max=".65" step=".01" value=".32"></label>
+ <label class="v4-toggle"><input type="checkbox" id="tractionAssist" checked> Approximate traction assistance</label>
+ <div class="v4-stats"><span>PEAK TORQUE <b id="peakTorqueRead">—</b></span><span>POWER / MASS <b id="powerMassRead">—</b></span><span>ENGINE POWER <b id="currentPowerRead">—</b></span><span>CLUTCH TORQUE <b id="currentTorqueRead">—</b></span><span>LONGITUDINAL ACCEL. <b id="accelRead">—</b></span><span>CLUTCH CAPACITY <b id="capacityRead">—</b></span></div>
+ <canvas id="torquePlot" width="310" height="120" style="width:100%;height:120px;display:block" aria-label="Normalized full throttle torque and power curves"></canvas>
+ <div id="presetStatus" class="brand-sub">CHANGE PRESET WHILE STOPPED IN NEUTRAL</div>
+ <p>Illustrative virtual engines; original sound identity unchanged. Rated power at 6,500 RPM. Load high-RPM WAV to reach rated power. Higher final drive = shorter gears. Traction assist reduces demanded torque, not a tire-slip solver.</p></div>
+ <div class="v4-section"><h3>Transmission</h3>
+ <div class="v4-gears" id="gearGrid"><button data-gear="1">1</button><button data-gear="3">3</button><button data-gear="5">5</button><button data-gear="0">N</button><button data-gear="2">2</button><button data-gear="4">4</button><button data-gear="6">6</button><button data-gear="-1">R</button></div>
+ <div class="v4-pedals"><button id="clutchPedal">HOLD CLUTCH · A</button><button id="brakePedal">HOLD BRAKE · S</button></div>
+ <div class="v4-meter"><span>CLUTCH DISENGAGED</span><b id="clutchRead">0%</b><div><i id="clutchBar"></i></div></div>
+ <div class="v4-stats"><span>ROAD SPEED <b id="roadRead">0 km/h</b></span><span>CLUTCH SLIP <b id="slipRead">0 RPM</b></span><span>SHIFT <b id="shiftRead">READY</b></span><span>CLUTCH HEAT <b id="heatRead">0 J</b></span><span>INPUT SHAFT <b id="shaftRead">0 RPM</b></span><span>SYNC MISMATCH <b id="syncRead">0 RPM</b></span></div>
+ <label class="v4-toggle"><input type="checkbox" id="assist" checked> Assisted clutch on gear selection</label>
+ <label class="v4-toggle"><input type="checkbox" id="autoLaunch" checked> Assisted launch / anti-stall</label>
+ <label class="v4-range">Humanization <output id="humanOut">35%</output><input id="human" type="range" min="0" max="1" step=".01" value=".35"></label>
+ <label class="v4-range">Synchronizer assistance <output id="syncEaseOut">85%</output><input id="syncEase" type="range" min="0" max="1" step=".01" value=".85"></label>
+ <p>Ordinary gear changes synchronize progressively rather than requiring an exact engine RPM match. A disengages the clutch; release A to engage it. Reverse requires near-zero road speed. Excessive predicted downshift RPM is still guarded.</p>
+ </div>
+ <div class="v4-section"><h3>Individual gear ratios</h3>
+ <label class="v4-range">Gearbox profile<select id="gearProfile" style="grid-column:span 2;width:100%;background:#141b23;color:#e9edf2;padding:7px;border:1px solid #384250;border-radius:5px"><option value="standard">Standard · V7</option><option value="close">Close-ratio sport</option><option value="long">Long / touring</option><option value="custom">Custom</option></select></label>
+ <div style="display:grid;gap:5px"><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>1</span><input id="ratio0" type="number" min=".35" max="6" step=".01" value="3.77" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed0" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>2</span><input id="ratio1" type="number" min=".35" max="6" step=".01" value="2.09" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed1" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>3</span><input id="ratio2" type="number" min=".35" max="6" step=".01" value="1.32" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed2" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>4</span><input id="ratio3" type="number" min=".35" max="6" step=".01" value="0.98" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed3" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>5</span><input id="ratio4" type="number" min=".35" max="6" step=".01" value="0.78" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed4" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>6</span><input id="ratio5" type="number" min=".35" max="6" step=".01" value="0.64" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed5" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>R</span><input id="ratio6" type="number" min=".35" max="6" step=".01" value="3.6" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed6" style="text-align:right;color:#a5b1bf">—</output></label></div>
+ <button id="applyRatios">APPLY RATIOS</button><div id="ratioStatus" class="brand-sub">STOP IN NEUTRAL TO APPLY</div>
+ <p>Speeds at 6,500 RPM (theoretical). Reverse uses a positive magnitude in the editor. Ratios apply to actual drivetrain, synchronizer and shift protection. Forward ratios must descend. Apply only while stopped in neutral.</p></div>
+ <div class="v4-section"><h3>Recorded gear mechanics</h3>
+ <div class="v4-pedals"><button id="loadKnob">LOAD GEAR WAV</button><button id="previewKnob">AUDITION SHIFT</button></div>
+ <div id="knobStatus" class="brand-sub">GEAR SOURCE NOT LOADED</div>
+ <label class="v4-range">Knob gain <output id="knobLevelOut">45%</output><input id="knobLevel" type="range" min="0" max="1" step=".01" value=".45"></label>
+ <div class="v4-pedals"><button id="clipPrev">‹ CLIP</button><button id="clipPlay">AUDITION ENGINE</button><button id="clipNext">CLIP ›</button></div>
+ <div id="clipRead" class="brand-sub">IDLE A</div></div>
+ <div class="v4-section"><h3>Engine labour &amp; resonance</h3>
+ <div class="v4-meter"><span>TRANSMITTED LOAD</span><b id="loadRead">0%</b><div><i id="loadBar"></i></div></div>
+ <div class="v4-meter"><span>ENGINE LABOUR</span><b id="labourRead">0%</b><div><i id="labourBar" style="background:var(--orange)"></i></div></div>
+ <label class="v4-toggle"><input type="checkbox" id="labourOn" checked> Load-dependent sound</label>
+ <label class="v4-range">Labour intensity <output id="labourAmountOut">65%</output><input id="labourAmount" type="range" min="0" max="1" step=".01" value=".65"></label>
+ <label class="v4-range">Low-RPM threshold <output id="labourThresholdOut">2500 RPM</output><input id="labourThreshold" type="range" min="1600" max="3500" step="50" value="2500"></label>
+ <label class="v4-range">Bass reinforcement <output id="labourBassOut">4 dB</output><input id="labourBass" type="range" min="0" max="10" step=".5" value="4"></label>
+ <label class="v4-range">Boom frequency <output id="boomHzOut">105 Hz</output><input id="boomHz" type="range" min="45" max="240" step="5" value="105"></label>
+ <label class="v4-range">Boom gain <output id="boomGainOut">6 dB</output><input id="boomGain" type="range" min="0" max="12" step=".5" value="6"></label>
+ <label class="v4-range">Resonance Q <output id="boomQOut">1.2</output><input id="boomQ" type="range" min=".4" max="4" step=".1" value="1.2"></label>
+ <label class="v4-range">Pulse roughness <output id="roughOut">12%</output><input id="rough" type="range" min="0" max=".30" step=".01" value=".12"></label>
+ <label class="v4-range">Attack <output id="labourAttackOut">0.08 s</output><input id="labourAttack" type="range" min=".02" max=".4" step=".01" value=".08"></label>
+ <label class="v4-range">Release <output id="labourReleaseOut">0.18 s</output><input id="labourRelease" type="range" min=".03" max=".8" step=".01" value=".18"></label>
+ <button id="resetLabour">RESET LABOUR</button>
+ <p>Experimental shaping of the continuous recording, driven by transmitted clutch torque and accelerator demand. No new engine sound source; ignition, shift clicks and native-pitch blips are unchanged. The EQ bypass also bypasses labour processing.</p>
+ </div>
+ <div class="v4-section"><h3>Phase continuity</h3>
+ <label class="v4-toggle"><input id="phaseOn" type="checkbox" checked> Shared crank-cycle playback</label>
+ <div id="phaseStatus" class="brand-sub">INITIALIZING ON AUDIO START</div>
+ <p>Recorded loops share a continuous rotational phase, with alignment of their average cycle shapes. Disable for an A/B comparison with V7's independent loop voices. Native-pitch transients are unchanged.</p></div>
+ <div class="v4-section"><h3>Environmental acoustics</h3>
+ <label class="v4-range">Environment<select id="envPreset" style="grid-column:span 2;width:100%;background:#141b23;color:#e9edf2;border:1px solid #384250;padding:7px;border-radius:5px"><option value="dry">Dry / reference</option><option value="open">Open air</option><option value="cabin">Cabin</option><option value="garage">Garage</option><option value="tunnel">Tunnel</option></select></label>
+ <label class="v4-range">Distance <output id="envDistanceOut">1.0 m</output><input id="envDistance" type="range" min="1" max="20" step=".1" value="1"></label>
+ <label class="v4-range">Listener pan <output id="envPanOut">Center</output><input id="envPan" type="range" min="-1" max="1" step=".05" value="0"></label>
+ <label class="v4-range">Reflection strength <output id="envAmountOut">100%</output><input id="envAmount" type="range" min="0" max="1" step=".01" value="1"></label>
+ <button id="resetEnv">RESET ENVIRONMENT</button><p>Lightweight direct-path filtering and stereo early reflections, not measured room impulse responses. Works with existing reverb; effects bypass bypasses the environment too.</p></div>
+ <div class="v4-section"><h3>Acoustic processing</h3>
+ <label class="v4-toggle"><input id="fxBypass" type="checkbox"> Bypass EQ / filters / reverb</label>
+ <label class="v4-range">Bass · 120 Hz <output id="bassOut">0 dB</output><input id="bass" type="range" min="-12" max="12" step=".5" value="0"></label>
+ <label class="v4-range">Mid · 900 Hz <output id="midOut">0 dB</output><input id="mid" type="range" min="-12" max="12" step=".5" value="0"></label>
+ <label class="v4-range">Treble · 4 kHz <output id="trebleOut">0 dB</output><input id="treble" type="range" min="-12" max="12" step=".5" value="0"></label>
+ <label class="v4-range">High-pass <output id="hpOut">20 Hz</output><input id="hp" type="range" min="20" max="500" step="5" value="20"></label>
+ <label class="v4-range">Low-pass <output id="lpOut">22000 Hz</output><input id="lp" type="range" min="1000" max="22000" step="100" value="22000"></label>
+ <label class="v4-range">Reverb mix <output id="wetOut">0%</output><input id="wet" type="range" min="0" max=".65" step=".01" value="0"></label>
+ <label class="v4-range">Reverb decay <output id="decayOut">0.65 s</output><input id="decay" type="range" min=".15" max="3" step=".05" value=".65"></label>
+ <button id="resetFx">RESET EFFECTS</button><p>Neutral processing by default. Reverb is a synthetic room response, not a synthetic engine. Filters affect engine and knob audio.</p>
+ </div></aside>
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <div class="overlay-kicker">APEX DYNO · ACOUSTIC ENGINE CELL</div>
+    <h2>Cold start.</h2>
+    <p>Original engine recording + verified double-speed extension.<br>Load the original, high-RPM and gear-knob WAVs.</p>
+    <button id="startBtn" class="start-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg>
+      <span>LOAD / START ENGINE</span>
+    </button>
+    <button id="loadOther" type="button">Choose engine WAV</button> · <button id="loadKnobOverlay" type="button">Choose gear WAV</button> · <button id="loadHighOverlay" type="button">Choose extended WAVs</button><div class="overlay-note" id="overlayNote">Choose Audacity_RPMs_01_original.wav. No upload; processed locally.</div>
+  </div>
+</div>
+
+<input id="sourceFile" type="file" accept=".wav,audio/wav" hidden>
+<input id="knobFile" type="file" accept=".wav,audio/wav" hidden>
+<input id="highFile" type="file" accept=".wav,audio/wav" multiple hidden>
+<style>
+.trans-mode{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px}
+#gearBadge{min-width:25px}
+#assetInfo{font-size:10px;line-height:1.3;color:var(--dim);text-align:center;min-height:12px}
+#loadOther,#loadKnobOverlay,#loadHighOverlay{background:transparent;color:var(--dim);border:0;font:inherit;font-size:10px;cursor:pointer;text-decoration:underline}
+/* V4 extension: original main instrument styling retained. */
+body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
+.app{flex-shrink:0}
+.v4-panel{z-index:1;width:350px;max-height:94dvh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:12px;touch-action:pan-y}
+.v4-panel h2{margin:4px 0;font-size:21px}.v4-panel h2 small{font-size:10px;color:var(--orange)}
+.v4-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange-2);margin:0 0 10px}
+.v4-section{border-top:1px solid var(--line);padding-top:12px}
+.v4-panel button{background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;color:var(--text);padding:9px;font:600 10px system-ui;cursor:pointer;touch-action:none}
+.v4-panel button.active,.v4-panel button:active{border-color:var(--orange);color:var(--orange-2)}
+.v4-gears{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.v4-gears button{font-size:15px}.v4-pedals{display:flex;gap:5px;margin:6px 0}.v4-pedals button{flex:1}
+.v4-meter{display:grid;grid-template-columns:1fr auto;font-size:9px;color:var(--dim);gap:5px;margin:10px 0}
+.v4-meter div{grid-column:span 2;background:#18212d;height:5px;border-radius:4px}.v4-meter i{display:block;height:100%;width:0%;background:var(--cyan);border-radius:4px}
+.v4-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--dim);font-size:9px;margin:8px 0}.v4-stats b{display:block;color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
+.v4-toggle{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:11px}
+.v4-range{display:grid;grid-template-columns:1fr auto;gap:3px;margin:8px 0;color:var(--dim);font-size:10px}.v4-range output{color:var(--text);font-variant-numeric:tabular-nums}.v4-range input{grid-column:span 2;width:100%;accent-color:var(--orange)}
+.v4-panel p{font-size:10px;color:var(--dim);line-height:1.4;margin:7px 0}
+@media(max-width:830px){body{display:block;overflow-y:auto;height:auto}.app{margin:auto;max-height:none}.v4-panel{width:min(426px,calc(100vw - 32px));max-height:none;margin:0 auto 20px}.overlay{position:fixed}}
+</style>
+<aside class="v4-panel" id="ebPanel" aria-label="ElectroBayan">
+<h2>ElectroBayan <small>EXPERIMENT 07</small></h2>
+<p>Recorded reeds · continuous harmonic coupling. Load bayan_test_48khz_256kbps.mp3 locally; no upload.</p>
+<input type="file" id="ebFile" accept="audio/*,.mp3,.wav">
+<p id="ebStatus" role="status">BAYAN NOT LOADED</p>
+<label class="v4-toggle"><input type="checkbox" id="ebEnabled"> Enable bayan layer</label>
+<label class="v4-range">Bayan level <output id="ebLevelOut">35%</output><input id="ebLevel" type="range" min="0" max="1" step=".01" value=".35"></label>
+<label class="v4-range">Engine cylinders (four-stroke) <select id="ebCyl"><option>3</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select></label>
+<label class="v4-range">Harmonic ratio <select id="ebRatio"><option value="1">1:1 unison</option><option value="1.5">3:2 fifth</option><option value="2">2:1 octave</option><option value="3">3:1 octave + fifth</option><option value="4" selected>4:1 two octaves</option><option value="5">5:1 major third + octaves</option><option value="6">6:1 fifth + octaves</option></select></label>
+<label class="v4-range">Pitch mode <select id="ebMode"><option value="track">Continuous exact ratio</option><option value="notes">Equal-tempered notes</option></select></label>
+<label class="v4-toggle"><input id="ebFold" type="checkbox" checked> Fold by octaves into 196–392 Hz</label>
+<label class="v4-toggle"><input id="ebPressure" type="checkbox" checked> Throttle controls expression</label>
+<label class="v4-range">Fine detune (cents) <output id="ebDetuneOut">0</output><input id="ebDetune" type="range" min="-30" max="30" step="1" value="0"></label>
+<div class="v4-stats"><span>Firing reference<b id="ebFire">—</b></span><span>Target pitch<b id="ebPitch">—</b></span><span>Sample anchor<b id="ebAnchor">—</b></span><span>Playback ratio<b id="ebRate">—</b></span></div>
+<p>Original engine volume remains the master volume. Start engine and enable bayan. Tonal groups include multiple reed harmonics; exact physical button identity is not established.</p>
+<section class="v4-section" id="eb2Section">
+<h3>Polyphonic registers · V2</h3>
+<p>All additions are opt-in. Reference restores V1 audio. Presets are experimental, not Bach transcriptions.</p>
+<label class="v4-toggle"><input type="checkbox" id="eb2On"> Enable additional voices</label>
+<label class="v4-range">Voicing <select id="eb2Preset"><option value="organ">Organ / open fifths</option><option value="minor" selected>Sorrow / minor</option><option value="major">Majestic / major</option><option value="sus">Suspended fourth</option><option value="diminished">Tension / diminished</option><optgroup label="Arabic maqam-inspired voicings"><option value="modal-rast">Rast · راست</option><option value="modal-hijaz">Hijaz · حجاز</option><option value="modal-bayati">Bayati · بياتي</option><option value="modal-saba">Saba · صبا</option><option value="modal-sikah">Sikah · سيكاه</option><option value="modal-nahawand">Nahawand · نهاوند</option><option value="modal-kurd">Kurd · كرد</option><option value="modal-ajam">Ajam · عجم</option><option value="modal-huzam">Huzam · هزام</option></optgroup><optgroup label="Indian rāga-inspired voicings"><option value="modal-bhairav">Bhairav · भैरव</option><option value="modal-bhairavi">Bhairavi · भैरवी</option><option value="modal-yaman">Yaman · यमन</option><option value="modal-malkauns">Malkauns · मालकौंस</option><option value="modal-darbari">Darbari Kanada · दरबारी कान्हड़ा</option><option value="modal-todi">Todi · तोड़ी</option><option value="modal-kafi">Kafi · काफी</option><option value="modal-hamsadhwani">Hamsadhwani · हंसध्वनि</option></optgroup><option value="custom">Custom</option></select></label>
+<label class="v4-range">Additional voice level <output id="eb2LevelOut">40%</output><input type="range" id="eb2Level" min="0" max="1" step=".01" value=".4"></label>
+<label class="v4-toggle"><input type="checkbox" id="eb2Registers" checked> Dynamic registers (RPM)</label>
+<label class="v4-toggle"><input type="checkbox" id="eb2Converge" checked> Harmonic convergence (throttle)</label>
+<label class="v4-range">Idle detune spread <output id="eb2SpreadOut">18¢</output><input type="range" id="eb2Spread" min="0" max="60" step="1" value="18"></label>
+<label class="v4-toggle"><input type="checkbox" id="eb2Cadence" checked> Clutch / shift suspension</label>
+<label class="v4-range">Resolution time <output id="eb2ResolveOut">350 ms</output><input type="range" id="eb2Resolve" min="80" max="1200" step="10" value="350"></label>
+<div id="eb2Voices"></div>
+<div id="eb6Modal" class="v4-section">
+<h3>Modal harmonic registers · V6</h3>
+<p id="eb6ModeInfo">Select an Arabic maqam or Indian rāga-inspired voicing above, or edit any voice in cents. These are experimental simultaneous voicings, not traditional melodic performances.</p>
+<p id="eb6Intervals" aria-live="polite">—</p>
+<label class="v4-toggle"><input type="checkbox" id="eb6Exact" checked> Preserve modal intonation (suppress V2 detune spread for modal presets)</label>
+<button type="button" id="eb6Enable">ENABLE BAYAN + HARMONIC VOICES</button>
+<p>Each voice's cents field is relative to the moving bayan tonic (not absolute Hz). 1200 = octave; 350 = approximate neutral third. Legacy presets retain their original frequency ratios. Actual tuning varies by tradition and performer.</p>
+</div>
+<label class="v4-toggle"><input type="checkbox" id="eb2Room"> Cathedral reverb (bayan only)</label>
+<label class="v4-range">Reverb send <output id="eb2WetOut">20%</output><input type="range" id="eb2Wet" min="0" max=".6" step=".01" value=".2"></label>
+<div class="v4-stats"><span>Harmonic state<b id="eb2State">REFERENCE</b></span><span>Active extra voices<b id="eb2Count">0</b></span></div>
+<button type="button" id="eb2Reference">V1 REFERENCE · DISABLE ALL ADDITIONS</button>
+<p>Extra voices use measured tonal groups, not isolated reeds. Voice levels are bounded; engine mix is untouched. Octave folding can cause register changes.</p>
+</section>
+<section class="v4-section" id="eb3Section">
+<h3>Spectral laboratory · V3</h3>
+<p>Measured bayan spectral envelope transferred onto the sustained engine signal. Harmonic layers remain independently controllable. Load the same original bayan recording above.</p>
+<label class="v4-toggle"><input type="checkbox" id="eb3On"> Enable spectral morphing</label>
+<label class="v4-range">Morph depth <output id="eb3DepthOut">45%</output><input id="eb3Depth" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label class="v4-toggle"><input type="checkbox" id="eb3Throttle"> Throttle scales morph depth</label>
+<label class="v4-range">Donor profile <select id="eb3Donor"><option value="mean">Average of measured tonal groups</option><option value="follow">Nearest bayan tonal anchor</option></select></label>
+<label class="v4-toggle"><input type="checkbox" id="eb3Bass" checked> Protect combustion fundamental / bass</label>
+<label class="v4-range">Maximum correction <output id="eb3LimitOut">9 dB</output><input id="eb3Limit" type="range" min="2" max="15" step="1" value="9"></label>
+<label class="v4-range">Response time <output id="eb3SmoothOut">180 ms</output><input id="eb3Smooth" type="range" min="60" max="800" step="20" value="180"></label>
+<label class="v4-range">Processed output trim <output id="eb3TrimOut">0 dB</output><input id="eb3Trim" type="range" min="-12" max="3" step=".5" value="0"></label>
+<canvas id="eb3Graph" width="520" height="240" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px" aria-label="Measured engine and bayan relative band levels and requested gain corrections"></canvas>
+<p style="color:#7d8a9a">Orange: engine · Cyan: bayan donor · Purple: requested correction (right scale). Relative levels by firing order, not output spectrum.</p>
+<div class="v4-stats"><span>DSP status<b id="eb3Status" role="status">BYPASS · V2</b></span><span>Actual morph depth<b id="eb3Actual">0%</b></span><span>Donor<b id="eb3Anchor">—</b></span><span>Analysis window<b id="eb3Window">—</b></span></div>
+<button type="button" id="eb3Only">MORPH ONLY · MUTE BAYAN LAYERS</button>
+<button type="button" id="eb3Ref">V2 REFERENCE · BYPASS MORPH</button>
+<button type="button" id="eb3Restore">RESTORE SAVED LAYER SETTINGS</button>
+<p>Envelope transfer uses a pitch-relative analysis filter bank; it is not full sinusoidal resynthesis. Engine events and reed layers are not processed. A/B loudness matching is manual with output trim.</p>
+</section>
+<section class="v4-section" id="eb4Section">
+<h3>Harmonic resynthesis · V4</h3>
+<p>New: replace part of the engine carrier with phase-continuous harmonic synthesis driven by measured engine and bayan partials. All V1–V3 controls remain available. V4 is opt-in.</p>
+<label class="v4-toggle"><input type="checkbox" id="eb4On"> Enable harmonic resynthesis</label>
+<label class="v4-range">Preset <select id="eb4Preset"><option value="custom">Custom</option><option value="reveal">Reveal · obvious transformation</option><option value="organ">Cathedral combustion</option><option value="reed">Reed machinery</option><option value="subtle">Subtle acoustic inheritance</option></select></label>
+<div id="eb4Ranges"></div>
+<label class="v4-range">Pitch reference <select id="eb4RefPitch"><option value="fire">Engine firing frequency</option><option value="octave">Firing × 2</option><option value="half">Firing × ½</option></select></label>
+<label class="v4-range">Donor <select id="eb4Donor"><option value="follow">Interpolate neighboring tonal groups</option><option value="mean">Mean of all groups</option></select></label>
+<label class="v4-range">Interpolation <select id="eb4Interp"><option value="linear">Linear amplitude</option><option value="power">Equal-power magnitude</option><option value="log">Log amplitude</option></select></label>
+<label class="v4-toggle"><input id="eb4Throttle" type="checkbox"> Throttle scales donor amount</label>
+<label class="v4-toggle"><input id="eb4Protect" type="checkbox" checked> Keep carrier bass in residual</label>
+<canvas id="eb4Graph" width="520" height="190" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px" aria-label="Measured partial amplitudes and synthesized target"></canvas>
+<p>Orange: carrier · cyan: donor · purple: target partial amplitudes (normalized). The graph is not a measurement of the final mix.</p>
+<div class="v4-stats"><span>DSP status<b id="eb4Status" role="status">BYPASS · V3</b></span><span>Reference pitch<b id="eb4Hz">—</b></span><span>Active partials<b id="eb4Count">0</b></span><span>Carrier RMS<b id="eb4Rms">—</b></span></div>
+<button type="button" id="eb4Reveal">REVEAL · SOLO RESYNTHESIS</button>
+<button type="button" id="eb4AB">A/B · BYPASS V4</button>
+<button type="button" id="eb4Restore">RESTORE PRE-REVEAL SETTINGS</button>
+<p>Reed beating and phase spread are experimental modeled effects, not isolated physical reed reconstruction. Start at low volume; trim is independent of master volume. Requires AudioWorklet (localhost/HTTPS recommended).</p>
+</section>
+<section class="v4-section" id="eb5Section">
+<h3>Continuous acoustic texture · V5</h3>
+<p>Reduce audible tiling of the original 1.88 s bayan loops. Uses randomized, waveform-matched grains from the same measured source; pitch reference is unchanged.</p>
+<label class="v4-toggle"><input type="checkbox" id="eb5On" checked> Seam-reduced extended sample loops</label>
+<label class="v4-toggle"><input type="checkbox" id="eb5Offset" checked> Random start position per voice</label>
+<label class="v4-range">Envelope compensation <output id="eb5FlattenOut">75%</output><input id="eb5Flatten" type="range" min="0" max="1" step=".05" value=".75"></label>
+<label class="v4-range">Overlap duration <output id="eb5OverlapOut">80 ms</output><input id="eb5Overlap" type="range" min="40" max="140" step="10" value="80"></label>
+<label class="v4-range">Texture length <output id="eb5LengthOut">30 s</output><input id="eb5Length" type="range" min="12" max="45" step="3" value="30"></label>
+<button type="button" id="eb5Rebuild">REGENERATE TEXTURES · NEW RANDOM SEED</button>
+<label class="v4-range">V4 reed beat dispersion <output id="eb5SpreadOut">70%</output><input id="eb5Spread" type="range" min="0" max="1" step=".05" value=".7"></label>
+<div class="v4-stats"><span>Texture status<b id="eb5Status" role="status">LOAD BAYAN</b></span><span>Active loop length<b id="eb5Actual">—</b></span><span>Seed<b id="eb5Seed">—</b></span><span>Mean overlap correlation<b id="eb5Corr">—</b></span></div>
+<button type="button" id="eb5Ref">V4 REFERENCE · ORIGINAL LOOPS AND BEATING</button>
+<p>Compensation, overlap and length apply on regeneration. Source recordings remain unchanged; extended buffers are still finite loops. Dispersion changes only synthetic V4 beating, not sample pitch.</p>
+</section>
+<section class="v4-section" id="eb7Section"><h3>Harmonic laboratory · V7</h3>
+<p>Independent instrument. Audition without starting engine or loading samples. V6 remains available when disabled.</p>
+<label class="v4-toggle"><input id="eb7On" type="checkbox"> Enable V7 instrument</label>
+<button type="button" id="eb7Audition">AUDITION · FIXED TONIC / SINE / SOLO</button>
+<button type="button" id="eb7Restore">RESTORE PRE-AUDITION MIX</button>
+<label class="v4-toggle"><input id="eb7Solo" type="checkbox"> Solo V7 instrument</label><div id="eb7Mix"></div>
+<label class="v4-range">Mode <select id="eb7Scale"><option value="major">Western major</option><option value="minor">Western minor</option><option value="rast" selected>Rast · راست</option><option value="hijaz">Hijaz · حجاز</option><option value="bayati">Bayati · بياتي</option><option value="saba">Saba · صبا</option><option value="sikah">Sikah · سيكاه</option><option value="nahawand">Nahawand · نهاوند</option><option value="kurd">Kurd · كرد</option><option value="ajam">Ajam · عجم</option><option value="huzam">Huzam · هزام</option><option value="bhairav">Bhairav · भैरव</option><option value="bhairavi">Bhairavi · भैरवी</option><option value="yaman">Yaman · यमन</option><option value="malkauns">Malkauns · मालकौंस</option><option value="darbari">Darbari Kanada · दरबारी</option><option value="todi">Miyan ki Todi · तोड़ी</option><option value="kafi">Kafi · काफी</option><option value="hamsadhwani">Hamsadhwani · हंसध्वनि</option></select></label>
+<label class="v4-range">Performance <select id="eb7Play"><option value="chord">Balanced chord</option><option value="scale">Scale audition</option><option value="phrase">Modal phrase + drone</option><option value="ensemble">Heterophonic ensemble + drone</option><option value="rpm">RPM selects melodic degree + drone</option></select></label>
+<label class="v4-range">Tonic <select id="eb7RootMode"><option value="fixed">Fixed musical tonic</option><option value="track">Continuous RPM-derived tonic (no fold)</option><option value="quant">RPM tonic snapped to selected scale</option></select></label>
+<label class="v4-range">Timbre <select id="eb7Timbre"><option value="sine">Diagnostic sine</option><option value="reed" selected>Bayan-derived additive</option><option value="sample">Screened calibrated sample</option><option value="rich">Original rich tonal groups</option></select></label>
+<div id="eb7Params"></div><label class="v4-toggle"><input id="eb7Sync" type="checkbox"> Share V7 tonic with legacy V1/V2</label>
+<label class="v4-toggle"><input id="eb7Expression" type="checkbox"> Throttle controls V7 expression</label>
+<label class="v4-range">Scale (cents)<input id="eb7Degrees" type="text" style="grid-column:span 2;width:100%"></label><button type="button" id="eb7Apply">APPLY CUSTOM SCALE</button>
+<p id="eb7Info">Approximate pitch sets and original experimental phrases, not traditional sayr or raga grammar.</p><div id="eb7Voices"></div>
+<button type="button" id="eb7Capture">CAPTURE ENGINE PARTIALS FOR PER-VOICE MORPH</button>
+<button type="button" id="eb7Calibrate">ANALYSE BAYAN ANCHORS</button><p id="eb7Bank">No bank loaded. Sine and modeled reed fallback available.</p>
+<label class="v4-range">Inspect voice <select id="eb7Inspect"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<div class="v4-stats"><span>Status<b id="eb7Status" role="status">V6 REFERENCE</b></span><span>Tonic<b id="eb7Hz">—</b></span><span>Measured peak near voice target<b id="eb7Measured">—</b></span><span>FFT bin resolution<b id="eb7Resolution">—</b></span></div>
+<button type="button" id="eb7Reference">V6 REFERENCE · DISABLE LAB</button>
+<p>Engine mixer includes V3/V4. V7 morph blends measured harmonic waveforms per voice; sampled mode falls back to additive outside range. Start at low volume.</p></section>
+</aside>
+<style>#ebPanel{width:300px} #ebPanel select,#ebPanel input[type=file]{max-width:100%;color:var(--text);background:var(--panel-2);border:1px solid var(--line-2);border-radius:5px;padding:5px} @media(max-width:1160px){body{flex-wrap:wrap;height:auto;min-height:100%;justify-content:center} #ebPanel{width:min(350px,calc(100vw - 32px));max-height:none}}</style>
+<script>
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const gauge=$('gauge'), scope=$('scope'), gaugeCtx=gauge.getContext('2d'), scopeCtx=scope.getContext('2d');
+const ENGINES={vw:{idle:930,redline:6500}};
+const STATE={key:'vw',mode:'off',rpm:0,needleRpm:0,needleVel:0,time:0,throttle:0,gear:0,speed:0,shifting:false,overrun:false,limiter:false};
+let AC,MASTER,LOOP_BUS,FX_INPUT,FX,LABOUR_FX,ENV_FX,ANALYSER,ANALYSER_DATA,SCOPE_GAIN=1, raw=null, mono=null, fs=0, loadTask=null;
+let eventSource=null,eventGain=null,eventSerial=0, auditionSource=null, active=new Map(), held=false, keys=new Set(), pointerHeld=false, selected=0, stopPending=false;
+let pointerId=null,mouseThrottle=0,lastDemand=0,phaseNode=null,phaseRenderer=null,phaseInit=null,phaseBackend='pending',phaseWasOn=false;
+let phaseStart=0, lastFrame=0, lastMix=0, stateDeadline=0, eventStart=0;
+const idle=930, ceiling=10000, REDLINE=6500;
+let highTask=null,starting=false;
+const shiftedReady=new Set();
+const audioCeiling=()=>ceiling;
+const poweredLimit=()=>$('extendedRev').checked?ceiling:REDLINE;
+const clips=[
+ ['Idle A',0.5,4.45],['Shutdown A',4.45,5.65],['Key click A (candidate)',81.10,81.25],
+ ['Electrical tone A (candidate)',81.25,83.10],['Ignition / starter',13.94,15.20],
+ ['Post-start idle',15.20,18.60],['Small blip',18.85,21.45],['Low RPM rise',23.50,31.70],
+ ['Gradual rise',35.30,44.20],['High RPM plateau',44.20,45.75],
+ ['Coast A',45.80,52.10],['Multiple blips',52.30,62.00],['Idle B',66.50,69.30],
+ ['Rapid rev',69.80,71.20],['Coast B',71.50,77.65],['Shutdown B',79.45,80.95],
+ ['Shutdown + electrical sequence',79.45,83.25],['Key click B (candidate)',83.10,83.29],
+ ['Electrical tone B (candidate)',88.68,90.66],['Engine off ambience',83.30,85.00],
+ ['Idle floor-throttle blip',52.285,52.685],['Low-mid throttle blip',53.140,53.650],['Upper-low throttle blip',53.975,54.415]
+];
+// RPM anchors are estimates measured on the original time axis. No cylinder assumption in playback.
+const bankDefs={
+ drive:[[930,2.0],[1090,24.0],[1330,24.5],[1570,25.0],[1750,25.5],[1990,27.0],[2260,31.5],[2430,36.5],[2720,37.5],[2960,38.5],[3210,40.5],[3490,42.0],[3730,43.5],[3800,45.0]],
+ coast:[[930,68.0],[1160,77.0],[1390,76.0],[1510,75.5],[1680,75.0],[1990,74.5],[2320,74.0],[2610,73.5],[2930,73.0],[3260,72.5],[3610,72.0],[3920,71.5]],
+ rapid:[[1250,70.0],[2000,70.26],[2840,70.5],[3500,70.68],[4000,71.0]]
+};
+const banks={};
+// V2: preserve the original throttle-onset envelope as a one-shot recording.
+// Time windows selected from the user's hand-cut region and 25 ms RMS analysis.
+// Start RPM is approximate and used only to select the nearest recorded blip.
+const blipDefs=[
+ {rpm:960,a:52.285,b:52.685,label:'Idle floor-throttle blip'},
+ {rpm:1290,a:53.140,b:53.650,label:'Low-mid throttle blip'},
+ {rpm:1750,a:53.975,b:54.415,label:'Upper-low throttle blip'}
+];
+let blipBuffers=[],blipVoice=null,blipSerial=0,lastBlipAt=-Infinity;
+function selectBlip(rpm){
+ return blipBuffers.reduce((best,x)=>!best||Math.abs(Math.log(rpm/x.rpm))<Math.abs(Math.log(rpm/best.rpm))?x:best,null);
+}
+function stopBlip(fade=.035){
+ if(!AC)return;
+ const now=AC.currentTime,v=blipVoice;blipSerial++;blipVoice=null;
+ if(v){v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,fade/5);try{v.src.stop(now+fade);}catch{}}
+ if(LOOP_BUS){LOOP_BUS.gain.cancelScheduledValues(now);LOOP_BUS.gain.setTargetAtTime(1,now,fade/3);}
+}
+function triggerBlip(rpm,throttle){
+ if(!raw||!AC||STATE.mode!=='running'||stopPending||rpm>=2000||rpm<700||throttle<.55)return false;
+ const now=AC.currentTime;
+ if(now-lastBlipAt<.075)return false;
+ const b=selectBlip(rpm);if(!b)return false;
+ stopBlip(.025);lastBlipAt=now;
+ const id=blipSerial,src=AC.createBufferSource(),g=AC.createGain();
+ src.buffer=b.buffer;src.connect(g);g.connect(FX_INPUT);
+ // One-shot transients retain their original recorded pitch and duration.
+ const duration=b.buffer.duration;
+ const intensity=clamp((throttle-.55)/.45,0,1),strength=.65+.35*intensity;
+ src.playbackRate.value=1;
+ // Crossfade the recorded attack in place of (not in addition to) the base loops.
+ const attack=.018,release=Math.min(.075,duration*.25),end=now+duration;
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(strength,now+attack);
+ g.gain.setValueAtTime(strength,end-release);g.gain.linearRampToValueAtTime(0,end);
+ const duck=1-.82*strength;
+ LOOP_BUS.gain.cancelScheduledValues(now);
+ LOOP_BUS.gain.setTargetAtTime(duck,now,.009);
+ LOOP_BUS.gain.setTargetAtTime(1,end-release,.022);
+ blipVoice={src,g};
+ src.onended=()=>{src.disconnect();g.disconnect();if(blipSerial===id){blipVoice=null;}};
+ src.start(now);
+ msg('BLIP · '+b.label+' · '+b.a.toFixed(3)+' s');
+ return true;
+}
+const msg=s=>{$('assetInfo').textContent=s;};
+const status=s=>{$('statusText').textContent=s;$('status').dataset.state=STATE.mode==='running'?'run':STATE.mode==='off'?'off':'cranking';$('powerText').textContent=STATE.mode==='off'?'START':'STOP';$('scopeLive').textContent=STATE.mode==='off'?'STANDBY':'LIVE';$('scopeLive').dataset.live=STATE.mode==='off'?'0':'1';$('powerBtn').classList.toggle('running',STATE.mode==='running');$('powerBtn').classList.toggle('cranking',STATE.mode==='cranking');};
+function ensureAudio(){
+ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;eb7Buses();
+ LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);
+ ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);ANALYSER.connect(AC.destination);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();LOOP_BUS.connect(EB4.input);}
+ if(!phaseInit)phaseInit=setupPhase();
+ return Promise.all([AC.resume(),phaseInit]);
+}
+function slice(a,b,fade=.008){
+ const start=Math.round(a*fs),end=Math.min(mono.length,Math.round(b*fs)),n=end-start;
+ if(n<=0)throw Error('Invalid audio slice');
+ const buf=AC.createBuffer(1,n,fs),o=buf.getChannelData(0);o.set(mono.subarray(start,end));
+ const f=Math.min(n>>1,Math.round(fade*fs));
+ for(let i=0;i<f;i++){let g=i/Math.max(1,f-1);o[i]*=g;o[n-1-i]*=g;}
+ return buf;
+}
+// Estimate locally compatible loop endpoints around an integer number of 720-degree cycles.
+// Search a small phase offset, then crossfade the seam. This is a V1 heuristic, not full order tracking.
+function makeLoop(rpm,t,rapid,source=mono,rate=fs,windowSeconds=rapid?.10:.38){
+ const period=rate*120/rpm;
+ const nCycles=Math.max(2,Math.round(windowSeconds*rate/period));
+ const n=Math.round(nCycles*period), fade=Math.min(Math.floor(n/5),Math.round(rate*.012));
+ let start=Math.round(t*rate-n/2);start=clamp(start,0,source.length-n-fade-1);
+ let best=0,bestScore=-Infinity,range=Math.floor(period*.18);
+ for(let d=-range;d<=range;d+=Math.max(1,Math.floor(period/100))){
+   const end=start+n+d;if(end+fade>=source.length||end<=start+fade)continue;
+   let xy=0,xx=1e-12,yy=1e-12;
+   for(let j=0;j<fade;j+=4){const x=source[start+j],y=source[end+j];xy+=x*y;xx+=x*x;yy+=y*y;}
+   const score=xy/Math.sqrt(xx*yy)-.03*Math.abs(d)/Math.max(1,range);
+   if(score>bestScore){bestScore=score;best=d;}
+ }
+ const len=n+best,buf=AC.createBuffer(1,len,rate),out=buf.getChannelData(0);
+ out.set(source.subarray(start,start+len));
+ for(let i=0;i<fade;i++){const w=.5-.5*Math.cos(Math.PI*i/Math.max(1,fade-1));out[i]=source[start+len+i]*(1-w)+out[i]*w;}
+ return {rpm,t,buf,nCycles,loopSeconds:len/rate,correlation:bestScore};
+}
+
+// The first matched doubled-speed section in sped_up_x2.wav follows
+// tHigh = tOriginal / 2 - 7.9218. RPM labels come from the measured original track.
+// Only this verified section is used; the remainder of the 120 s file is ignored.
+const highTime=t=>t/2-7.9218;
+const highDefs={
+ highDrive:[[4100,35.5],[4540,36],[4860,36.5],[5180,37],[5440,37.5],[5720,38],[5920,38.5],[6220,40],[6420,40.5],[6620,41],[6800,41.5],[6980,42],[7160,42.5],[7300,43],[7460,43.5],[7600,45],[8000,71]],
+ highCoast:[[4340,48.5],[4860,48],[5500,47.5],[6100,47],[6760,46.5],[7220,72],[7640,71.7],[7840,71.5],[8000,71]],
+ highRapid:[[4260,70.3],[4860,70.4],[5680,70.5],[6540,70.6],[7100,70.7],[8000,71]]
+};
+
+// V8: common phase in units of 720-degree cycles. Actual recorded PCM is retained.
+// The per-loop period is normalized to its integer cycle count, avoiding drift
+// caused by independent sample clocks or noninteger loop lengths.
+class CycleRenderer {
+ constructor(rate){this.rate=rate;this.phase=0;this.rpm=930;this.targetRPM=930;this.banks=new Map();this.voices=new Map();}
+ receive(m){
+  if(m.type==='bank'){this.banks=new Map(m.anchors.map(a=>[a.id,a]));this.voices.clear();return;}
+  if(m.type!=='mix')return;
+  this.targetRPM=Math.max(0,Math.min(12000,Number(m.rpm)||0));
+  for(const v of this.voices.values())v.target=0;
+  for(const [id,w] of m.weights){const a=this.banks.get(id);if(!a)continue;let v=this.voices.get(id);if(!v){v={a,gain:0,target:0};this.voices.set(id,v);}v.target=Math.max(0,Math.min(1,w));}
+ }
+ render(out){
+  const sr=this.rate,rs=1-Math.exp(-1/(sr*.018)),gs=1-Math.exp(-1/(sr*.025));
+  // One array per audio block, never allocate inside the sample loop.
+  const voices=Array.from(this.voices.values());
+  let phase=this.phase,rpm=this.rpm;
+  for(let i=0;i<out.length;i++){
+   rpm+=(this.targetRPM-rpm)*rs;let value=0;
+   for(let k=0;k<voices.length;k++){
+    const v=voices[k],a=v.a;v.gain+=(v.target-v.gain)*gs;
+    const cycle=phase+a.offset,wrapped=cycle-Math.floor(cycle/a.cycles)*a.cycles;
+    const p=wrapped*a.pcm.length/a.cycles,base=Math.floor(p),q=p-base;
+    const x=a.pcm[base%a.pcm.length],y=a.pcm[(base+1)%a.pcm.length];
+    value+=(x+(y-x)*q)*v.gain;
+   }
+   out[i]=value;phase+=rpm/(120*sr);
+   // Wrap by a multiple of all practical loop lengths only when stopped;
+   // normal double precision remains accurate for long sessions.
+  }
+  this.phase=phase;this.rpm=rpm;
+  for(const [id,v] of this.voices)if(v.target===0&&v.gain<.00005)this.voices.delete(id);
+ }
+}
+function phaseSend(m){if(phaseBackend==='worklet')phaseNode.port.postMessage(m);else if(phaseRenderer)phaseRenderer.receive(m);}
+async function setupPhase(){
+ try{
+  if(!AC.audioWorklet||typeof AudioWorkletNode==='undefined')throw Error('AudioWorklet unavailable');
+  const source=CycleRenderer.toString()+'\nclass SharedPhaseProcessor extends AudioWorkletProcessor {constructor(){super();this.renderer=new CycleRenderer(sampleRate);this.port.onmessage=e=>this.renderer.receive(e.data);}process(inputs,outputs){const out=outputs[0]?.[0];if(out)this.renderer.render(out);return true;}}registerProcessor("apex-shared-phase",SharedPhaseProcessor);';
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  try{await AC.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}
+  phaseNode=new AudioWorkletNode(AC,'apex-shared-phase',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});phaseNode.connect(LOOP_BUS);phaseBackend='worklet';
+ }catch(e){
+  // Local-file/browser compatibility: same renderer, not independent clocks.
+  try{phaseRenderer=new CycleRenderer(AC.sampleRate);phaseNode=AC.createScriptProcessor(512,1,1);const silent=AC.createGain();silent.gain.value=0;const input=AC.createConstantSource();input.connect(silent);silent.connect(phaseNode);input.start();phaseNode.onaudioprocess=e=>phaseRenderer.render(e.outputBuffer.getChannelData(0));phaseNode.connect(LOOP_BUS);phaseBackend='compatibility';}
+  catch(err){phaseBackend='legacy';phaseRenderer=null;phaseNode=null;}
+ }
+ updatePhaseStatus();
+}
+function cycleShape(pcm,cycles,bins=256){
+ const a=new Float64Array(bins);let mean=0,norm=0;
+ for(let k=0;k<bins;k++){let sum=0;for(let c=0;c<cycles;c++){const p=(c+k/bins)*pcm.length/cycles,i=Math.floor(p),q=p-i;sum+=pcm[i%pcm.length]*(1-q)+pcm[(i+1)%pcm.length]*q;}a[k]=sum/cycles;mean+=a[k];}
+ mean/=bins;for(let k=0;k<bins;k++){a[k]-=mean;norm+=a[k]*a[k];}norm=Math.sqrt(norm)||1;for(let k=0;k<bins;k++)a[k]/=norm;return a;
+}
+function alignCycle(reference,shape){
+ let best=-Infinity,offset=0;const n=reference.length;
+ for(let k=0;k<n;k++){let score=0;for(let i=0;i<n;i++)score+=reference[i]*shape[(i+k)%n];if(score>best){best=score;offset=k/n;}}
+ return {offset,score:best};
+}
+let phaseMean=0,phaseCount=0;
+function syncPhaseBanks(){
+ if(!phaseNode)return;
+ const entries=Object.entries(banks).flatMap(([name,list])=>list.map((a,i)=>{a.phaseId=name+':'+i;return a;}));
+ if(!entries.length)return;
+ // Prefer the sustained original plateau as the shared phase reference.
+ const ref=banks.drive?.find(a=>a.rpm===3800)||entries[0],reference=cycleShape(ref.buf.getChannelData(0),ref.nCycles);
+ let sum=0;const anchors=entries.map(a=>{const pcm=a.buf.getChannelData(0),align=alignCycle(reference,cycleShape(pcm,a.nCycles));sum+=align.score;return {id:a.phaseId,pcm,cycles:a.nCycles,offset:align.offset};});
+ phaseCount=anchors.length;phaseMean=sum/phaseCount;phaseSend({type:'bank',anchors});updatePhaseStatus();
+}
+function phaseEnabled(){return phaseBackend!=='legacy'&&!!phaseNode&&$('phaseOn').checked;}
+function updatePhaseStatus(){
+ $('phaseStatus').textContent=phaseBackend==='legacy'?'LEGACY FALLBACK · SHARED RENDERER UNAVAILABLE':!$('phaseOn').checked?'LEGACY V7 · INDEPENDENT VOICES':phaseBackend==='pending'?'INITIALIZING ON AUDIO START':(phaseBackend==='worklet'?'SHARED PHASE · AUDIOWORKLET':'SHARED PHASE · COMPATIBILITY')+(phaseCount?' · '+phaseCount+' LOOPS · ALIGN '+Math.round(phaseMean*100)+'%':'');
+}
+
+
+const SHIFTED_SOURCES=[
+ {factor:1.5,prefix:'mid',file:'sped_up_x1.5.wav',duration:51.18898,offset:-10.2155,peak:380.2},
+ {factor:2,prefix:'high',file:'sped_up_x2.wav',duration:120.217604,offset:-7.9218,peak:506.8},
+ {factor:2.5,prefix:'ultra',file:'sped_up_x2.5.wav',duration:30.713396,offset:-6.12925,peak:633.5}
+];
+function sourceWeights(rpm,available){
+ const sources=[1,...[1.5,2,2.5].filter(x=>available.has(x))],out=new Map();
+ let remainder=1;
+ const smooth=x=>{const u=clamp(x,0,1);return u*u*(3-2*u);};
+ const windows={1:[2800,4500],1.5:[4700,6500],2:[6700,8500]};
+ for(let i=0;i<sources.length-1;i++){
+  const [a,b]=windows[sources[i]],q=smooth((rpm-a)/(b-a));
+  out.set(sources[i],remainder*(1-q));remainder*=q;
+ }
+ out.set(sources.at(-1),remainder);return out;
+}
+function updateHighStatus(){
+ $('highStatus').textContent=SHIFTED_SOURCES.map(s=>s.factor+'× '+(shiftedReady.has(s.factor)?'READY':'MISSING')).join(' · ');
+ $('specPower').textContent=(4000*Math.max(1,...shiftedReady)).toLocaleString('en-US');
+}
+async function decodeShifted(bytes,expected=null){
+ if(STATE.mode!=='off')throw Error('Stop engine before changing sources.');
+ await ensureAudio();const b=await AC.decodeAudioData(bytes);
+ const spec=expected||SHIFTED_SOURCES.find(x=>Math.abs(x.duration-b.duration)<.35);
+ if(!spec||Math.abs(spec.duration-b.duration)>.35)throw Error('Unrecognized shifted WAV duration.');
+ const rate=b.sampleRate,src=new Float32Array(Math.min(b.length,Math.ceil(rate*(77.5/spec.factor+spec.offset))));
+ for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<src.length;i++)src[i]+=x[i]/b.numberOfChannels;}
+ const mid=Math.round((45/spec.factor+spec.offset)*rate),n=Math.round(.20*rate);
+ function power(f){let a=0,z=0;for(let i=0;i<n;i++){const x=src[mid-(n>>1)+i]*(.5-.5*Math.cos(2*Math.PI*i/(n-1))),p=2*Math.PI*f*i/rate;a+=x*Math.cos(p);z+=x*Math.sin(p);}return a*a+z*z;}
+ if(!(power(spec.peak)>3*Math.max(power(spec.peak*.937),power(spec.peak*1.065))))throw Error(spec.factor+'× plateau harmonic not verified.');
+ const next={};
+ for(const [name,defs] of Object.entries(highDefs)){
+  const suffix=name.slice(4),key=spec.prefix+suffix;
+  next[key]=defs.map(([rpm,t])=>{
+   const short=suffix==='Rapid'||rpm===8000;
+   return makeLoop(rpm*spec.factor/2,t/spec.factor+spec.offset,short,src,rate,short?.10/spec.factor:.38/spec.factor);
+  });
+ }
+ Object.assign(banks,next);shiftedReady.add(spec.factor);syncPhaseBanks();updateHighStatus();
+}
+async function tryHigh(){
+ if(highTask||location.protocol==='file:')return;
+ highTask=(async()=>{for(const spec of SHIFTED_SOURCES){
+  if(shiftedReady.has(spec.factor))continue;
+  try{const res=await fetch('./'+spec.file);if(res.ok)await decodeShifted(await res.arrayBuffer(),spec);}catch(e){console.warn(spec.file,e);}
+ }updateHighStatus();})();
+ try{await highTask;}finally{highTask=null;}
+}
+async function decode(bytes){
+ await ensureAudio();
+ const b=await AC.decodeAudioData(bytes);
+ if(Math.abs(b.duration-92.1067)>.25)throw Error('Expected the original 92.107-second recording, not the shortened bounce.');
+ raw=b;fs=b.sampleRate;mono=new Float32Array(b.length);
+ for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<x.length;i++)mono[i]+=x[i]/b.numberOfChannels;}
+ for(const [name,defs] of Object.entries(bankDefs))banks[name]=defs.map(([rpm,t])=>makeLoop(rpm,t,name==='rapid'));
+ blipBuffers=blipDefs.map(b=>({...b,buffer:slice(b.a,b.b,.004)}));syncPhaseBanks();
+ msg('SOURCE LOADED · '+Object.values(banks).flat().length+' RPM LOOPS · 3 BLIPS');
+ $('overlayNote').textContent='Recording ready. Start engine.';
+ return b;
+}
+async function loadFile(file){
+ if(!file)return;
+ if(STATE.mode!=='off')throw Error('Stop the engine before changing source.');
+ stopAudition();
+ msg('DECODING SOURCE…');
+ raw=null;
+ await decode(await file.arrayBuffer());
+}
+async function loadDefault(){
+ if(raw)return true;
+ try{const response=await fetch('./Audacity_RPMs_01_original.wav');if(!response.ok)throw Error('Missing source');await decode(await response.arrayBuffer());return true;}
+ catch(e){$('overlayNote').textContent='Choose the original 92.107 s WAV file to continue.';return false;}
+}
+function stopAudition(){if(auditionSource){try{auditionSource.stop();}catch{}auditionSource=null;}}
+function stopEvent(){eventSerial++;if(eventSource){try{eventSource.stop();}catch{}eventSource=null;eventGain=null;}}
+function playEvent(a,b,onEnd,fadeIn=.008,fadeOut=.018){
+ stopEvent();const token=eventSerial,src=AC.createBufferSource(),g=AC.createGain();
+ src.buffer=slice(a,b,.004);src.connect(g);g.connect(FX_INPUT);let now=AC.currentTime,dur=src.buffer.duration;
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+Math.min(fadeIn,dur/3));g.gain.setValueAtTime(1,now+Math.max(dur/3,dur-fadeOut));g.gain.linearRampToValueAtTime(0,now+dur);
+ eventSource=src;eventGain=g;eventStart=now;
+ src.onended=()=>{src.disconnect();g.disconnect();if(token!==eventSerial)return;eventSource=null;eventGain=null;if(onEnd)onEnd();};
+ src.start();return dur;
+}
+function selectPair(bank,rpm,weight,wanted){
+ if(weight<=.0001)return;
+ const list=banks[bank];if(!list?.length)return;
+ let hi=list.findIndex(x=>x.rpm>=rpm);if(hi<0)hi=list.length-1;
+ const lo=Math.max(0,hi-1),a=list[lo],b=list[hi],q=clamp((rpm-a.rpm)/Math.max(1,b.rpm-a.rpm),0,1);
+ if(a===b){wanted.set(a,weight);return;}
+ if(1-q>0.0001)wanted.set(a,weight*(1-q));
+ if(q>0.0001)wanted.set(b,weight*q);
+}
+function createVoice(anchor){
+ const source=AC.createBufferSource(),gain=AC.createGain();
+ source.buffer=anchor.buf;source.loop=true;source.connect(gain);gain.connect(LOOP_BUS);gain.gain.value=0;
+ source.playbackRate.value=clamp(clamp(STATE.rpm,idle,audioCeiling())/anchor.rpm,.35,3);
+ source.start();return {source,gain,retire:0};
+}
+function fadeLegacy(seconds=.08){
+ if(!AC)return;const now=AC.currentTime;
+ for(const v of active.values()){v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,seconds/4);try{v.source.stop(now+seconds);}catch{}v.source.onended=()=>{v.source.disconnect();v.gain.disconnect();};}
+ active.clear();
+}
+function fadeLoops(seconds=.08){fadeLegacy(seconds);phaseSend({type:'mix',rpm:STATE.rpm,weights:[]});}
+function mix(){
+ if(!raw||STATE.mode!=='running')return;
+ const wanted=new Map(),rpm=clamp(STATE.rpm,idle,audioCeiling()),t=STATE.throttle;
+ // Rapid bank contains short, nonstationary grains: use conservatively at large pedal input.
+ const moving=clamp((rpm-idle)/350,0,1),driveMix=clamp(t*2.5,0,1)*moving,rapidMix=clamp((t-.55)/.45,0,1)*.35*driveMix;
+ // The one-shot attack bypasses this steady-state RPM gate via MASTER.
+ const weights=sourceWeights(rpm,shiftedReady);
+ $('blendRead').textContent=Array.from(weights,([f,w])=>f+'× '+Math.round(w*100)+'%').join(' · ');
+ for(const [factor,w] of weights){
+   const prefix=SHIFTED_SOURCES.find(x=>x.factor===factor)?.prefix;
+   selectPair(prefix?prefix+'Drive':'drive',rpm,(driveMix-rapidMix)*w,wanted);
+   selectPair(prefix?prefix+'Rapid':'rapid',rpm,rapidMix*w,wanted);
+   selectPair(prefix?prefix+'Coast':'coast',rpm,(1-driveMix)*w,wanted);
+ }
+ const on=phaseEnabled();
+ if(on){if(!phaseWasOn)fadeLegacy(.08);phaseWasOn=true;phaseSend({type:'mix',rpm,weights:Array.from(wanted,([a,w])=>[a.phaseId,w])});return;}
+ if(phaseWasOn){phaseSend({type:'mix',rpm,weights:[]});phaseWasOn=false;}
+ const now=AC.currentTime;
+ for(const [a,w] of wanted){
+   let v=active.get(a);if(!v){v=createVoice(a);active.set(a,v);}v.retire=0;
+   v.source.playbackRate.setTargetAtTime(clamp(rpm/a.rpm,.35,3),now,.018);
+   v.gain.gain.setTargetAtTime(w,now,.025);
+ }
+ for(const [a,v] of active)if(!wanted.has(a)){
+   if(!v.retire){v.retire=now+.18;v.gain.gain.setTargetAtTime(0,now,.025);}
+   else if(now>=v.retire){v.source.stop();v.source.onended=()=>{v.source.disconnect();v.gain.disconnect();};active.delete(a);}
+ }
+}
+function running(){
+ STATE.mode='running';STATE.rpm=idle;STATE.throttle=0;STATE.gear=0;shift=null;STATE.shifting=false;stallTime=0;shaftRPM=idle;syncMismatch=0;clutchTorque=0;showShift('READY');stopPending=false;status('RUNNING');mix();
+}
+async function startEngine(){
+ if(STATE.mode!=='off'||loadTask||highTask||starting)return;
+ if(!raw&&location.protocol==='file:'){$('sourceFile').click();return;}
+ stopAudition();starting=true;
+ try{
+   await ensureAudio();await tryKnob();await tryHigh();
+   if(!raw){loadTask=loadDefault();const ok=await loadTask;loadTask=null;if(!ok){$('overlayNote').textContent='Choose WAV file, then press LOAD / START ENGINE.';return;}}
+   if(STATE.mode!=='off')return;
+   $('overlay').classList.add('hide');
+   STATE.mode='cranking';STATE.rpm=0;STATE.throttle=0;phaseStart=AC.currentTime;status('KEY / IGNITION');
+   // Recorded key + electrical tone kept contiguous, preserving the audible transition.
+   playEvent(81.10,83.10,()=>{status('CRANKING');phaseStart=AC.currentTime;
+     playEvent(13.94,15.20,running,.004,.06);
+   },.004,.025);
+ }catch(e){loadTask=null;msg(e.message);$('overlayNote').textContent=e.message;}finally{starting=false;}
+}
+function beginShutdown(){
+ stopBlip();stopPending=false;STATE.mode='stopping';STATE.throttle=0;phaseStart=AC.currentTime;status('SHUTDOWN');fadeLoops(.12);
+ // Contiguous original engine-off sequence includes run-down, key/mechanical and electrical sound.
+ playEvent(79.45,83.25,()=>{STATE.rpm=0;STATE.mode='off';status('STANDBY');msg('ENGINE OFF · source retained');},.12,.04);
+}
+function stopEngine(){
+ stopBlip();STATE.gear=0;shift=null;STATE.shifting=false;held=false;pointerHeld=false;pointerId=null;mouseThrottle=0;lastDemand=0;keys.clear();
+ if(STATE.mode==='cranking'){stopEvent();fadeLoops();STATE.mode='off';STATE.rpm=0;STATE.throttle=0;status('STANDBY');return;}
+ if(STATE.mode==='stopping'){stopEvent();STATE.mode='off';STATE.rpm=0;status('STANDBY');return;}
+ if(STATE.mode!=='running')return;
+ if(STATE.rpm>idle+100){stopPending=true;status('COAST TO STOP');}else beginShutdown();
+}
+function choose(delta){selected=(selected+delta+clips.length)%clips.length;$('clipRead').textContent=clips[selected][0]+' · '+clips[selected][1].toFixed(2)+'–'+clips[selected][2].toFixed(2)+' s';}
+async function audition(){
+ if(STATE.mode!=='off'){msg('Stop the engine before auditioning clips.');return;}
+ await ensureAudio();if(!raw){if(!await loadDefault()){$('sourceFile').click();return;}}
+ stopAudition();const [name,a,b]=clips[selected];let src=AC.createBufferSource();src.buffer=slice(a,b);src.connect(FX_INPUT);auditionSource=src;src.onended=()=>{src.disconnect();if(auditionSource===src){auditionSource=null;msg('AUDITION COMPLETE · '+name);}};src.start();msg('AUDITION · '+name);
+}
+
+// --- V4: recorded knob mechanics, adjustable effects and simplified coupled drivetrain ---
+const knobDefs=[[.36,.64],[1.25,1.55],[2.40,2.75],[3.65,4.00],[4.85,5.20],[6.15,6.65],[7.50,7.95]];
+let knobBuffers=[],lastKnob=-1,knobLoading=false;
+let clutchHeld=false,brakeHeld=false,clutchKeys=false,brakeKeys=false,clutch=0,shift=null,heat=0,slipRPM=0,stallTime=0,shiftMessage='READY';
+let shaftRPM=0,syncMismatch=0,clutchTorque=0,loadSmooth=0,labourSmooth=0;
+const GEAR_KEYS=[1,2,3,4,5,6,-1];
+const GEAR_PROFILES={standard:[3.77,2.09,1.32,.98,.78,.64,3.6],close:[3.10,2.20,1.65,1.30,1.05,.86,3.1],long:[3.45,1.90,1.20,.86,.67,.52,3.3]};
+const RATIOS={1:3.77,2:2.09,3:1.32,4:.98,5:.78,6:.64,'-1':-3.6,0:0};
+function validateRatios(v){return v.length===7&&v.every(x=>Number.isFinite(x)&&x>=.35&&x<=6)&&v.slice(0,5).every((x,i)=>x>v[i+1]);}
+function ratioDraft(){return GEAR_KEYS.map((g,i)=>Number($('ratio'+i).value));}
+function previewRatios(){
+ const v=ratioDraft();
+ for(let i=0;i<v.length;i++)$('ratioSpeed'+i).textContent=Number.isFinite(v[i])&&v[i]>0?(6500*TAU/60*RADIUS*3.6/(v[i]*FINAL)).toFixed(1)+' km/h':'—';
+}
+function applyRatios(){
+ if(!canConfigure()){$('ratioStatus').textContent='STOP IN NEUTRAL FIRST';return false;}
+ const v=ratioDraft();if(!validateRatios(v)){$('ratioStatus').textContent='INVALID: 0.35–6.00, FORWARD RATIOS DESCENDING';return false;}
+ for(let i=0;i<GEAR_KEYS.length;i++)RATIOS[GEAR_KEYS[i]]=v[i]*(GEAR_KEYS[i]<0?-1:1);
+ $('ratioStatus').textContent='RATIOS APPLIED';previewRatios();return true;
+}
+const RADIUS=.30,TAU=2*Math.PI,HP_W=745.699872;
+const CAR_PRESETS={city:{hp:100,mass:1175,final:3.9,inertia:.18},sport:{hp:180,mass:1250,final:4,inertia:.24},performance:{hp:300,mass:1300,final:4.1,inertia:.32},track:{hp:450,mass:1250,final:3.85,inertia:.40},super:{hp:650,mass:1500,final:3.6,inertia:.50}};
+let car={...CAR_PRESETS.performance},MASS=car.mass,FINAL=car.final,INERTIA=car.inertia;
+let engineNetTorque=0,longAccel=0,tractionLimited=false;
+const TORQUE_SHAPE=[[0,0],[460,.18],[930,.48],[1500,.75],[2200,.94],[3000,1],[4000,1],[5000,.96],[6000,.89],[6500,.84],[7000,.75],[8000,.60],[9000,.44],[10000,.28],[11000,0]];
+function fullTorque(rpm,hp=car.hp){
+ let v=clamp(rpm,0,11000),i=TORQUE_SHAPE.findIndex(p=>p[0]>=v);if(i<1)i=1;
+ const [a,x]=TORQUE_SHAPE[i-1],[b,y]=TORQUE_SHAPE[i];
+ return hp*HP_W/(6500*TAU/60*.84)*lerp(x,y,clamp((v-a)/(b-a),0,1));
+}
+function peakTorque(){return fullTorque(3500);}
+function clutchCapacity(){return Math.max(135,peakTorque()*1.55);}
+function rollingAccel(v){return .12+.00038*v*v;}
+function canConfigure(){return !shift&&STATE.gear===0&&Math.abs(STATE.speed)<.1&&(STATE.mode==='off'||(STATE.mode==='running'&&STATE.rpm<1100));}
+function refreshConfig(){
+ for(const [id,value,unit] of [['hpPower',car.hp,' hp'],['mass',car.mass,' kg'],['finalDrive',car.final,''],['engineInertia',car.inertia,' kg·m²']]){
+  $(id).value=value;$(id+'Out').textContent=(id==='finalDrive'||id==='engineInertia'?value.toFixed(2):String(value))+unit;
+ }
+ $('peakTorqueRead').textContent=Math.round(peakTorque())+' Nm';$('powerMassRead').textContent=Math.round(car.hp/(car.mass/1000))+' hp/t';$('capacityRead').textContent=Math.round(clutchCapacity())+' Nm';drawTorquePlot();previewRatios();
+}
+function setCar(next){if(!canConfigure()){refreshConfig();return false;}car={...next};MASS=car.mass;FINAL=car.final;INERTIA=car.inertia;refreshConfig();return true;}
+function drawTorquePlot(){
+ const cv=$('torquePlot'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const left=28,right=w-10,top=12,bottom=h-19;
+ g.font='10px system-ui';g.textAlign='center';g.fillStyle='#8592a1';
+ for(let i=0;i<=4;i++){const x=left+(right-left)*i/4;g.strokeStyle='#26303b';g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.fillText(String(i*2)+'k',x,h-5);}
+ const maxT=peakTorque();for(const type of ['torque','power']){g.beginPath();g.strokeStyle=type==='torque'?'#ff793b':'#65e0ff';g.lineWidth=1.8;
+ for(let n=0;n<=160;n++){const rpm=n*50,t=fullTorque(rpm),v=type==='torque'?t/maxT:t*rpm*TAU/60/(car.hp*HP_W),x=left+(right-left)*rpm/8000,y=bottom-(bottom-top)*v;n?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+ g.textAlign='left';g.fillStyle='#ff793b';g.fillText('TORQUE',left+4,top+8);g.fillStyle='#65e0ff';g.fillText('POWER',left+65,top+8);
+}
+function updatePowerUI(){
+ const can=canConfigure();for(const id of ['carPreset','hpPower','mass','finalDrive','engineInertia','gearProfile','applyRatios',...GEAR_KEYS.map((g,i)=>'ratio'+i)])$(id).disabled=!can;
+ $('presetStatus').textContent=can?'PRESETS UNLOCKED · STOPPED IN NEUTRAL':tractionLimited?'TRACTION ASSIST ACTIVE':'STOP IN NEUTRAL TO CHANGE PRESET';
+ $('currentPowerRead').textContent=Math.round(Math.max(0,engineNetTorque*STATE.rpm*TAU/60/HP_W))+' hp';
+ $('currentTorqueRead').textContent=Math.round(clutchTorque)+' Nm';$('accelRead').textContent=longAccel.toFixed(2)+' m/s²';
+}
+// Separate recording coverage from a provisional mechanical shift guard; not a measured VW redline.
+const SHIFT_RPM_GUARD=10000; // virtual engine guard, not an actual VW specification
+const human=()=>Number($('human').value);
+const randomSigned=()=>Math.random()*2-1;
+const gearName=g=>g===-1?'R':g===0?'N':String(g);
+const showShift=s=>{shiftMessage=s;};
+function setupFX(){
+ FX_INPUT=AC.createGain();
+ const dry=AC.createGain(),wet=AC.createGain(),bypass=AC.createGain(),processed=AC.createGain(),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),bass=AC.createBiquadFilter(),mid=AC.createBiquadFilter(),treble=AC.createBiquadFilter(),conv=AC.createConvolver();
+ hp.type='highpass';hp.Q.value=.707;lp.type='lowpass';lp.Q.value=.707;
+ bass.type='lowshelf';bass.frequency.value=120;mid.type='peaking';mid.frequency.value=900;mid.Q.value=.8;treble.type='highshelf';treble.frequency.value=4000;
+ FX_INPUT.connect(bypass);bypass.connect(EB7.b.Engine);FX_INPUT.connect(hp);hp.connect(bass);bass.connect(mid);mid.connect(treble);treble.connect(lp);lp.connect(dry);lp.connect(conv);conv.connect(wet);dry.connect(processed);wet.connect(processed);setupEnvironment(processed);
+ FX={dry,wet,bypass,processed,hp,lp,bass,mid,treble,conv};makeRoom();applyFX(true);
+}
+
+const ENV_PRESETS={
+ dry:{cut:22000,bass:0,delays:[.014,.027,.041],gains:[0,0,0]},
+ open:{cut:18000,bass:0,delays:[.028,.053,.081],gains:[.045,.025,.012]},
+ cabin:{cut:4600,bass:4,delays:[.007,.013,.021],gains:[.16,.12,.08]},
+ garage:{cut:13500,bass:1.5,delays:[.035,.066,.105],gains:[.20,.15,.10]},
+ tunnel:{cut:10500,bass:2,delays:[.075,.145,.225],gains:[.25,.18,.12]}
+};
+function setupEnvironment(input){
+ const low=AC.createBiquadFilter(),bass=AC.createBiquadFilter(),distance=AC.createGain(),pan=AC.createStereoPanner(),direct=AC.createGain();
+ low.type='lowpass';low.Q.value=.707;bass.type='lowshelf';bass.frequency.value=145;
+ input.connect(low);low.connect(bass);bass.connect(distance);distance.connect(pan);pan.connect(direct);direct.connect(EB7.b.Engine);
+ const taps=[-.8,.8,0].map(side=>{const d=AC.createDelay(.35),g=AC.createGain(),p=AC.createStereoPanner();p.pan.value=side;g.gain.value=0;distance.connect(d);d.connect(g);g.connect(p);p.connect(EB7.b.Engine);return {d,g,p};});
+ ENV_FX={low,bass,distance,pan,direct,taps};applyEnvironment(true);
+}
+function environmentParams(name,distance,amount,pan){
+ const p=ENV_PRESETS[name]||ENV_PRESETS.dry,d=clamp(distance,1,20),a=clamp(amount,0,1),x=clamp(pan,-1,1);
+ return {cut:Math.max(1200,p.cut/(1+.045*(d-1))),bass:p.bass,attenuation:Math.pow(d,-.85),pan:x,delays:p.delays,gains:p.gains.map(g=>g*a)};
+}
+function applyEnvironment(immediate=false){
+ const d=Number($('envDistance').value),a=Number($('envAmount').value),p=Number($('envPan').value);
+ $('envDistanceOut').textContent=d.toFixed(1)+' m';$('envAmountOut').textContent=Math.round(a*100)+'%';$('envPanOut').textContent=Math.abs(p)<.025?'Center':Math.round(Math.abs(p)*100)+'% '+(p<0?'L':'R');
+ if(!ENV_FX)return;
+ const f=ENV_FX,v=environmentParams($('envPreset').value,d,a,p),now=AC.currentTime;
+ const set=(param,value)=>immediate?param.value=value:param.setTargetAtTime(value,now,.04);
+ set(f.low.frequency,Math.min(AC.sampleRate*.48,v.cut));set(f.bass.gain,v.bass);set(f.distance.gain,v.attenuation);set(f.pan.pan,v.pan);
+ set(f.direct.gain,1-v.gains.reduce((a,b)=>a+b,0)*.30);
+ f.taps.forEach((t,i)=>{set(t.d.delayTime,v.delays[i]);set(t.g.gain,v.gains[i]);});
+}
+
+function makeRoom(){
+ if(!FX)return;const seconds=Number($('decay').value),n=Math.round(AC.sampleRate*seconds),b=AC.createBuffer(2,n,AC.sampleRate);
+ // Seeded noise impulse; deterministic room tail, not an engine source.
+ let seed=74291;
+ for(let c=0;c<2;c++){const data=b.getChannelData(c);for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const u=i/n;data[i]=(seed/4294967296*2-1)*Math.pow(1-u,3)*.30;}}
+ FX.conv.buffer=b;
+}
+const effectDefaults={bass:0,mid:0,treble:0,hp:20,lp:22000,wet:0,decay:.65};
+function applyFX(immediate=false){
+ for(const [id,def] of Object.entries(effectDefaults)){const v=Number($(id).value);$(id+'Out').textContent=id==='wet'?Math.round(v*100)+'%':id==='decay'?v.toFixed(2)+' s':id==='hp'||id==='lp'?v+' Hz':(v>0?'+':'')+v+' dB';}
+ if(!FX)return;
+ const now=AC.currentTime,byp=$('fxBypass').checked,m=Number($('wet').value);
+ const set=(p,v)=>{if(immediate)p.value=v;else p.setTargetAtTime(v,now,.025);};
+ for(const id of ['bass','mid','treble'])set(FX[id].gain,Number($(id).value));
+ set(FX.hp.frequency,Number($('hp').value));set(FX.lp.frequency,Math.min(AC.sampleRate*.48,Number($('lp').value)));
+ set(FX.dry.gain,1-m);set(FX.wet.gain,m);set(FX.bypass.gain,byp?1:0);set(FX.processed.gain,byp?0:1);
+}
+
+const labourDefaults={labourAmount:.65,labourThreshold:2500,labourBass:4,boomHz:105,boomGain:6,boomQ:1.2,rough:.12,labourAttack:.08,labourRelease:.18};
+function labourTarget(rpm,throttle,torque,gear,disengaged,threshold){
+ if(!gear||disengaged>=.995||throttle<=.03)return {load:0,labour:0};
+ // Positive torque leaving the engine, not engine braking or merely a large gear number.
+ const load=clamp(torque/Math.max(1,fullTorque(rpm)),0,1)*clamp(throttle/.5,0,1);
+ const low=clamp((threshold-rpm)/Math.max(1,threshold-930),0,1);
+ return {load,labour:load*Math.pow(low,1.15)};
+}
+function setupLabourFX(){
+ const input=AC.createGain(),dry=AC.createGain(),wet=AC.createGain(),bass=AC.createBiquadFilter(),boom=AC.createBiquadFilter(),treble=AC.createBiquadFilter(),pulse=AC.createGain(),mod=AC.createOscillator(),depth=AC.createGain(),trim=AC.createGain();
+ bass.type='lowshelf';bass.frequency.value=150;boom.type='peaking';treble.type='highshelf';treble.frequency.value=1800;
+ input.connect(dry);dry.connect(FX_INPUT);input.connect(bass);bass.connect(boom);boom.connect(treble);treble.connect(pulse);pulse.connect(trim);trim.connect(wet);wet.connect(FX_INPUT);
+ // Control-rate oscillator modulates the recorded signal only, never connects to an audio output.
+ mod.type='sine';mod.frequency.value=930/120;depth.gain.value=0;mod.connect(depth);depth.connect(pulse.gain);mod.start();
+ dry.gain.value=1;wet.gain.value=0;pulse.gain.value=1;
+ LABOUR_FX={input,dry,wet,bass,boom,treble,pulse,mod,depth,trim};applyLabour();
+}
+function applyLabour(){
+ for(const [id,def] of Object.entries(labourDefaults)){
+  const v=Number($(id).value);
+  $(id+'Out').textContent=['labourAmount','rough'].includes(id)?Math.round(v*100)+'%':id==='labourThreshold'?v+' RPM':id==='boomHz'?v+' Hz':['labourBass','boomGain'].includes(id)?v+' dB':id==='boomQ'?v.toFixed(1):v.toFixed(2)+' s';
+ }
+}
+function updateLabour(dt){
+ const enabled=$('labourOn').checked&&!$('fxBypass').checked;
+ const v=STATE.mode==='running'?labourTarget(STATE.rpm,STATE.throttle,clutchTorque,STATE.gear,clutch,Number($('labourThreshold').value)):{load:0,labour:0};
+ const attack=Number($('labourAttack').value),release=Number($('labourRelease').value);
+ loadSmooth+=(v.load-loadSmooth)*(1-Math.exp(-dt/(v.load>loadSmooth?attack:release)));
+ const goal=enabled?v.labour*Number($('labourAmount').value):0;
+ labourSmooth+=(goal-labourSmooth)*(1-Math.exp(-dt/(goal>labourSmooth?attack:release)));
+ // For a fully disconnected engine, allow a short release but no new load excitation.
+ $('loadRead').textContent=Math.round(loadSmooth*100)+'%';$('loadBar').style.width=Math.round(loadSmooth*100)+'%';
+ $('labourRead').textContent=Math.round(labourSmooth*100)+'%';$('labourBar').style.width=Math.round(labourSmooth*100)+'%';
+ if(!LABOUR_FX)return;
+ const f=LABOUR_FX,now=AC.currentTime,set=(p,val)=>p.setTargetAtTime(val,now,.025),q=enabled?labourSmooth:0;
+ // Filters scale with load. At zero load use a true dry path.
+ const blend=clamp(q*10,0,1);
+ set(f.dry.gain,1-blend);set(f.wet.gain,blend);
+ set(f.bass.gain,q*Number($('labourBass').value));set(f.boom.gain,q*Number($('boomGain').value));
+ set(f.boom.frequency,Number($('boomHz').value));set(f.boom.Q,Number($('boomQ').value));
+ set(f.treble.gain,-2*q);set(f.trim.gain,Math.pow(10,-q*1.8/20));
+ const d=q*Number($('rough').value);
+ set(f.pulse.gain,1-d);set(f.depth.gain,d);
+ set(f.mod.frequency,clamp(STATE.rpm/120,4,40));
+}
+
+async function decodeKnob(bytes){
+ await ensureAudio();const b=await AC.decodeAudioData(bytes);
+ if(Math.abs(b.duration-8.9279)>.3)throw Error('Expected the original 8.93 s gear_shift_knob_sounds.wav.');
+ const out=knobDefs.map(([a,z])=>{const n=Math.round((z-a)*b.sampleRate),buf=AC.createBuffer(1,n,b.sampleRate),x=buf.getChannelData(0),offset=Math.round(a*b.sampleRate),f=Math.round(.008*b.sampleRate);
+ for(let c=0;c<b.numberOfChannels;c++){const y=b.getChannelData(c);for(let i=0;i<n;i++)x[i]+=(y[offset+i]||0)/b.numberOfChannels;}
+ for(let i=0;i<f;i++){const w=i/Math.max(1,f-1);x[i]*=w;x[n-1-i]*=w;}
+ return buf;});
+ knobBuffers=out;$('knobStatus').textContent='7 RECORDED SHIFT EVENTS · NATIVE PITCH';
+}
+async function tryKnob(){
+ if(knobBuffers.length||knobLoading||location.protocol==='file:')return;
+ knobLoading=true;try{const res=await fetch('./gear_shift_knob_sounds.wav');if(res.ok)await decodeKnob(await res.arrayBuffer());}catch(e){$('knobStatus').textContent='LOAD GEAR WAV MANUALLY';}finally{knobLoading=false;}
+}
+function playKnob(){
+ if(!AC||!knobBuffers.length)return;
+ let i=0;if(lastKnob<0)i=Math.floor(Math.random()*knobBuffers.length);else i=(lastKnob+1+Math.floor(Math.random()*(knobBuffers.length-1)))%knobBuffers.length;
+ lastKnob=i;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=knobBuffers[i];src.playbackRate.value=1;
+ g.gain.value=Number($('knobLevel').value)*(1+human()*.12*randomSigned());src.connect(g);g.connect(FX_INPUT);
+ src.onended=()=>{src.disconnect();g.disconnect();};src.start();
+}
+function targetGearRPM(gear,speed){return speed*(RATIOS[gear]||0)*FINAL/RADIUS*60/TAU;}
+function canSelect(g,speed){
+ if(!Object.hasOwn(RATIOS,g))return 'INVALID GEAR';
+ if(g===0)return '';
+ if(g===-1&&Math.abs(speed)>.7)return 'REVERSE LOCKOUT';
+ if(g>0&&speed<-.7)return 'DIRECTION MISMATCH';
+ if(Math.abs(targetGearRPM(g,speed))>SHIFT_RPM_GUARD)return 'DOWNSHIFT TOO FAST';
+ return '';
+}
+// A low-inertia input-shaft speed proxy. It represents synchronizer progress,
+// not an additional physical shaft or a measured synchronizer torque.
+function syncStep(input,target,disengaged,ease,dt){
+ const rate=(3500+10500*ease)*(.55+.45*clamp(disengaged,0,1));
+ const error=target-input;
+ return input+clamp(error,-rate*dt,rate*dt);
+}
+function requestGear(g){
+ if(STATE.mode!=='running'&&STATE.mode!=='off')return;
+ const why=canSelect(g,STATE.speed);if(why){showShift(why);return;}
+ if(g===STATE.gear&&!shift)return;
+ if(STATE.mode==='off'){STATE.gear=g;playKnob();showShift('SELECTED '+gearName(g));return;}
+ if(shift&&shift.to===g)return;
+ const assist=$('assist').checked,h=human(),ease=Number($('syncEase').value);
+ const open=assist&&STATE.gear!==0&&g!==0?Math.max(.035,.075+(.025+.035*randomSigned())*h):0;
+ const neutral=Math.max(.045,.10-.04*ease+(.045+.055*randomSigned())*h);
+ const engage=Math.max(.12,.25+(.12+.17*randomSigned())*h);
+ // Accept a replacement request while the lever is moving rather than losing it.
+ shift={old:STATE.gear,to:g,t:0,open,neutral,engage,assist,selected:false,engageAt:0,ease};
+ STATE.shifting=true;STATE.shiftKind=g<STATE.gear?'down':'up';showShift('SHIFT TO '+gearName(g));
+}
+function relativeGear(dir){
+ const g=shift?shift.to:STATE.gear;requestGear(clamp(g+dir,0,6));
+}
+// One bounded clutch impulse. Equal/opposite angular impulse through the ratio;
+// friction removes relative kinetic energy rather than adding it.
+function clutchStep(omega,speed,ratio,disengaged,dt,capacity=clutchCapacity()){
+ if(!ratio)return {omega,speed,heat:0,slip:0,torque:0};
+ if(disengaged>=.999)return {omega,speed,heat:0,slip:omega-speed*ratio/RADIUS,torque:0};
+ const k=ratio/RADIUS,rel=omega-speed*k,inv=1/INERTIA+k*k/MASS,cap=capacity*Math.pow(1-clamp(disengaged,0,1),1.6)*dt;
+ const J=clamp(rel/inv,-cap,cap),after=rel-J*inv;
+ return {omega:omega-J/INERTIA,speed:speed+J*k/MASS,heat:Math.max(0,J*(rel+after)*.5),slip:after,torque:dt>0?J/dt:0};
+}
+function stepVehicle(dt,throttle,manualClutch,brake,launch,assist){
+ let want=manualClutch?1:0;
+ if(shift){
+   const z=shift;z.t+=dt;
+   if(z.t<z.open){if(z.assist)want=1;}
+   else if(!z.selected){
+     // Unload the selected ratio and synchronize the gearbox input shaft to
+     // the road-driven target. The engine itself is not snapped to target RPM.
+     STATE.gear=0;if(z.assist&&z.to!==0)want=1;
+     const why=canSelect(z.to,STATE.speed);
+     if(why){shift=null;STATE.shifting=false;syncMismatch=0;showShift(why);}
+     else{
+       const target=z.to===0?shaftRPM:targetGearRPM(z.to,STATE.speed);
+       shaftRPM=syncStep(shaftRPM,target,Math.max(clutch,z.assist?.90:0),z.ease,dt);
+       syncMismatch=Math.abs(target-shaftRPM);
+       const tolerance=40+160*z.ease;
+       if(z.t>=z.open+z.neutral&&(z.to===0||syncMismatch<=tolerance)){
+         STATE.gear=z.to;z.selected=true;z.engageAt=z.t;syncMismatch=0;playKnob();showShift('ENGAGING '+gearName(z.to));
+       }else showShift('SYNCHRONIZING '+gearName(z.to));
+     }
+   }
+   if(shift&&z.selected){
+     if(z.assist&&z.to!==0)want=Math.max(want,clamp(1-(z.t-z.engageAt)/z.engage,0,1));
+     if(z.t>=z.engageAt+(z.assist&&z.to!==0?z.engage:0)){shift=null;STATE.shifting=false;showShift('IN '+gearName(STATE.gear));}
+   }
+ }
+ if(launch&&STATE.gear!==0&&!manualClutch&&!shift&&Math.abs(STATE.speed)<5){
+   const sync=Math.abs(targetGearRPM(STATE.gear,STATE.speed));
+   const creep=throttle>.08?clamp(1-sync/1200,0,1)*.55:clamp(1-sync/1000,0,1);
+   // Keep enough clutch release to launch without a large initial RPM collapse.
+   const bog=clamp((850-STATE.rpm)/300,0,.95);
+   want=Math.max(want,creep,bog);
+ }
+ const tau=want>clutch?.045:.085;
+ clutch=clamp(clutch+(want-clutch)*(1-Math.exp(-dt/tau)),0,1);
+ let rpm=STATE.rpm,omega=rpm*TAU/60,v=STATE.speed;const oldSpeed=v;
+ // Above 4,000 RPM the loss curve is extrapolated, not physically measured.
+ const lossR=[0,930,1000,1500,2000,2500,3000,3500,4000,5000,6500,8000,10000],lossV=[0,0,85,246,485,610,617,667,732,850,1030,1210,1500];
+ let k=lossR.findIndex(x=>x>=rpm);if(k<1)k=rpm>10000?lossR.length-1:1;
+ const loss=lerp(lossV[k-1],lossV[k],clamp((rpm-lossR[k-1])/(lossR[k]-lossR[k-1]),0,1));
+ const idleControl=clamp((idle-rpm)*5,0,1200);
+ // Rated NET torque, with measured neutral/coast loss rate preserved.
+ const lossTorque=loss*TAU/60*INERTIA,demand=fullTorque(rpm)*Math.pow(clamp(throttle,0,1),1.65);
+ const limit=poweredLimit(),limiter=clamp((limit-rpm)/120,0,1),ratio=(RATIOS[STATE.gear]||0)*FINAL;
+ let driveTorque=demand*limiter;tractionLimited=false;
+ if($('tractionAssist').checked&&ratio&&clutch<.85){
+  const tractionTorque=MASS*9.81*.90*RADIUS/Math.abs(ratio);
+  if(driveTorque>tractionTorque){driveTorque=tractionTorque;tractionLimited=true;}
+ }
+ engineNetTorque=driveTorque-lossTorque*(1-clamp(throttle/.25,0,1))+idleControl*TAU/60*INERTIA;
+ omega=Math.max(0,Math.min(Math.max(omega,limit*TAU/60),omega+engineNetTorque/INERTIA*dt));
+ const drag=rollingAccel(v)+(brake?6.5:0);
+ v=Math.sign(v)*Math.max(0,Math.abs(v)-drag*dt);
+ const result=clutchStep(omega,v,(RATIOS[STATE.gear]||0)*FINAL,clutch,dt);
+ omega=result.omega;v=result.speed;heat+=result.heat;slipRPM=Math.abs(result.slip)*60/TAU;
+ clutchTorque=result.torque;
+ if(STATE.gear!==0)shaftRPM=targetGearRPM(STATE.gear,v);else if(!shift)shaftRPM+=(rpm-shaftRPM)*(1-clutch)*(1-Math.exp(-dt/.045));
+ STATE.rpm=Math.max(0,omega*60/TAU);STATE.speed=v;longAccel=(v-oldSpeed)/dt;
+ // Protect the acoustic ceiling; drivetrain may back-drive beyond it, but samples never extrapolate.
+ if(STATE.rpm<460&&STATE.gear!==0&&clutch<.85){stallTime+=dt;if(stallTime>.12){stopBlip();fadeLoops(.12);STATE.mode='off';STATE.rpm=0;STATE.throttle=0;STATE.gear=0;shift=null;STATE.shifting=false;status('STALLED');showShift('STALLED · RESTART');}}else stallTime=0;
+}
+function updateDriveUI(){
+ $('gearBadge').textContent=gearName(STATE.gear);$('transMode').textContent=shift?'SHIFTING':STATE.gear?'MANUAL':'NEUTRAL';
+ for(const b of $('gearGrid').querySelectorAll('button'))b.classList.toggle('active',Number(b.dataset.gear)===STATE.gear);
+ $('clutchRead').textContent=Math.round(clutch*100)+'%';$('clutchBar').style.width=Math.round(clutch*100)+'%';
+ $('roadRead').textContent=(STATE.speed*3.6).toFixed(1)+' km/h';$('slipRead').textContent=Math.round(slipRPM)+' RPM';$('heatRead').textContent=Math.round(heat)+' J';$('shiftRead').textContent=shiftMessage;$('shaftRead').textContent=Math.round(shaftRPM)+' RPM';$('syncRead').textContent=Math.round(syncMismatch)+' RPM';
+ $('clutchPedal').classList.toggle('active',clutchHeld||clutchKeys);$('brakePedal').classList.toggle('active',brakeHeld||brakeKeys);
+}
+function bindHeld(id,set){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(false));}
+
+function throttleDemand(){return Math.max(pointerHeld?mouseThrottle:0,keys.size?Number($('engine').value):0);}
+function pointerThrottle(x,left,width){return clamp((x-left)/Math.max(1,width),0,1);}
+function throttleState(){
+ const demand=throttleDemand();held=demand>0;
+ // Dragging from below to above the existing recorded-blip threshold is eligible.
+ if(demand>=.55&&lastDemand<.55)triggerBlip(STATE.rpm,demand);
+ lastDemand=demand;
+}
+function tick(ts){
+ const dt=lastFrame?clamp((ts-lastFrame)/1000,0,.05):.016;lastFrame=ts;STATE.time+=dt;
+ if(STATE.mode==='running'){
+   const pedalTarget=stopPending?0:throttleDemand();
+   const target=pedalTarget*(shift?.assist?(shift.selected?clamp((shift.t-shift.engageAt)/Math.max(.01,shift.engage),0,1):0):1);
+   STATE.throttle+=(target-STATE.throttle)*(1-Math.exp(-dt/(target>STATE.throttle?.045:.025)));
+   const steps=Math.max(1,Math.ceil(dt/.005));for(let j=0;j<steps&&STATE.mode==='running';j++)stepVehicle(dt/steps,STATE.throttle,clutchHeld||clutchKeys,brakeHeld||brakeKeys,$('autoLaunch').checked,$('assist').checked);
+   STATE.overrun=STATE.throttle<.04&&STATE.rpm>idle+100;
+   STATE.limiter=STATE.rpm>=poweredLimit()-120&&target>.15;
+   if(STATE.mode==='running'&&stopPending&&STATE.rpm<=idle+100)beginShutdown();
+   if(ts-lastMix>22){lastMix=ts;mix();}
+ }else if(STATE.mode==='cranking'){
+   const elapsed=AC?AC.currentTime-phaseStart:0;
+   if($('statusText').textContent==='CRANKING')STATE.rpm=clamp((elapsed-.05)*1150,0,idle);
+ }else if(STATE.mode==='stopping'){STATE.rpm=idle*Math.max(0,1-(AC.currentTime-phaseStart)/.7);}
+ if(STATE.mode!=='running'){STATE.limiter=false;clutchTorque=0;syncMismatch=0;shaftRPM=STATE.gear?targetGearRPM(STATE.gear,STATE.speed):0;clutch+=(Number(clutchHeld||clutchKeys)-clutch)*(1-Math.exp(-dt/.08));slipRPM=0;engineNetTorque=0;tractionLimited=false;const d=(brakeHeld||brakeKeys?6.5:0)+rollingAccel(STATE.speed);longAccel=STATE.speed===0?0:-Math.sign(STATE.speed)*d;STATE.speed=Math.sign(STATE.speed)*Math.max(0,Math.abs(STATE.speed)-d*dt);}
+ updateLabour(dt);updateDriveUI();updatePowerUI();
+ $('pedalPct').textContent=Math.round(STATE.throttle*100)+'%';
+ $('pedal').style.setProperty('--pedalFill',STATE.throttle*100+'%');
+ $('pedal').classList.toggle('down',held&&STATE.mode==='running');
+ $('pedalSub').textContent=STATE.mode==='running'?(STATE.overrun?'CLOSED THROTTLE':'TARGET '+Math.round(throttleDemand()*100)+'% · '+gearName(STATE.gear)):'0% LEFT · 100% RIGHT · RELEASE TO LIFT';
+ ebUpdate(ts);eb2Update(ts);eb3Update(ts);eb4Update(ts);eb5Update(ts);eb7Update(ts);updateNeedle(dt);drawGauge();drawScope();requestAnimationFrame(tick);
+}
+function init(){
+ $('engine').value='1';
+ $('carPreset').addEventListener('change',()=>{const p=CAR_PRESETS[$('carPreset').value];if(p)setCar(p);});
+ for(const [id,key] of [['hpPower','hp'],['mass','mass'],['finalDrive','final'],['engineInertia','inertia']])$(id).addEventListener('input',()=>{if(setCar({...car,[key]:Number($(id).value)}))$('carPreset').value='custom';});
+ $('gearProfile').addEventListener('change',()=>{const v=GEAR_PROFILES[$('gearProfile').value];if(v){v.forEach((x,i)=>$('ratio'+i).value=x);previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';}});
+ for(let i=0;i<GEAR_KEYS.length;i++)$('ratio'+i).addEventListener('input',()=>{$('gearProfile').value='custom';previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';});
+ $('applyRatios').addEventListener('click',applyRatios);
+ $('phaseOn').addEventListener('change',()=>{updatePhaseStatus();mix();});
+ for(const id of ['envPreset','envDistance','envPan','envAmount'])$(id).addEventListener('input',()=>applyEnvironment());
+ $('resetEnv').addEventListener('click',()=>{$('envPreset').value='dry';$('envDistance').value=1;$('envPan').value=0;$('envAmount').value=1;applyEnvironment();});applyEnvironment();
+ $('engine').addEventListener('change',throttleState);
+ refreshConfig();updatePowerUI();
+ $('neutralBtn').addEventListener('click',()=>requestGear(0));$('autoBtn').addEventListener('click',()=>requestGear(-1));$('upBtn').addEventListener('click',()=>relativeGear(1));$('downBtn').addEventListener('click',()=>relativeGear(-1));
+ for(const b of $('gearGrid').querySelectorAll('button'))b.addEventListener('click',()=>requestGear(Number(b.dataset.gear)));
+ bindHeld('clutchPedal',v=>clutchHeld=v);bindHeld('brakePedal',v=>brakeHeld=v);
+ $('clipPrev').addEventListener('click',()=>choose(-1));$('clipNext').addEventListener('click',()=>choose(1));$('clipPlay').addEventListener('click',()=>audition().catch(e=>msg(e.message)));
+ for(const id of ['loadKnob','loadKnobOverlay'])$(id).addEventListener('click',()=>$('knobFile').click());
+ for(const id of ['loadHigh','loadHighOverlay'])$(id).addEventListener('click',()=>{if(STATE.mode!=='off'){$('highStatus').textContent='STOP ENGINE FIRST';return;}$('highFile').click();});
+ $('highFile').addEventListener('change',async e=>{if(highTask||starting||!e.target.files.length)return;const files=Array.from(e.target.files),errors=[];try{if(STATE.mode!=='off')throw Error('Stop engine first.');highTask=(async()=>{for(const f of files){try{await decodeShifted(await f.arrayBuffer());}catch(err){errors.push(f.name+': '+err.message);}}})();await highTask;updateHighStatus();if(errors.length)$('highStatus').textContent+=' · '+errors.join(' · ');}catch(err){$('highStatus').textContent=err.message;}finally{highTask=null;e.target.value='';}});
+ $('knobFile').addEventListener('change',async e=>{try{if(!e.target.files[0])return;knobLoading=true;await decodeKnob(await e.target.files[0].arrayBuffer());}catch(err){$('knobStatus').textContent=err.message;}finally{knobLoading=false;e.target.value='';}});
+ $('previewKnob').addEventListener('click',async()=>{await ensureAudio();if(!knobBuffers.length){await tryKnob();if(!knobBuffers.length){$('knobStatus').textContent='CHOOSE GEAR WAV FIRST';return;}}playKnob();});
+ for(const id of Object.keys(effectDefaults))$(id).addEventListener('input',()=>applyFX());
+ $('decay').addEventListener('change',makeRoom);$('fxBypass').addEventListener('change',()=>applyFX());
+ $('resetFx').addEventListener('click',()=>{for(const [id,v] of Object.entries(effectDefaults))$(id).value=v;$('fxBypass').checked=false;makeRoom();applyFX();});
+ for(const id of ['human','knobLevel','syncEase'])$(id).addEventListener('input',()=>{$(id+'Out').textContent=Math.round(Number($(id).value)*100)+'%';});
+ applyFX();
+ for(const id of Object.keys(labourDefaults))$(id).addEventListener('input',applyLabour);
+ $('resetLabour').addEventListener('click',()=>{for(const [id,v] of Object.entries(labourDefaults))$(id).value=v;$('labourOn').checked=true;applyLabour();});applyLabour();
+ $('sourceFile').addEventListener('change',async e=>{try{if(loadTask)return;loadTask=loadFile(e.target.files[0]);await loadTask;}catch(err){msg(err.message);$('overlayNote').textContent=err.message;}finally{loadTask=null;e.target.value='';}});
+ $('loadOther').addEventListener('click',()=>$('sourceFile').click());$('startBtn').addEventListener('click',startEngine);
+ $('powerBtn').addEventListener('click',()=>STATE.mode==='off'?startEngine():stopEngine());
+ $('vol').addEventListener('input',()=>{const v=Number($('vol').value);$('volVal').textContent=Math.round(v*100)+'%';document.documentElement.style.setProperty('--vol',v*100+'%');if(MASTER)MASTER.gain.setTargetAtTime(v*.65,AC.currentTime,.025);});
+ const pedal=$('pedal');
+ const drag=e=>{const b=pedal.getBoundingClientRect();mouseThrottle=pointerThrottle(e.clientX,b.left,b.width);throttleState();};
+ pedal.addEventListener('pointerdown',e=>{if(pointerId!==null||e.button!==0)return;e.preventDefault();pointerId=e.pointerId;pointerHeld=true;try{pedal.setPointerCapture(e.pointerId);}catch{}drag(e);});
+ window.addEventListener('pointermove',e=>{if(pointerHeld&&e.pointerId===pointerId)drag(e);});
+ const releasePointer=e=>{if(e.pointerId!==pointerId)return;pointerHeld=false;pointerId=null;mouseThrottle=0;throttleState();};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(ev,releasePointer);
+ const revCodes=['Space','KeyW','KeyD','ArrowUp'];
+ window.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(revCodes.includes(e.code)){e.preventDefault();keys.add(e.code);throttleState();return;}
+  if(e.code==='KeyA'){e.preventDefault();clutchKeys=true;return;}if(e.code==='KeyS'||e.code==='ArrowDown'){e.preventDefault();brakeKeys=true;return;}
+  if(e.repeat)return;
+  if(/^Digit[1-7]$|^Numpad[1-7]$/.test(e.code)){e.preventDefault();const g=Number(e.code.slice(-1));requestGear(g===7?-1:g);}
+  else if(e.code==='KeyN'){e.preventDefault();requestGear(0);}else if(e.code==='KeyQ'){relativeGear(-1);}else if(e.code==='KeyE'){relativeGear(1);}else if(e.code==='KeyR'&&STATE.mode==='off'){startEngine();}
+ });
+ window.addEventListener('keyup',e=>{if(revCodes.includes(e.code)){keys.delete(e.code);throttleState();}if(e.code==='KeyA')clutchKeys=false;if(e.code==='KeyS'||e.code==='ArrowDown')brakeKeys=false;});
+ const release=()=>{keys.clear();pointerHeld=false;pointerId=null;mouseThrottle=0;clutchKeys=false;brakeKeys=false;clutchHeld=false;brakeHeld=false;throttleState();};window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
+ window.addEventListener('resize',resizeAll);if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeAll);
+ choose(0);updateHighStatus();msg('SOURCE NOT LOADED');status('STANDBY');resizeAll();requestAnimationFrame(tick);
+}
+
+  function resizeCanvas(canvas) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height, dpr: dpr };
+  }
+
+  function resizeAll() {
+    resizeCanvas(gauge);
+    resizeCanvas(scope);
+    drawGauge();
+    drawScope();
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    var rr = Math.min(r, w * 0.5, h * 0.5);
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.arcTo(x + w, y, x + w, y + h, rr);
+    g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr);
+    g.arcTo(x, y, x + w, y, rr);
+    g.closePath();
+  }
+
+  function drawGauge() {
+    var w = gauge.clientWidth;
+    var h = gauge.clientHeight;
+    if (!w || !h) return;
+    var g = gaugeCtx;
+    var e = ENGINES[STATE.key];
+    var maxRpm = 10000;
+    var cx = w * 0.5;
+    var cy = h * 0.615;
+    var R = Math.min(w * 0.355, h * 0.415);
+    var A0 = Math.PI * 0.75;
+    var A1 = Math.PI * 2.25;
+    var span = A1 - A0;
+    var ratio = clamp(STATE.rpm / e.redline, 0, 1.25);
+    var limiterOn = STATE.mode==='running'&&STATE.limiter;
+
+    function ang(v) { return A0 + span * clamp(v / maxRpm, 0, 1); }
+
+    g.clearRect(0, 0, w, h);
+
+    /* subtle instrument face light */
+    var bg = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.55);
+    bg.addColorStop(0, 'rgba(255,255,255,0.045)');
+    bg.addColorStop(0.55, 'rgba(255,255,255,0.012)');
+    bg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    /* shift lights */
+    var lightCount = 8;
+    var lightW = Math.max(10, Math.min(16, w * 0.038));
+    var lightH = Math.max(3.5, Math.min(5, h * 0.016));
+    var gap = lightW * 0.38;
+    var totalW = lightCount * lightW + (lightCount - 1) * gap;
+    var lx = cx - totalW / 2;
+    var ly = Math.max(10, h * 0.045);
+    var litCount = 0;
+    var thresholds = [0.58, 0.65, 0.71, 0.77, 0.83, 0.89, 0.94, 0.975];
+    for (var t = 0; t < thresholds.length; t++) {
+      if (ratio >= thresholds[t]) litCount = t + 1;
+    }
+    var flash = Math.floor(STATE.time * 13) % 2 === 0;
+    for (var li = 0; li < lightCount; li++) {
+      var lit = li < litCount;
+      if (limiterOn && flash) lit = true;
+      var col = li < 4 ? '#3ff2a0' : (li < 6 ? '#ffc45e' : '#ff354b');
+      g.globalAlpha = lit ? 1 : 0.16;
+      g.fillStyle = col;
+      g.shadowColor = lit ? col : 'transparent';
+      g.shadowBlur = lit ? 9 : 0;
+      roundRect(g, lx + li * (lightW + gap), ly, lightW, lightH, lightH * 0.5);
+      g.fill();
+    }
+    g.shadowBlur = 0;
+    g.globalAlpha = 1;
+
+    /* track */
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(cx, cy, R, A0, A1);
+    g.lineWidth = Math.max(8, R * 0.074);
+    g.strokeStyle = '#171e27';
+    g.stroke();
+
+    /* red zone */
+    g.beginPath();
+    g.arc(cx, cy, R, ang(e.redline), A1);
+    g.lineWidth = Math.max(8, R * 0.074);
+    g.strokeStyle = 'rgba(255,47,69,0.29)';
+    g.stroke();
+
+    /* outer throttle ring */
+    var ringR = R + Math.max(7, R * 0.075);
+    g.beginPath();
+    g.arc(cx, cy, ringR, A0, A1);
+    g.lineWidth = Math.max(2, R * 0.018);
+    g.strokeStyle = 'rgba(101,224,255,0.08)';
+    g.stroke();
+    var th = STATE.mode === 'off' ? 0 : clamp(STATE.throttle, 0, 1);
+    if (th > 0.005) {
+      g.beginPath();
+      g.arc(cx, cy, ringR, A0, A0 + span * th);
+      g.lineWidth = Math.max(2, R * 0.018);
+      g.strokeStyle = 'rgba(101,224,255,0.78)';
+      g.shadowColor = 'rgba(101,224,255,0.55)';
+      g.shadowBlur = 8;
+      g.stroke();
+      g.shadowBlur = 0;
+    }
+
+    /* ticks and labels */
+    var majorStep = 1000;
+    var minorStep = 500;
+    var font = Math.max(8, Math.round(R * 0.080));
+    for (var v = 0; v <= maxRpm + 1; v += minorStep) {
+      var major = v % majorStep === 0;
+      var a = ang(v);
+      var r1 = R - Math.max(7, R * 0.058);
+      var r2 = r1 - (major ? Math.max(8, R * 0.083) : Math.max(4, R * 0.043));
+      var red = v >= e.redline;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      g.lineWidth = major ? Math.max(1.2, R * 0.014) : Math.max(0.7, R * 0.008);
+      g.strokeStyle = red ? (major ? '#ff6273' : '#7c3039') : (major ? '#7c8998' : '#39424e');
+      g.stroke();
+      if (major) {
+        var rr = r2 - Math.max(8, R * 0.075);
+        g.fillStyle = red ? '#ff8792' : '#788696';
+        g.font = '700 ' + font + 'px ui-sans-serif, system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(String(v / 1000), cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+    }
+
+    /* small unit label */
+    g.fillStyle = 'rgba(126,140,157,0.62)';
+    g.font = '700 ' + Math.max(7, Math.round(R * 0.058)) + 'px ui-sans-serif, system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('x1000 r/min', cx, cy - R * 0.47);
+
+    /* value arc */
+    var nr = clamp(STATE.needleRpm, 0, maxRpm);
+    if (limiterOn) {
+      nr += (Math.random() - 0.5) * e.redline * 0.010;
+    } else if (STATE.mode === 'running' || STATE.mode === 'cranking') {
+      nr += (Math.sin(STATE.time * 0.091) + Math.sin(STATE.time * 0.137)) * e.redline * 0.0007;
+      nr += (Math.random() - 0.5) * e.redline * 0.00035;
+    }
+    nr = clamp(nr, 0, maxRpm);
+    var vEnd = ang(nr);
+    if (vEnd > A0 + 0.004) {
+      g.beginPath();
+      g.arc(cx, cy, R, A0, vEnd);
+      g.lineWidth = Math.max(8, R * 0.074);
+      g.strokeStyle = limiterOn ? '#ff3247' : '#ff6b1a';
+      g.shadowColor = limiterOn ? 'rgba(255,50,71,.75)' : 'rgba(255,107,26,.65)';
+      g.shadowBlur = Math.max(10, R * 0.14);
+      g.stroke();
+      g.shadowBlur = 0;
+
+      g.beginPath();
+      g.arc(cx, cy, R, A0, vEnd);
+      g.lineWidth = Math.max(1, R * 0.008);
+      g.strokeStyle = 'rgba(255,228,203,0.52)';
+      g.stroke();
+    }
+
+    /* redline radial marker */
+    var ra = ang(e.redline);
+    g.beginPath();
+    g.moveTo(cx + Math.cos(ra) * (R - Math.max(8, R * 0.074)), cy + Math.sin(ra) * (R - Math.max(8, R * 0.074)));
+    g.lineTo(cx + Math.cos(ra) * (R + Math.max(7, R * 0.055)), cy + Math.sin(ra) * (R + Math.max(7, R * 0.055)));
+    g.lineWidth = Math.max(1.2, R * 0.015);
+    g.strokeStyle = 'rgba(255,84,104,0.9)';
+    g.stroke();
+
+    /* needle */
+    var na = ang(nr);
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(na);
+    var needleLen = R - Math.max(8, R * 0.055);
+    var needleBase = R * 0.14;
+    g.beginPath();
+    g.moveTo(-needleBase, -Math.max(4, R * 0.043));
+    g.lineTo(needleLen, -Math.max(1.2, R * 0.012));
+    g.lineTo(needleLen, Math.max(1.2, R * 0.012));
+    g.lineTo(-needleBase, Math.max(4, R * 0.043));
+    g.closePath();
+    var ng = g.createLinearGradient(-needleBase, 0, needleLen, 0);
+    ng.addColorStop(0, limiterOn ? '#ff8a93' : '#ffb06c');
+    ng.addColorStop(0.35, limiterOn ? '#ff3247' : '#ff6b1a');
+    ng.addColorStop(1, limiterOn ? '#ff273b' : '#ff5a0c');
+    g.fillStyle = ng;
+    g.shadowColor = limiterOn ? 'rgba(255,50,71,.9)' : 'rgba(255,107,26,.8)';
+    g.shadowBlur = Math.max(10, R * 0.15);
+    g.fill();
+    g.restore();
+    g.shadowBlur = 0;
+
+    /* hub */
+    g.beginPath();
+    g.arc(cx, cy, Math.max(7, R * 0.085), 0, Math.PI * 2);
+    g.fillStyle = '#0b0f14';
+    g.fill();
+    g.lineWidth = Math.max(1.4, R * 0.019);
+    g.strokeStyle = '#2b3542';
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, cy, Math.max(2, R * 0.025), 0, Math.PI * 2);
+    g.fillStyle = limiterOn ? '#ff3247' : '#ff6b1a';
+    g.fill();
+
+    /* digital readout */
+    var readoutY = cy + R * 0.58;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = limiterOn ? '#ff5365' : '#eef4fb';
+    g.font = '800 ' + Math.max(20, Math.round(R * 0.245)) + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.fillText(String(Math.round(STATE.rpm)), cx, readoutY);
+    g.fillStyle = '#4f5b69';
+    g.font = '800 ' + Math.max(7, Math.round(R * 0.060)) + 'px ui-sans-serif, system-ui, sans-serif';
+    g.fillText('RPM', cx, readoutY + Math.max(12, R * 0.125));
+
+    /* gear and road-speed readouts */
+    var nx = cx - R * 0.57;
+    var ny = readoutY;
+    var gearText = STATE.gear < 0 ? 'R' : STATE.gear > 0 ? String(STATE.gear) : 'N';
+    g.fillStyle = 'rgba(13,18,25,0.9)';
+    roundRect(g, nx - 11, ny - 11, 22, 22, 5);
+    g.fill();
+    g.strokeStyle = STATE.shifting ? 'rgba(255,196,94,0.60)' : 'rgba(101,224,255,0.25)';
+    g.lineWidth = 1;
+    g.stroke();
+    g.fillStyle = STATE.shifting ? '#ffc45e' : 'rgba(101,224,255,0.82)';
+    g.font = '800 ' + Math.max(9, Math.round(R * 0.085)) + 'px ui-sans-serif, system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(gearText, nx, ny);
+
+    var sx = cx + R * 0.57;
+    var speedKmh = Math.round(STATE.speed * 3.6);
+    g.fillStyle = 'rgba(13,18,25,0.9)';
+    roundRect(g, sx - 18, ny - 12, 36, 24, 5);
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.10)';
+    g.lineWidth = 1;
+    g.stroke();
+    g.fillStyle = '#cfdbe8';
+    g.font = '800 ' + Math.max(8, Math.round(R * 0.072)) + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.fillText(String(Math.round(Math.abs(STATE.speed)*3.6)), sx, ny - 3);
+    g.fillStyle = '#596675';
+    g.font = '800 ' + Math.max(4.5, Math.round(R * 0.040)) + 'px ui-sans-serif, system-ui, sans-serif';
+    g.fillText('KM/H', sx, ny + 7);
+
+    /* state caption */
+    var shiftCaption = STATE.shiftKind === 'down' ? 'DOWNSHIFT' : 'UPSHIFT';
+    var caption = STATE.mode === 'off' ? 'ENGINE OFF' :
+      (STATE.mode === 'cranking' ? 'CRANKING' :
+        (STATE.mode === 'stopping' ? 'SHUTDOWN' :
+          (STATE.shifting ? shiftCaption :
+            (limiterOn ? 'REV LIMIT' :
+              (STATE.overrun ? 'OVERRUN' :
+                (STATE.gear > 0 && STATE.throttle < 0.08 && STATE.speed > 2 ? 'ENGINE BRAKE' :
+                  (STATE.throttle > 0.24 ? 'REVVING' :
+                    (STATE.gear === 0 && STATE.rpm > e.idle * 1.16 ? 'FREE REV' : 'IDLE'))))))));
+    g.fillStyle = STATE.shifting ? 'rgba(255,196,94,0.88)' :
+      (limiterOn ? 'rgba(255,83,101,0.85)' : 'rgba(104,118,134,0.78)');
+    g.font = '800 ' + Math.max(7, Math.round(R * 0.058)) + 'px ui-sans-serif, system-ui, sans-serif';
+    g.fillText(caption, cx, readoutY + Math.max(26, R * 0.24));
+  }
+
+  function drawScope() {
+    var w = scope.clientWidth;
+    var h = scope.clientHeight;
+    if (!w || !h) return;
+    var g = scopeCtx;
+    g.clearRect(0, 0, w, h);
+
+    var cy = h * 0.54;
+    g.strokeStyle = 'rgba(255,255,255,0.06)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, cy);
+    g.lineTo(w, cy);
+    g.stroke();
+
+    g.strokeStyle = 'rgba(255,255,255,0.025)';
+    for (var gx = 0.25; gx < 1; gx += 0.25) {
+      g.beginPath();
+      g.moveTo(w * gx, 0);
+      g.lineTo(w * gx, h);
+      g.stroke();
+    }
+
+    if (!ANALYSER || !ANALYSER_DATA) return;
+    ANALYSER.getFloatTimeDomainData(ANALYSER_DATA);
+
+    var peak = 0;
+    for (var i = 0; i < ANALYSER_DATA.length; i += 3) {
+      var av = Math.abs(ANALYSER_DATA[i]);
+      if (av > peak) peak = av;
+    }
+    var targetGain = peak > 0.004 ? 0.85 / peak : 1;
+    targetGain = clamp(targetGain, 1, 100);
+    SCOPE_GAIN += (targetGain - SCOPE_GAIN) * 0.10;
+    var gain = SCOPE_GAIN * h * 0.40;
+
+    g.beginPath();
+    var n = ANALYSER_DATA.length;
+    for (var k = 0; k < n; k++) {
+      var x = (k / (n - 1)) * w;
+      var y = cy - ANALYSER_DATA[k] * gain;
+      if (k === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    var grad = g.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, 'rgba(255,107,26,0.22)');
+    grad.addColorStop(0.38, 'rgba(255,107,26,0.95)');
+    grad.addColorStop(0.72, 'rgba(255,180,111,0.9)');
+    grad.addColorStop(1, 'rgba(101,224,255,0.65)');
+    g.strokeStyle = grad;
+    g.lineWidth = 1.15;
+    g.shadowColor = 'rgba(255,107,26,0.30)';
+    g.shadowBlur = 5;
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+
+  function updateNeedle(dt) {
+    var target = STATE.mode === 'off' ? 0 : STATE.rpm;
+    var stiffness = 92;
+    var damping = 14.5;
+    var accel = (target - STATE.needleRpm) * stiffness - STATE.needleVel * damping;
+    STATE.needleVel += accel * dt;
+    STATE.needleRpm += STATE.needleVel * dt;
+    if (STATE.mode === 'off' && Math.abs(STATE.needleRpm) < 0.6 && Math.abs(STATE.needleVel) < 0.6) {
+      STATE.needleRpm = 0;
+      STATE.needleVel = 0;
+    }
+    STATE.needleRpm = clamp(STATE.needleRpm, -60, 11000);
+  }
+
+
+
+/* ElectroBayan experimental extension; all audio remains local.
+   Source anchors are measured dominant/root-related components of 2 s windows.
+   A tapered overlap joins the end and start, preserving the recorded reed mixture. */
+const EB_DEFS=[
+ {t:384,f:208.0,n:'A♭3 group'}, {t:304,f:233.78,n:'B♭3 group'},
+ {t:324,f:248.0,n:'B3 group'}, {t:494,f:263.77,n:'C4 group'},
+ {t:394,f:279.12,n:'C♯4 group'}, {t:464,f:293.8,n:'D4 group'},
+ {t:364,f:311.5,n:'E♭4 group'}, {t:254,f:328.18,n:'E4 group'},
+ {t:20,f:350.7,n:'F4 group'}, {t:474,f:397.1,n:'G4 group'}
+];
+const EB={bank:[],bus:null,voice:null,retiring:new Set(),loading:false,last:0,quant:null};
+const ebNotes=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function ebNote(f){const m=Math.round(69+12*Math.log2(f/440));return ebNotes[(m%12+12)%12]+(Math.floor(m/12)-1);}
+function ebMakeLoop(decoded,def){
+ const sr=decoded.sampleRate,start=Math.round(def.t*sr),n=Math.round(2*sr),fade=Math.round(.12*sr),len=n-fade;
+ if(start+n>decoded.length)throw Error('Recording does not cover '+def.t+' seconds');
+ const x=new Float32Array(n);
+ for(let c=0;c<decoded.numberOfChannels;c++){const a=decoded.getChannelData(c);for(let i=0;i<n;i++)x[i]+=a[start+i]/decoded.numberOfChannels;}
+ let dc=0;for(const v of x)dc+=v;dc/=n;
+ let e=0;for(let i=0;i<n;i++){x[i]-=dc;e+=x[i]*x[i];}
+ const rms=Math.sqrt(e/n);if(rms<.0005)throw Error('Silent anchor '+def.n);
+ const scale=Math.min(5,.075/rms),b=AC.createBuffer(1,len,sr),y=b.getChannelData(0);
+ for(let i=0;i<len;i++){if(i<fade){const a=.5-.5*Math.cos(Math.PI*i/(fade-1));y[i]=(x[len+i]*(1-a)+x[i]*a)*scale;}else y[i]=x[i]*scale;}
+ return {...def,buffer:b,source:Float32Array.from(x,v=>v*scale)};
+}
+function ebStopVoice(v){if(!v)return;try{v.src.stop();}catch{}try{v.src.disconnect();v.gain.disconnect();}catch{}EB.retiring.delete(v);}
+function ebRelease(){if(!EB.voice)return;const v=EB.voice;EB.voice=null;EB.retiring.add(v);const now=AC.currentTime;v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,.035);try{v.src.stop(now+.22);}catch{}}
+function ebReset(){ebStopVoice(EB.voice);EB.voice=null;for(const v of EB.retiring)ebStopVoice(v);EB.quant=null;}
+async function ebLoad(file){
+ if(!file||EB.loading)return;EB.loading=true;$('ebStatus').textContent='DECODING RECORDING…';
+ try{await ensureAudio();const b=await AC.decodeAudioData(await file.arrayBuffer());
+ if(Math.abs(b.duration-502.87)>1)throw Error('Expected the original 8:22.87 bayan recording');
+ const bank=EB_DEFS.map(d=>ebMakeLoop(b,d));ebReset();EB.bank=bank;
+ if(!EB.bus){EB.bus=AC.createGain();EB.bus.gain.value=0;EB.bus.connect(EB7.b.Primary);}
+ $('ebStatus').textContent=bank.length+' TONAL GROUPS READY · ENABLE TO PLAY';
+ }catch(e){$('ebStatus').textContent=e.message;}finally{EB.loading=false;}
+}
+function ebUpdate(ts){
+ if(ts-EB.last<20)return;EB.last=ts;
+ const running=STATE.mode==='running'&&STATE.rpm>0;
+ if(!running||!AC||!EB.bus||!EB.bank.length||!$('ebEnabled').checked){
+  if(EB.bus&&AC)EB.bus.gain.setTargetAtTime(0,AC.currentTime,.035);
+  ebRelease();EB.quant=null;
+  for(const id of ['ebFire','ebPitch','ebAnchor','ebRate'])$(id).textContent='—';return;
+ }
+ const now=AC.currentTime,fire=STATE.rpm*Number($('ebCyl').value)/120;
+ let f=fire*Number($('ebRatio').value);
+ if($('ebFold').checked){while(f<196)f*=2;while(f>=392)f/=2;}
+ if($('ebMode').value==='notes'){
+  const m=69+12*Math.log2(f/440);
+  if(EB.quant===null||Math.abs(m-EB.quant)>.62)EB.quant=Math.round(m);
+  f=440*2**((EB.quant-69)/12);
+ }else EB.quant=null;
+ f*=2**(Number($('ebDetune').value)/1200);
+ f=eb7Shared()||f;
+ const distance=b=>Math.abs(1200*Math.log2(f/b.f));
+ let best=EB.bank.reduce((a,b)=>distance(b)<distance(a)?b:a);
+ if(EB.voice&&distance(EB.voice.anchor)<distance(best)+35)best=EB.voice.anchor;
+ const rate=f/best.f;
+ if(rate<.45||rate>2.2){
+  EB.bus.gain.setTargetAtTime(0,now,.035);ebRelease();
+  $('ebFire').textContent=fire.toFixed(1)+' Hz';$('ebPitch').textContent=ebNote(f)+' '+f.toFixed(1)+' Hz';$('ebAnchor').textContent='OUT OF SAMPLE RANGE';$('ebRate').textContent='—';return;
+ }
+ const buffer=eb5Selected(best);
+ if(!EB.voice||EB.voice.anchor!==best||EB.voice.buffer!==buffer){
+  ebRelease();const src=AC.createBufferSource(),gain=AC.createGain();src.buffer=buffer;src.loop=true;src.playbackRate.value=rate;gain.gain.value=0;src.connect(gain);gain.connect(EB.bus);
+  const v={src,gain,anchor:best,buffer};src.onended=()=>ebStopVoice(v);eb5Start(src,now,best,buffer);gain.gain.setTargetAtTime(1,now,.035);EB.voice=v;
+ }
+ EB.voice.src.playbackRate.setTargetAtTime(rate,now,.025);
+ const expression=$('ebPressure').checked?.24+.76*Math.sqrt(clamp(STATE.throttle,0,1)):1;
+ EB.bus.gain.setTargetAtTime(Number($('ebLevel').value)*expression,now,.04);
+ $('ebFire').textContent=fire.toFixed(1)+' Hz';$('ebPitch').textContent=ebNote(f)+' '+f.toFixed(1)+' Hz';
+ $('ebAnchor').textContent=best.n+' · '+best.t+'s';$('ebRate').textContent=rate.toFixed(3)+'×';
+}
+$('ebFile').addEventListener('change',e=>ebLoad(e.target.files[0]));
+$('ebLevel').addEventListener('input',()=>{$('ebLevelOut').textContent=Math.round(Number($('ebLevel').value)*100)+'%';});
+$('ebDetune').addEventListener('input',()=>{$('ebDetuneOut').textContent=$('ebDetune').value;});
+
+
+/* V2 additive layer. Never changes EB voice, master gain or engine synthesis. */
+const EB2_PRESETS={organ:[.5,1.5,2,3],minor:[.5,1.2,1.5,2],major:[.5,1.25,1.5,2],sus:[.5,4/3,1.5,2],diminished:[.5,1.2,Math.SQRT2,2]};
+const EB2_OPTIONS=[[.5,'− octave'],[2/3,'− fifth'],[.8,'− major third'],[1,'Unison'],[1.2,'Minor third'],[1.25,'Major third'],[4/3,'Fourth'],[Math.SQRT2,'Tritone'],[1.5,'Fifth'],[1.6,'Minor sixth'],[1.8,'Minor seventh'],[2,'Octave'],[3,'Octave + fifth']];
+const EB2={bus:null,wet:null,send:null,room:null,voices:[],retiring:new Set(),last:0,root:null,holding:false,bank:null};
+const eb2Controls=$('eb2Voices');
+for(let i=0;i<4;i++){
+ const row=document.createElement('div');row.className='v4-range';
+ const label=document.createElement('label');const on=document.createElement('input');on.type='checkbox';on.checked=true;on.id='eb2VoiceOn'+i;label.append(on,document.createTextNode(' Voice '+(i+1)));
+ const out=document.createElement('output');out.id='eb2VoiceHz'+i;out.textContent='—';
+ const sel=document.createElement('select');sel.id='eb2VoiceRatio'+i;for(const [v,n] of EB2_OPTIONS){const o=document.createElement('option');o.value=String(v);o.textContent=n;sel.append(o);}sel.value=String(EB2_PRESETS.minor[i]);sel.style.gridColumn='span 2';
+ const g=document.createElement('input');g.type='range';g.id='eb2VoiceGain'+i;g.min=0;g.max=1;g.step=.01;g.value=[.8,.65,.7,.5][i];g.title='Voice '+(i+1)+' relative level';g.setAttribute('aria-label',g.title);
+ sel.addEventListener('change',()=>$('eb2Preset').value='custom');row.append(label,out,sel,g);eb2Controls.append(row);
+ EB2.voices.push({current:null});
+}
+$('eb2Preset').addEventListener('change',()=>{const p=EB2_PRESETS[$('eb2Preset').value];if(p)p.forEach((r,i)=>{$('eb2VoiceRatio'+i).value=String(r);$('eb2VoiceOn'+i).checked=true;});});
+for(const [id,fmt] of [['eb2Level',v=>Math.round(v*100)+'%'],['eb2Spread',v=>v+'¢'],['eb2Resolve',v=>v+' ms'],['eb2Wet',v=>Math.round(v*100)+'%']])$(id).addEventListener('input',()=>$(id+'Out').textContent=fmt(Number($(id).value)));
+$('eb2Reference').addEventListener('click',()=>{$('eb2On').checked=false;$('eb2Room').checked=false;});
+function eb2Init(){
+ if(EB2.bus)return;
+ EB2.bus=AC.createGain();EB2.bus.gain.value=0;EB2.bus.connect(EB7.b.Legacy);
+ // Separate wet-only branch; dry V1 remains untouched, even with reverb enabled.
+ EB2.send=AC.createGain();EB2.send.gain.value=0;EB2.wet=AC.createGain();EB2.wet.gain.value=0;
+ EB2.room=AC.createConvolver();const sr=AC.sampleRate,len=Math.round(sr*3.8),imp=AC.createBuffer(2,len,sr);
+ let seed=284763;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;};
+ for(let c=0;c<2;c++){const x=imp.getChannelData(c);let low=0;for(let i=Math.round(sr*.035);i<len;i++){const t=i/sr-.035;low=.72*low+.28*rnd();x[i]=low*Math.exp(-t/0.65)*Math.min(1,t/.045);}}
+ EB2.room.buffer=imp;EB2.room.normalize=true;EB.bus.connect(EB2.send);EB2.bus.connect(EB2.send);EB2.send.connect(EB2.room);EB2.room.connect(EB2.wet);EB2.wet.connect(EB7.b.Room);
+}
+function eb2Dispose(v){if(!v)return;try{v.src.stop();}catch{}try{v.src.disconnect();v.gain.disconnect();}catch{}EB2.retiring.delete(v);}
+function eb2Release(slot,now,immediate=false){const v=slot.current;if(!v)return;slot.current=null;if(immediate){eb2Dispose(v);return;}EB2.retiring.add(v);v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,.04);try{v.src.stop(now+.26);}catch{}}
+function eb2Clear(now,immediate=false){for(const slot of EB2.voices)eb2Release(slot,now,immediate);if(immediate)for(const v of EB2.retiring)eb2Dispose(v);EB2.root=null;EB2.holding=false;}
+function eb2Root(){
+ const shared=eb7Shared();if(shared)return shared;
+ let f=STATE.rpm*Number($('ebCyl').value)/120*Number($('ebRatio').value);
+ if($('ebFold').checked){while(f<196)f*=2;while(f>=392)f/=2;}
+ if($('ebMode').value==='notes'&&EB.quant!==null)f=440*2**((EB.quant-69)/12);
+ return f*2**(Number($('ebDetune').value)/1200);
+}
+function eb2Voice(slot,f,amp,now){
+ if(!(f>0)||amp<.003){eb2Release(slot,now);return false;}
+ const d=b=>Math.abs(Math.log2(f/b.f));let best=EB.bank.reduce((a,b)=>d(b)<d(a)?b:a);
+ if(slot.current&&d(slot.current.anchor)<d(best)+35/1200)best=slot.current.anchor;
+ const rate=f/best.f;if(rate<.28||rate>3){eb2Release(slot,now);return false;}
+ // New sample starts at target pitch; existing voice retires with a short fade.
+ const buffer=eb5Selected(best);
+ if(!slot.current||slot.current.anchor!==best||slot.current.buffer!==buffer||Math.abs(Math.log2(rate/slot.current.rate))>.5){
+  eb2Release(slot,now);const src=AC.createBufferSource(),gain=AC.createGain();src.buffer=buffer;src.loop=true;src.playbackRate.value=rate;gain.gain.value=0;src.connect(gain);gain.connect(EB2.bus);
+  const v={src,gain,anchor:best,rate,buffer};src.onended=()=>eb2Dispose(v);eb5Start(src,now,best,buffer);slot.current=v;
+ }
+ const v=slot.current;v.rate=rate;v.src.playbackRate.setTargetAtTime(rate,now,.035);v.gain.gain.setTargetAtTime(amp,now,.055);return true;
+}
+function eb2Update(ts){
+ if(ts-EB2.last<20)return;const dt=EB2.last?Math.min(.1,(ts-EB2.last)/1000):.02;EB2.last=ts;
+ const on=$('eb2On').checked,room=$('eb2Room').checked;
+ if(!AC||!EB.bus||!EB.bank.length)return;
+ const now=AC.currentTime,live=STATE.mode==='running'&&STATE.rpm>0&&$('ebEnabled').checked;
+ if(!EB2.bus&&!on&&!room)return;
+ eb2Init();
+ if(EB2.bank!==EB.bank){eb2Clear(now,true);EB2.bank=EB.bank;}
+ EB2.send.gain.setTargetAtTime(live&&room?Number($('eb2Wet').value):0,now,.04);
+ EB2.wet.gain.setTargetAtTime(room?1:0,now,.04);
+ if(!live||!on){EB2.bus.gain.setTargetAtTime(0,now,.035);eb2Clear(now);$('eb2Count').textContent='0';$('eb2State').textContent=room?'REVERB ONLY':'REFERENCE';for(let i=0;i<4;i++)$('eb2VoiceHz'+i).textContent='—';return;}
+ const target=eb2Root();if(!(target>0))return;
+ const suspended=$('eb2Cadence').checked&&(STATE.shifting||clutch>.45);
+ const prior=EB2.root;
+ if(eb7Shared()||prior===null)EB2.root=target;
+ else if(!suspended){
+  const delta=Math.log2(target/prior);
+  // Octave-fold jumps are register changes, not an unintended octave glide.
+  if(!EB2.holding&&Math.abs(delta)>.75)EB2.root=target;
+  else EB2.root=prior*2**(delta*(1-Math.exp(-dt/Math.max(.025,Number($('eb2Resolve').value)/3000))));
+ }
+ EB2.holding=suspended;
+ const throttle=clamp(STATE.throttle,0,1),r=clamp((STATE.rpm-idle)/Math.max(1,REDLINE-idle),0,1);
+ const dyn=$('eb2Registers').checked,spread=$('eb6Exact').checked&&eb6ById.has($('eb2Preset').value)?0:Number($('eb2Spread').value)*($('eb2Converge').checked?1-throttle:1);
+ const weights=[1,.35+.65*r,.2+.8*r,clamp((r-.15)/.65,0,1)];
+ const expression=$('ebPressure').checked?.24+.76*Math.sqrt(throttle):1;
+ // L1-normalized voice amplitudes cap extra coherent sum at 65% of V1, before wet send.
+ const raw=EB2.voices.map((_,i)=>$('eb2VoiceOn'+i).checked?Number($('eb2VoiceGain'+i).value)*(dyn?weights[i]:1):0);
+ const norm=Math.max(1,raw.reduce((a,b)=>a+b,0));let count=0;
+ EB2.bus.gain.setTargetAtTime(Number($('ebLevel').value)*expression*Number($('eb2Level').value)*.65,now,.04);
+ for(let i=0;i<4;i++){
+  const ratio=Number($('eb2VoiceRatio'+i).value),offset=[-1,-.45,.45,1][i]*spread;
+  const f=EB2.root*ratio*2**(offset/1200);
+  if(eb2Voice(EB2.voices[i],f,raw[i]/norm,now)){count++;$('eb2VoiceHz'+i).textContent=ebNote(f)+' '+f.toFixed(1)+' Hz';}else $('eb2VoiceHz'+i).textContent='—';
+ }
+ $('eb2Count').textContent=String(count);
+ $('eb2State').textContent=suspended?'SUSPENDED':Math.abs(Math.log2(target/EB2.root))*1200>12?'RESOLVING':'COUPLED';
+}
+
+
+/* V3: measured pitch-relative spectral-envelope transfer.
+   The existing sustained engine bus is the carrier, NOT a second oscillator.
+   FFTs of original sampled reeds define donor profiles. Live pre-morph engine
+   spectrum defines the source. Smooth, bounded peaking filters approximate
+   the relative envelope difference. No spectral feedback loop. */
+const EB3_ORDERS=[1,1.5,2.25,3.375,5.0625,7.59375,11.390625,17.0859375,25.62890625,38.443359375];
+const EB3_N=16384;
+const EB3={bank:null,profiles:[],mean:null,filters:[],tap:null,trim:null,ready:false,last:0,saved:null,engine:null,donor:null,correction:null,errors:null,active:false};
+function eb3FFT(x,im){
+ const n=x.length;
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=x[i];x[i]=x[j];x[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+ for(let len=2;len<=n;len*=2){
+  const w=-2*Math.PI/len,cr=Math.cos(w),ci=Math.sin(w);
+  for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){const a=i+j,b=a+len/2,tr=wr*x[b]-wi*im[b],ti=wr*im[b]+wi*x[b];x[b]=x[a]-tr;im[b]=im[a]-ti;x[a]+=tr;im[a]+=ti;const nr=wr*cr-wi*ci;wi=wr*ci+wi*cr;wr=nr;}}
+ }
+}
+function eb3BandPowers(power,sr,n,f){
+ const bin=sr/n,half=Math.sqrt(1.5);
+ return EB3_ORDERS.map(o=>{
+  const lo=f*o/half,hi=f*o*half;
+  if(lo>=sr/2||hi<=0)return 0;
+  // Fractional overlap with FFT bins avoids stepwise band jumps at low RPM.
+  let sum=0,weight=0;
+  for(let k=Math.max(1,Math.floor(lo/bin-.5));k<=Math.min(power.length-1,Math.ceil(hi/bin+.5));k++){
+   const w=Math.max(0,Math.min(hi,(k+.5)*bin)-Math.max(lo,(k-.5)*bin))/bin;
+   if(w>0){sum+=power[k]*w;weight+=w;}
+  }
+  return weight>0?sum/weight:0;
+ });
+}
+function eb3Relative(p){
+ const peak=Math.max(...p,1e-30);
+ return p.map(x=>Math.max(-65,10*Math.log10(Math.max(x/peak,1e-12))));
+}
+function eb3Profile(anchor){
+ const data=anchor.buffer.getChannelData(0),sr=anchor.buffer.sampleRate,n=EB3_N;
+ const acc=new Float64Array(n/2),re=new Float64Array(n),im=new Float64Array(n);
+ const win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1)));
+ const count=Math.min(8,Math.max(1,Math.floor(data.length/n)*2-1));
+ for(let j=0;j<count;j++){
+  const start=Math.max(0,Math.round((data.length-n)*j/Math.max(1,count-1)));
+  im.fill(0);for(let i=0;i<n;i++)re[i]=(data[start+i]||0)*win[i];
+  eb3FFT(re,im);
+  for(let k=1;k<n/2;k++)acc[k]+=(re[k]*re[k]+im[k]*im[k])/count;
+ }
+ return eb3Relative(eb3BandPowers(acc,sr,n,anchor.f));
+}
+function eb3Build(){
+ if(!EB.bank.length)return false;
+ if(EB3.bank===EB.bank&&EB3.mean)return true;
+ EB3.profiles=EB.bank.map(b=>({anchor:b,db:eb3Profile(b)}));
+ EB3.mean=eb3Relative(EB3_ORDERS.map((_,i)=>EB3.profiles.reduce((a,p)=>a+10**(p.db[i]/10),0)/EB3.profiles.length));
+ EB3.bank=EB.bank;return true;
+}
+function eb3Init(){
+ if(EB3.ready)return;
+ // Construct everything before rewiring. At zero gains the filters are identity.
+ const tap=AC.createAnalyser();tap.fftSize=EB3_N;tap.smoothingTimeConstant=.35;
+ const fs=AC.sampleRate,filters=EB3_ORDERS.map((o,i)=>{const q=AC.createBiquadFilter();q.type='peaking';q.Q.value=2.1;q.frequency.value=Math.min(fs*.42,100*o);q.gain.value=0;return q;});
+ const trim=AC.createGain();trim.gain.value=1;
+ for(let i=0;i<filters.length-1;i++)filters[i].connect(filters[i+1]);filters.at(-1).connect(trim);
+ // Analyser is a separate unprocessed tap; its output is deliberately unconnected.
+ try{LOOP_BUS.disconnect(EB4.input);LOOP_BUS.connect(tap);LOOP_BUS.connect(filters[0]);trim.connect(EB4.input);}
+ catch(e){try{LOOP_BUS.disconnect(tap);}catch{}try{LOOP_BUS.disconnect(filters[0]);}catch{}try{trim.disconnect();}catch{}try{LOOP_BUS.connect(EB4.input);}catch{}throw e;}
+ EB3.tap=tap;EB3.filters=filters;EB3.trim=trim;EB3.data=new Float32Array(tap.frequencyBinCount);EB3.power=new Float64Array(tap.frequencyBinCount);EB3.ready=true;
+}
+function eb3Bypass(now){
+ if(!EB3.ready)return;
+ // Return to identity smoothly; leave all original DSP and controls intact.
+ for(const q of EB3.filters)q.gain.setTargetAtTime(0,now,.035);
+ EB3.trim.gain.setTargetAtTime(1,now,.035);
+ EB3.active=false;
+}
+function eb3Correct(engine,donor,depth,limit,protect,fire,sr){
+ return EB3_ORDERS.map((o,i)=>{
+  const f=o*fire;
+  if(f>Math.min(8000,sr*.42)||engine[i]<-55)return 0;
+  // Do not try to synthesize harmonics absent from the carrier.
+  const confidence=clamp((engine[i]+55)/20,0,1);
+  const bass=protect?clamp((o-1)/1.25,0,1):1;
+  return clamp(donor[i]-engine[i],-limit,limit)*depth*confidence*bass;
+ });
+}
+function eb3Graph(){
+ const c=$('eb3Graph'),g=c.getContext('2d'),w=c.width,h=c.height;
+ g.clearRect(0,0,w,h);g.fillStyle='#080c12';g.fillRect(0,0,w,h);
+ const x=i=>36+i*(w-74)/(EB3_ORDERS.length-1),y=v=>18+(-v/65)*(h-46),yc=v=>18+(15-v)/30*(h-46);
+ g.font='15px system-ui';g.textAlign='right';g.fillStyle='#7d8a9a';
+ for(const d of [0,-20,-40,-60]){g.strokeStyle='#1d2632';g.beginPath();g.moveTo(36,y(d));g.lineTo(w-38,y(d));g.stroke();g.fillText(String(d),31,y(d)+5);}
+ g.textAlign='left';for(const d of [15,0,-15])g.fillText(String(d),w-35,yc(d)+5);
+ const line=(a,color,fn)=>{if(!a)return;g.strokeStyle=color;g.lineWidth=2.5;g.beginPath();a.forEach((v,i)=>i?g.lineTo(x(i),fn(v)):g.moveTo(x(i),fn(v)));g.stroke();};
+ line(EB3.engine,'#ff9a55',y);line(EB3.donor,'#65e0ff',y);line(EB3.correction,'#b299ff',yc);
+ g.textAlign='center';for(let i=0;i<EB3_ORDERS.length;i+=2)g.fillText(EB3_ORDERS[i].toFixed(i===0?0:1)+'×',x(i),h-7);
+}
+function eb3Update(ts){
+ if(ts-EB3.last<95)return;EB3.last=ts;
+ const on=$('eb3On').checked,live=STATE.mode==='running'&&STATE.rpm>0;
+ const depth=Number($('eb3Depth').value)*($('eb3Throttle').checked?Math.sqrt(clamp(STATE.throttle,0,1)):1);
+ if(!on||!live||!AC||!EB.bank.length||depth<=0){
+  if(AC&&EB3.active)eb3Bypass(AC.currentTime);
+  $('eb3Status').textContent=!on?'BYPASS · V2':!EB.bank.length?'LOAD BAYAN DONOR':!live?'START ENGINE':'IDENTITY · 0%';
+  $('eb3Actual').textContent='0%';return;
+ }
+ try{
+  if(!eb3Build())return;eb3Init();
+  const now=AC.currentTime,fire=STATE.rpm*Number($('ebCyl').value)/120,sr=AC.sampleRate;
+  EB3.tap.getFloatFrequencyData(EB3.data);
+  let max=-Infinity;for(let i=1;i<EB3.data.length;i++){const v=EB3.data[i];EB3.power[i]=Number.isFinite(v)?10**(v/10):0;if(v>max)max=v;}
+  if(max<-95){if(EB3.active)eb3Bypass(now);$('eb3Status').textContent='WAITING FOR CARRIER';$('eb3Actual').textContent='0%';return;}
+  const engine=eb3Relative(eb3BandPowers(EB3.power,sr,EB3_N,fire));
+  let donor=EB3.mean,label='MEAN · '+EB3.profiles.length;
+  if($('eb3Donor').value==='follow'){
+   let f=fire*Number($('ebRatio').value);
+   if($('ebFold').checked){while(f<196)f*=2;while(f>=392)f/=2;}
+   if($('ebMode').value==='notes')f=440*2**((Math.round(69+12*Math.log2(f/440))-69)/12);
+   f*=2**(Number($('ebDetune').value)/1200);
+   const d=p=>Math.abs(Math.log2(f/p.anchor.f));
+   const p=EB3.profiles.reduce((a,b)=>d(b)<d(a)?b:a);donor=p.db;label=p.anchor.n;
+  }
+  const limit=Number($('eb3Limit').value),tau=Number($('eb3Smooth').value)/3000;
+  const correction=eb3Correct(engine,donor,depth,limit,$('eb3Bass').checked,fire,sr);
+  // Conservative headroom for overlapping positive EQ bands. User trim is extra.
+  const boost=Math.max(0,...correction);
+  for(let i=0;i<EB3.filters.length;i++){
+   const q=EB3.filters[i];q.frequency.setTargetAtTime(clamp(fire*EB3_ORDERS[i],18,sr*.42),now,.035);
+   q.gain.setTargetAtTime(correction[i],now,tau);
+  }
+  EB3.trim.gain.setTargetAtTime(10**((Number($('eb3Trim').value)*depth-.45*boost)/20),now,tau);
+  EB3.active=true;EB3.engine=engine;EB3.donor=donor;EB3.correction=correction;eb3Graph();
+  $('eb3Status').textContent='ENVELOPE TRANSFER';$('eb3Actual').textContent=Math.round(depth*100)+'%';$('eb3Anchor').textContent=label;$('eb3Window').textContent=Math.round(1000*EB3_N/sr)+' ms';
+ }catch(e){if(AC)eb3Bypass(AC.currentTime);$('eb3On').checked=false;$('eb3Status').textContent='DSP ERROR · '+e.message;console.error(e);}
+}
+for(const [id,fmt] of [['eb3Depth',v=>Math.round(v*100)+'%'],['eb3Limit',v=>v+' dB'],['eb3Smooth',v=>v+' ms'],['eb3Trim',v=>v+' dB']])$(id).addEventListener('input',()=>$(id+'Out').textContent=fmt(Number($(id).value)));
+$('eb3Only').addEventListener('click',()=>{if(!EB3.saved)EB3.saved=['ebEnabled','eb2On','eb2Room'].map(id=>[id,$(id).checked]);$('ebEnabled').checked=false;$('eb2On').checked=false;$('eb2Room').checked=false;$('eb3On').checked=true;});
+$('eb3Restore').addEventListener('click',()=>{if(EB3.saved){for(const [id,v] of EB3.saved)$(id).checked=v;EB3.saved=null;}});
+$('eb3Ref').addEventListener('click',()=>{$('eb3On').checked=false;if(AC)eb3Bypass(AC.currentTime);if(EB3.saved){for(const [id,v] of EB3.saved)$(id).checked=v;EB3.saved=null;}});
+$('eb2Reference').addEventListener('click',()=>{$('eb3On').checked=false;EB3.saved=null;if(AC)eb3Bypass(AC.currentTime);});
+eb3Graph();
+
+
+/* V4: pitch-synchronous additive resynthesis. The dry carrier is retained
+   on a separate gain path. AudioWorklet holds continuous fundamental phase.
+   Measured partial magnitudes are interpolated independently of loudness. */
+const EB4_N=16384,EB4_H=32;
+const EB4_CFG=[
+ ['Mix','Resynthesis wet/dry',0,1,.01,.8,v=>Math.round(v*100)+'%'],
+ ['Morph','Engine → bayan partials',0,1,.01,.9,v=>Math.round(v*100)+'%'],
+ ['Residual','Mechanical residual',0,1,.01,.2,v=>Math.round(v*100)+'%'],
+ ['Beat','Reed beating amount',0,1,.01,.28,v=>Math.round(v*100)+'%'],
+ ['BeatHz','Reed separation',.2,8,.1,2.5,v=>v.toFixed(1)+' Hz'],
+ ['Tilt','Harmonic tilt',-12,12,.5,0,v=>v.toFixed(1)+' dB/oct'],
+ ['Body','Low-order reinforcement',0,1,.01,.2,v=>Math.round(v*100)+'%'],
+ ['Partials','Maximum partials',4,32,1,24,v=>String(v)],
+ ['Response','Partial smoothing',25,450,5,100,v=>v+' ms'],
+ ['Trim','Resynthesis output trim',-18,6,.5,0,v=>v.toFixed(1)+' dB']
+];
+const EB4={input:null,dry:null,wet:null,node:null,tap:null,task:null,bank:null,profiles:[],mean:null,last:0,active:false,saved:null,error:null,carrier:null,donor:null,target:null};
+const eb4Val=k=>Number($('eb4'+k).value);
+for(const [key,label,min,max,step,value,fmt] of EB4_CFG){
+ const row=document.createElement('label');row.className='v4-range';row.append(document.createTextNode(label));
+ const out=document.createElement('output');out.id='eb4'+key+'Out';out.textContent=fmt(value);
+ const input=document.createElement('input');input.type='range';input.id='eb4'+key;input.min=min;input.max=max;input.step=step;input.value=value;input.setAttribute('aria-label',label);
+ input.addEventListener('input',()=>{out.textContent=fmt(Number(input.value));$('eb4Preset').value='custom';});row.append(out,input);$('eb4Ranges').append(row);
+}
+function eb4Set(k,v){$('eb4'+k).value=v;const c=EB4_CFG.find(x=>x[0]===k);if(c)$('eb4'+k+'Out').textContent=c[6](Number($('eb4'+k).value));}
+const EB4_PRESETS={reveal:[1,1,.08,.32,2.5,0,.25,28,80,0],organ:[.85,.95,.2,.4,1.8,-2,.65,24,130,0],reed:[.85,1,.22,.65,3.2,2,.1,32,70,-1],subtle:[.35,.7,.35,.15,2,0,.15,20,140,0]};
+function eb4Preset(name){const p=EB4_PRESETS[name];if(p){EB4_CFG.forEach((c,i)=>eb4Set(c[0],p[i]));$('eb4Preset').value=name;}}
+$('eb4Preset').addEventListener('change',()=>eb4Preset($('eb4Preset').value));
+function eb4InitInsert(){
+ if(EB4.input)return;
+ const input=AC.createGain(),dry=AC.createGain(),wet=AC.createGain();
+ dry.gain.value=1;wet.gain.value=0;
+ input.connect(dry);dry.connect(LABOUR_FX.input);wet.connect(LABOUR_FX.input);
+ EB4.input=input;EB4.dry=dry;EB4.wet=wet;
+}
+function eb4PartialPowers(power,sr,n,f){
+ const bin=sr/n;
+ return Array.from({length:EB4_H},(_,i)=>{
+  const h=i+1,c=f*h;if(c>=sr*.43)return 0;
+  // Around each expected partial: include nearby detuned reeds, not adjacent orders.
+  const width=Math.min(f*.34,Math.max(bin*1.8,c*.013));
+  let sum=0;for(let k=Math.max(1,Math.ceil((c-width)/bin));k<=Math.min(power.length-1,Math.floor((c+width)/bin));k++)sum+=power[k];
+  return sum;
+ });
+}
+function eb4Norm(a){const n=Math.sqrt(a.reduce((s,x)=>s+x*x,0));return n>1e-20?a.map(x=>x/n):a.map(()=>0);}
+function eb4Profile(anchor){
+ const x=anchor.buffer.getChannelData(0),sr=anchor.buffer.sampleRate,n=EB4_N,acc=new Float64Array(n/2),re=new Float64Array(n),im=new Float64Array(n),win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1)));
+ for(let j=0;j<6;j++){
+  const start=Math.max(0,Math.round((x.length-n)*j/5));im.fill(0);
+  for(let i=0;i<n;i++)re[i]=(x[start+i]||0)*win[i];
+  eb3FFT(re,im);for(let k=1;k<n/2;k++)acc[k]+=(re[k]*re[k]+im[k]*im[k])/6;
+ }
+ return eb4Norm(eb4PartialPowers(acc,sr,n,anchor.f).map(Math.sqrt));
+}
+function eb4Build(){
+ if(EB4.bank===EB.bank&&EB4.mean)return;
+ EB4.profiles=EB.bank.map(anchor=>({f:anchor.f,a:eb4Profile(anchor)})).sort((a,b)=>a.f-b.f);
+ EB4.mean=eb4Norm(Array.from({length:EB4_H},(_,i)=>Math.sqrt(EB4.profiles.reduce((s,p)=>s+p.a[i]**2,0)/EB4.profiles.length)));
+ EB4.bank=EB.bank;
+}
+function eb4Donor(f){
+ if($('eb4Donor').value==='mean')return EB4.mean;
+ const ps=EB4.profiles;let hi=ps.findIndex(p=>p.f>=f);if(hi<0)return ps.at(-1).a;if(hi===0)return ps[0].a;
+ const a=ps[hi-1],b=ps[hi],q=clamp(Math.log(f/a.f)/Math.log(b.f/a.f),0,1);
+ return eb4Norm(a.a.map((v,i)=>Math.sqrt((1-q)*v*v+q*b.a[i]*b.a[i])));
+}
+function eb4Target(e,b,m,method,tilt,body,count,f,sr){
+ let a=e.map((v,i)=>{
+  const h=i+1;if(h>count||f*h>=sr*.43)return 0;
+  let z;if(m<=0)z=v;else if(m>=1)z=b[i];else if(method==='log')z=Math.exp((1-m)*Math.log(Math.max(1e-5,v))+m*Math.log(Math.max(1e-5,b[i])));else if(method==='power')z=Math.sqrt((1-m)*v*v+m*b[i]*b[i]);else z=(1-m)*v+m*b[i];
+  z*=10**(tilt*Math.log2(h)/20);
+  if(h<=3)z*=1+body*(4-h)/3;
+  return z;
+ });return eb4Norm(a);
+}
+// Self-contained DSP renderer also used in numerical tests.
+class EB4Renderer{
+ constructor(sr){
+  this.sr=sr;this.phase=0;this.beatPhase=0;this.f=100;this.targetF=100;this.a=new Float64Array(32);this.target=new Float64Array(32);
+  this.power=0;this.lp=0;this.bass=0;this.beat=0;this.bhz=2.5;this.res=.2;this.protect=true;this.smooth=.001;this.enabled=false;this.disp=0;this.offsets=new Float64Array(32);
+ }
+ receive(p){
+  this.targetF=Math.max(10,Math.min(this.sr*.2,p.f||100));this.target.set(p.a||[]);this.beat=Math.max(0,Math.min(1,p.beat||0));this.bhz=p.bhz||2.5;
+  this.res=Math.max(0,Math.min(1,p.res||0));this.protect=!!p.protect;this.smooth=1-Math.exp(-1/(this.sr*Math.max(.008,(p.response||100)/3000)));this.enabled=!!p.enabled;this.disp=Math.max(0,Math.min(1,p.disp||0));
+ }
+ render(input,out){
+  const sr=this.sr,tw=2*Math.PI,fp=1-Math.exp(-1/(sr*.018)),rp=1-Math.exp(-1/(sr*.045)),slow=1-Math.exp(-1/(sr*.025)),pi=1-Math.exp(-tw*140/sr);
+  for(let n=0;n<out.length;n++){
+   const x=input?input[n]||0:0;this.power+=(x*x-this.power)*rp;
+   this.f+=(this.targetF-this.f)*fp;this.phase=(this.phase+tw*this.f/sr)%tw;this.beatPhase=(this.beatPhase+tw*this.bhz/sr)%tw;
+   this.lp+=(x-this.lp)*Math.min(.8,1-Math.exp(-tw*Math.max(400,this.f*4)/sr));this.bass+=(x-this.bass)*pi;
+   let y=0,norm=0;
+   for(let i=0;i<32;i++){
+    const h=i+1;this.a[i]+=((this.enabled?this.target[i]:0)-this.a[i])*this.smooth;
+    if(h*this.f>=sr*.43)continue;
+    const a=this.a[i],theta=h*this.phase;let v=Math.sin(theta);
+    // A second detuned sinusoid per partial, modeled with shared reed separation.
+    if(i>0){const sign=i%2?1:-1;let extra=0;if(this.disp>0){const factor=.65*Math.sin(i*2.399963229728653);this.offsets[i]=(this.offsets[i]+tw*this.bhz*this.disp*factor/sr)%tw;extra=this.offsets[i];}else this.offsets[i]=0;v=(1-this.beat*.5)*v+this.beat*.5*Math.sin(theta+this.beatPhase*sign+extra);}
+    y+=a*v;norm+=a*a;
+   }
+   const amp=Math.sqrt(Math.max(0,this.power))*Math.SQRT2;
+   const synth=norm>1e-12?y*amp:0;
+   const residual=x-this.lp+(this.protect?this.bass*.65:0);
+   // Preserve transient/noise energy heuristically; not a perfect harmonic subtraction.
+   const z=synth+residual*this.res;
+   const ceiling=.92;out[n]=Math.max(-ceiling,Math.min(ceiling,z));
+  }
+ }
+}
+async function eb4Setup(){
+ if(EB4.node)return true;if(EB4.task)return EB4.task;
+ EB4.task=(async()=>{
+  try{
+   if(!AC.audioWorklet||typeof AudioWorkletNode==='undefined')throw Error('AudioWorklet unavailable; use localhost or HTTPS');
+   const code=EB4Renderer.toString()+'\nclass EB4Processor extends AudioWorkletProcessor{constructor(){super();this.r=new EB4Renderer(sampleRate);this.port.onmessage=e=>this.r.receive(e.data);}process(inputs,outputs){const o=outputs[0]?.[0];if(o)this.r.render(inputs[0]?.[0],o);return true;}}registerProcessor("electrobayan-v4",EB4Processor);';
+   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));try{await AC.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}
+   const node=new AudioWorkletNode(AC,'electrobayan-v4',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+   const tap=AC.createAnalyser();tap.fftSize=EB4_N;tap.smoothingTimeConstant=.15;
+   LOOP_BUS.connect(tap);EB4.input.connect(node);node.connect(EB4.wet);
+   node.onprocessorerror=()=>{EB4.error='AudioWorklet processing failed';$('eb4On').checked=false;eb4Bypass();$('eb4Status').textContent=EB4.error;};
+   EB4.node=node;EB4.tap=tap;EB4.spec=new Float32Array(tap.frequencyBinCount);EB4.power=new Float64Array(tap.frequencyBinCount);EB4.wave=new Float32Array(tap.fftSize);
+   return true;
+  }catch(e){EB4.error=e.message;$('eb4On').checked=false;eb4Bypass();return false;}
+ })();try{return await EB4.task;}finally{EB4.task=null;}
+}
+function eb4Bypass(){
+ if(!AC||!EB4.dry)return;const now=AC.currentTime;
+ EB4.dry.gain.setTargetAtTime(1,now,.025);EB4.wet.gain.setTargetAtTime(0,now,.025);EB4.active=false;
+}
+function eb4Graph(){
+ const c=$('eb4Graph'),g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#080c12';g.fillRect(0,0,w,h);
+ const y=v=>16+(1-clamp((20*Math.log10(Math.max(v,1e-3))+60)/60,0,1))*(h-40);
+ for(let d=0;d>=-60;d-=20){const yy=y(10**(d/20));g.strokeStyle='#24303e';g.beginPath();g.moveTo(32,yy);g.lineTo(w-8,yy);g.stroke();g.fillStyle='#7d8a9a';g.font='12px system-ui';g.fillText(String(d),3,yy+4);}
+ const line=(a,color)=>{if(!a)return;g.strokeStyle=color;g.lineWidth=2;g.beginPath();a.forEach((v,i)=>{const xx=34+i*(w-44)/(EB4_H-1);i?g.lineTo(xx,y(v)):g.moveTo(xx,y(v));});g.stroke();};
+ line(EB4.carrier,'#ff9a55');line(EB4.donor,'#65e0ff');line(EB4.target,'#b299ff');
+}
+function eb4Update(ts){
+ if(ts-EB4.last<65)return;EB4.last=ts;
+ const on=$('eb4On').checked,live=STATE.mode==='running'&&STATE.rpm>0;
+ if(!on||!live||!AC||!EB.bank.length||eb4Val('Mix')<=0){
+  if(EB4.active)eb4Bypass();$('eb4Status').textContent=!on?(EB4.error||'BYPASS · V3'):!EB.bank.length?'LOAD BAYAN DONOR':!live?'START ENGINE':'BYPASS · 0%';$('eb4Count').textContent='0';return;
+ }
+ if(!EB4.node){$('eb4Status').textContent='INITIALIZING AUDIOWORKLET';if(!EB4.task)eb4Setup();return;}
+ try{
+  eb4Build();const sr=AC.sampleRate,now=AC.currentTime,fire=STATE.rpm*Number($('ebCyl').value)/120;
+  const f=fire*({fire:1,octave:2,half:.5}[$('eb4RefPitch').value]||1);
+  EB4.tap.getFloatFrequencyData(EB4.spec);EB4.tap.getFloatTimeDomainData(EB4.wave);
+  let sum=0;for(const v of EB4.wave)sum+=v*v;const rms=Math.sqrt(sum/EB4.wave.length);
+  if(rms<.00015){if(EB4.active)eb4Bypass();$('eb4Status').textContent='WAITING FOR CARRIER';return;}
+  for(let i=0;i<EB4.spec.length;i++)EB4.power[i]=Number.isFinite(EB4.spec[i])?10**(EB4.spec[i]/10):0;
+  const e=eb4Norm(eb4PartialPowers(EB4.power,sr,EB4_N,f).map(Math.sqrt));
+  let donorPitch=fire*Number($('ebRatio').value);while(donorPitch<196)donorPitch*=2;while(donorPitch>=392)donorPitch/=2;
+  const b=eb4Donor(donorPitch),m=eb4Val('Morph')*($('eb4Throttle').checked?Math.sqrt(clamp(STATE.throttle,0,1)):1);
+  const a=eb4Target(e,b,m,$('eb4Interp').value,eb4Val('Tilt'),eb4Val('Body'),eb4Val('Partials'),f,sr);
+  if(!a.some(v=>v>0)){if(EB4.active)eb4Bypass();return;}
+  EB4.node.port.postMessage({enabled:true,f,a,beat:eb4Val('Beat'),bhz:eb4Val('BeatHz'),disp:Number($('eb5Spread').value),res:eb4Val('Residual'),protect:$('eb4Protect').checked,response:eb4Val('Response')});
+  const mix=eb4Val('Mix'),trim=10**(eb4Val('Trim')/20);
+  EB4.dry.gain.setTargetAtTime(1-mix,now,.035);EB4.wet.gain.setTargetAtTime(mix*trim,now,.035);
+  EB4.active=true;EB4.carrier=e;EB4.donor=b;EB4.target=a;eb4Graph();
+  $('eb4Status').textContent='PARTIAL RESYNTHESIS';$('eb4Hz').textContent=f.toFixed(1)+' Hz';$('eb4Count').textContent=String(a.filter(v=>v>.001).length);$('eb4Rms').textContent=(20*Math.log10(rms)).toFixed(1)+' dBFS';
+ }catch(e){EB4.error=e.message;$('eb4On').checked=false;eb4Bypass();$('eb4Status').textContent='DSP ERROR · '+e.message;console.error(e);}
+}
+$('eb4On').addEventListener('change',()=>{EB4.error=null;if(!$('eb4On').checked)eb4Bypass();});
+$('eb4AB').addEventListener('click',()=>{$('eb4On').checked=!$('eb4On').checked;EB4.error=null;if(!$('eb4On').checked)eb4Bypass();});
+$('eb4Reveal').addEventListener('click',()=>{
+ if(!EB4.saved)EB4.saved={checks:['ebEnabled','eb2On','eb2Room','eb3On','eb4On','eb4Throttle','eb4Protect'].map(id=>[id,$(id).checked]),vals:EB4_CFG.map(c=>[c[0],eb4Val(c[0])]),selects:['eb4Preset','eb4RefPitch','eb4Donor','eb4Interp'].map(id=>[id,$(id).value])};
+ for(const id of ['ebEnabled','eb2On','eb2Room','eb3On','eb4Throttle'])$(id).checked=false;
+ $('eb4On').checked=true;$('eb4Protect').checked=false;$('eb4RefPitch').value='fire';$('eb4Donor').value='follow';$('eb4Interp').value='linear';EB4.error=null;eb4Preset('reveal');if(AC)eb3Bypass(AC.currentTime);
+});
+$('eb4Restore').addEventListener('click',()=>{if(!EB4.saved)return;for(const [id,v] of EB4.saved.checks)$(id).checked=v;for(const [k,v] of EB4.saved.vals)eb4Set(k,v);for(const [id,v] of EB4.saved.selects)$(id).value=v;EB4.saved=null;if(!$('eb4On').checked)eb4Bypass();});
+for(const id of ['eb2Reference','eb3Ref','eb3Only'])$(id).addEventListener('click',()=>{$('eb4On').checked=false;eb4Bypass();});
+eb4Graph();
+
+
+/* V5 texture synthesis: stable-grain selection, local waveform correlation,
+   raised-cosine constant-sum overlap, randomized durations/positions, long
+   cyclic buffers. Original EB anchor.buffer remains the spectral donor. */
+const EB5={bank:null,buildBank:null,cache:new Map(),token:0,seed:0,building:false,last:0};
+function eb5Rng(seed){let s=seed>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function eb5Percentile(a,p){const b=Array.from(a).sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.max(0,Math.floor((b.length-1)*p)))];}
+function eb5Envelope(x,sr,strength){
+ const hop=Math.max(16,Math.round(sr*.02)),frames=Math.ceil(x.length/hop),r=new Float64Array(frames);
+ for(let j=0;j<frames;j++){let sum=0,n=0;for(let i=j*hop;i<Math.min(x.length,(j+1)*hop);i++){sum+=x[i]*x[i];n++;}r[j]=Math.sqrt(sum/Math.max(1,n));}
+ const ref=Math.max(1e-5,eb5Percentile(r,.75)),g=new Float64Array(frames);
+ for(let j=0;j<frames;j++){let sum=0,n=0;for(let k=Math.max(0,j-2);k<=Math.min(frames-1,j+2);k++){sum+=r[k]*r[k];n++;}
+  g[j]=Math.pow(clamp(ref/Math.max(ref*.2,Math.sqrt(sum/n)),.5,2.5),strength);}
+ const y=new Float32Array(x.length);
+ for(let i=0;i<x.length;i++){const p=Math.max(0,i/hop-.5),j=Math.min(frames-1,Math.floor(p)),k=Math.min(frames-1,j+1),q=p-j;y[i]=x[i]*(g[j]+(g[k]-g[j])*q);}
+ return {y,r,ref,hop};
+}
+function eb5Correlation(a,ai,b,bi,n,stride){
+ let ab=0,aa=0,bb=0;
+ for(let j=0;j<n;j+=stride){const x=a[ai+j]||0,y=b[bi+j]||0;ab+=x*y;aa+=x*x;bb+=y*y;}
+ return ab/Math.sqrt(Math.max(1e-25,aa*bb));
+}
+function eb5Texture(x,sr,f,settings,seed){
+ const rng=eb5Rng(seed),{y,r,ref,hop}=eb5Envelope(x,sr,settings.flatten);
+ const ov=Math.min(Math.floor(y.length*.12),Math.max(64,Math.round(sr*settings.overlap/1000)));
+ const period=Math.max(4,Math.round(sr/f)),stride=Math.max(1,Math.min(8,Math.floor(sr/6000)));
+ const want=Math.round(sr*settings.seconds*(.85+.3*rng())),out=new Float32Array(want+Math.round(sr*2));
+ let end=0,corSum=0,joins=0,prev=-1;
+ const fade=Float32Array.from({length:ov},(_,j)=>.5-.5*Math.cos(Math.PI*j/(ov-1)));
+ while(end<want+ov+period*2){
+  const duration=Math.min(y.length,Math.max(ov*3,Math.round(sr*(.31+.44*rng()))));
+  const maxStart=y.length-duration;
+  let cand=[];
+  for(let pos=0;pos<=maxStart;pos+=hop){
+   const a=Math.floor(pos/hop),b=Math.min(r.length,Math.ceil((pos+duration)/hop));let mean=0,min=Infinity;
+   for(let j=a;j<b;j++){mean+=r[j];min=Math.min(min,r[j]);}mean/=Math.max(1,b-a);
+   cand.push({pos,quality:Math.min(min/ref,1)+.5*Math.min(mean/ref,1),good:min>=ref*.32&&mean>=ref*.55});
+  }
+  if(!cand.length)cand=[{pos:0,quality:0,good:true}];
+  let pool=cand.filter(c=>c.good);
+  if(!pool.length){cand.sort((a,b)=>b.quality-a.quality);pool=cand.slice(0,Math.max(1,Math.ceil(cand.length*.22)));}
+  let best=pool[Math.floor(rng()*pool.length)].pos,bestScore=-Infinity,bestCorr=0;
+  if(end){
+   // Correlation is evaluated at actual samples, including fine phase search.
+   for(let j=0;j<Math.min(26,pool.length*2+4);j++){
+    const base=pool[Math.floor(rng()*pool.length)].pos;
+    for(let k=-period;k<=period;k+=Math.max(1,Math.floor(period/8))){
+     const p=clamp(base+k,0,maxStart),c=eb5Correlation(out,end-ov,y,p,ov,stride);
+     const score=c-.10*(Math.abs(p-prev)<hop?1:0)+.025*rng();
+     if(score>bestScore){bestScore=score;best=p;bestCorr=c;}
+    }
+   }
+   const center=best;for(let k=-Math.ceil(period/8);k<=Math.ceil(period/8);k++){const p=clamp(center+k,0,maxStart),c=eb5Correlation(out,end-ov,y,p,ov,stride);if(c>bestCorr){best=p;bestCorr=c;}}
+   const pos=end-ov;
+   for(let j=0;j<ov;j++)out[pos+j]=out[pos+j]*(1-fade[j])+y[best+j]*fade[j];
+   out.set(y.subarray(best+ov,best+duration),end);end+=duration-ov;corSum+=bestCorr;joins++;
+  }else{out.set(y.subarray(best,best+duration));end=duration;}
+  prev=best;
+ }
+ // Choose the final cyclic cut by matching the tail to the head.
+ let cut=want,corr=-Infinity;
+ for(let k=-period*2;k<=period*2;k++){const p=want+k;if(p<ov||p+ov>end)continue;const c=eb5Correlation(out,p,out,0,ov,stride);if(c>corr){corr=c;cut=p;}}
+ const result=out.slice(0,cut);
+ for(let j=0;j<ov;j++)result[j]=out[cut+j]*(1-fade[j])+result[j]*fade[j];
+ // Keep original nominal level; do not normalize quiet passages to full scale.
+ let p=0,q=0;for(const v of x)p+=v*v;for(const v of result)q+=v*v;
+ const gain=clamp(Math.sqrt((p/x.length)/Math.max(1e-15,q/result.length)),.65,1.45);
+ for(let j=0;j<result.length;j++)result[j]*=gain;
+ return {pcm:result,corr:(corSum+corr)/Math.max(1,joins+1),joins,closure:corr};
+}
+function eb5Selected(anchor){
+ return $('eb5On').checked&&EB5.bank===EB.bank&&EB5.cache.has(anchor)?EB5.cache.get(anchor).buffer:anchor.buffer;
+}
+function eb5Start(src,now,anchor,buffer){
+ const extended=buffer!==anchor.buffer;
+ src.start(now,extended&&$('eb5Offset').checked?Math.random()*buffer.duration:0);
+}
+function eb5Build(){
+ if(!AC||!EB.bank.length)return;
+ const bank=EB.bank,token=++EB5.token;
+ EB5.buildBank=bank;EB5.building=true;EB5.seed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;
+ const settings={flatten:Number($('eb5Flatten').value),overlap:Number($('eb5Overlap').value),seconds:Number($('eb5Length').value)};
+ const next=new Map();$('eb5Seed').textContent=EB5.seed.toString(16).toUpperCase();
+ let i=0;
+ function step(){
+  if(token!==EB5.token)return;
+  if(EB.bank!==bank){EB5.building=false;return;}
+  try{
+   const a=bank[i],sr=a.buffer.sampleRate,raw=a.source||a.buffer.getChannelData(0);
+   $('eb5Status').textContent='BUILDING '+(i+1)+' / '+bank.length;
+   const t=eb5Texture(raw,sr,a.f,settings,(EB5.seed+Math.imul(i+1,2654435761))>>>0);
+   const buffer=AC.createBuffer(1,t.pcm.length,sr);buffer.copyToChannel(t.pcm,0);
+   next.set(a,{buffer,corr:t.corr});i++;
+   if(i<bank.length){setTimeout(step,0);return;}
+   EB5.cache=next;EB5.bank=bank;EB5.building=false;
+   $('eb5Corr').textContent=(Array.from(next.values()).reduce((s,p)=>s+p.corr,0)/next.size).toFixed(2);
+   $('eb5Status').textContent='EXTENDED TEXTURES READY';
+  }catch(e){EB5.building=false;$('eb5Status').textContent='TEXTURE ERROR · '+e.message;console.error(e);}
+ }
+ setTimeout(step,0);
+}
+function eb5Update(ts){
+ if(ts-EB5.last<120)return;EB5.last=ts;
+ if(EB.bank.length&&EB5.bank!==EB.bank&&EB5.buildBank!==EB.bank&&$('eb5On').checked)eb5Build();
+ if(!EB5.building&&EB5.bank===EB.bank&&EB5.cache.size)$('eb5Status').textContent=$('eb5On').checked?'EXTENDED TEXTURES READY':'V4 ORIGINAL LOOPS';
+ const v=EB.voice||EB2.voices.find(s=>s.current)?.current;
+ $('eb5Actual').textContent=v&&v.buffer?(v.buffer.duration/(v.src.playbackRate.value||1)).toFixed(2)+' s':'—';
+}
+for(const [id,fmt] of [['eb5Flatten',v=>Math.round(v*100)+'%'],['eb5Overlap',v=>v+' ms'],['eb5Length',v=>v+' s'],['eb5Spread',v=>Math.round(v*100)+'%']])$(id).addEventListener('input',()=>$(id+'Out').textContent=fmt(Number($(id).value)));
+$('eb5Rebuild').addEventListener('click',()=>{if(!EB.bank.length){$('eb5Status').textContent='LOAD BAYAN FIRST';return;}eb5Build();});
+$('eb5Ref').addEventListener('click',()=>{$('eb5On').checked=false;$('eb5Offset').checked=false;$('eb5Spread').value=0;$('eb5SpreadOut').textContent='0%';});
+
+
+/* V6: inspired modal voicings; not implementations of maqam sayr or raga grammar.
+   MaqamWorld (https://www.maqamworld.com/en/maqam.php);
+   Hindustani/Carnatic swara pitch approximations. Cents are editable.
+   Negative octave is an artistic drone/register in all presets. */
+const EB6_MODES=[["rast","Rast · راست","maqam",[-1200,350,700,1050],"Neutral third and seventh; approximate quarter-tone tuning."],["hijaz","Hijaz · حجاز","maqam",[-1200,100,400,700],"Characteristic lower Hijaz intervals; close second and major third."],["bayati","Bayati · بياتي","maqam",[-1200,150,300,500],"Neutral second and minor third; lower Bayati tetrachord."],["saba","Saba · صبا","maqam",[-1200,150,300,400],"Lower Saba pitch cluster. Lower tonic doubling is a creative register, not a claim of octave equivalence."],["sikah","Sikah · سيكاه","maqam",[-1200,150,350,700],"Relative to a Sikah tonic; neutral intervals in the root jins and above."],["nahawand","Nahawand · نهاوند","maqam",[-1200,300,700,1100],"Minor third and fifth, with Hijaz upper-jins leading tone."],["kurd","Kurd · كرد","maqam",[-1200,100,300,700],"Minor second, minor third and fifth."],["ajam","Ajam · عجم","maqam",[-1200,400,700,1100],"Major third, fifth and major seventh."],["huzam","Huzam · هزام","maqam",[-1200,350,450,750],"Sikah tonic and approximate Hijaz upper-jins color."],["bhairav","Bhairav · भैरव","raga",[-1200,100,700,800],"Sa drone, komal Re, Pa and komal Dha."],["bhairavi","Bhairavi · भैरवी","raga",[-1200,100,300,700],"Sa drone, komal Re, komal Ga and Pa."],["yaman","Yaman · यमन","raga",[-1200,400,600,700],"Sa drone, Ga, tivra Ma and Pa."],["malkauns","Malkauns · मालकौंस","raga",[-1200,300,500,800],"Sa drone, komal Ga, Ma and komal Dha; no Pa."],["darbari","Darbari Kanada · दरबारी कान्हड़ा","raga",[-1200,300,700,800],"Sa drone, komal Ga, Pa and komal Dha; ornamentation not modeled."],["todi","Todi · तोड़ी","raga",[-1200,100,300,600],"Miyan ki Todi pitch colors: komal Re, komal Ga, tivra Ma."],["kafi","Kafi · काफी","raga",[-1200,300,700,1000],"Sa drone, komal Ga, Pa and komal Ni."],["hamsadhwani","Hamsadhwani · हंसध्वनि","raga",[-1200,200,400,1100],"Pentatonic color: Sa, Re, Ga, Ni; Pa is also part of the rāga."]];
+const eb6ById=new Map(EB6_MODES.map(m=>['modal-'+m[0],m]));
+const eb6Ratio=c=>2**(c/1200);
+const eb6Cents=r=>1200*Math.log2(r);
+function eb6SetRatio(i,ratio,label){
+ const sel=$('eb2VoiceRatio'+i),value=String(ratio);
+ if(!Array.from(sel.options).some(o=>o.value===value)){
+  const o=document.createElement('option');o.value=value;o.textContent=label||((eb6Cents(ratio)>=0?'+':'')+eb6Cents(ratio).toFixed(1)+'¢');o.dataset.eb6='custom';sel.append(o);
+ }
+ sel.value=value;
+}
+function eb6Sync(){
+ const modal=eb6ById.get($('eb2Preset').value);
+ $('eb6ModeInfo').textContent=modal?modal[1]+' — '+modal[4]:'Western or custom voicing. Edit individual intervals below each voice.';
+ const cents=[];
+ for(let i=0;i<4;i++){
+  const r=Number($('eb2VoiceRatio'+i).value),c=eb6Cents(r);
+  if(Number.isFinite(c)){$('eb6VoiceCents'+i).value=c.toFixed(2);cents.push((c>0?'+':'')+Number(c.toFixed(2))+'¢');}
+ }
+ $('eb6Intervals').textContent='VOICE INTERVALS · '+cents.join(' / ');
+}
+for(let i=0;i<4;i++){
+ const sel=$('eb2VoiceRatio'+i);
+ // Reuse the original selector: all modal degrees are also available as custom building blocks.
+ const group=document.createElement('optgroup');group.label='Modal intervals (cents)';
+ const degrees=[...new Set(EB6_MODES.flatMap(m=>m[3]))].sort((a,b)=>a-b);
+ for(const c of degrees){
+  const ratio=eb6Ratio(c),value=String(ratio);
+  if(Array.from(sel.options).some(o=>o.value===value))continue;
+  const o=document.createElement('option');o.value=value;o.textContent=(c>0?'+':'')+c+'¢';group.append(o);
+ }
+ sel.append(group);
+ const wrap=document.createElement('label');wrap.style.gridColumn='span 2';wrap.style.display='flex';wrap.style.alignItems='center';wrap.style.gap='6px';wrap.textContent='Interval (¢) ';
+ const inp=document.createElement('input');inp.type='number';inp.id='eb6VoiceCents'+i;inp.min=-2400;inp.max=2400;inp.step='any';inp.style.width='100px';inp.setAttribute('aria-label','Voice '+(i+1)+' interval in cents relative to tonic');
+ wrap.append(inp);sel.parentElement.append(wrap);
+ inp.addEventListener('change',()=>{
+  const c=Number(inp.value);if(inp.value.trim()===''||!Number.isFinite(c)){eb6Sync();return;}
+  eb6SetRatio(i,eb6Ratio(clamp(c,-2400,2400)));$('eb2Preset').value='custom';eb6Sync();
+ });
+ sel.addEventListener('change',eb6Sync);
+}
+$('eb2Preset').addEventListener('change',()=>{
+ const m=eb6ById.get($('eb2Preset').value);
+ if(m){m[3].forEach((c,i)=>{eb6SetRatio(i,eb6Ratio(c));$('eb2VoiceOn'+i).checked=true;});}
+ eb6Sync();
+});
+$('eb6Enable').addEventListener('click',()=>{$('ebEnabled').checked=true;$('eb2On').checked=true;});
+eb6Sync();
+
+
+/* V7 independent modal instrument. Approximate pitch sets and original phrases;
+   reference: maqamworld.com/en/maqam.php, digitalarabicmaqamarchive.net/docs/.
+   All legacy paths at unity when disabled. */
+const EB7_MODES=[["major","Western major",[0,200,400,500,700,900,1100],[0,400,700,1200],[0,200,400,500,700,500,400,200,0]],["minor","Western minor",[0,200,300,500,700,800,1000],[0,300,700,1200],[0,200,300,500,700,800,700,300,200,0]],["rast","Rast · راست",[0,200,350,500,700,900,1050],[0,350,700,1050],[0,200,350,500,350,200,350,500,700,900,1050,900,700,500,350,200,0]],["hijaz","Hijaz · حجاز",[0,100,400,500,700,800,1000],[0,100,400,700],[0,100,400,500,400,100,0,100,400,500,700,800,700,500,400,100,0]],["bayati","Bayati · بياتي",[0,150,300,500,700,800,1000],[0,150,300,500],[0,150,300,500,300,150,300,500,700,800,700,500,300,150,0]],["saba","Saba · صبا",[0,150,300,400,600,800,1000],[0,150,300,400],[0,150,300,400,300,150,300,400,600,400,300,150,0]],["sikah","Sikah · سيكاه",[0,150,350,550,700,850,1050],[0,150,350,550],[0,150,350,150,0,150,350,550,700,550,350,150,0]],["nahawand","Nahawand · نهاوند",[0,200,300,500,700,800,1100],[0,300,700,1100],[0,200,300,500,700,800,1100,800,700,500,300,200,0]],["kurd","Kurd · كرد",[0,100,300,500,700,800,1000],[0,100,300,500],[0,100,300,500,300,100,0,100,300,500,700,800,700,500,300,100,0]],["ajam","Ajam · عجم",[0,200,400,500,700,900,1100],[0,400,700,1100],[0,200,400,500,700,900,1100,900,700,500,400,200,0]],["huzam","Huzam · هزام",[0,150,350,450,750,850,1050],[0,350,450,750],[0,150,350,450,750,450,350,150,0,350,450,750,850,750,450,350,150,0]],["bhairav","Bhairav · भैरव",[0,100,400,500,700,800,1100],[0,100,400,800],[0,100,400,500,700,800,1100,1200,1100,800,700,500,400,100,0]],["bhairavi","Bhairavi · भैरवी",[0,100,300,500,700,800,1000],[0,300,800,1000],[0,300,100,0,100,300,500,700,800,1000,800,700,500,300,100,0]],["yaman","Yaman · यमन",[0,200,400,600,700,900,1100],[0,400,600,1100],[0,200,400,600,900,1100,1200,1100,900,700,600,400,200,0]],["malkauns","Malkauns · मालकौंस",[0,300,500,800,1000],[0,300,500,800],[0,300,500,300,0,300,500,800,1000,1200,1000,800,500,300,0]],["darbari","Darbari Kanada · दरबारी",[0,200,300,500,700,800,1000],[0,300,700,800],[0,200,300,500,300,200,0,500,700,800,700,500,300,200,0]],["todi","Miyan ki Todi · तोड़ी",[0,100,300,600,700,800,1100],[0,100,300,600],[0,100,300,600,800,1100,1200,1100,800,700,600,300,100,0]],["kafi","Kafi · काफी",[0,200,300,500,700,900,1000],[0,300,900,1000],[0,200,300,500,700,900,1000,900,700,500,300,200,0]],["hamsadhwani","Hamsadhwani · हंसध्वनि",[0,200,400,700,1100],[0,200,400,1100],[0,200,400,700,1100,1200,1100,700,400,200,0]]];
+const EB7_MAP=new Map(EB7_MODES.map(m=>[m[0],m]));
+const EB7={b:null,v:[],clock:0,epoch:0,last:0,active:false,root:0,bank:null,profiles:[],wave:null,carrier:null,custom:null,saved:null,inspectId:-1};
+const EB7_MIX=[['Engine','Engine incl. V3/V4',1],['Primary','Legacy V1 tonic',1],['Legacy','Legacy V2/V6 voices',1],['Room','Legacy cathedral reverb',1],['Harmony','V7 instrument',.7]];
+const EB7_PARAMS=[['Tonic','Fixed tonic Hz',55,440,1,220],['Ratio','Engine-to-tonic ratio',.5,8,.05,4],['Register','Register shift (octaves)',-2,2,1,0],['Glide','Portamento ms',15,500,5,95],['Tempo','Notes per second',.5,5,.1,2],['Spread','Ensemble delay ms',0,180,5,65],['Vibrato','Vibrato cents',0,35,1,9],['VibRate','Vibrato Hz',2,8,.1,4.8],['Drone','Drone level',0,1,.01,.32],['Morph','Engine → bayan partial timbre',0,1,.01,1]];
+const eb7V=k=>Number($('eb7'+k).value);
+function eb7Range(parent,k,label,min,max,step,value){
+ const row=document.createElement('label');row.className='v4-range';row.textContent=label;
+ const out=document.createElement('output');out.textContent=value;const inp=document.createElement('input');inp.type='range';inp.id='eb7'+k;inp.min=min;inp.max=max;inp.step=step;inp.value=value;inp.setAttribute('aria-label',label);
+ inp.addEventListener('input',()=>out.textContent=inp.value);row.append(out,inp);$(parent).append(row);
+}
+for(const [k,label,v] of EB7_MIX)eb7Range('eb7Mix',k,label,0,1,.01,v);
+for(const p of EB7_PARAMS)eb7Range('eb7Params',...p);
+for(let i=0;i<5;i++){
+ const row=document.createElement('div');row.className='v4-range';
+ const lab=document.createElement('label'),on=document.createElement('input');on.id='eb7VoiceOn'+i;on.type='checkbox';on.checked=true;lab.append(on,document.createTextNode(' Voice '+(i+1)));
+ const out=document.createElement('output');out.id='eb7VoiceHz'+i;out.textContent='—';
+ const c=document.createElement('input');c.type='number';c.id='eb7Cents'+i;c.min=-2400;c.max=2400;c.step='any';c.setAttribute('aria-label','Voice '+(i+1)+' interval cents');
+ const g=document.createElement('input');g.type='range';g.id='eb7Gain'+i;g.min=0;g.max=1;g.step=.01;g.value=1;g.setAttribute('aria-label','Voice '+(i+1)+' gain');row.append(lab,out,c,g);$('eb7Voices').append(row);
+}
+function eb7Mode(){return EB7.custom||EB7_MAP.get($('eb7Scale').value);}
+function eb7Choose(){EB7.custom=null;const m=eb7Mode();$('eb7Degrees').value=m[2].join(',');[...m[3],-1200].forEach((c,i)=>$('eb7Cents'+i).value=c);EB7.epoch=EB7.clock;$('eb7Info').textContent='Approximate '+m[1]+' pitch set; original experimental phrases.';}
+$('eb7Scale').addEventListener('change',eb7Choose);$('eb7Play').addEventListener('change',()=>EB7.epoch=EB7.clock);
+$('eb7Apply').addEventListener('click',()=>{
+ const a=$('eb7Degrees').value.split(',').map(x=>x.trim()),d=[...new Set(a.map(Number))].sort((x,y)=>x-y);
+ if(a.some(x=>!x)||d.some(x=>!Number.isFinite(x)||x<0||x>=1200)||d[0]!==0||d.length<2||d.length>24){$('eb7Info').textContent='Enter 2–24 distinct cents values including 0, below 1200.';return;}
+ EB7.custom=['custom','Custom',d,[0,d[1],d[Math.floor(d.length/2)],d.at(-1)],[...d,1200,...d.slice(1).reverse(),0]];[...EB7.custom[3],-1200].forEach((c,i)=>$('eb7Cents'+i).value=c);EB7.epoch=EB7.clock;$('eb7Info').textContent='Custom scale applied.';
+});
+function eb7Ratio(c){return 2**(c/1200);}
+function eb7Snap(c,d){let best=0,dist=Infinity,b=Math.floor(c/1200);for(let o=b-1;o<=b+1;o++)for(const v of d){let p=o*1200+v,q=Math.abs(p-c);if(q<dist){dist=q;best=p;}}return best;}
+function eb7RootTarget(rpm,cyl,ratio,fixed,mode,d,reg){const raw=Math.max(10,rpm*cyl*ratio/120);return (mode==='fixed'?fixed:mode==='quant'?fixed*eb7Ratio(eb7Snap(1200*Math.log2(raw/fixed),d)):raw)*2**reg;}
+function eb7Notes(mode,d,phrase,t,tempo,spread,rpm,i,c){
+ if(i===4)return c[4];if(mode==='chord')return c[i];
+ if(mode==='rpm')return i===0?d[Math.floor(clamp((rpm-930)/5570,0,.999999)*d.length)]:null;
+ const path=mode==='scale'?[...d,1200,...d.slice(1).reverse(),0]:phrase;
+ if(mode!=='ensemble'&&i>0)return null;
+ return path[Math.floor(Math.max(0,t-(mode==='ensemble'?i*spread/1000:0))*tempo)%path.length];
+}
+function eb7Shared(){return $('eb7On').checked&&$('eb7Sync').checked&&EB7.active&&EB7.root>0?EB7.root:null;}
+function eb7Buses(){if(EB7.b)return;EB7.b={};for(const [k] of EB7_MIX){const g=AC.createGain();g.gain.value=k==='Harmony'?0:1;g.connect(MASTER);EB7.b[k]=g;}}
+function eb7Mixer(){if(!EB7.b)return;const on=$('eb7On').checked,solo=on&&$('eb7Solo').checked,now=AC.currentTime;for(const [k] of EB7_MIX)EB7.b[k].gain.setTargetAtTime(k==='Harmony'?(on?eb7V(k):0):on?(solo?0:eb7V(k)):1,now,.025);}
+function eb7Wave(a){const r=new Float32Array(a.length+1),im=new Float32Array(a.length+1),n=Math.max(1e-9,a.reduce((s,x)=>s+Math.abs(x),0));a.forEach((x,i)=>im[i+1]=x/n);return AC.createPeriodicWave(r,im,{disableNormalization:true});}
+function eb7Profile(a){
+ const x=a.source||a.buffer.getChannelData(0),sr=a.buffer.sampleRate,n=32768,re=new Float64Array(n),im=new Float64Array(n),start=Math.max(0,Math.floor((x.length-n)/2));
+ for(let i=0;i<n;i++)re[i]=(x[start+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/(n-1)));eb3FFT(re,im);
+ const p=Float64Array.from({length:n/2},(_,i)=>re[i]**2+im[i]**2),bin=sr/n;
+ let k=Math.round(a.f/bin),peak=-1;for(let i=Math.max(2,Math.floor(a.f*.97/bin));i<=Math.min(p.length-2,Math.ceil(a.f*1.03/bin));i++)if(p[i]>peak){peak=p[i];k=i;}
+ const l=Math.log(Math.max(1e-30,p[k-1])),c=Math.log(Math.max(1e-30,p[k])),r=Math.log(Math.max(1e-30,p[k+1])),den=l-2*c+r;
+ const f=(k+(Math.abs(den)>1e-12?clamp(.5*(l-r)/den,-.5,.5):0))*bin;let total=0,inside=0;const partials=new Float64Array(32);
+ for(let j=Math.ceil(40/bin);j<Math.min(p.length,Math.floor(5000/bin));j++){const hz=j*bin,h=Math.round(hz/f);total+=p[j];if(h>=1&&Math.abs(hz-h*f)<=Math.max(2.5,2*bin,h*f*.013)){inside+=p[j];if(h<=32)partials[h-1]+=p[j];}}
+ return {a,f,purity:total>0?inside/total:0,amps:eb4Norm(Array.from(partials,Math.sqrt))};
+}
+function eb7Bank(){
+ if(!EB.bank.length){$('eb7Bank').textContent='No bayan loaded. Sine and modeled reed fallback available.';return;}
+ if(EB7.bank===EB.bank&&EB7.wave)return;
+ EB7.profiles=EB.bank.map(eb7Profile).sort((a,b)=>b.purity-a.purity);const clean=EB7.profiles.filter(p=>p.purity>=.75),use=clean.length?clean:EB7.profiles.slice(0,3);
+ EB7.wave=eb7Wave(eb4Norm(Array.from({length:32},(_,i)=>Math.sqrt(use.reduce((s,p)=>s+p.amps[i]**2,0)/use.length))));EB7.bank=EB.bank;
+ $('eb7Bank').textContent=clean.length+' / '+EB7.profiles.length+' pass ≥75% harmonic-energy screening. '+EB7.profiles.map(p=>p.a.n+': '+p.f.toFixed(2)+' Hz / '+Math.round(p.purity*100)+'%').join(' · ');
+}
+function eb7Init(){
+ eb7Buses();if(EB7.v.length)return;
+ EB7.fallback=eb7Wave(Array.from({length:16},(_,i)=>i%2===0?1/(i+1):.24/(i+1)));EB7.carrier=eb7Wave([1,.55,.3,.2,.12,.08]);
+ EB7.inspect=AC.createAnalyser();EB7.inspect.fftSize=16384;EB7.inspect.smoothingTimeConstant=.1;EB7.data=new Float32Array(EB7.inspect.frequencyBinCount);
+ EB7.tap=AC.createAnalyser();EB7.tap.fftSize=16384;EB7.tap.smoothingTimeConstant=.15;LOOP_BUS.connect(EB7.tap);EB7.tapData=new Float32Array(EB7.tap.frequencyBinCount);
+ for(let i=0;i<5;i++){
+  const out=AC.createGain(),osc=[AC.createOscillator(),AC.createOscillator(),AC.createOscillator()],g=Array.from({length:4},()=>AC.createGain());out.gain.value=0;g.forEach(a=>{a.gain.value=0;a.connect(out);});out.connect(EB7.b.Harmony);
+  osc[0].type='sine';osc[1].setPeriodicWave(EB7.wave||EB7.fallback);osc[2].setPeriodicWave(EB7.carrier);
+  osc.forEach((o,j)=>{o.frequency.value=220;o.connect(g[j]);o.start();});EB7.v.push({out,osc,g,s:null,wave:null,carrier:null,target:220});
+ }
+}
+function eb7Release(v,now){if(v.s){const s=v.s;v.s=null;s.g.gain.setTargetAtTime(0,now,.025);try{s.src.stop(now+.18);}catch{}}}
+function eb7Sample(v,p,hz,now,tau){
+ if(!p)return false;const a=p.a,b=eb5Selected(a),rate=hz/p.f;if(rate<.28||rate>3)return false;
+ if(!v.s||v.s.a!==a||v.s.b!==b){eb7Release(v,now);const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.loop=true;src.playbackRate.value=rate;g.gain.value=0;src.connect(g);g.connect(v.g[3]);src.onended=()=>{src.disconnect();g.disconnect();};eb5Start(src,now,a,b);g.gain.setTargetAtTime(1,now,.025);v.s={a,b,src,g};}
+ v.s.src.playbackRate.setTargetAtTime(rate,now,tau);return true;
+}
+function eb7Capture(){
+ if(!EB7.tap||STATE.mode!=='running'){$('eb7Bank').textContent='Run engine and enable V7 before capture.';return;}
+ const f=STATE.rpm*Number($('ebCyl').value)/120;EB7.tap.getFloatFrequencyData(EB7.tapData);
+ if(Math.max(...EB7.tapData)<-85){$('eb7Bank').textContent='No carrier signal to capture.';return;}
+ const p=Float64Array.from(EB7.tapData,x=>Number.isFinite(x)?10**(x/10):0),a=eb4Norm(eb4PartialPowers(p,AC.sampleRate,16384,f).map(Math.sqrt));
+ if(a.some(x=>x>0)){EB7.carrier=eb7Wave(a);$('eb7Bank').textContent+=' · LIVE ENGINE PARTIALS CAPTURED @ '+f.toFixed(1)+' Hz';}
+}
+function eb7Update(ts){
+ if(ts-EB7.last<20)return;const dt=EB7.last?Math.min(.1,(ts-EB7.last)/1000):.02;EB7.last=ts;if(!AC)return;eb7Mixer();
+ if(!$('eb7On').checked){if(EB7.active){for(const v of EB7.v){v.out.gain.setTargetAtTime(0,AC.currentTime,.025);eb7Release(v,AC.currentTime);}EB7.active=false;}$('eb7Status').textContent='V6 REFERENCE';return;}
+ try{
+ eb7Init();if(EB.bank.length&&EB7.bank!==EB.bank)eb7Bank();EB7.active=true;EB7.clock+=dt;
+ const m=eb7Mode(),play=$('eb7Play').value,kind=$('eb7Timbre').value,now=AC.currentTime,running=STATE.mode==='running'&&STATE.rpm>0,rpm=running?STATE.rpm:930;
+ const f=eb7RootTarget(rpm,Number($('ebCyl').value),eb7V('Ratio'),eb7V('Tonic'),$('eb7RootMode').value,m[2],eb7V('Register'));EB7.root=f;
+ const cents=Array.from({length:5},(_,i)=>{let v=Number($('eb7Cents'+i).value);return Number.isFinite(v)?clamp(v,-2400,2400):0;});
+ const notes=Array.from({length:5},(_,i)=>eb7Notes(play,m[2],m[4],EB7.clock-EB7.epoch,eb7V('Tempo'),eb7V('Spread'),rpm,i,cents));
+ const a=notes.map((c,i)=>c===null||!$('eb7VoiceOn'+i).checked?0:Number($('eb7Gain'+i).value)*(i===4?eb7V('Drone'):1)),norm=Math.max(1,a.reduce((s,v)=>s+v,0)),expr=$('eb7Expression').checked&&running?.3+.7*Math.sqrt(clamp(STATE.throttle,0,1)):1,tau=Math.max(.005,eb7V('Glide')/3000),morph=eb7V('Morph');
+ for(let i=0;i<5;i++){
+  const v=EB7.v[i],c=notes[i],orn=play==='ensemble'&&i<4&&kind!=='sine'?eb7V('Vibrato')*Math.sin(2*Math.PI*(eb7V('VibRate')+i*.19)*EB7.clock+i*1.71):0,hz=f*eb7Ratio((c??0)+orn),ok=a[i]>0&&hz>=18&&hz<AC.sampleRate*.35;v.target=hz;
+  v.out.gain.setTargetAtTime(ok?a[i]/norm*.85*expr:0,now,.025);v.osc.forEach(o=>o.frequency.setTargetAtTime(clamp(hz,18,AC.sampleRate*.35),now,tau));
+  const wave=EB7.wave||EB7.fallback;if(v.wave!==wave){v.osc[1].setPeriodicWave(wave);v.wave=wave;}if(v.carrier!==EB7.carrier){v.osc[2].setPeriodicWave(EB7.carrier);v.carrier=EB7.carrier;}
+  let sampled=false;if(ok&&(kind==='sample'||kind==='rich')){const pool=kind==='sample'?EB7.profiles.filter(p=>p.purity>=.75):EB7.profiles;if(pool.length){const p=pool.reduce((a,b)=>Math.abs(Math.log(hz/b.f))<Math.abs(Math.log(hz/a.f))?b:a);sampled=eb7Sample(v,p,hz,now,tau);}}
+  if(!sampled)eb7Release(v,now);const sine=kind==='sine',reed=!sine&&!sampled;[sine?1:0,reed?morph:0,reed?1-morph:0,sampled?1:0].forEach((x,j)=>v.g[j].gain.setTargetAtTime(x,now,.03));
+  $('eb7VoiceHz'+i).textContent=ok?hz.toFixed(2)+' Hz · '+c+'¢ · '+(sampled?'SAMPLE':sine?'SINE':'ADDITIVE'):'—';
+ }
+ const idx=Number($('eb7Inspect').value),v=EB7.v[idx];if(EB7.inspectId!==idx){if(EB7.inspectId>=0)EB7.v[EB7.inspectId].out.disconnect(EB7.inspect);v.out.connect(EB7.inspect);EB7.inspectId=idx;}
+ const bin=AC.sampleRate/16384;EB7.inspect.getFloatFrequencyData(EB7.data);let best=-Infinity,bk=0;
+ for(let k=Math.max(1,Math.floor(v.target*.96/bin));k<=Math.min(EB7.data.length-2,Math.ceil(v.target*1.04/bin));k++)if(EB7.data[k]>best){best=EB7.data[k];bk=k;}
+ $('eb7Measured').textContent=best>-95?(bk*bin).toFixed(1)+' Hz · '+best.toFixed(1)+' dB':'—';$('eb7Resolution').textContent=bin.toFixed(2)+' Hz/bin';$('eb7Hz').textContent=f.toFixed(2)+' Hz';$('eb7Status').textContent=(kind==='sine'?'DIAGNOSTIC SINE':kind==='sample'?'SCREENED SAMPLE / FALLBACK':kind==='rich'?'RICH SAMPLE / FALLBACK':EB7.wave?'MEASURED BAYAN ADDITIVE':'MODELED REED FALLBACK')+' · '+play.toUpperCase();
+ }catch(e){$('eb7On').checked=false;eb7Mixer();$('eb7Status').textContent='V7 ERROR · '+e.message;console.error(e);}
+}
+async function eb7Start(){try{await ensureAudio();eb7Init();}catch(e){$('eb7On').checked=false;$('eb7Status').textContent=e.message;}}
+$('eb7On').addEventListener('change',()=>{if($('eb7On').checked)eb7Start();});
+$('eb7Audition').addEventListener('click',()=>{if(!EB7.saved)EB7.saved={on:$('eb7On').checked,solo:$('eb7Solo').checked,root:$('eb7RootMode').value,kind:$('eb7Timbre').value,play:$('eb7Play').value};$('eb7On').checked=true;$('eb7Solo').checked=true;$('eb7RootMode').value='fixed';$('eb7Timbre').value='sine';$('eb7Play').value='chord';eb7Start();});
+$('eb7Restore').addEventListener('click',()=>{const s=EB7.saved;if(!s)return;$('eb7On').checked=s.on;$('eb7Solo').checked=s.solo;$('eb7RootMode').value=s.root;$('eb7Timbre').value=s.kind;$('eb7Play').value=s.play;EB7.saved=null;eb7Mixer();});
+$('eb7Reference').addEventListener('click',()=>{$('eb7On').checked=false;eb7Mixer();});
+$('eb7Capture').addEventListener('click',eb7Capture);$('eb7Calibrate').addEventListener('click',()=>{try{if(AC){EB7.bank=null;eb7Bank();}}catch(e){$('eb7Bank').textContent=e.message;}});eb7Choose();
+
+init();})();
+</script>
+</body>
+</html>
