@@ -3409,7 +3409,10 @@ function eb10Body(n,id,pos,stretch,scale,ahead,behind){
  const x=Math.cos(a)*radial,y=(elevation*2.9+Math.sin(a)*1.25)*scale;
  // Each note is a segment: travel through its own onset-to-release interval.
  const centre=(n.start+n.end)*.5;
- const z=-eb10Clamp((centre-pos)*9*stretch,-25,25)*scale;
+ // A sustained note represents an elongated body: the nearest local section
+ // travels past the listener without making a long pedal inaudibly distant.
+ const offset=pos>=n.start&&pos<=n.end?eb10Clamp(centre-pos,-.18,.18):pos<n.start?n.start-pos+Math.min(.18,(n.end-n.start)*.5):n.end-pos-Math.min(.18,(n.end-n.start)*.5);
+ const z=-eb10Clamp(offset*9*stretch,-25,25)*scale;
  return {id,note:n.n,gate,x,y,z,vel:n.vel,tr:n.tr,ch:n.ch,start:n.start,end:n.end};
 }
 function eb10Frame(selected,pos,stretch,scale,ahead,behind,transpose,melody,fire,sync,tol){
@@ -3469,6 +3472,7 @@ class EB10Renderer{
    const transient=Math.tanh(raw*3)*.5+(raw-this.last)*.4;this.last=raw;
    for(let j=0;j<this.n;j++){
     const v=this.v[j];v.amp+=(v.target-v.amp)*this.gainK;
+    if(v.target===0&&v.amp<1e-8&&v.partials.every(p=>Math.abs(p.x)+Math.abs(p.y)<1e-9)){if(outputs[j])outputs[j][i]=0;continue;}
     let sum=0;
     for(let k=0;k<this.p;k++){
      const p=v.partials[k];p.c+=(p.cr-p.c)*this.cK;p.s+=(p.ss-p.s)*this.cK;p.r+=(p.rr-p.r)*this.cK;p.w+=(p.wt-p.w)*this.cK;
@@ -3494,6 +3498,7 @@ function eb10RoomPaths(x,y,z,scale){
  const points=[[-2*width-x,y,z],[2*width-x,y,z],[x,2*height-y,z],[x,2*floor-y,z]];
  return points.map((p,i)=>{const d=Math.hypot(...p);return {delay:Math.max(.003,Math.min(.9,(d-direct)/343)),gain:(i===2?.52:.66)*(direct+3)/(d+3)};});
 }
+function eb10Distance(x,y,z,scale){return Math.min(1,Math.sqrt((4*scale)**2+1)/Math.sqrt(x*x+y*y+z*z+1));}
 function eb10Pan(x,y,z){
  const p=AC.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.rolloffFactor=0;p.maxDistance=10000;p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z;return p;
 }
@@ -3533,7 +3538,7 @@ async function eb10Init(){
    const tap=AC.createGain(),pan=eb10Pan(0,0,-4),lateSend=AC.createGain();tap.connect(pan);pan.connect(direct);tap.connect(lateSend);lateSend.gain.value=.5;lateSend.connect(lateIn);
    const paths=walls.map(w=>{const delay=AC.createDelay(1),g=AC.createGain();g.gain.value=0;tap.connect(delay);delay.connect(g);g.connect(w);return {delay,g};});
    if(split)split.connect(tap,i);else node.connect(tap,i);
-   EB10.slots.push({id:null,until:0,pan,paths,x:0,y:0,z:-4,last:null});
+   EB10.slots.push({id:null,until:0,pan,tap,paths,x:0,y:0,z:-4,last:null});
   }
   // A separate dry-only gain allows diagnostic solo without muting cathedral.
   // Insert at the two preexisting engine FX returns; wet connects after it.
@@ -3545,11 +3550,11 @@ async function eb10Init(){
 }
 function eb10Reset(hard){
  EB10.previous=-1;EB10.source=null;EB10.window=[];EB10.cursor=0;
- if(hard&&EB10.ready){EB10.send({type:'clear'});for(const s of EB10.slots){s.id=null;s.until=0;s.last=null;}EB10.frame=[];}
+ if(hard){EB10.tailUntil=0;if(EB10.ready){EB10.send({type:'clear'});for(const s of EB10.slots){s.id=null;s.live=false;s.until=0;s.last=null;}EB10.frame=[];}}
 }
 function eb10Quiet(now,hard=false){
  if(!EB10.ready)return;
- EB10.output.gain.setTargetAtTime(0,now,.025);
+ EB10.tailUntil=0;EB10.output.gain.setTargetAtTime(0,now,.025);
  if(!EB10.quiet||hard){EB10.send({type:hard?'clear':'frame',bodies:[],excite:eb9V('Excite')||0});if(hard)eb10Reset(true);EB10.quiet=true;}
  eb10Solo(false,now);
 }
@@ -3569,6 +3574,7 @@ function eb10Render(bodies,now,decay,boost,mix,scale,spatial,room,rich,material,
   // Crossfade spatial collapse toward the front. No retuning when scale changes.
   const x=b.x*spatial,y=b.y*spatial,z=-3*(1-spatial)+b.z*spatial;
   s.x=x;s.y=y;s.z=z;
+  s.tap.gain.setTargetAtTime(1-spatial+spatial*eb10Distance(b.x,b.y,b.z,scale),now,.045);
   s.pan.positionX.setTargetAtTime(x,now,.045);s.pan.positionY.setTargetAtTime(y,now,.045);s.pan.positionZ.setTargetAtTime(z,now,.045);
   const paths=eb10RoomPaths(b.x,b.y,b.z,scale);
   for(let k=0;k<4;k++){s.paths[k].delay.delayTime.setTargetAtTime(paths[k].delay,now,.09);s.paths[k].g.gain.setTargetAtTime(paths[k].gain,now,.06);}
@@ -3576,8 +3582,10 @@ function eb10Render(bodies,now,decay,boost,mix,scale,spatial,room,rich,material,
  }
  // Released bodies continue moving behind the car until they decay.
  for(const s of EB10.slots)if(!s.live&&s.last&&s.until>now){
-  const b=s.last,z=-eb10Clamp(((b.start+b.end)*.5-EB9.pos)*9*EB10.stretch,-25,25)*scale;
+  const b=s.last,z=-eb10Clamp((b.end-EB9.pos-Math.min(.18,(b.end-b.start)*.5))*9*EB10.stretch,-25,25)*scale;
   s.pan.positionZ.setTargetAtTime(-3*(1-spatial)+z*spatial,now,.06);
+  s.tap.gain.setTargetAtTime(1-spatial+spatial*eb10Distance(b.x,b.y,z,scale),now,.06);
+  const paths=eb10RoomPaths(b.x,b.y,z,scale);for(let k=0;k<4;k++){s.paths[k].delay.delayTime.setTargetAtTime(paths[k].delay,now,.09);s.paths[k].g.gain.setTargetAtTime(paths[k].gain,now,.06);}
  }
  EB10.send({type:'frame',bodies:msg,excite});
  EB10.drive.gain.setTargetAtTime(10**(boost/20),now,.035);EB10.output.gain.setTargetAtTime(mix,now,.035);
@@ -3602,7 +3610,7 @@ function eb10Update(ts){
  const dt=EB9.last===null?0:Math.max(0,now-EB9.last);EB9.last=now;
  if(EB9.playing&&running&&EB9.score&&EB10.ready){
   EB9.pos+=dt*eb9V('Speed');
-  if(EB9.pos>=EB9.score.duration){if($('eb9Loop').checked)eb9Seek(EB9.pos%EB9.score.duration);else{EB9.pos=EB9.score.duration;EB9.playing=false;}}
+  if(EB9.pos>=EB9.score.duration){if($('eb9Loop').checked)eb9Seek(EB9.pos%EB9.score.duration);else{EB9.pos=EB9.score.duration;EB9.playing=false;EB10.tailUntil=now+5.5;}}
  }
  if(ts-EB9.ui<20)return;EB9.ui=ts;
  const fire=running?STATE.rpm*Number($('ebCyl').value)/120:0;
@@ -3615,8 +3623,10 @@ function eb10Update(ts){
    bodies=eb10Frame(EB9.selected||[],EB9.pos,EB10.stretch,scale,eb9V('Ahead')/1000,eb9V('Behind')/1000,eb9V('Transpose'),$('eb9Melody').checked,fire,eb9V('Sync'),eb9V('Tol'));
    eb10Render(bodies,now,eb9V('Decay'),eb9V('Boost'),eb9V('Mix'),scale,spatial,room,eb9V('Over'),$('eb10Material').value,eb9V('Excite'));
   }catch(e){EB9.error=e.message;EB9.playing=false;eb10Quiet(now,true);console.error(e);}
+ }else if(EB10.ready&&EB10.tailUntil>now&&$('eb9On').checked&&eb9V('Mix')>0){
+  eb10Render([],now,eb9V('Decay'),eb9V('Boost'),eb9V('Mix'),scale,spatial,room,eb9V('Over'),$('eb10Material').value,eb9V('Excite'));
  }else if(EB10.ready)eb10Quiet(now);
- $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD MIDI':!EB9.playing?'PAUSED / READY':!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!bodies.length?'ACOUSTIC REST':'CATHEDRAL ACTIVE';
+ $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD MIDI':!EB9.playing?(EB10.tailUntil>now?'CATHEDRAL DECAY':'PAUSED / READY'):!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!bodies.length?'ACOUSTIC REST':'CATHEDRAL ACTIVE';
  $('eb9Fire').textContent=fire?fire.toFixed(1)+' Hz':'—';
  const norm=bodies.reduce((s,b)=>s+b.weight,0);$('eb9Match').textContent=norm?Math.round(100*bodies.reduce((s,b)=>s+b.align*b.weight,0)/norm)+'%':'—';
  $('eb9Notes').textContent=bodies.length?[...new Set(bodies.map(b=>b.note))].map(eb9Name).join(' · '):'—';
