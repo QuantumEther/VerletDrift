@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
-<title>APEX DYNO V9 — Harmonic Cathedral 10.1</title>
+<title>APEX DYNO V9 — Harmonic Cathedral 10.2</title>
 <style>
   :root {
     --bg: #06080b;
@@ -1052,7 +1052,7 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 @media(max-width:830px){body{display:block;overflow-y:auto;height:auto}.app{margin:auto;max-height:none}.v4-panel{width:min(426px,calc(100vw - 32px));max-height:none;margin:0 auto 20px}.overlay{position:fixed}}
 </style>
 <aside class="v4-panel" id="ebPanel" aria-label="ElectroBayan">
-<h2>Harmonic Cathedral <small>EXPERIMENT 10.1</small></h2>
+<h2>Harmonic Cathedral <small>EXPERIMENT 10.2</small></h2>
 <section id="eb9Section">
 <h3>Elastic harmonic architecture</h3>
 <p>A moving binaural cathedral of MIDI-tuned resonant bodies. The engine excites them; vehicle speed stretches their spatial geometry without changing musical tempo. Load MIDI, start the engine, press Play. Headphones recommended.</p>
@@ -1097,6 +1097,20 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <p>Original MIDI tempo changes and sustain supported. GM drum channel excluded when other melodic notes exist; channel-10-only scores are interpreted as pitches. Pitch bends and MIDI instruments are not rendered. Score advances while the engine is running; the dry engine is never retuned.</p>
 </details>
 <button type="button" id="eb9Bypass">A/B · BYPASS IMPRINT</button>
+<section class="v4-section" id="vaPanel" aria-label="Vivaldian articulation">
+<h3>Vivaldian articulation <small>EXPERIMENTAL</small></h3>
+<label class="v4-toggle"><input type="checkbox" id="vaOn" checked> Enable violin articulation</label>
+<label class="v4-range">Processing mode<select id="vaMode"><option value="hybrid" selected>Hybrid · sample + modulation</option><option value="sample">Native-pitch samples</option><option value="modulation">Modulation only</option></select></label>
+<label for="vaFile">Load original Vivaldi recording</label><input type="file" id="vaFile" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a">
+<div id="vaFileInfo" role="status" class="brand-sub">NO RECORDING · MODELED MODULATION AVAILABLE</div>
+<label class="v4-range">Tremolo onset <output id="vaStartOut">6500 RPM</output><input type="range" id="vaStart" min="4000" max="9500" step="100" value="6500"></label>
+<label class="v4-range">Maximum tremolo mix <output id="vaMixOut">25%</output><input type="range" id="vaMix" min="0" max="1" step=".01" value=".25"></label>
+<label class="v4-range">Gear-change vibrato mix <output id="vaShiftMixOut">20%</output><input type="range" id="vaShiftMix" min="0" max="1" step=".01" value=".20"></label>
+<label class="v4-range">Gesture duration <output id="vaDurationOut">420 ms</output><input type="range" id="vaDuration" min="100" max="1200" step="10" value="420"></label>
+<div class="v4-stats"><span>Articulation intensity<b id="vaIntensity">0%</b></span><span>Shift gesture<b id="vaGesture">READY</b></span><span>Signal path<b id="vaPath">STANDBY</b></span></div>
+<div style="height:6px;border-radius:4px;background:#18212d;overflow:hidden"><i id="vaMeter" style="height:100%;display:block;width:0%;background:linear-gradient(90deg,#d4a36a,#ff664e)"></i></div>
+<p>10,000 RPM peak requires Extended rev test and appropriate engine audio coverage. Native-pitch clips contain accompaniment and can clash with the current MIDI; choose Modulation only for a pitch-neutral experiment. Gear gestures fire on accepted non-neutral gear selection, not on keypress. The existing Cathedral resonators retain their original tuning. Loading a different recording is not supported by these fixed timestamps.</p>
+</section>
 </section><details id="eb9LegacySound"><summary>Optional · Bayan &amp; legacy engine effects</summary><p>Recorded reeds · continuous harmonic coupling. Load bayan_test_48khz_256kbps.mp3 locally; no upload.</p>
 <input type="file" id="ebFile" accept="audio/*,.mp3,.wav">
 <p id="ebStatus" role="status">BAYAN NOT LOADED</p>
@@ -1318,7 +1332,7 @@ function triggerBlip(rpm,throttle){
 const msg=s=>{$('assetInfo').textContent=s;};
 const status=s=>{$('statusText').textContent=s;$('status').dataset.state=STATE.mode==='running'?'run':STATE.mode==='off'?'off':'cranking';$('powerText').textContent=STATE.mode==='off'?'START':'STOP';$('scopeLive').textContent=STATE.mode==='off'?'STANDBY':'LIVE';$('scopeLive').dataset.live=STATE.mode==='off'?'0':'1';$('powerBtn').classList.toggle('running',STATE.mode==='running');$('powerBtn').classList.toggle('cranking',STATE.mode==='cranking');};
 function ensureAudio(){
- if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;eb7Buses();EB10.dry=AC.createGain();EB10.dry.gain.value=1;EB10.dry.connect(EB7.b.Engine);
+ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;eb7Buses();EB10.dry=AC.createGain();EB10.dry.gain.value=1;vaInit();EB10.dry.connect(VA.input);
  LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);
  ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);ANALYSER.connect(AC.destination);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();LOOP_BUS.connect(EB4.input);}
  if(!phaseInit)phaseInit=setupPhase();
@@ -1855,7 +1869,7 @@ function stepVehicle(dt,throttle,manualClutch,brake,launch,assist){
        syncMismatch=Math.abs(target-shaftRPM);
        const tolerance=40+160*z.ease;
        if(z.t>=z.open+z.neutral&&(z.to===0||syncMismatch<=tolerance)){
-         STATE.gear=z.to;z.selected=true;z.engageAt=z.t;syncMismatch=0;playKnob();showShift('ENGAGING '+gearName(z.to));
+         STATE.gear=z.to;z.selected=true;z.engageAt=z.t;syncMismatch=0;playKnob();if(z.to!==0&&z.old!==z.to)vaShift(z.old,z.to);showShift('ENGAGING '+gearName(z.to));
        }else showShift('SYNCHRONIZING '+gearName(z.to));
      }
    }
@@ -1937,7 +1951,7 @@ function tick(ts){
  $('pedal').style.setProperty('--pedalFill',STATE.throttle*100+'%');
  $('pedal').classList.toggle('down',held&&STATE.mode==='running');
  $('pedalSub').textContent=STATE.mode==='running'?(STATE.overrun?'CLOSED THROTTLE':'TARGET '+Math.round(throttleDemand()*100)+'% · '+gearName(STATE.gear)):'0% LEFT · 100% RIGHT · RELEASE TO LIFT';
- ebUpdate(ts);eb2Update(ts);eb3Update(ts);eb4Update(ts);eb5Update(ts);eb7Update(ts);eb10Update(ts);updateNeedle(dt);drawGauge();drawScope();requestAnimationFrame(tick);
+ ebUpdate(ts);eb2Update(ts);eb3Update(ts);eb4Update(ts);eb5Update(ts);eb7Update(ts);eb10Update(ts);vaUpdate();updateNeedle(dt);drawGauge();drawScope();requestAnimationFrame(tick);
 }
 function init(){
  $('engine').value='1';
@@ -3681,6 +3695,111 @@ for(const [id,fmt] of [['Spatial',v=>Math.round(v*100)+'%'],['Scale',v=>v.toFixe
  $('eb10'+id).addEventListener('input',()=>{$('eb10'+id+'Out').textContent=fmt(eb9V(id));});
 }
 eb10Draw([],1,1);
+
+
+/* V10.2 Vivaldian articulation. Separate, feed-forward dry-engine insert.
+   Source samples never enter LOOP_BUS or the Cathedral resonator bank. */
+const VA={input:null,delay:null,trem:null,osc:null,oscGain:null,envSource:null,envGain:null,bank:null,loops:[],sampleBus:null,loading:0,gesture:null,shiftIndex:0,lastIntensity:0,autoTried:false};
+const VA_REGIONS={mild:[23.20,25.00],peak:[31.42,34.90],alt:[65.20,67.60],release:[34.90,36.50],shiftA:[59.85,60.27],shiftB:[64.18,64.60],shiftC:[67.60,68.02]};
+const vaV=id=>Number($('va'+id).value);
+function vaIntensity(rpm,start=6500){const x=Math.max(0,Math.min(1,(rpm-start)/Math.max(1,10000-start)));return x*x*(3-2*x);}
+function vaMode(){return $('vaMode').value;}
+function vaAllowed(){return $('vaOn').checked&&STATE.mode==='running'&&!$('eb10WetSolo').checked;}
+function vaParam(param,v,t,tau=.025){param.setTargetAtTime(v,t,tau);}
+function vaInit(){
+ if(VA.input)return;
+ VA.input=AC.createGain();VA.delay=AC.createDelay(.05);VA.delay.delayTime.value=0;
+ VA.trem=AC.createGain();VA.trem.gain.value=1;VA.input.connect(VA.delay);VA.delay.connect(VA.trem);VA.trem.connect(EB7.b.Engine);
+ VA.osc=AC.createOscillator();VA.osc.type='sine';VA.osc.frequency.value=6;VA.oscGain=AC.createGain();VA.oscGain.gain.value=0;VA.osc.connect(VA.oscGain);VA.oscGain.connect(VA.trem.gain);VA.osc.start();
+ VA.envGain=AC.createGain();VA.envGain.gain.value=0;VA.envGain.connect(VA.trem.gain);
+ VA.sampleBus=AC.createGain();VA.sampleBus.gain.value=0;
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=6;comp.attack.value=.006;comp.release.value=.12;VA.sampleBus.connect(comp);comp.connect(EB7.b.Engine);
+ if(!VA.autoTried&&location.protocol!=='file:'){VA.autoTried=true;fetch('./vivald_winter_chua.mp3').then(r=>{if(!r.ok)throw Error('not found');return r.arrayBuffer();}).then(b=>{if(!VA.bank&&!VA.loading)return vaLoad(b,'vivald_winter_chua.mp3');}).catch(()=>{});}
+}
+function vaSlice(src,a,b,fade=.012){
+ const sr=src.sampleRate,start=Math.round(a*sr),end=Math.min(src.length,Math.round(b*sr)),n=end-start;if(n<2)throw Error('Invalid Vivaldi sample range');
+ const out=AC.createBuffer(Math.min(2,src.numberOfChannels),n,sr),f=Math.min(n>>1,Math.round(fade*sr));
+ for(let c=0;c<out.numberOfChannels;c++){const dst=out.getChannelData(c),data=src.getChannelData(c);for(let i=0;i<n;i++)dst[i]=data[start+i]*(f?Math.min(1,i/f,(n-1-i)/f):1);}
+ return out;
+}
+// Overlap the end into the beginning, maintaining native pitch and a continuous loop seam.
+function vaLoop(src,seconds=.085){
+ const sr=src.sampleRate,n=src.length,k=Math.min(Math.floor(n/3),Math.max(2,Math.round(seconds*sr))),out=AC.createBuffer(src.numberOfChannels,n-k,sr);
+ for(let c=0;c<src.numberOfChannels;c++){const a=src.getChannelData(c),b=out.getChannelData(c);for(let i=0;i<b.length;i++){const x=i/(k-1);b[i]=i<k?a[n-k+i]*(1-x)+a[i]*x:a[i];}}
+ return out;
+}
+// Derive a bounded zero-mean amplitude envelope from the actual peak bowing sample.
+// Fast RMS (8 ms) minus slow RMS (120 ms); the control track carries no musical audio.
+function vaEnvelope(buf){
+ const sr=buf.sampleRate,step=Math.max(1,Math.round(sr*.005)),n=Math.floor(buf.length/step),v=new Float32Array(n);
+ let fast=0,slow=0;const a=1-Math.exp(-.005/.008),b=1-Math.exp(-.005/.12);
+ for(let i=0;i<n;i++){let e=0;for(let c=0;c<buf.numberOfChannels;c++){const data=buf.getChannelData(c);for(let j=0;j<step;j++)e+=data[i*step+j]**2;}const rms=Math.sqrt(e/(step*buf.numberOfChannels));if(i===0)fast=slow=rms;fast+=(rms-fast)*a;slow+=(rms-slow)*b;v[i]=(fast-slow)/Math.max(.008,slow);}
+ const mean=v.reduce((x,y)=>x+y,0)/n;let peak=.05;for(let i=0;i<n;i++){v[i]-=mean;peak=Math.max(peak,Math.abs(v[i]));}
+ const rate=8000,len=Math.max(2,Math.round(n*.005*rate)),out=AC.createBuffer(1,len,rate),data=out.getChannelData(0);
+ for(let i=0;i<len;i++){const x=i/len*n,j=Math.floor(x),f=x-j;data[i]=(v[j]*(1-f)+v[(j+1)%n]*f)/peak;}
+ return vaLoop(out,.06);
+}
+function vaStopLoops(){for(const q of VA.loops){try{q.src.stop();}catch{}q.src.disconnect();q.g.disconnect();}VA.loops=[];if(VA.envSource){try{VA.envSource.stop();}catch{}VA.envSource.disconnect();VA.envSource=null;}}
+function vaStartLoops(){
+ if(!VA.bank||VA.loops.length)return;
+ const now=AC.currentTime;
+ for(const key of ['mild','peak']){const src=AC.createBufferSource(),g=AC.createGain();src.buffer=VA.bank[key];src.loop=true;g.gain.value=0;src.connect(g);g.connect(VA.sampleBus);src.start(now);VA.loops.push({key,src,g});}
+ const env=AC.createBufferSource();env.buffer=VA.bank.envelope;env.loop=true;env.connect(VA.envGain);env.start(now);VA.envSource=env;
+}
+async function vaLoad(bytes,name){
+ const token=++VA.loading;$('vaFileInfo').textContent='DECODING · '+name;
+ try{
+  const src=await AC.decodeAudioData(bytes);if(token!==VA.loading)return;
+  if(src.duration<68.1)throw Error('Expected the original 111-second Vivaldi recording (at least 68.1 s)');
+  const next={};for(const [k,[a,b]] of Object.entries(VA_REGIONS)){const clip=vaSlice(src,a,b,k.startsWith('shift')?.012:0);next[k]=['mild','peak','alt'].includes(k)?vaLoop(clip):clip;}
+  next.envelope=vaEnvelope(next.peak);vaStopLoops();VA.bank=next;vaStartLoops();
+  $('vaFileInfo').textContent='READY · '+name+' · W07 / W10 / W19 / W21 / W23';
+ }catch(e){if(token===VA.loading)$('vaFileInfo').textContent='LOAD ERROR · '+e.message+(VA.bank?' · previous bank retained':' · modeled modulation available');}
+}
+function vaGestureEnd(){
+ const q=VA.gesture;if(!q)return;VA.gesture=null;
+ const t=AC.currentTime;for(const g of [q.sampleGain,q.controlGain])if(g){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.008);}
+ for(const src of [q.sample,q.control])if(src)try{src.stop(t+.04);}catch{}
+}
+function vaShift(from,to){
+ if(!AC||!VA.input||!vaAllowed()||from===to||to===0)return;
+ const amount=vaV('ShiftMix');if(amount<=0)return;
+ vaGestureEnd();const now=AC.currentTime,dur=vaV('Duration')/1000,mode=vaMode(),q={until:now+dur,label:gearName(from)+' → '+gearName(to)};
+ VA.gesture=q;
+ // Delay slope produces a brief pitch oscillation without retuning engine samples.
+ // 7.8 Hz / approximately 19 cents at full control depth. Nonnegative delay.
+ if(mode!=='sample'){
+  const sr=8000,n=Math.max(2,Math.round(dur*sr)),buf=AC.createBuffer(1,n,sr),a=buf.getChannelData(0);
+  const rate=7.8,depth=(Math.pow(2,19/1200)-1)/(2*Math.PI*rate);
+  for(let i=0;i<n;i++){const t=i/sr,u=i/(n-1),e=Math.sin(Math.PI*u)**2;a[i]=e*(depth*1.1+depth*Math.sin(2*Math.PI*rate*t));}
+  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=amount*(mode==='hybrid'?.8:1);src.connect(g);g.connect(VA.delay.delayTime);q.control=src;q.controlGain=g;src.onended=()=>{src.disconnect();g.disconnect();};src.start(now);
+ }
+ if(mode!=='modulation'&&VA.bank){
+  const keys=['shiftB','shiftA','shiftC'],buf=VA.bank[keys[VA.shiftIndex++%keys.length]],src=AC.createBufferSource(),g=AC.createGain(),length=Math.min(dur,buf.duration),edge=Math.min(.012,length/3);
+  src.buffer=buf;g.gain.value=0;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amount*(mode==='hybrid'?.65:1),now+edge);g.gain.setValueAtTime(amount*(mode==='hybrid'?.65:1),now+length-edge);g.gain.linearRampToValueAtTime(0,now+length);
+  src.connect(g);g.connect(VA.sampleBus);q.sample=src;q.sampleGain=g;src.onended=()=>{src.disconnect();g.disconnect();};src.start(now,0,length);
+ }
+}
+function vaUpdate(){
+ const on=vaAllowed(),x=on?vaIntensity(STATE.rpm,vaV('Start')):0,mode=vaMode(),mix=vaV('Mix'),mod=mode!=='sample',samples=mode!=='modulation';
+ $('vaIntensity').textContent=Math.round(x*100)+'%';$('vaMeter').style.width=(x*100)+'%';
+ if(!AC||!VA.input)return;
+ const t=AC.currentTime,depth=on&&mod?x*mix*(mode==='hybrid'?.8:1):0;
+ vaParam(VA.trem.gain,1-depth,t,.04);vaParam(VA.osc.frequency,6+4*x,t,.08);
+ vaParam(VA.oscGain.gain,VA.envSource?0:depth,t,.04);vaParam(VA.envGain.gain,VA.envSource?depth:0,t,.04);
+ if(VA.envSource)vaParam(VA.envSource.playbackRate,.78+.22*x,t,.10);
+ vaParam(VA.sampleBus.gain,on&&samples?1:0,t,.025);
+ const amp=on&&samples?x*mix*(mode==='hybrid'?.65:1):0,blend=x*x;
+ for(const q of VA.loops)vaParam(q.g.gain,amp*(q.key==='mild'?1-blend:blend),t,.07);
+ if(!on&&VA.gesture)vaGestureEnd();
+ if(VA.gesture&&t>=VA.gesture.until)VA.gesture=null;
+ $('vaGesture').textContent=VA.gesture?VA.gesture.label:'READY';
+ $('vaPath').textContent=!on?'BYPASS':mode==='sample'?(VA.bank?'NATIVE SAMPLES':'LOAD RECORDING'):mode==='modulation'?(VA.bank?'EXTRACTED ENVELOPE':'MODELED MODULATION'):(VA.bank?'HYBRID ACTIVE':'MODULATION FALLBACK');
+}
+$('vaFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>64*1024*1024)throw Error('Recording exceeds 64 MiB');await ensureAudio();await vaLoad(await f.arrayBuffer(),f.name);}catch(err){$('vaFileInfo').textContent='LOAD ERROR · '+err.message;}});
+for(const [id,fmt] of [['Start',v=>v+' RPM'],['Mix',v=>Math.round(v*100)+'%'],['ShiftMix',v=>Math.round(v*100)+'%'],['Duration',v=>v+' ms']])$('va'+id).addEventListener('input',()=>{$('va'+id+'Out').textContent=fmt(vaV(id));});
+$('vaMode').addEventListener('change',()=>{if(AC)vaGestureEnd();});
+$('vaOn').addEventListener('change',()=>{if(AC&&!$('vaOn').checked)vaGestureEnd();});
 
 init();})();
 </script>
