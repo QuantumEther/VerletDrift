@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
-<title>APEX DYNO V9 — Harmonic Cathedral 10</title>
+<title>APEX DYNO V9 — Harmonic Cathedral 10.1</title>
 <style>
   :root {
     --bg: #06080b;
@@ -1052,12 +1052,12 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 @media(max-width:830px){body{display:block;overflow-y:auto;height:auto}.app{margin:auto;max-height:none}.v4-panel{width:min(426px,calc(100vw - 32px));max-height:none;margin:0 auto 20px}.overlay{position:fixed}}
 </style>
 <aside class="v4-panel" id="ebPanel" aria-label="ElectroBayan">
-<h2>Harmonic Cathedral <small>EXPERIMENT 10</small></h2>
+<h2>Harmonic Cathedral <small>EXPERIMENT 10.1</small></h2>
 <section id="eb9Section">
 <h3>Elastic harmonic architecture</h3>
 <p>A moving binaural cathedral of MIDI-tuned resonant bodies. The engine excites them; vehicle speed stretches their spatial geometry without changing musical tempo. Load MIDI, start the engine, press Play. Headphones recommended.</p>
-<label for="eb9File">MIDI composition</label><input type="file" id="eb9File" accept=".mid,.midi,audio/midi,audio/x-midi">
-<p id="eb9FileInfo" role="status">No MIDI loaded · standard MIDI format 0 or 1</p>
+<label for="eb9File">MIDI composition</label><input type="file" id="eb9File" accept=".mid,.midi,.rmi,.kar,audio/midi,audio/x-midi">
+<p id="eb9FileInfo" role="status">No MIDI loaded · SMF 0/1 or RIFF MIDI</p>
 <label class="v4-range">Track <select id="eb9Track"><option value="all">All melodic tracks</option></select></label>
 <div class="eb9Transport"><button type="button" id="eb9Play">PLAY</button><button type="button" id="eb9Pause">PAUSE</button><button type="button" id="eb9Stop">RESET</button></div>
 <label class="v4-range">Score position <output id="eb9Time">0:00 / 0:00</output><input type="range" id="eb9Seek" min="0" max="1" step=".01" value="0" disabled></label>
@@ -1092,7 +1092,7 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <label class="v4-range">Score speed <output id="eb9SpeedOut">1.00×</output><input type="range" id="eb9Speed" min=".25" max="2" step=".05" value="1"></label>
 <label class="v4-toggle"><input type="checkbox" id="eb9Loop"> Loop composition</label>
 <label class="v4-toggle"><input type="checkbox" id="eb9Melody"> Prioritise highest note (melody)</label>
-<p>Original MIDI tempo changes and sustain supported. Drum channel ignored. Pitch bends and MIDI instruments are not rendered. Score advances while the engine is running; the dry engine is never retuned.</p>
+<p>Original MIDI tempo changes and sustain supported. GM drum channel excluded when other melodic notes exist; channel-10-only scores are interpreted as pitches. Pitch bends and MIDI instruments are not rendered. Score advances while the engine is running; the dry engine is never retuned.</p>
 </details>
 <button type="button" id="eb9Bypass">A/B · BYPASS IMPRINT</button>
 </section><details id="eb9LegacySound"><summary>Optional · Bayan &amp; legacy engine effects</summary><p>Recorded reeds · continuous harmonic coupling. Load bayan_test_48khz_256kbps.mp3 locally; no upload.</p>
@@ -3174,7 +3174,10 @@ $('eb8Restore').addEventListener('click',()=>{const s=EB8.saved;if(!s)return;$('
 const EB9={score:null,playing:false,pos:0,last:null,ui:0,track:'all',index:0,active:[],cursor:0,slots:[],bus:null,comp:null,initialized:false,error:null,loadToken:0,starting:false,transportToken:0};
 const eb9V=k=>Number(($('eb9'+k)||$('eb10'+k)).value);
 function eb9Parse(buffer){
- const a=new Uint8Array(buffer),d=new DataView(buffer);let p=0;
+ let a=new Uint8Array(buffer);if(a.length>16*1024*1024)throw Error('MIDI file exceeds 16 MiB');
+ const four=(v,i)=>String.fromCharCode(...v.subarray(i,i+4));
+ if(four(a,0)==='RIFF'){if(a.length<12||four(a,8)!=='RMID')throw Error('RIFF file is not RMID');const rd=new DataView(a.buffer,a.byteOffset,a.byteLength);let q=12,found=null;const limit=Math.min(a.length,8+rd.getUint32(4,true));while(q+8<=limit){const n=rd.getUint32(q+4,true),end=q+8+n;if(end>limit)throw Error('Truncated RIFF MIDI chunk');if(four(a,q)==='data'){found=a.subarray(q+8,end);break;}q=end+(n&1);}if(!found)throw Error('RIFF MIDI data chunk missing');a=found;}
+ const d=new DataView(a.buffer,a.byteOffset,a.byteLength);let p=0;
  const need=(n,end=a.length)=>{if(n<0||p+n>end)throw Error('Truncated MIDI data');};
  const u8=end=>{need(1,end);return a[p++];};
  const u16=()=>{need(2);const x=d.getUint16(p);p+=2;return x;};
@@ -3185,17 +3188,19 @@ function eb9Parse(buffer){
  if(tag()!=='MThd')throw Error('Not a standard MIDI file');
  const len=u32();if(len<6)throw Error('Invalid MIDI header');need(len);const head=p+len,fmt=u16(),nTracks=u16(),division=u16();p=head;
  if(fmt>1||!nTracks||nTracks>256||(fmt===0&&nTracks!==1))throw Error('Only standard MIDI format 0 and 1 supported (up to 256 tracks)');
- if(!division||division&0x8000)throw Error('SMPTE time division is not supported');
+ const smpte=!!(division&0x8000),fps=smpte?256-(division>>8):0,sub=division&255;
+ if(!division||(smpte&&(![24,25,29,30].includes(fps)||!sub)))throw Error('Invalid MIDI time division');
+ const tickSeconds=tempo=>smpte?1/((fps===29?30000/1001:fps)*sub):tempo/(division*1e6);
  const events=[],names=[];let lastTick=0,serial=0,totalEvents=0;
  for(let tr=0;tr<nTracks;tr++){
-  if(tag()!=='MTrk')throw Error('Expected MIDI track');const size=u32();need(size);const end=p+size;
+  let type=tag(),size=u32();need(size);while(type!=='MTrk'){p+=size;type=tag();size=u32();need(size);}const end=p+size;
   let tick=0,run=0;names[tr]='Track '+(tr+1);
   while(p<end){
    if(++totalEvents>500000)throw Error('MIDI event limit exceeded');
    tick+=vlq(end);if(!Number.isSafeInteger(tick))throw Error('MIDI tick overflow');lastTick=Math.max(lastTick,tick);
    let st=u8(end),first=-1;if(st<128){if(!run)throw Error('Invalid running status');first=st;st=run;}
    if(st===255){
-    run=0;const type=u8(end),n=vlq(end);need(n,end);
+    const type=u8(end),n=vlq(end);need(n,end); // tolerate legacy running status across metadata
     if(type===81&&n===3){const us=a[p]*65536+a[p+1]*256+a[p+2];if(us>0)events.push({tick,tr,seq:serial++,kind:'tempo',us});}
     if(type===3&&n)names[tr]=new TextDecoder().decode(a.subarray(p,p+Math.min(n,200))).replace(/[\x00-\x1f]/g,' ').trim()||names[tr];
     p+=n;if(type===47){p=end;break;}continue;
@@ -3204,7 +3209,7 @@ function eb9Parse(buffer){
    if(st<128||st>=240)throw Error('Unsupported MIDI system status '+st);
    run=st;const kind=st>>4,ch=st&15,x=first>=0?first:u8(end),y=kind===12||kind===13?0:u8(end);
    if(x>127||y>127)throw Error('Invalid MIDI channel data');
-   if(ch===9)continue; // General MIDI percussion channel, intentionally excluded
+   // Retain channel 10 during parsing; filter after checking melodic content.
    if(kind===9&&y>0)events.push({tick,tr,seq:serial++,kind:'on',ch,n:x,vel:y});
    else if(kind===8||kind===9)events.push({tick,tr,seq:serial++,kind:'off',ch,n:x});
    else if(kind===11&&(x===64||x===120||x===123))events.push({tick,tr,seq:serial++,kind:'cc',ch,cc:x,val:y});
@@ -3216,7 +3221,7 @@ function eb9Parse(buffer){
  let tick=0,time=0,tempo=500000;
  function close(n,t){if(t>n.start)notes.push({...n,end:t});}
  for(const e of events){
-  time+=(e.tick-tick)*tempo/(division*1e6);tick=e.tick;if(time>14400)throw Error('MIDI duration exceeds 4 hours');
+  time+=(e.tick-tick)*tickSeconds(tempo);tick=e.tick;if(time>14400)throw Error('MIDI duration exceeds 4 hours');
   if(e.kind==='tempo'){tempo=e.us;continue;}
   const key=e.tr+':'+e.ch+':'+e.n;
   if(e.kind==='on'){if(!held.has(key))held.set(key,[]);held.get(key).push({tr:e.tr,ch:e.ch,n:e.n,vel:e.vel,start:time});}
@@ -3226,14 +3231,15 @@ function eb9Parse(buffer){
    else{for(const [k,q] of held){if(q[0]?.ch===e.ch){for(const n of q)close(n,time);held.delete(k);}}for(const n of deferred[e.ch])close(n,time);deferred[e.ch]=[];pedal[e.ch]=false;}
   }
  }
- const duration=time+(lastTick-tick)*tempo/(division*1e6);
+ const duration=time+(lastTick-tick)*tickSeconds(tempo);
  if(duration>14400)throw Error('MIDI duration exceeds 4 hours');
  for(const q of held.values())for(const n of q)close(n,duration);
  for(const q of deferred)for(const n of q)close(n,duration);
- if(!notes.length)throw Error('No melodic notes found');
+ if(!notes.length)throw Error('No playable note events found');
  if(notes.length>100000)throw Error('MIDI note limit exceeded');
- notes.sort((a,b)=>a.start-b.start||a.n-b.n);
- return {notes,names,duration,format:fmt,division};
+ const melodic=notes.filter(n=>n.ch!==9),chosen=melodic.length?melodic:notes;
+ chosen.sort((a,b)=>a.start-b.start||a.n-b.n);
+ return {notes:chosen,names,duration,format:fmt,division,smpte,channel10Fallback:!melodic.length};
 }
 function eb9Hz(n){return 440*2**((n-69)/12);}
 function eb9Align(f,fire,tolerance){
@@ -3357,15 +3363,15 @@ function eb9Update(ts){
  eb9Plot(fire,res.targets);
 }
 $('eb9File').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
+ const file=e.target.files[0];if(!file)return;e.target.value='';
  const token=++EB9.loadToken;++EB9.transportToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);$('eb9FileInfo').textContent='READING MIDI…';
  try{if(file.size>16*1024*1024)throw Error('MIDI file exceeds 16 MiB');const buf=await file.arrayBuffer();if(token!==EB9.loadToken)return;
   const score=eb9Parse(buf);EB9.score=score;EB9.error=null;EB9.pos=0;
   const sel=$('eb9Track');sel.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All melodic tracks';sel.append(all);
   for(const tr of new Set(score.notes.map(n=>n.tr))){const op=document.createElement('option');op.value=String(tr);op.textContent=score.names[tr];sel.append(op);}
   $('eb9Seek').max=score.duration;$('eb9Seek').disabled=false;eb9Select();
-  $('eb9FileInfo').textContent=file.name+' · '+score.notes.length+' notes · '+eb9Clock(score.duration);
- }catch(err){if(token!==EB9.loadToken)return;EB9.score=null;EB9.selected=[];EB9.active=[];EB9.pos=0;$('eb9Seek').disabled=true;EB9.error=err.message;$('eb9FileInfo').textContent=err.message;}
+  EB9.filename=file.name;$('eb9FileInfo').textContent=file.name+' · '+score.notes.length+' notes · '+eb9Clock(score.duration)+' · SMF '+score.format+(score.smpte?' · SMPTE':'')+(score.channel10Fallback?' · CH 10 interpreted as pitches':'');
+ }catch(err){if(token!==EB9.loadToken)return;EB9.error=String(err.message||err);$('eb9FileInfo').textContent='Cannot load '+file.name+': '+EB9.error+(EB9.score?' · Retained: '+EB9.filename:'');}
 });
 $('eb9Track').addEventListener('change',eb9Select);
 $('eb9Seek').addEventListener('input',()=>{eb9Seek(eb9V('Seek'));if(AC)eb9Quiet(AC.currentTime,true);});
