@@ -950,7 +950,7 @@
  <label class="v4-toggle"><input type="checkbox" id="tractionAssist" checked> Approximate traction assistance</label>
  <div class="v4-stats"><span>PEAK TORQUE <b id="peakTorqueRead">—</b></span><span>POWER / MASS <b id="powerMassRead">—</b></span><span>ENGINE POWER <b id="currentPowerRead">—</b></span><span>CLUTCH TORQUE <b id="currentTorqueRead">—</b></span><span>LONGITUDINAL ACCEL. <b id="accelRead">—</b></span><span>CLUTCH CAPACITY <b id="capacityRead">—</b></span></div>
  <canvas id="torquePlot" width="310" height="120" style="width:100%;height:120px;display:block" aria-label="Normalized full throttle torque and power curves"></canvas>
- <div id="presetStatus" class="brand-sub">CHANGE PRESET WHILE STOPPED IN NEUTRAL</div>
+ <div class="v4-pedals"><button type="button" id="applyCar">APPLY POWERTRAIN</button><button type="button" id="revertCar">REVERT DRAFT</button></div><div id="presetStatus" class="brand-sub" role="status">ACTIVE · 300 HP</div><p>Sliders apply immediately when stationary in neutral at idle or with engine off. While moving, edit a draft and press Apply to queue it.</p>
  <p>Illustrative virtual engines; original sound identity unchanged. Rated power at 6,500 RPM. Load high-RPM WAV to reach rated power. Higher final drive = shorter gears. Traction assist reduces demanded torque, not a tire-slip solver.</p></div>
  <div class="v4-section"><h3>Transmission</h3>
  <div class="v4-gears" id="gearGrid"><button data-gear="1">1</button><button data-gear="3">3</button><button data-gear="5">5</button><button data-gear="0">N</button><button data-gear="2">2</button><button data-gear="4">4</button><button data-gear="6">6</button><button data-gear="-1">R</button></div>
@@ -967,7 +967,7 @@
  <label class="v4-range">Gearbox profile<select id="gearProfile" style="grid-column:span 2;width:100%;background:#141b23;color:#e9edf2;padding:7px;border:1px solid #384250;border-radius:5px"><option value="standard">Standard · V7</option><option value="close">Close-ratio sport</option><option value="long">Long / touring</option><option value="custom">Custom</option></select></label>
  <div style="display:grid;gap:5px"><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>1</span><input id="ratio0" type="number" min=".35" max="6" step=".01" value="3.77" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed0" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>2</span><input id="ratio1" type="number" min=".35" max="6" step=".01" value="2.09" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed1" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>3</span><input id="ratio2" type="number" min=".35" max="6" step=".01" value="1.32" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed2" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>4</span><input id="ratio3" type="number" min=".35" max="6" step=".01" value="0.98" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed3" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>5</span><input id="ratio4" type="number" min=".35" max="6" step=".01" value="0.78" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed4" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>6</span><input id="ratio5" type="number" min=".35" max="6" step=".01" value="0.64" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed5" style="text-align:right;color:#a5b1bf">—</output></label><label style="display:grid;grid-template-columns:24px 1fr 74px;align-items:center;gap:6px;font-size:11px"><span>R</span><input id="ratio6" type="number" min=".35" max="6" step=".01" value="3.6" style="width:100%;min-width:0;background:#141b23;color:#e9edf2;border:1px solid #384250;border-radius:4px;padding:5px"><output id="ratioSpeed6" style="text-align:right;color:#a5b1bf">—</output></label></div>
  <button id="applyRatios">APPLY RATIOS</button><div id="ratioStatus" class="brand-sub">STOP IN NEUTRAL TO APPLY</div>
- <p>Speeds at 6,500 RPM (theoretical). Reverse uses a positive magnitude in the editor. Ratios apply to actual drivetrain, synchronizer and shift protection. Forward ratios must descend. Apply only while stopped in neutral.</p></div>
+ <p>Speeds at 6,500 RPM (theoretical). Reverse uses a positive magnitude in the editor. Ratios apply to actual drivetrain, synchronizer and shift protection. Forward ratios must descend. Edit anytime; Apply queues validated ratios until stationary in neutral. The current drivetrain remains unchanged until then.</p></div>
  <div class="v4-section"><h3>Recorded gear mechanics</h3>
  <div class="v4-pedals"><button id="loadKnob">LOAD GEAR WAV</button><button id="previewKnob">AUDITION SHIFT</button></div>
  <div id="knobStatus" class="brand-sub">GEAR SOURCE NOT LOADED</div>
@@ -1621,10 +1621,8 @@ function previewRatios(){
  for(let i=0;i<v.length;i++)$('ratioSpeed'+i).textContent=Number.isFinite(v[i])&&v[i]>0?(6500*TAU/60*RADIUS*3.6/(v[i]*FINAL)).toFixed(1)+' km/h':'—';
 }
 function applyRatios(){
- if(!canConfigure()){$('ratioStatus').textContent='STOP IN NEUTRAL FIRST';return false;}
- const v=ratioDraft();if(!validateRatios(v)){$('ratioStatus').textContent='INVALID: 0.35–6.00, FORWARD RATIOS DESCENDING';return false;}
- for(let i=0;i<GEAR_KEYS.length;i++)RATIOS[GEAR_KEYS[i]]=v[i]*(GEAR_KEYS[i]<0?-1:1);
- $('ratioStatus').textContent='RATIOS APPLIED';previewRatios();return true;
+ const v=ratioDraft();if(!validateRatios(v)){pendingRatios=null;$('ratioStatus').textContent='INVALID: 0.35–6.00, FORWARD RATIOS DESCENDING';return false;}
+ pendingRatios=v.slice();$('ratioStatus').textContent='QUEUED · STOP IN NEUTRAL';flushConfig();return true;
 }
 const RADIUS=.30,TAU=2*Math.PI,HP_W=745.699872;
 const CAR_PRESETS={city:{hp:100,mass:1175,final:3.9,inertia:.18},sport:{hp:180,mass:1250,final:4,inertia:.24},performance:{hp:300,mass:1300,final:4.1,inertia:.32},track:{hp:450,mass:1250,final:3.85,inertia:.40},super:{hp:650,mass:1500,final:3.6,inertia:.50}};
@@ -1639,14 +1637,21 @@ function fullTorque(rpm,hp=car.hp){
 function peakTorque(){return fullTorque(3500);}
 function clutchCapacity(){return Math.max(135,peakTorque()*1.55);}
 function rollingAccel(v){return .12+.00038*v*v;}
-function canConfigure(){return !shift&&STATE.gear===0&&Math.abs(STATE.speed)<.1&&(STATE.mode==='off'||(STATE.mode==='running'&&STATE.rpm<1100));}
+function canConfigure(){return !shift&&STATE.gear===0&&Math.abs(STATE.speed)<.1&&(STATE.mode==='off'||(STATE.mode==='running'&&STATE.rpm<idle+200&&STATE.throttle<.02));}
+let pendingCar=null,pendingRatios=null,carDirty=false;
+const CAR_FIELDS=[['hpPower','hp',' hp'],['mass','mass',' kg'],['finalDrive','final',''],['engineInertia','inertia',' kg·m²']];
+function carDraft(){return Object.fromEntries(CAR_FIELDS.map(([id,key])=>[key,Number($(id).value)]));}
+function showCarDraft(next){for(const [id,key,unit] of CAR_FIELDS){$(id).value=next[key];const v=Number($(id).value);$(id+'Out').textContent=(key==='final'||key==='inertia'?v.toFixed(2):String(v))+unit;}}
+function validCar(v){return CAR_FIELDS.every(([id,key])=>Number.isFinite(v[key])&&v[key]>=Number($(id).min)&&v[key]<=Number($(id).max));}
+function requestCar(){const v=carDraft();if(!validCar(v))return false;pendingCar=v;carDirty=true;flushConfig();return true;}
+function flushConfig(){if(!canConfigure())return;if(pendingCar){const v=pendingCar;pendingCar=null;setCar(v);carDirty=false;}if(pendingRatios){const v=pendingRatios;pendingRatios=null;for(let i=0;i<GEAR_KEYS.length;i++)RATIOS[GEAR_KEYS[i]]=v[i]*(GEAR_KEYS[i]<0?-1:1);$('ratioStatus').textContent='RATIOS APPLIED';previewRatios();}}
 function refreshConfig(){
  for(const [id,value,unit] of [['hpPower',car.hp,' hp'],['mass',car.mass,' kg'],['finalDrive',car.final,''],['engineInertia',car.inertia,' kg·m²']]){
   $(id).value=value;$(id+'Out').textContent=(id==='finalDrive'||id==='engineInertia'?value.toFixed(2):String(value))+unit;
  }
  $('peakTorqueRead').textContent=Math.round(peakTorque())+' Nm';$('powerMassRead').textContent=Math.round(car.hp/(car.mass/1000))+' hp/t';$('capacityRead').textContent=Math.round(clutchCapacity())+' Nm';drawTorquePlot();previewRatios();
 }
-function setCar(next){if(!canConfigure()){refreshConfig();return false;}car={...next};MASS=car.mass;FINAL=car.final;INERTIA=car.inertia;refreshConfig();return true;}
+function setCar(next){if(!canConfigure()||!validCar(next))return false;car={...next};MASS=car.mass;FINAL=car.final;INERTIA=car.inertia;refreshConfig();return true;}
 function drawTorquePlot(){
  const cv=$('torquePlot'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const left=28,right=w-10,top=12,bottom=h-19;
  g.font='10px system-ui';g.textAlign='center';g.fillStyle='#8592a1';
@@ -1656,8 +1661,8 @@ function drawTorquePlot(){
  g.textAlign='left';g.fillStyle='#ff793b';g.fillText('TORQUE',left+4,top+8);g.fillStyle='#65e0ff';g.fillText('POWER',left+65,top+8);
 }
 function updatePowerUI(){
- const can=canConfigure();for(const id of ['carPreset','hpPower','mass','finalDrive','engineInertia','gearProfile','applyRatios',...GEAR_KEYS.map((g,i)=>'ratio'+i)])$(id).disabled=!can;
- $('presetStatus').textContent=can?'PRESETS UNLOCKED · STOPPED IN NEUTRAL':tractionLimited?'TRACTION ASSIST ACTIVE':'STOP IN NEUTRAL TO CHANGE PRESET';
+ flushConfig();const can=canConfigure();
+ $('presetStatus').textContent=(pendingCar?'QUEUED · STOP IN NEUTRAL':carDirty?'DRAFT · APPLY POWERTRAIN':can?'READY TO APPLY':'EDIT ANYTIME · APPLY WHEN STOPPED')+' · ACTIVE '+car.hp+' HP / '+car.mass+' KG';
  $('currentPowerRead').textContent=Math.round(Math.max(0,engineNetTorque*STATE.rpm*TAU/60/HP_W))+' hp';
  $('currentTorqueRead').textContent=Math.round(clutchTorque)+' Nm';$('accelRead').textContent=longAccel.toFixed(2)+' m/s²';
 }
@@ -1934,10 +1939,11 @@ function tick(ts){
 }
 function init(){
  $('engine').value='1';
- $('carPreset').addEventListener('change',()=>{const p=CAR_PRESETS[$('carPreset').value];if(p)setCar(p);});
- for(const [id,key] of [['hpPower','hp'],['mass','mass'],['finalDrive','final'],['engineInertia','inertia']])$(id).addEventListener('input',()=>{if(setCar({...car,[key]:Number($(id).value)}))$('carPreset').value='custom';});
- $('gearProfile').addEventListener('change',()=>{const v=GEAR_PROFILES[$('gearProfile').value];if(v){v.forEach((x,i)=>$('ratio'+i).value=x);previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';}});
- for(let i=0;i<GEAR_KEYS.length;i++)$('ratio'+i).addEventListener('input',()=>{$('gearProfile').value='custom';previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';});
+ $('carPreset').addEventListener('change',()=>{const p=CAR_PRESETS[$('carPreset').value];if(p){pendingCar=null;carDirty=true;showCarDraft(p);requestCar();}});
+ for(const [id,key] of CAR_FIELDS)$(id).addEventListener('input',()=>{pendingCar=null;carDirty=true;showCarDraft(carDraft());$('carPreset').value='custom';if(canConfigure())requestCar();});
+ $('applyCar').addEventListener('click',requestCar);$('revertCar').addEventListener('click',()=>{pendingCar=null;carDirty=false;showCarDraft(car);$('carPreset').value=Object.keys(CAR_PRESETS).find(k=>CAR_FIELDS.every(([,p])=>CAR_PRESETS[k][p]===car[p]))||'custom';});
+ $('gearProfile').addEventListener('change',()=>{const v=GEAR_PROFILES[$('gearProfile').value];if(v){pendingRatios=null;v.forEach((x,i)=>$('ratio'+i).value=x);previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';}});
+ for(let i=0;i<GEAR_KEYS.length;i++)$('ratio'+i).addEventListener('input',()=>{pendingRatios=null;$('gearProfile').value='custom';previewRatios();$('ratioStatus').textContent='PREVIEW · APPLY TO USE';});
  $('applyRatios').addEventListener('click',applyRatios);
  $('phaseOn').addEventListener('change',()=>{updatePhaseStatus();mix();});
  for(const id of ['envPreset','envDistance','envPan','envAmount'])$(id).addEventListener('input',()=>applyEnvironment());
