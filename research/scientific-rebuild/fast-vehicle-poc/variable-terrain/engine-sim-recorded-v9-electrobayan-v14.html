@@ -1288,7 +1288,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label for="v12Couple">Reed coupling algorithm</label><select id="v12Couple"><option value="res">Sympathetic resonance</option><option value="imprint">Spectral imprint</option><option value="layer">Layer only</option><option value="both">Combined (advanced)</option></select>
 <label class="v4-range">Coupling intensity <output id="v12CouplingOut">65%</output><input type="range" id="v12Coupling" min="0" max="1" step=".01" value=".65"></label>
 <div id="v12Character"></div><label class="v4-range">Immersion<output id="spImmersionOut">65%</output><input type="range" id="spImmersion" min="0" max="1" step="0.01" value="0.65"></label><details><summary>Primary Bayan pitch &amp; limiter</summary><div id="unifiedControls"></div><label class="v4-range">Right-hand extension<output id="unifiedFillOut">72%</output><input type="range" id="unifiedFill" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Combustion cut character<output id="limiterStrengthOut">55%</output><input type="range" id="limiterStrength" min="0" max="1" step="0.01" value="0.55"></label><p id="unifiedStatus" role="status">Load either Bayan bank</p><p id="rightSustainStatus" role="status">Right-hand textures: awaiting library</p><p>Foundation preserves V12 pitch folding and loop processing. Extension follows the unfolded pitch; independent resonance remains separate.</p></details><details><summary>Score / Cathedral transport</summary><div id="v12Score"></div></details><div id="v12Field"></div></aside><section id="spectralPanel" class="v4-panel"><div class="specHead"><h3>APEX · ACOUSTIC LABORATORY</h3><label><input id="specOn" type="checkbox" checked> Live</label><button type="button" id="specClear">Clear capture</button><button type="button" id="specExport">Export telemetry</button><button type="button" id="specFull">Fullscreen</button></div>
-<div class="specToolbar"><label>Source<select id="specSource"><option value="final">Final mix (post master)</option><option value="engine">Engine (processed)</option><option value="foundation">Left foundation</option><option value="extension">Right extension</option><option value="resonance">Independent reeds</option><option value="coupling">Reed coupling</option><option value="road">Road / cabin</option><option value="cathedral">Harmonic Cathedral</option><option value="mechanics">Gear mechanics</option><option value="legacy">Legacy voices</option></select></label><label>View<select id="specMode"><option value="waterfall">Waterfall</option><option value="spectrum">Spectrum</option></select></label><label>Analysis window<select id="specFFT"><option value="1024">Transient · 1024</option><option value="2048">Dynamic · 2048</option><option value="4096">Driving · 4096</option><option value="8192" selected>Balanced · 8192</option><option value="16384">Harmonic · 16384</option><option value="32768">Bass microscope · 32768</option></select></label><label>History<select id="specSeconds"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Frequency region<select id="specRegion"><option value="full">20 Hz – 20 kHz</option><option value="bass">20–500 Hz</option><option value="reed">50–4000 Hz</option><option value="high">2–20 kHz</option><option value="custom">Custom / zoom</option></select></label></div>
+<div class="specToolbar"><label>Source<select id="specSource"><option value="final">Final mix (post master)</option><option value="engine">Engine (processed)</option><option value="foundation">Left foundation</option><option value="extension">Right extension</option><option value="resonance">Independent reeds</option><option value="coupling">Reed coupling</option><option value="road">Road / cabin</option><option value="cathedral">Harmonic Cathedral</option><option value="mechanics">Gear mechanics</option><option value="legacy">Legacy voices</option></select></label><label>View<select id="specMode"><option value="waterfall">Waterfall</option><option value="spectrum">Spectrum</option></select></label><label>Analysis window<select id="specFFT"><option value="1024">Transient · 1024</option><option value="2048">Dynamic · 2048</option><option value="4096">Driving · 4096</option><option value="8192" selected>Balanced · 8192</option><option value="16384">Harmonic · 16384</option><option value="32768">Bass microscope · 32768</option></select></label><label>Capture refresh<select id="specRefresh"><option value="15">15 Hz · low overhead</option><option value="30" selected>30 Hz · balanced</option><option value="60">60 Hz · high speed</option></select></label><label>History<select id="specSeconds"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Frequency region<select id="specRegion"><option value="full">20 Hz – 20 kHz</option><option value="bass">20–500 Hz</option><option value="reed">50–4000 Hz</option><option value="high">2–20 kHz</option><option value="custom">Custom / zoom</option></select></label></div>
 <div id="specPlotWrap"><canvas id="specCanvas" width="960" height="384" aria-label="Timestamped spectral history; move cursor for frequency and synchronized telemetry"></canvas><div id="specYLabels"></div><div id="specXLabels"></div><div id="specCursor" hidden></div></div>
 <div class="specHead"><span id="specStatus">WAITING FOR AUDIO</span><span id="specLegendMin">−90 dB</span><i id="specLegend" style="width:125px;height:8px;border-radius:2px"></i><span id="specLegendMax">−15 dB</span></div>
 <div id="specInspect" role="status">Hover over the plot for time, frequency, RPM and active sample. Wheel zooms frequency; Shift+wheel zooms time.</div>
@@ -1297,7 +1297,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label>Curve · shadows<output id="specShadowOut">25</output><input id="specShadow" type="range" min="0" max="100" step="1" value="25"></label><label>Curve · midtones<output id="specMidOut">50</output><input id="specMid" type="range" min="0" max="100" step="1" value="50"></label><label>Curve · highlights<output id="specHighOut">75</output><input id="specHigh" type="range" min="0" max="100" step="1" value="75"></label>
 <label>Visual tilt (dB/oct)<output id="specTiltOut">0</output><input id="specTilt" type="range" min="-9" max="9" step="0.25" value="0"></label><label>FFT smoothing (%)<output id="specSmoothOut">12</output><input id="specSmooth" type="range" min="0" max="90" step="1" value="12"></label>
 <label>Palette<select id="specPalette"><option value="thermal">Thermal (original)</option><option value="inferno">Inferno-inspired</option><option value="viridis">Viridis-inspired</option><option value="ice">Ice</option><option value="mono">Monochrome</option><option value="ember">APEX Ember</option><option value="custom">Custom gradient</option></select></label>
-<label>Custom gradient · comma-separated hex colours<input type="text" id="specCustom" value="#080b20,#1e2769,#1170b2,#27c0bc,#aedc52,#fff469"></label>
+<label>Custom gradient · comma-separated hex colours<span id="specPaletteStatus" aria-live="polite"></span><input type="text" id="specCustom" value="#080b20,#1e2769,#1170b2,#27c0bc,#aedc52,#fff469"></label>
 <label>Minimum frequency (Hz)<input type="number" id="specMin" min="10" max="19000" value="20"></label><label>Maximum frequency (Hz)<input type="number" id="specMax" min="20" max="24000" value="20000"></label>
 <button type="button" id="specReset">Reset display</button><button type="button" id="specWeak">Reveal weak signals</button><button type="button" id="specContrast">High contrast</button><button type="button" id="specZoomReset">Reset zoom</button>
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
@@ -3828,7 +3828,7 @@ function rbWeights(base,note,rich){
 }
 function rbVoice(n,now){
  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=n.b;src.loop=true;src.loopStart=0;src.loopEnd=n.b.duration;g.gain.value=0;src.connect(g);g.connect(RB.bus);
- src.start(now,Math.random()*n.b.duration);const v={src,g,last:now};RB.voices.set(n.m,v);return v;
+ const offset=Math.random()*n.b.duration;src.start(now,offset);const v={src,g,last:now,started:now,offset};RB.voices.set(n.m,v);return v;
 }
 function rbDraw(weights){
  const c=$('rbPlot'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);
@@ -4087,24 +4087,25 @@ function spatialUpdate(ts){
 
 /* V14: single non-audible analysis tap, timestamped FFT power data.
    History stores float dB bins, not heatmap pixels; display operations are reversible. */
-const SPEC={nodes:new Map(),node:null,split:null,l:null,r:null,lb:null,rb:null,fft:0,smooth:-1,source:null,frames:[],telemetry:[],last:0,lastTelemetry:0,dirty:true,wasLive:true,end:0,view:null,lookup:null,image:null,rendered:null};
+const SPEC={nodes:new Map(),node:null,stereo:null,split:null,l:null,r:null,lb:null,rb:null,fft:0,smooth:-1,source:null,frames:[],telemetry:[],last:0,nextCapture:0,lastTelemetry:0,dirty:true,wasLive:true,end:0,view:null,lookup:null,image:null,rendered:null};
 const SPEC_PALETTES={thermal:['#080b20','#1e2769','#1170b2','#27c0bc','#aedc52','#fff469'],inferno:['#07051a','#481077','#9d285d','#e45b2c','#fbb638','#fcffa4'],viridis:['#440154','#414487','#2a788e','#22a884','#7ad151','#fde725'],ice:['#050918','#142c55','#225ea8','#41b6c4','#b5e3eb','#ffffff'],mono:['#000000','#ffffff'],ember:['#07090e','#1d2535','#70402c','#ff6b1a','#ffbd71','#fff4d9']};
 function specRegister(key,node){SPEC.nodes.set(key,node);if($('specSource')?.value===key)SPEC.dirty=true;}
 function specUnregister(key,node){if(SPEC.nodes.get(key)===node)SPEC.nodes.delete(key);}
 function specInit(out){specRegister('final',out);}
-function specResetCapture(){SPEC.frames=[];SPEC.telemetry=[];SPEC.last=0;SPEC.end=AC?AC.currentTime:0;SPEC.dirty=true;SPEC.rendered=null;SPEC.lookup=null;}
+function specResetCapture(){SPEC.frames=[];SPEC.telemetry=[];SPEC.last=0;SPEC.nextCapture=0;SPEC.lastTelemetry=0;SPEC.end=AC?AC.currentTime:0;SPEC.dirty=true;SPEC.rendered=null;SPEC.lookup=null;}
 function specAttach(){
  const key=$('specSource').value,node=SPEC.nodes.get(key),fft=Number($('specFFT').value),smooth=Number($('specSmooth').value)/100;
  if(SPEC.source===key&&SPEC.node===node&&SPEC.fft===fft&&SPEC.smooth===smooth)return;
- if(SPEC.node&&SPEC.split)try{SPEC.node.disconnect(SPEC.split);}catch{}
+ if(SPEC.node&&SPEC.stereo)try{SPEC.node.disconnect(SPEC.stereo);}catch{}
+ if(SPEC.stereo)try{SPEC.stereo.disconnect();}catch{}
  if(SPEC.split)try{SPEC.split.disconnect();}catch{}
- SPEC.node=node;SPEC.source=key;SPEC.fft=fft;SPEC.smooth=smooth;SPEC.l=SPEC.r=SPEC.split=null;specResetCapture();
- if(!node)return;const split=AC.createChannelSplitter(2);node.connect(split);SPEC.split=split;
+ SPEC.node=node;SPEC.source=key;SPEC.fft=fft;SPEC.smooth=smooth;SPEC.l=SPEC.r=SPEC.split=SPEC.stereo=null;specResetCapture();
+ if(!node)return;const stereo=AC.createGain(),split=AC.createChannelSplitter(2);stereo.channelCount=2;stereo.channelCountMode='explicit';stereo.channelInterpretation='speakers';node.connect(stereo);stereo.connect(split);SPEC.stereo=stereo;SPEC.split=split;
  SPEC.l=AC.createAnalyser();SPEC.r=AC.createAnalyser();for(const a of [SPEC.l,SPEC.r]){a.fftSize=fft;a.smoothingTimeConstant=smooth;}split.connect(SPEC.l,0);split.connect(SPEC.r,1);SPEC.lb=new Float32Array(fft/2);SPEC.rb=new Float32Array(fft/2);
 }
 function specCurveValue(x,a,b,c){const q=[0,clamp(a,0,1),clamp(b,a,1),clamp(c,Math.max(a,b),1),1],z=clamp(x,0,1)*4,i=Math.min(3,Math.floor(z));return q[i]+(q[i+1]-q[i])*(z-i);}
 function specPalette(){
- const p=$('specPalette').value,custom=$('specCustom').value.split(',').map(x=>x.trim());return p==='custom'&&custom.length>=2&&custom.length<=16&&custom.every(x=>/^#[0-9a-f]{6}$/i.test(x))?custom:SPEC_PALETTES[p]||SPEC_PALETTES.thermal;
+ const p=$('specPalette').value,custom=$('specCustom').value.split(',').map(x=>x.trim()),valid=custom.length>=2&&custom.length<=16&&custom.every(x=>/^#[0-9a-f]{6}$/i.test(x));$('specPaletteStatus').textContent=p==='custom'?(valid?'Valid gradient':'Invalid gradient · using Thermal') : '';return p==='custom'&&valid?custom:SPEC_PALETTES[p]||SPEC_PALETTES.thermal;
 }
 function specLUT(p,a,b,c,gamma){
  const cols=p.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),lut=new Uint8ClampedArray(256*4);
@@ -4123,7 +4124,7 @@ function specBand(data,lo,hi){
 }
 function specTelemetry(now){
  const fv=EB.voice,ev=UNI.anchor&&UNI.voices.get(UNI.anchor);
- return {t:now,rpm:STATE.rpm,speed:STATE.speed*3.6,throttle:STATE.throttle,gear:STATE.gear,clutch:clutch,torque:clutchTorque,acceleration:longAccel,limiter:!!STATE.limiter,coast:COAST.blend,foundation:fv?.anchor?.n||'',foundationRate:fv?.rate||0,foundationPos:fv?.position??null,extension:UNI.anchor?ebNote(UNI.anchor.f):'',extensionHz:UNI.target,extensionLevel:UNI.level,extensionRate:ev?.rate||0,extensionPos:ev?.position??null,independent:[...RB.voices.keys()].map(m=>ebNote(rbHz(m))).join(' ')};
+ return {t:now,rpm:STATE.rpm,speed:STATE.speed*3.6,throttle:STATE.throttle,gear:STATE.gear,clutch:clutch,torque:clutchTorque,acceleration:longAccel,limiter:!!STATE.limiter,coast:COAST.blend,foundation:fv?.anchor?.n||'',foundationRate:fv?.rate||0,foundationPos:fv?.position??null,foundationLoop:fv?.buffer?.duration??null,extension:UNI.anchor?ebNote(UNI.anchor.f):'',extensionHz:UNI.target,extensionLevel:UNI.level,extensionRate:ev?.rate||0,extensionPos:ev?.position??null,extensionLoop:UNI.anchor?.b?.duration??null,independent:[...RB.voices].map(([m,v])=>{const n=RB.bank.get(m);return ebNote(n?.f||rbHz(m))+'@'+(n?((now-v.started+v.offset)%n.b.duration).toFixed(3):'—');}).join(' ')};
 }
 function specNearest(arr,t){
  if(!arr.length)return null;let lo=0,hi=arr.length-1;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<t)lo=m+1;else hi=m;}return lo>0&&Math.abs(arr[lo-1].t-t)<Math.abs(arr[lo].t-t)?arr[lo-1]:arr[lo];
@@ -4132,14 +4133,14 @@ function specCapture(){
  const now=AC.currentTime,center=now-SPEC.fft/(2*AC.sampleRate);SPEC.l.getFloatFrequencyData(SPEC.lb);SPEC.r.getFloatFrequencyData(SPEC.rb);
  const db=new Float32Array(SPEC.lb.length);for(let i=0;i<db.length;i++)db[i]=10*Math.log10(Math.max(1e-14,(10**(SPEC.lb[i]/10)+10**(SPEC.rb[i]/10))*.5));
  const telem=specNearest(SPEC.telemetry,center);SPEC.frames.push({t:center,db,telem,rows:null,rowKey:''});SPEC.end=center;
- while(SPEC.frames.length>1000||SPEC.frames[0].t<center-32)SPEC.frames.shift();SPEC.dirty=true;
+ while(SPEC.frames.length>1800||SPEC.frames[0].t<center-32)SPEC.frames.shift();SPEC.dirty=true;
 }
 function specAxes(v){
  const y=$('specYLabels'),x=$('specXLabels');y.replaceChildren();x.replaceChildren();
  const add=(root,label,pos,axis)=>{const s=document.createElement('span');s.textContent=label;s.style[axis]=pos+'%';root.append(s);};
  const f=[10,20,30,50,80,100,150,200,300,500,800,1000,1500,2000,3000,5000,8000,10000,15000,20000].filter(f=>f>=v.lo&&f<=v.hi),span=Math.log(v.hi/v.lo);
  let last=-100;for(const hz of f){const p=Math.log(hz/v.lo)/span*100;if(p-last<8)continue;last=p;add(v.mode==='waterfall'?y:x,hz>=1000?hz/1000+'k':hz+'',v.mode==='waterfall'?100-p:p,v.mode==='waterfall'?'top':'left');}
- if(v.mode==='waterfall'){for(let i=0;i<=4;i++){const t=-v.seconds*(1-i/4);add(x,t===0?'NOW':t.toFixed(v.seconds<5?1:0)+' s',i*25,'left');}}
+ if(v.mode==='waterfall'){for(let i=0;i<=4;i++){const t=-v.seconds*(1-i/4);add(x,t===0?'0 s':t.toFixed(v.seconds<5?1:0)+' s',i*25,'left');}}
  else for(let i=0;i<=4;i++)add(y,Math.round(v.white+(v.black-v.white)*i/4)+'',i*25,'top');
 }
 function specRows(frame,v,h){
@@ -4157,7 +4158,7 @@ function specRender(){
  if(v.mode==='waterfall'){
   const im=SPEC.image&&SPEC.image.width===w&&SPEC.image.height===h?SPEC.image:g.createImageData(w,h);SPEC.image=im;
   const rowLut=new Float32Array(h);for(let y=0;y<h;y++)rowLut[y]=v.tilt*Math.log2((v.hi/(v.hi/v.lo)**((y+.5)/h))/1000);
-  const cols=new Array(w);let i=0;const start=SPEC.end-v.seconds;for(let x=0;x<w;x++){const t=start+x/(w-1)*v.seconds;while(i+1<frames.length&&Math.abs(frames[i+1].t-t)<Math.abs(frames[i].t-t))i++;cols[x]=Math.abs(frames[i].t-t)<=.065?specRows(frames[i],v,h):null;}
+  const cols=new Array(w);let i=0;const start=SPEC.end-v.seconds;for(let x=0;x<w;x++){const t=start+x/(w-1)*v.seconds;while(i+1<frames.length&&Math.abs(frames[i+1].t-t)<Math.abs(frames[i].t-t))i++;cols[x]=Math.abs(frames[i].t-t)<=Math.max(.055,1.25/Number($('specRefresh').value))?specRows(frames[i],v,h):null;}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=cols[x],c=col?Math.round(clamp((col[y]+rowLut[y]-v.black)/range,0,1)*255)*4:0,p=(y*w+x)*4;im.data[p]=lut[c];im.data[p+1]=lut[c+1];im.data[p+2]=lut[c+2];im.data[p+3]=255;}g.putImageData(im,0,0);
  }else{
   g.fillStyle=v.palette[0];g.fillRect(0,0,w,h);g.strokeStyle=v.palette.at(-1);g.lineWidth=1.5;g.beginPath();const k=SPEC.fft/AC.sampleRate;for(let x=0;x<w;x++){const f=v.lo*(v.hi/v.lo)**(x/(w-1)),f1=v.lo*(v.hi/v.lo)**((x+1)/w),db=specBand(last.db,f*k,f1*k)+v.tilt*Math.log2(f/1000),y=h-1-clamp((db-v.black)/range,0,1)*(h-1);x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
@@ -4168,29 +4169,29 @@ function specDraw(ts){
  if(!AC||document.hidden)return;specAttach();
  const now=AC.currentTime,live=$('specOn').checked;
  if(live&&now-SPEC.lastTelemetry>=.010){SPEC.lastTelemetry=now;SPEC.telemetry.push(specTelemetry(now));while(SPEC.telemetry.length>3500||SPEC.telemetry[0].t<now-34)SPEC.telemetry.shift();}
- if(live&&SPEC.l&&now-SPEC.last>=1/30){SPEC.last=now;specCapture();}
- if(SPEC.wasLive!==live){SPEC.wasLive=live;SPEC.dirty=true;}
+ if(live&&SPEC.l&&now>=SPEC.nextCapture){const step=1/Number($('specRefresh').value);SPEC.nextCapture=Math.max(SPEC.nextCapture+step,now-step*.25);SPEC.last=now;specCapture();}
+ if(SPEC.wasLive!==live){SPEC.wasLive=live;SPEC.nextCapture=now;SPEC.dirty=true;}
  if(SPEC.dirty||SPEC.view!==JSON.stringify(specView()))specRender();
 }
 function specRegion(lo,hi){$('specMin').value=Math.round(lo);$('specMax').value=Math.round(hi);SPEC.dirty=true;SPEC.view=null;}
 function specInspect(e){
  const cv=$('specCanvas'),r=cv.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp((e.clientY-r.top)/r.height,0,1),v=specView();
  const f=v.lo*(v.hi/v.lo)**(v.mode==='waterfall'?1-y:x),time=v.mode==='waterfall'?SPEC.end-v.seconds*(1-x):SPEC.end,frame=specNearest(SPEC.frames,time);
- if(!frame||!AC||Math.abs(frame.t-time)>.065){$('specInspect').textContent='No captured frame at this position';return;}
+ if(!frame||!AC||Math.abs(frame.t-time)>Math.max(.055,1.25/Number($('specRefresh').value))){$('specInspect').textContent='No captured frame at this position';return;}
  const db=specBand(frame.db,f*SPEC.fft/AC.sampleRate,f*SPEC.fft/AC.sampleRate),t=frame.telem;
  $('specInspect').textContent=(frame.t-SPEC.end).toFixed(3)+' s · '+f.toFixed(1)+' Hz ('+ebNote(f)+') · '+db.toFixed(1)+' dB/bin'+(t?' | '+Math.round(t.rpm)+' RPM · '+t.speed.toFixed(1)+' km/h · gear '+gearName(t.gear)+' · throttle '+Math.round(t.throttle*100)+'% · clutch '+Math.round(t.clutch*100)+'% · '+t.torque.toFixed(1)+' Nm clutch · left '+(t.foundation||'—')+' @ '+(t.foundationPos==null?'—':t.foundationPos.toFixed(3)+' s')+' · right '+(t.extension||'—')+' @ '+(t.extensionPos==null?'—':t.extensionPos.toFixed(3)+' s')+' · rate '+t.extensionRate.toFixed(2)+'×':' | Telemetry unavailable');
  const cursor=$('specCursor');cursor.hidden=false;cursor.style.left=(cv.offsetLeft+x*cv.clientWidth)+'px';
 }
 function specExport(){
  if(!SPEC.frames.length){$('specInspect').textContent='Nothing captured yet';return;}
- const rows=SPEC.frames.map(f=>({audio_clock_s:f.t,...f.telem})),keys=Array.from(new Set(rows.flatMap(x=>Object.keys(x))));const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+ const rows=SPEC.frames.map(f=>({audio_clock_s:f.t,source:SPEC.source,fft_size:SPEC.fft,sample_rate:AC.sampleRate,fft_smoothing:SPEC.smooth,...f.telem})),keys=Array.from(new Set(rows.flatMap(x=>Object.keys(x))));const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='apex-v14-telemetry-'+SPEC.source+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 function specSetup(){
  const controls=['specBlack','specWhite','specGamma','specShadow','specMid','specHigh','specTilt','specSmooth'];
  const refresh=()=>{for(const id of controls)$(id+'Out').textContent=$(id).value;SPEC.dirty=true;};
  for(const id of controls)$(id).addEventListener('input',()=>{if(id==='specShadow'&&Number($('specMid').value)<Number($(id).value))$('specMid').value=$(id).value;if(Number($('specHigh').value)<Number($('specMid').value))$('specHigh').value=$('specMid').value;if(Number($('specMid').value)<Number($('specShadow').value))$('specShadow').value=$('specMid').value;refresh();});
- for(const id of ['specMode','specFFT','specSource','specSeconds','specPalette','specCustom','specMin','specMax','specOn'])$(id).addEventListener('change',()=>{if(id==='specMin'||id==='specMax')$('specRegion').value='custom';if(id==='specCustom')$('specPalette').value='custom';refresh();});
+ for(const id of ['specMode','specFFT','specSource','specSeconds','specRefresh','specPalette','specCustom','specMin','specMax','specOn'])$(id).addEventListener('change',()=>{if(id==='specMin'||id==='specMax')$('specRegion').value='custom';if(id==='specCustom')$('specPalette').value='custom';refresh();});
  $('specRegion').addEventListener('change',()=>{const p={full:[20,20000],bass:[20,500],reed:[50,4000],high:[2000,20000]}[$('specRegion').value];if(p)specRegion(...p);});
  $('specReset').addEventListener('click',()=>{for(const [id,val] of Object.entries({specBlack:-90,specWhite:-15,specGamma:1,specShadow:25,specMid:50,specHigh:75,specTilt:0,specPalette:'thermal'}))$(id).value=val;refresh();});
  $('specWeak').addEventListener('click',()=>{$('specBlack').value=-110;$('specWhite').value=-30;$('specGamma').value=1.8;$('specShadow').value=45;$('specMid').value=70;$('specHigh').value=90;refresh();});
@@ -4214,6 +4215,8 @@ function presetSnapshot(){
 function histUI(){$('undoBtn').disabled=HIST.pos<=0;$('redoBtn').disabled=HIST.pos>=HIST.states.length-1;$('historyStatus').textContent='History '+(HIST.pos+1)+' / '+HIST.states.length;}
 function histCommit(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.timer=null;const v=presetSnapshot();if(HIST.pos>=0&&JSON.stringify(v)===JSON.stringify(HIST.states[HIST.pos]))return;HIST.states.splice(HIST.pos+1);HIST.states.push(v);if(HIST.states.length>80)HIST.states.shift();HIST.pos=HIST.states.length-1;histUI();}
 function histSchedule(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.timer=setTimeout(histCommit,280);}
+function specPreset(){return Object.fromEntries([...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')].filter(e=>e.id!=='specOn').map(e=>[e.id,e.value]));}
+function specPresetRestore(p){if(!p||typeof p!=='object')return;for(const e of [...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')]){if(e.id==='specOn'||!Object.hasOwn(p,e.id))continue;const v=p[e.id];if(typeof v!=='string'||v.length>512)continue;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))continue;if(['range','number'].includes(e.type)&&(!Number.isFinite(Number(v))||Number(v)<Number(e.min)||Number(v)>Number(e.max)))continue;e.value=v;if($(e.id+'Out'))$(e.id+'Out').textContent=e.value;}SPEC.dirty=true;SPEC.view=null;}
 function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
  if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
  const v=p.vehicle,configChanged=JSON.stringify(v.active)!==JSON.stringify(car)||v.ratios.some((x,i)=>Math.abs(RATIOS[GEAR_KEYS[i]])!==x);
@@ -4236,20 +4239,20 @@ function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
   for(const id of ['rbResonance','rbImprint'])if(Object.hasOwn(p.settings,id)){$(id).value=p.settings[id];$(id).dispatchEvent(new Event('input'));}
   if(configChanged){setCar(v.active);for(let i=0;i<GEAR_KEYS.length;i++)RATIOS[GEAR_KEYS[i]]=v.ratios[i]*(GEAR_KEYS[i]<0?-1:1);}
   for(const [e,val] of entries)if(/^ratio\d$|^hpPower$|^mass$|^finalDrive$|^engineInertia$|^carPreset$|^gearProfile$/.test(e.id))set(e,val);
-  pendingCar=v.pendingCar?{...v.pendingCar}:null;pendingRatios=v.pendingRatios?v.pendingRatios.slice():null;carDirty=CAR_FIELDS.some(([id,key])=>Number($(id).value)!==car[key]);showCarDraft(carDraft());previewRatios();makeRoom();applyFX();applyEnvironment();applyLabour();if(AC)eb7Mixer();
+  pendingCar=v.pendingCar?{...v.pendingCar}:null;pendingRatios=v.pendingRatios?v.pendingRatios.slice():null;carDirty=CAR_FIELDS.some(([id,key])=>Number($(id).value)!==car[key]);showCarDraft(carDraft());previewRatios();makeRoom();applyFX();applyEnvironment();applyLabour();if(AC)eb7Mixer();if(p.analysis)specPresetRestore(p.analysis);
  }finally{HIST.restoring=false;}
 }
 function histMove(delta){if(HIST.timer!==null)histCommit();const i=HIST.pos+delta;if(i<0||i>=HIST.states.length)return;try{presetApply(HIST.states[i]);HIST.pos=i;histUI();}catch(e){$('historyStatus').textContent=e.message;}}
 function presetSave(){
  histCommit();const name=window.prompt('Name this global preset','ElectroBayan V14');if(!name)return;
- const p={...presetSnapshot(),name,library_reference:{roles:{...LIB.loaded},note:'Load the matching sound-library folder separately; recordings are not embedded.'}},url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-z0-9_-]+/gi,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const p={...presetSnapshot(),name,analysis:specPreset(),library_reference:{roles:{...LIB.loaded},note:'Load the matching sound-library folder separately; recordings are not embedded.'}},url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-z0-9_-]+/gi,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function v13Setup(){
  const move=(id,dest)=>{const e=$(id);if(e)$(dest).append(e.closest('label')||e);};
  for(const id of ['ebRatio','ebMode','ebFold','ebDetune','ebPressure'])move(id,'unifiedControls');
  for(const id of ['spImmersion','spDepth','spDiffuse','spReflections','unifiedFill','limiterStrength',...['engine','road','bayan','coupling','mechanics','legacy'].flatMap(k=>['spWidth_'+k,'spPan_'+k,'spDist_'+k])])$(id).addEventListener('input',()=>{$(id+'Out').textContent=Math.round(Number($(id).value)*100)+(id.startsWith('spPan_')?'':'%');});
- document.addEventListener('input',e=>{if(e.target.id&&!skipSettings.has(e.target.id))histSchedule();});
- document.addEventListener('change',e=>{if(e.target.id&&!skipSettings.has(e.target.id))histSchedule();});
+ document.addEventListener('input',e=>{if(e.target.id&&!e.target.id.startsWith('spec')&&!skipSettings.has(e.target.id))histSchedule();});
+ document.addEventListener('change',e=>{if(e.target.id&&!e.target.id.startsWith('spec')&&!skipSettings.has(e.target.id))histSchedule();});
  document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#historyBar'))histSchedule();});
  $('undoBtn').addEventListener('click',()=>histMove(-1));$('redoBtn').addEventListener('click',()=>histMove(1));$('presetSave').addEventListener('click',presetSave);$('presetOpen').addEventListener('click',()=>$('presetFile').click());
  $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');histCommit();presetApply(JSON.parse(await f.text()));histCommit();$('historyStatus').textContent='Preset loaded · '+f.name;}catch(err){$('historyStatus').textContent=err.message;}});
