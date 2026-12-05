@@ -1288,6 +1288,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label for="v12Couple">Reed coupling algorithm</label><select id="v12Couple"><option value="res">Sympathetic resonance</option><option value="imprint">Spectral imprint</option><option value="layer">Layer only</option><option value="both">Combined (advanced)</option></select>
 <label class="v4-range">Coupling intensity <output id="v12CouplingOut">65%</output><input type="range" id="v12Coupling" min="0" max="1" step=".01" value=".65"></label>
 <div id="v12Character"></div><label class="v4-range">Immersion<output id="spImmersionOut">65%</output><input type="range" id="spImmersion" min="0" max="1" step="0.01" value="0.65"></label><details><summary>Primary Bayan pitch &amp; limiter</summary><div id="unifiedControls"></div><label class="v4-range">Right-hand extension<output id="unifiedFillOut">72%</output><input type="range" id="unifiedFill" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Combustion cut character<output id="limiterStrengthOut">55%</output><input type="range" id="limiterStrength" min="0" max="1" step="0.01" value="0.55"></label><p id="unifiedStatus" role="status">Load either Bayan bank</p><p id="rightSustainStatus" role="status">Right-hand textures: awaiting library</p><p>Foundation preserves V12 pitch folding and loop processing. Extension follows the unfolded pitch; independent resonance remains separate.</p></details><details><summary>Score / Cathedral transport</summary><div id="v12Score"></div></details><div id="v12Field"></div></aside><section id="spectralPanel" class="v4-panel"><div class="specHead"><h3>APEX · ACOUSTIC LABORATORY / R2</h3><label><input id="specOn" type="checkbox" checked> Live</label><button type="button" id="specClear">Clear capture</button><button type="button" id="specExport">Export telemetry</button><button type="button" id="specFull">Fullscreen</button></div>
+<details><summary>Engine startup sequencer</summary><div class="specToolbar"><label>Key / beep gain (dB)<input id="keyDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Key clip in (s)<input id="keyIn" type="number" min="80" max="83" step="0.001" value="81.1"></label><label>Key clip out (s)<input id="keyOut" type="number" min="81" max="84" step="0.001" value="83.1"></label><label>Key fade-out (ms)<input id="keyFade" type="number" min="1" max="1000" step="1" value="25"></label><label>Starter gain (dB)<input id="crankDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Starter clip in (s)<input id="crankIn" type="number" min="12" max="16" step="0.001" value="13.94"></label><label>Starter clip out (s)<input id="crankOut" type="number" min="13" max="18" step="0.001" value="15.2"></label><label>Starter / idle overlap (ms)<input id="catchMs" type="number" min="0" max="1500" step="1" value="200"></label><label>Idle fade-in (ms)<input id="idleFade" type="number" min="1" max="2000" step="1" value="220"></label></div><button type="button" id="startupReplay">Replay startup in neutral</button></details><details id="rpmMapPanel"><summary>RPM map · compare captured spectra</summary>
+<label>Vertical axis <select id="rpmMapAxis"><option value="hz">Frequency (0–4 kHz)</option><option value="order">Rotational order (0–40)</option></select></label>
+<button id="rpmMapDraw" type="button">Plot current capture</button>
+<canvas id="rpmMapCanvas" width="760" height="250" style="width:100%;height:auto" aria-label="RPM spectral map"></canvas>
+<output id="rpmMapStatus" aria-live="polite">Capture an RPM sweep, then plot it.</output></details>
 <div class="specToolbar"><label>Source<select id="specSource"><option value="final">Final mix (post master)</option><option value="engine">Engine (processed)</option><option value="foundation">Left foundation</option><option value="extension">Right extension</option><option value="resonance">Independent reeds</option><option value="coupling">Reed coupling</option><option value="road">Road / cabin</option><option value="cathedral">Harmonic Cathedral</option><option value="mechanics">Gear mechanics</option><option value="legacy">Legacy voices</option></select></label><label>View<select id="specMode"><option value="waterfall">Waterfall</option><option value="spectrum">Spectrum</option></select></label><label>Analysis window<select id="specFFT"><option value="1024">Transient · 1024</option><option value="2048">Dynamic · 2048</option><option value="4096">Driving · 4096</option><option value="8192" selected>Balanced · 8192</option><option value="16384">Harmonic · 16384</option><option value="32768">Bass microscope · 32768</option></select></label><label>Capture refresh<select id="specRefresh"><option value="15">15 Hz · low overhead</option><option value="30" selected>30 Hz · balanced</option><option value="60">60 Hz · high speed</option></select></label><label>History<select id="specSeconds"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Frequency region<select id="specRegion"><option value="full">20 Hz – 20 kHz</option><option value="bass">20–500 Hz</option><option value="reed">50–4000 Hz</option><option value="high">2–20 kHz</option><option value="custom">Custom / zoom</option></select></label></div>
 <div id="specPlotWrap"><canvas id="specCanvas" width="960" height="384" aria-label="Timestamped spectral history; move cursor for frequency and synchronized telemetry"></canvas><div id="specYLabels"></div><div id="specXLabels"></div><div id="specCursor" hidden></div></div>
 <div class="specHead"><span id="specStatus">WAITING FOR AUDIO</span><span id="specLegendMin">−90 dB</span><i id="specLegend" style="width:125px;height:8px;border-radius:2px"></i><span id="specLegendMax">−15 dB</span></div>
@@ -1386,10 +1391,11 @@ function triggerBlip(rpm,throttle){
 }
 const msg=s=>{$('assetInfo').textContent=s;};
 const status=s=>{$('statusText').textContent=s;$('status').dataset.state=STATE.mode==='running'?'run':STATE.mode==='off'?'off':'cranking';$('powerText').textContent=STATE.mode==='off'?'START':'STOP';$('scopeLive').textContent=STATE.mode==='off'?'STANDBY':'LIVE';$('scopeLive').dataset.live=STATE.mode==='off'?'0':'1';$('powerBtn').classList.toggle('running',STATE.mode==='running');$('powerBtn').classList.toggle('cranking',STATE.mode==='cranking');};
+let startupGate;
 function ensureAudio(){
  if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;eb7Buses();EB10.dry=AC.createGain();EB10.dry.gain.value=1;spatialRoute(EB10.dry,EB7.b.Engine,"engine");
  LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);V15_LEGACY_GATE=AC.createGain();V15_LEGACY_GATE.gain.value=1;V15_LEGACY_GATE.connect(LOOP_BUS);
- ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();LOOP_BUS.connect(EB4.input);}
+ ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);}
  if(!phaseInit)phaseInit=setupPhase();
  return Promise.all([AC.resume(),phaseInit]);
 }
@@ -1584,10 +1590,10 @@ async function loadDefault(){
 }
 function stopAudition(){if(auditionSource){try{auditionSource.stop();}catch{}auditionSource=null;}}
 function stopEvent(){eventSerial++;if(eventSource){try{eventSource.stop();}catch{}eventSource=null;eventGain=null;}}
-function playEvent(a,b,onEnd,fadeIn=.008,fadeOut=.018){
+function playEvent(a,b,onEnd,fadeIn=.008,fadeOut=.018,level=1){
  stopEvent();const token=eventSerial,src=AC.createBufferSource(),g=AC.createGain();
  src.buffer=slice(a,b,.004);src.connect(g);g.connect(FX_INPUT);let now=AC.currentTime,dur=src.buffer.duration;
- g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+Math.min(fadeIn,dur/3));g.gain.setValueAtTime(1,now+Math.max(dur/3,dur-fadeOut));g.gain.linearRampToValueAtTime(0,now+dur);
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(level,now+Math.min(fadeIn,dur/3));g.gain.setValueAtTime(level,now+Math.max(dur/3,dur-fadeOut));g.gain.linearRampToValueAtTime(0,now+dur);
  eventSource=src;eventGain=g;eventStart=now;
  src.onended=()=>{src.disconnect();g.disconnect();if(token!==eventSerial)return;eventSource=null;eventGain=null;if(onEnd)onEnd();};
  src.start();return dur;
@@ -1644,6 +1650,24 @@ function mix(){
 function running(){
  STATE.mode='running';STATE.rpm=idle;STATE.throttle=0;STATE.gear=0;shift=null;STATE.shifting=false;stallTime=0;shaftRPM=idle;syncMismatch=0;clutchTorque=0;showShift('READY');stopPending=false;status('RUNNING');mix();
 }
+let catchAt=Infinity;
+function startupValue(id){
+ const el=$(id);
+ return clamp(Number.isFinite(el.valueAsNumber)?el.valueAsNumber:Number(el.defaultValue),Number(el.min),Number(el.max));
+}
+function startupCatch(){
+ if(STATE.mode!=='cranking')return;
+ catchAt=Infinity;
+ const now=AC.currentTime;
+ startupGate.gain.cancelScheduledValues(now);
+ startupGate.gain.setValueAtTime(0,now);
+ startupGate.gain.linearRampToValueAtTime(1,now+startupValue('idleFade')/1000);
+ running();
+}
+$('startupReplay').onclick=()=>{
+ if(starting||STATE.gear!==0||Math.abs(STATE.speed)>.1){msg('Replay requires neutral at rest');return;}
+ stopEvent();stopBlip();if(AC)fadeLoops(.02);STATE.mode='off';catchAt=Infinity;startEngine();
+};
 async function startEngine(){
  if(STATE.mode!=='off'||loadTask||highTask||starting||LIB.busy)return;
  if(!raw&&location.protocol==='file:'){if(window.APEX_V17)window.APEX_V17.open();else $('libraryFolder').click();return;}
@@ -1652,12 +1676,17 @@ async function startEngine(){
    await ensureAudio();await tryKnob();await tryHigh();
    if(!raw){loadTask=loadDefault();const ok=await loadTask;loadTask=null;if(!ok){$('overlayNote').textContent='Choose WAV file, then press LOAD / START ENGINE.';return;}}
    if(STATE.mode!=='off')return;
+   const ki=startupValue('keyIn'),ko=startupValue('keyOut'),ci=startupValue('crankIn'),co=startupValue('crankOut');
+   if(ki>=ko||ci>=co||Math.max(ko,co)>mono.length/fs){msg('Startup trim points must form valid intervals inside the recording');return;}
+   catchAt=Infinity;
    $('overlay').classList.add('hide');
    STATE.mode='cranking';STATE.rpm=0;STATE.throttle=0;phaseStart=AC.currentTime;status('KEY / IGNITION');
    // Recorded key + electrical tone kept contiguous, preserving the audible transition.
-   playEvent(81.10,83.10,()=>{status('CRANKING');phaseStart=AC.currentTime;
-     playEvent(13.94,15.20,running,.004,.06);
-   },.004,.025);
+   playEvent(ki,ko,()=>{status('CRANKING');phaseStart=AC.currentTime;
+     const overlap=Math.min(startupValue('catchMs')/1000,(co-ci)*.66);
+     const duration=playEvent(ci,co,startupCatch,.004,Math.max(.004,overlap),10**(startupValue('crankDb')/20));
+     catchAt=eventStart+duration-overlap;
+   },.004,startupValue('keyFade')/1000,10**(startupValue('keyDb')/20));
  }catch(e){loadTask=null;msg(e.message);$('overlayNote').textContent=e.message;}finally{starting=false;}
 }
 function beginShutdown(){
@@ -1988,6 +2017,7 @@ function throttleState(){
  lastDemand=demand;
 }
 function tick(ts){
+ if(STATE.mode==='cranking' && AC && AC.currentTime>=catchAt)startupCatch();
  const dt=lastFrame?clamp((ts-lastFrame)/1000,0,.05):.016;lastFrame=ts;STATE.time+=dt;
  if(STATE.mode==='running'){
    const pedalTarget=stopPending?0:throttleDemand();
@@ -4265,6 +4295,42 @@ function r2column(f,v,h,lut){let a=R2.rows.get(f);if(a?.key===R2.key)return a.da
 function r2axes(v){const y=$('specYLabels'),x=$('specXLabels');y.replaceChildren();x.replaceChildren();const add=(root,txt,p,axis)=>{let s=document.createElement('span');s.textContent=txt;s.style[axis]=p+'%';root.append(s)};let ticks=v.axis==='order'?Array.from({length:7},(_,i)=>v.omin+(v.omax-v.omin)*i/6):v.axis==='linear'?Array.from({length:7},(_,i)=>v.lo+(v.hi-v.lo)*i/6):[10,20,30,50,80,100,150,200,300,500,800,1000,1500,2000,3000,5000,8000,10000,15000,20000].filter(f=>f>=v.lo&&f<=v.hi);let last=-100;for(const f of ticks){let p=r2inverse(v,f)*100;if(p-last<8)continue;last=p;add(v.mode==='waterfall'?y:x,v.axis==='order'?f.toFixed(1)+'×':f>=1000?(f/1000).toFixed(f%1000?1:0)+'k':Math.round(f),v.mode==='waterfall'?100-p:p,v.mode==='waterfall'?'top':'left')}if(v.mode==='waterfall')for(let i=0;i<=4;i++)add(x,(-v.seconds*(1-i/4)).toFixed(v.seconds<1?3:v.seconds<5?1:0)+' s',i*25,'left');else for(let i=0;i<=4;i++)add(y,Math.round(v.white+(v.black-v.white)*i/4)+'',i*25,'top')}
 function r2overlay(v){const cv=$('specCanvas'),o=R2.overlay,g=o.getContext('2d'),w=o.width=cv.width,h=o.height=cv.height;o.style.left=cv.offsetLeft+'px';o.style.top=cv.offsetTop+'px';o.style.width=cv.clientWidth+'px';o.style.height=cv.clientHeight+'px';if(v.mode!=='waterfall'||!SPEC.frames.length)return;const end=R2.grid===null?SPEC.end:R2.grid*v.seconds/(w-1),start=end-v.seconds;g.lineWidth=1; if($('r2harm').checked&&SPEC.source!=='diagnostic'){g.strokeStyle='#65e0ff99';g.setLineDash([3,5]);for(let order=1.5;order<=30;order+=1.5){g.beginPath();let started=false;for(let x=0;x<w;x+=4){let t=start+x/(w-1)*v.seconds,f=specNearest(SPEC.frames,t);if(!f||Math.abs(f.t-t)>.09||r2rpm(f)<=0){started=false;continue}let q=r2inverse(v,v.axis==='order'?order:order*r2rpm(f)/60);if(q<0||q>1){started=false;continue}let y=(1-q)*h;started?g.lineTo(x,y):g.moveTo(x,y);started=true}g.stroke()}g.setLineDash([])}for(const e of R2.events){if(e.t<start||e.t>end)continue;if(e.kind==='wrap'&&!$('r2wrap').checked||e.kind==='cut'&&!$('r2cut').checked)continue;let x=(e.t-start)/v.seconds*(w-1);g.strokeStyle=e.kind==='wrap'?'#6ae0ff99':'#ff685999';g.beginPath();g.moveTo(x,0);g.lineTo(x,e.kind==='wrap'?h:Math.min(20,h));g.stroke()}}
 function r2render(){const cv=$('specCanvas'),g=cv.getContext('2d'),w=cv.width,h=cv.height,v=r2settings(),key=JSON.stringify([v,SPEC.fft,SPEC.source,SPEC.smooth,r2ctx()?.sampleRate]),changed=key!==R2.key; if(changed){R2.key=key;R2.grid=null;R2.rows=new WeakMap();r2axes(v);$('specLegend').style.background='linear-gradient(90deg,'+v.palette.join(',')+')';$('specLegendMin').textContent=v.black+' dB';$('specLegendMax').textContent=v.white+' dB';let cg=$('specCurve').getContext('2d'),cw=cg.canvas.width,ch=cg.canvas.height;cg.fillStyle='#0a1019';cg.fillRect(0,0,cw,ch);cg.strokeStyle='#ff9a49';cg.beginPath();for(let i=0;i<cw;i++){let y=(1-specCurveValue((i/(cw-1))**(1/v.gamma),v.a,v.b,v.c))*(ch-1);i?cg.lineTo(i,y):cg.moveTo(i,y)}cg.stroke()}SPEC.view=JSON.stringify(specView());SPEC.dirty=false;const last=SPEC.frames.at(-1);if(!last){g.fillStyle='#1c232f';g.fillRect(0,0,w,h);R2.grid=null;$('specStatus').textContent='NO CAPTURE';r2overlay(v);return}const lut=specLUT(v.palette,v.a,v.b,v.c,v.gamma);if(v.mode==='waterfall'){let step=v.seconds/(w-1),grid=Math.floor(SPEC.end/step+1e-7),dx=R2.grid===null?w:grid-R2.grid;if(dx<0||dx>=w||changed)dx=w;if(dx>0){if(dx<w)g.drawImage(cv,dx,0,w-dx,h,0,0,w-dx,h);const im=g.createImageData(dx,h);let frames=SPEC.frames;for(let j=0;j<dx;j++){let t=(grid-dx+1+j)*step,f=specNearest(frames,t),good=f&&Math.abs(f.t-t)<=Math.max(.025,1.25*(f.step||.033));let col=good?r2column(f,v,h,lut):null;for(let y=0;y<h;y++){let p=(y*dx+j)*4,q=((grid-dx+j+y)%12+12)%12<2;if(col)im.data.set(col.subarray(y*4,y*4+4),p);else{im.data[p]=q?62:28;im.data[p+1]=q?73:35;im.data[p+2]=q?88:47;im.data[p+3]=255}}}g.putImageData(im,w-dx,0);R2.grid=grid}}else{R2.grid=null;g.fillStyle=v.palette[0];g.fillRect(0,0,w,h);g.strokeStyle=v.palette.at(-1);g.beginPath();for(let x=0;x<w;x++){let f=r2freq(v,x/(w-1),last),f1=r2freq(v,Math.min(1,(x+1)/(w-1)),last),db=r2bin(last,f,f1,v)+v.tilt*Math.log2(Math.max(1,f)/1000),y=h-1-clamp((db-v.black)/(v.white-v.black),0,1)*(h-1);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}r2overlay(v);$('specStatus').textContent=($('specOn').checked?'LIVE':'FROZEN')+' · '+SPEC.frames.length+' frames · '+SPEC.fft+' FFT · '+(r2ctx().sampleRate/SPEC.fft).toFixed(2)+' Hz/bin · '+(1000*SPEC.fft/r2ctx().sampleRate).toFixed(1)+' ms window'+(v.dual?' · 1024 above '+v.cross+' Hz':'')}
+function drawRpmMap() {
+ const canvas = $('rpmMapCanvas'), ctx = canvas.getContext('2d');
+ const orders = $('rpmMapAxis').value === 'order';
+ const columns = 100, rows = 100, ceiling = orders ? 40 : 4000;
+ const peaks = new Float32Array(columns * rows).fill(-Infinity);
+ let count = 0;
+ for (const frame of SPEC.frames) {
+   const rpm = frame.telem?.rpm;
+   if (!(rpm > 0 && rpm <= 10000)) continue;
+   const column = Math.min(columns - 1, Math.floor(rpm / 100));
+   const hzPerBin = r2ctx().sampleRate / (2 * frame.db.length);
+   const unitsPerBin = orders ? hzPerBin * 60 / rpm : hzPerBin;
+   for (let k = 1; k < frame.db.length; k++) {
+     const row = Math.floor(k * unitsPerBin * rows / ceiling);
+     if (row >= rows) break;
+     const index = column * rows + row;
+     peaks[index] = Math.max(peaks[index], frame.db[k]);
+   }
+   count++;
+ }
+ ctx.fillStyle = '#101820'; ctx.fillRect(0,0,760,250);
+ for (let x=0; x<columns; x++) for (let y=0; y<rows; y++) {
+   const db = peaks[x*rows+y];
+   if (!Number.isFinite(db)) continue;
+   const level = Math.max(0,Math.min(1,(db+100)/80));
+   ctx.fillStyle = 'hsl('+(240-210*level)+' 90% '+(15+48*level)+'%)';
+   ctx.fillRect(54+x*7,12+(rows-1-y)*2,7,2);
+ }
+ ctx.fillStyle='#dde6ed'; ctx.font='13px sans-serif';
+ for (let i=0;i<=4;i++) ctx.fillText(String(ceiling*i/4),4,213-50*i);
+ for (let i=0;i<=5;i++) ctx.fillText(String(i*2000),Math.min(54+140*i,716),231);
+ ctx.fillText('RPM',385,247);
+ $('rpmMapStatus').textContent = count+' frames · '+(orders?'order (FFT estimate)':'Hz')+' · peak per cell · blue −100 to orange −20 dB · blank = no data';
+}
+$('rpmMapDraw').addEventListener('click',drawRpmMap);
+$('rpmMapAxis').addEventListener('change',drawRpmMap);
 const r2oldReset=specResetCapture;specResetCapture=function(){r2oldReset();R2.grid=null;R2.rows=new WeakMap()};
 const r2oldCapture=specCapture;specCapture=function(){let before=SPEC.frames.at(-1);r2oldCapture();let f=SPEC.frames.at(-1);if(!f||f===before||!$('r2dual').checked)return;const c=r2ctx();if(R2.shortNode!==SPEC.node||R2.shortSplit!==SPEC.split){try{R2.shortSplit?.disconnect(R2.short,0);R2.shortSplit?.disconnect(R2.shortR,1);R2.short?.disconnect();R2.shortR?.disconnect()}catch{}R2.shortNode=SPEC.node;R2.shortSplit=SPEC.split;R2.short=c.createAnalyser();R2.shortR=c.createAnalyser();for(const a of [R2.short,R2.shortR]){a.fftSize=1024;a.connect(SH.sink)}SPEC.split.connect(R2.short,0);SPEC.split.connect(R2.shortR,1);R2.shortBuf=new Float32Array(512);R2.shortRight=new Float32Array(512)}for(const a of [R2.short,R2.shortR])a.smoothingTimeConstant=SPEC.smooth;R2.short.getFloatFrequencyData(R2.shortBuf);R2.shortR.getFloatFrequencyData(R2.shortRight);f.short=Float32Array.from(R2.shortBuf,(x,i)=>10*Math.log10(Math.max(1e-14,(10**(x/10)+10**(R2.shortRight[i]/10))*.5)));f.short_t=r2ctx().currentTime-512/r2ctx().sampleRate};
 // The short-window measurement is timestamped independently; combined view is approximate during rapid transients.
@@ -4446,8 +4512,7 @@ async function r16Load(list){
     if(failed.length)R16.note+=' · '+failed.length+' decode failures';
     const preview=$('r16PreviewFile');preview.replaceChildren();for(const [key,b] of next)preview.add(new Option(key+' · '+b.duration.toFixed(2)+' s',key));
     const hum=$('r16HumType');for(const opt of hum.options)opt.disabled=!next.has(opt.value);if(!next.has(hum.value))hum.value='hum';
-    const rolling=$('r16RollType');for(const opt of rolling.options)opt.disabled=!next.has(opt.value);if(!next.has(rolling.value))rolling.value='roll';
-    const steady=$('r16SteadyType');for(const opt of steady.options)opt.disabled=!next.has(opt.value);if(!next.has(steady.value))steady.value='steady';
+    for(const key of ['steady','tonal','roll','rollHarm','rollMetro']) $('r16Mix_'+key).disabled=!next.has(key);
     if(!next.has('softFocus')||!next.has('strongFocus')){$('r16HissType').value='natural';$('r16HissType').options[1].disabled=true}else $('r16HissType').options[1].disabled=false;
     r16UpdateBusGains();return {ready:true,count:next.size,missing,failed};
   }catch(e){R16.error=e.message;R16.note='Load failed — previous bank retained if available';return {ready:false,error:e.message};}
@@ -4585,12 +4650,13 @@ function r16Tick(ts){
     const pitch=clamp(freq/f,.45,2.4),coverage=r16Smooth(.40,.65,freq/f);
     r16Loop(type,type+f,type,weight*coverage,pitch,fade);
   }
-  const st=$('r16SteadyType').value;
-  // Measured dominant peaks: bogie ~281 Hz, metro ~478 Hz. These are not verified shaft orders.
-  const stRef=st==='tonal'?478:281;
-  r16Loop('steady',st,'steady',w.steady*r16Smooth(.4,.65,freq/stRef),clamp(freq/stRef,.45,2.4),fade);
-  const roll=$('r16RollType').value;
-  r16Loop('roll',roll,'roll',w.roll,clamp(speed/r16Num('r16RollRef',12),.55,2.1),fade);
+  for(const [key,reference] of [['steady',281],['tonal',478]]){
+    const ratio=freq/reference;
+    r16Loop(key,key,'steady',w.steady*r16Num('r16Mix_'+key,0)/100*r16Smooth(.4,.65,ratio),clamp(ratio,.45,2.4),fade);
+  }
+  for(const key of ['roll','rollHarm','rollMetro']){
+    r16Loop(key,key,'roll',w.roll*r16Num('r16Mix_'+key,0)/100,clamp(speed/r16Num('r16RollRef',12),.55,2.1),fade);
+  }
   // Pneumatic reservoir is an optional sound-control model, not a vehicle brake simulation.
   const brake=!!(brakeHeld||brakeKeys);
   if(mode==='running'){
@@ -4627,7 +4693,7 @@ function r16Setup(){
   const range=(id,label,min,max,step,value,unit='')=>'<label>'+label+' <output id="'+id+'Out">'+value+unit+'</output><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-unit="'+unit+'"></label>';
   const check=(id,label,on)=>'<label class="r16Check"><input id="'+id+'" type="checkbox" '+(on?'checked':'')+'> '+label+'</label>';
   const levels={hum:-18,acc:-19,dec:-19,steady:-23,roll:-23,hiss:-9,events:-12};
-  panel.innerHTML='<div class="r16Row"><h2 style="flex:1;margin:0">V16 · Electromechanical acoustics</h2><button id="r16Close" type="button">Close</button></div><p><small>Recorded R2 sources. No R4 engine or bayan asset replacement. Load the extracted R2 folder separately.</small></p><div class="r16Row"><button id="r16OpenBank" type="button">Open Rail R2 folder</button><input id="r16File" type="file" webkitdirectory multiple hidden>'+check('r16Enable','Enable rail subsystem',true)+check('r16Choreo','Ignition / shutdown choreography',true)+'</div><p id="r16Status" role="status"></p><div class="r16Grid">'+range('r16Master','Rail master trim',-36,0,1,-6,' dB')+'<label>Hum loop<select id="r16HumType"><option value="hum">Primary · 3.014 s</option><option value="humClean">Clean · reduced rumble</option><option value="humAlt">Alternate</option></select></label><label>Hiss mastering<select id="r16HissType"><option value="natural">Natural</option><option value="focused">Focused</option></select></label></div><section><h3>Independent layers · mute and level</h3><div class="r16Grid">'+Object.entries(levels).map(([k,v])=>'<div>'+check('r16On_'+k,R16_NAMES[k].replace('Rail · ',''),true)+range('r16Gain_'+k,'Gain',-48,0,1,v,' dB')+(['acc','dec','steady','roll'].includes(k)?'<meter id="r16Meter_'+k+'" min="0" max="1" value="0"></meter><small id="r16Value_'+k+'">0%</small>':'')+'</div>').join('')+'</div></section><section><h3>Ignition · electrical hum comes first</h3><div class="r16Grid">'+range('r16HumLead','Hum before door',.3,4,.05,1.25,' s')+range('r16DoorGap','Door to recorded key',.15,1.5,.05,.42,' s')+range('r16HumRun','Hum level while running',0,1,.01,.36)+range('r16StartDelay','Hiss after successful start',0,2,.05,.45,' s')+check('r16Door','Door slam before key',true)+check('r16StartHiss','Strong hiss after start',true)+'</div></section><section><h3>Shutdown · electrical hum last</h3><div class="r16Grid">'+range('r16StopDelay','Hiss after recorded rundown',.25,2,.05,.65,' s')+range('r16TailHold','Hum after hiss ends',.3,4,.05,1.25,' s')+check('r16StopHiss','Shutdown pressure release',true)+check('r16Settle','Metallic settling clunk',true)+check('r16Relay','Final relay click',true)+'</div></section><section><h3>Traction / overrun / steady running</h3><div class="r16Grid"><label>Pitch link<select id="r16PitchSource"><option value="engine">Engine RPM</option><option value="shaft">Driven shaft (gear-dependent)</option></select></label>'+range('r16Order','Acoustic order (artistic mapping)',1,8,.1,3)+range('r16Fade','Layer transition time',50,400,10,120,' ms')+range('r16Hyst','Anchor hysteresis',0,20,1,8,' Hz')+'<label>Steady source<select id="r16SteadyType"><option value="steady">Bogie steady tonal roll</option><option value="tonal">Metro tonal texture</option></select></label><label>Rolling source<select id="r16RollType"><option value="roll">Bogie rolling impulses</option><option value="rollHarm">Bogie harmonic layer</option><option value="rollMetro">Metro rolling traction</option></select></label>'+range('r16RollRef','Rolling reference speed',3,35,1,12,' m/s')+'</div><p id="r16Telemetry" style="color:#65e0ff;font:12px monospace">Waiting for audio</p><small>125/175/225/275 Hz traction anchors are experimental stabilized R2 loops. Separate steady/rolling recordings are independently weighted; their pitch mappings are approximate.</small></section><section><h3>Pneumatic reservoir / mechanical events</h3><div class="r16Grid">'+check('r16BrakeHiss','Hiss on brake release (moving)',true)+check('r16Regulate','Occasional pressure regulator hiss',false)+check('r16Backlash','Torque reversal clunk (moving)',false)+range('r16Recharge','Pressure refill per second',.02,.25,.01,.10)+range('r16Cooldown','Minimum release interval',2,12,.5,4,' s')+'</div><small>Reservoir is acoustic control only. No fabricated suspension telemetry; impact samples are available for audition.</small></section><section><h3>Audition · individual R2 recording</h3><div class="r16Row"><select id="r16PreviewFile"></select><button id="r16Preview" type="button" disabled>Play selected</button><button id="r16PreviewStop" type="button">Stop audition</button><button id="r16Reset" type="button">Reset rail controls</button></div><small>Audition follows layer/master trims. Use the existing GPU monitor and choose Rail · individual source / complete subsystem.</small></section>';
+  panel.innerHTML='<div class="r16Row"><h2 style="flex:1;margin:0">V16 · Electromechanical acoustics</h2><button id="r16Close" type="button">Close</button></div><p><small>Recorded R2 sources. No R4 engine or bayan asset replacement. Load the extracted R2 folder separately.</small></p><div class="r16Row"><button id="r16OpenBank" type="button">Open Rail R2 folder</button><input id="r16File" type="file" webkitdirectory multiple hidden>'+check('r16Enable','Enable rail subsystem',true)+check('r16Choreo','Ignition / shutdown choreography',true)+'</div><p id="r16Status" role="status"></p><div class="r16Grid">'+range('r16Master','Rail master trim',-36,0,1,-6,' dB')+'<label>Hum loop<select id="r16HumType"><option value="hum">Primary · 3.014 s</option><option value="humClean">Clean · reduced rumble</option><option value="humAlt">Alternate</option></select></label><label>Hiss mastering<select id="r16HissType"><option value="natural">Natural</option><option value="focused">Focused</option></select></label></div><section><h3>Independent layers · mute and level</h3><div class="r16Grid">'+Object.entries(levels).map(([k,v])=>'<div>'+check('r16On_'+k,R16_NAMES[k].replace('Rail · ',''),true)+range('r16Gain_'+k,'Gain',-48,0,1,v,' dB')+(['acc','dec','steady','roll'].includes(k)?'<meter id="r16Meter_'+k+'" min="0" max="1" value="0"></meter><small id="r16Value_'+k+'">0%</small>':'')+'</div>').join('')+'</div></section><section><h3>Ignition · electrical hum comes first</h3><div class="r16Grid">'+range('r16HumLead','Hum before door',.3,4,.05,1.25,' s')+range('r16DoorGap','Door to recorded key',.15,1.5,.05,.42,' s')+range('r16HumRun','Hum level while running',0,1,.01,.36)+range('r16StartDelay','Hiss after successful start',0,2,.05,.45,' s')+check('r16Door','Door slam before key',true)+check('r16StartHiss','Strong hiss after start',true)+'</div></section><section><h3>Shutdown · electrical hum last</h3><div class="r16Grid">'+range('r16StopDelay','Hiss after recorded rundown',.25,2,.05,.65,' s')+range('r16TailHold','Hum after hiss ends',.3,4,.05,1.25,' s')+check('r16StopHiss','Shutdown pressure release',true)+check('r16Settle','Metallic settling clunk',true)+check('r16Relay','Final relay click',true)+'</div></section><section><h3>Traction / overrun / steady running</h3><div class="r16Grid"><label>Pitch link<select id="r16PitchSource"><option value="engine">Engine RPM</option><option value="shaft">Driven shaft (gear-dependent)</option></select></label>'+range('r16Order','Acoustic order (artistic mapping)',1,8,.1,3)+range('r16Fade','Layer transition time',50,400,10,120,' ms')+range('r16Hyst','Anchor hysteresis',0,20,1,8,' Hz')+''+range('r16Mix_steady','Bogie steady tonal roll',0,100,1,100,'%')+range('r16Mix_tonal','Metro tonal texture',0,100,1,0,'%')+range('r16Mix_roll','Bogie rolling impulses',0,100,1,100,'%')+range('r16Mix_rollHarm','Bogie harmonic layer',0,100,1,0,'%')+range('r16Mix_rollMetro','Metro rolling traction',0,100,1,0,'%')+range('r16RollRef','Rolling reference speed',3,35,1,12,' m/s')+'</div><p id="r16Telemetry" style="color:#65e0ff;font:12px monospace">Waiting for audio</p><small>125/175/225/275 Hz traction anchors are experimental stabilized R2 loops. Separate steady/rolling recordings are independently weighted; their pitch mappings are approximate.</small></section><section><h3>Pneumatic reservoir / mechanical events</h3><div class="r16Grid">'+check('r16BrakeHiss','Hiss on brake release (moving)',true)+check('r16Regulate','Occasional pressure regulator hiss',false)+check('r16Backlash','Torque reversal clunk (moving)',false)+range('r16Recharge','Pressure refill per second',.02,.25,.01,.10)+range('r16Cooldown','Minimum release interval',2,12,.5,4,' s')+'</div><small>Reservoir is acoustic control only. No fabricated suspension telemetry; impact samples are available for audition.</small></section><section><h3>Audition · individual R2 recording</h3><div class="r16Row"><select id="r16PreviewFile"></select><button id="r16Preview" type="button" disabled>Play selected</button><button id="r16PreviewStop" type="button">Stop audition</button><button id="r16Reset" type="button">Reset rail controls</button></div><small>Audition follows layer/master trims. Use the existing GPU monitor and choose Rail · individual source / complete subsystem.</small></section>';
   document.body.append(panel);
   const btn=document.createElement('button');btn.id='r16Open';btn.type='button';btn.textContent='Rail acoustics / V16';$('v15Dock').append(btn);
   const info=document.createElement('span');info.id='r16DockStatus';info.style.color='#65e0ff';$('v15Dock').append(info);
