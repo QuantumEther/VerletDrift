@@ -9,12 +9,12 @@
 | Priority | Finding | Source evidence | Disposition |
 |---|---|---|---|
 | P0 | V17 preset export and undo history produce version V17, but the restore validator accepted only V13/V14. | `presetSnapshot`, `presetApply`, `histMove` | Fixed: add V17 to allowlist, initialize history after all panels, update save dialog. |
-| P1 | Different acoustic controls are stacked, and their scopes are not visible enough. | `setupFX`, `setupEnvironment`, `eb2Init`, `eb10Init`, `spatialRoute` | Build signal-path inspector before merging or removing any effect; keep distinct physical roles. |
-| P1 | Startup has two orchestrators and a loop-only fade. Other running-dependent layers can enter at the mode transition independently. | `startEngine`, `startupCatch`, `running`, `r16BaseStart`, R4 `sync/update`, `eb2Update`, `eb10Update` | Unified timeline with stage-local audio controls and explicit engine/bayan/rail envelopes. Confirm with recorder. |
+| P1 | Different acoustic controls are stacked, and their scopes are not visible enough. | `setupFX`, `setupEnvironment`, `eb2Init`, `eb10Init`, `spatialRoute` | Inspector implemented in pass 2; retain distinct physical roles pending measured comparison. |
+| P1 | Startup has two orchestrators and a loop-only fade. Other running-dependent layers can enter at the mode transition independently. | `startEngine`, `startupCatch`, `running`, `r16BaseStart`, R4 `sync/update`, `eb2Update`, `eb10Update` | Unified timeline and separate envelopes implemented in subsequent commit; acoustic calibration pending. |
 | P1 | Global preset history does not include R4 iframe controls; spectral controls are treated separately. | `settingElements`, `specPreset`, `v15Setup` | Document scope; make global presets versioned and include child state in a later change. |
-| P1 | V7 mixer solo is not a whole-application solo: rail gate and some independently routed voices bypass the EB7 mixer. | `eb7Mixer`, `r16InitAudio`, `spatialRoute` | Rename/label current scope, or implement master bus solo routing explicitly. |
-| P2 | Engine FX bypass also disables the labour effect, but does not bypass rail, cathedral, and separate spatial paths. | `applyFX`, `updateLabour`, `r16InitAudio` | Rename to Engine FX bypass; separate labour and global bypass semantics if desired. |
-| P2 | Legacy cathedral send contained the identical connection twice. | `eb2Init`: `EB.bus.connect(EB2.send)` twice | Removed redundant call; identical Web Audio connections are not assumed to sum twice. |
+| P1 | V7 mixer solo is not a whole-application solo: rail gate and some independently routed voices bypass the EB7 mixer. | `eb7Mixer`, `r16InitAudio`, `spatialRoute` | Labelled **Solo V7 within EB7 mixer** in pass 2; global solo not claimed. |
+| P2 | Engine FX bypass also disables the labour effect, but does not bypass rail, cathedral, and separate spatial paths. | `applyFX`, `updateLabour`, `r16InitAudio` | Labelled **Bypass engine FX (not global)** in pass 2; scope documented in UI. |
+| P2 | Legacy bayan reverb has two distinct upstream sends. | `eb2Init`: `EB.bus.connect(EB2.send)` and `EB2.bus.connect(EB2.send)` | **Correction to pass 1:** these are different sources (left manual and extra voices), not duplicate connections. Preserve both. |
 | P2 | Rail independent contribution sliders already exist, but levels are simply multiplied and summed. Multiple high contributions can increase bus level and correlate destructively. | `r16Tick`, `r16Loop`, `r16UpdateBusGains` | Preserve sliders; add calibrated level match and optional spectral interaction after recordings are characterized. |
 | P2 | R4 uses a separate monitor implementation and a different set of mode-dependent controls. | Parent `v15Setup`, child `APEX_R4_LINK.sync`, `update` | Label linked vs standalone controls; unify monitor data source/axes only after runtime verification. |
 | P2 | Shutdown uses fixed absolute recorded trim points, whereas startup trim points are editable. | `beginShutdown`, `startEngine` | Include shutdown in timeline design, do not change its acoustics blindly. |
@@ -30,13 +30,26 @@ The master level is applied at MASTER; final compressor and stereo/mono selector
 | Engine FX | FX_INPUT → EQ → dry and first convolver/wet → processed; bypass → EB10.dry | fxBypass, HP/LP, bass/mid/treble, wet, decay | global room |
 | Environment | processed → lowpass/bass/distance/pan + 3 delayed taps → EB10.dry | envPreset, envDistance, envAmount, envPan | convolver |
 | Engine spatialization | EB10.dry → spatialRoute(engine) → EB7 Engine bus | spOutput, spImmersion, spWidth_engine, spPan_engine, spDist_engine, spReflections, spDiffuse | field spatial geometry |
-| Left manual legacy room | EB.bus → EB2.send → 3.8-s-buffer convolver → EB2.wet → EB7 Room | eb2Room, eb2Wet, eb7Room | engine-room wet/decay |
+| Legacy bayan room | EB.bus and EB2.bus → EB2.send → 3.8-s-buffer convolver → EB2.wet → EB7 Room | eb2Room, eb2Wet, eb7Room | engine-room wet/decay |
 | Cathedral field | EB10 renderer → direct / early reflections / predelay + 5.2-s convolver → compressor → output | eb10Room, eb10Scale, eb10Spatial, field wet/solo | legacy room |
 | Per-source spatial route | direct + HRTF + allpass/delay decorrelation → source destination | global spatial and per-source width/pan/distance | actual long-tail reverb |
 | Rail | separate layer buses → rail_all gate → MASTER | r16Master, r16On_*, r16Gain_* | EB7 engine bus and engine FX |
 | Final | MASTER → ANALYSER → compressor → stereo/mono sum → destination | vol, spOutput | individual pre-master taps |
 
 Three convolver constructions are present in the parent code: the engine FX convolver, the EB2 legacy bayan room, and EB10 cathedral room. In addition, there are non-convolver reflection/diffusion paths. Similar names do not prove redundant behavior. A single global environment plus per-source sends may be a better UX in the future, but only after a controlled audio equivalence test.
+
+## Pass 2 — runtime inspection and scope labeling (5 December 2026)
+
+Implementation: `78e87d3a78878da573d03a7c578510dfa1cb509b`. The **Signal-path inspector** is now available from the floating dock.
+
+- Live DOM inventory of parent and linked R4 controls, including generated and hidden/collapsed controls; linked values and actions are identified separately. Search by ID/label/category. Editable value controls can be adjusted via their actual input/change handlers.
+- Non-audible stereo diagnostic analyser branches, disconnected when idle. Named groups expose engine dry/wet/bypass, environment direct/reflection taps, legacy bayan send/wet, cathedral early/late, per-source spatial paths, startup envelopes, rail, and output.
+- A1/A2 repeated-baseline and B intervention windows (2/4/8 seconds). Both baseline windows must match; the selected control must change; other setting/vehicle/asset differences, within-window interaction, unstable RPM/gear/load, sparse snapshots, and changing node identity are flagged. Baseline variation is used as a conservative threshold.
+- Measured quantities: sampled stereo RMS and peak, left/right RMS, stereo correlation, normalized five-band FFT energy distribution and spectral centroid. Parameter readouts are nominal Web Audio values. These are sampled measurements, not continuous peak/LUFS, phase-aligned null tests, or proof of acoustic equivalence.
+- Compact per-control audit ledger persists in browser storage when available; JSON export includes the live inventory, declared path descriptors, recent full comparison sessions and ledger. Audio and control state are not uploaded automatically.
+- Engine convolution, legacy bayan room and cathedral field labels now distinguish their scope. The prior alleged duplicate legacy reverb connection was rechecked: `EB.bus` and `EB2.bus` are distinct sources. No connection was removed. 
+
+The previous static inventory below is a historical snapshot, not a count of the modified UI. Runtime browser/acoustic validation remains pending. Do not remove controls merely because one operating state produced no resolved change; test relevant active modes and source availability first.
 
 ## Control inventory method
 
