@@ -1001,15 +1001,15 @@
  <label class="v4-range">Reflection strength <output id="envAmountOut">100%</output><input id="envAmount" type="range" min="0" max="1" step=".01" value="1"></label>
  <button id="resetEnv">RESET ENVIRONMENT</button><p>Lightweight direct-path filtering and stereo early reflections, not measured room impulse responses. Works with existing reverb; effects bypass bypasses the environment too.</p></div>
  <div class="v4-section"><h3>Acoustic processing</h3>
- <label class="v4-toggle"><input id="fxBypass" type="checkbox"> Bypass EQ / filters / reverb</label>
+ <label class="v4-toggle"><input id="fxBypass" type="checkbox"> Bypass engine FX (not global)</label>
  <label class="v4-range">Bass · 120 Hz <output id="bassOut">0 dB</output><input id="bass" type="range" min="-12" max="12" step=".5" value="0"></label>
  <label class="v4-range">Mid · 900 Hz <output id="midOut">0 dB</output><input id="mid" type="range" min="-12" max="12" step=".5" value="0"></label>
  <label class="v4-range">Treble · 4 kHz <output id="trebleOut">0 dB</output><input id="treble" type="range" min="-12" max="12" step=".5" value="0"></label>
  <label class="v4-range">High-pass <output id="hpOut">20 Hz</output><input id="hp" type="range" min="20" max="500" step="5" value="20"></label>
  <label class="v4-range">Low-pass <output id="lpOut">22000 Hz</output><input id="lp" type="range" min="1000" max="22000" step="100" value="22000"></label>
- <label class="v4-range">Reverb mix <output id="wetOut">0%</output><input id="wet" type="range" min="0" max=".65" step=".01" value="0"></label>
- <label class="v4-range">Reverb decay <output id="decayOut">0.65 s</output><input id="decay" type="range" min=".15" max="3" step=".05" value=".65"></label>
- <button id="resetFx">RESET EFFECTS</button><p>Neutral processing by default. Reverb is a synthetic room response, not a synthetic engine. Filters affect engine and knob audio.</p>
+ <label class="v4-range">Engine convolution mix <output id="wetOut">0%</output><input id="wet" type="range" min="0" max=".65" step=".01" value="0"></label>
+ <label class="v4-range">Engine convolution decay <output id="decayOut">0.65 s</output><input id="decay" type="range" min=".15" max="3" step=".05" value=".65"></label>
+ <button id="resetFx">RESET EFFECTS</button><p>Engine EQ and synthetic convolution room. Bypass also disables engine environment and labour processing; it does not bypass the legacy bayan room, cathedral field, rail or separate spatial routes. Gear-knob audio has its own spatial route.</p>
  </div></aside>
 <div class="overlay" id="overlay">
   <div class="overlay-inner">
@@ -1200,8 +1200,8 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <button type="button" id="eb6Enable">ENABLE BAYAN + HARMONIC VOICES</button>
 <p>Each voice's cents field is relative to the moving bayan tonic (not absolute Hz). 1200 = octave; 350 = approximate neutral third. Legacy presets retain their original frequency ratios. Actual tuning varies by tradition and performer.</p>
 </div>
-<label class="v4-toggle"><input type="checkbox" id="eb2Room"> Cathedral reverb (bayan only)</label>
-<label class="v4-range">Reverb send <output id="eb2WetOut">20%</output><input type="range" id="eb2Wet" min="0" max=".6" step=".01" value=".2"></label>
+<label class="v4-toggle"><input type="checkbox" id="eb2Room"> Legacy bayan room (V1 + V2 voices)</label>
+<label class="v4-range">Legacy bayan room send <output id="eb2WetOut">20%</output><input type="range" id="eb2Wet" min="0" max=".6" step=".01" value=".2"></label>
 <div class="v4-stats"><span>Harmonic state<b id="eb2State">REFERENCE</b></span><span>Active extra voices<b id="eb2Count">0</b></span></div>
 <button type="button" id="eb2Reference">V1 REFERENCE · DISABLE ALL ADDITIONS</button>
 <p>Extra voices use measured tonal groups, not isolated reeds. Voice levels are bounded; engine mix is untouched. Octave folding can cause register changes.</p>
@@ -1211,7 +1211,7 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <label class="v4-toggle"><input id="eb7On" type="checkbox"> Enable V7 instrument</label>
 <button type="button" id="eb7Audition">AUDITION · FIXED TONIC / SINE / SOLO</button>
 <button type="button" id="eb7Restore">RESTORE PRE-AUDITION MIX</button>
-<label class="v4-toggle"><input id="eb7Solo" type="checkbox"> Solo V7 instrument</label><div id="eb7Mix"></div>
+<label class="v4-toggle"><input id="eb7Solo" type="checkbox"> Solo V7 within EB7 mixer</label><div id="eb7Mix"></div>
 <label class="v4-range">Mode <select id="eb7Scale"><option value="major">Western major</option><option value="minor">Western minor</option><option value="rast" selected>Rast · راست</option><option value="hijaz">Hijaz · حجاز</option><option value="bayati">Bayati · بياتي</option><option value="saba">Saba · صبا</option><option value="sikah">Sikah · سيكاه</option><option value="nahawand">Nahawand · نهاوند</option><option value="kurd">Kurd · كرد</option><option value="ajam">Ajam · عجم</option><option value="huzam">Huzam · هزام</option><option value="bhairav">Bhairav · भैरव</option><option value="bhairavi">Bhairavi · भैरवी</option><option value="yaman">Yaman · यमन</option><option value="malkauns">Malkauns · मालकौंस</option><option value="darbari">Darbari Kanada · दरबारी</option><option value="todi">Miyan ki Todi · तोड़ी</option><option value="kafi">Kafi · काफी</option><option value="hamsadhwani">Hamsadhwani · हंसध्वनि</option></select></label>
 <label class="v4-range">Performance <select id="eb7Play"><option value="chord">Balanced chord</option><option value="scale">Scale audition</option><option value="phrase">Modal phrase + drone</option><option value="ensemble">Heterophonic ensemble + drone</option><option value="rpm">RPM selects melodic degree + drone</option></select></label>
 <label class="v4-range">Tonic <select id="eb7RootMode"><option value="fixed">Fixed musical tonic</option><option value="track">Continuous RPM-derived tonic (no fold)</option><option value="quant">RPM tonic snapped to selected scale</option></select></label>
@@ -4178,7 +4178,7 @@ function specSetup(){
 /* Settings history: UI transactions, not real-time driving or audio playback state. */
 const HIST={states:[],pos:-1,restoring:false,timer:null};
 const skipSettings=new Set(['eb9Seek','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
-function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
+function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel')&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
 function presetSnapshot(){
  const values={};for(const e of settingElements())values[e.id]=e.type==='checkbox'?e.checked:e.value;
  return {schema_version:1,version:'electrobayan-v17',settings:values,vehicle:{active:{...car},ratios:GEAR_KEYS.map(g=>Math.abs(RATIOS[g])),pendingCar:pendingCar?{...pendingCar}:null,pendingRatios:pendingRatios?pendingRatios.slice():null}};
@@ -4823,7 +4823,7 @@ function retroSync(){
   try{n.connect(RETRO.node,0,i);RETRO.attached.set(k,n);RETRO.routes.push({t,key:k,connected:true});}catch(e){RETRO.omitted.push(k);}
  }
 }
-function retroControls(doc){const out={};if(!doc)return out;const els=doc.querySelectorAll('input,select,textarea');for(let i=0;i<els.length;i++){const e=els[i];if(['file','password','hidden','button','submit','reset'].includes(e.type))continue;const key=e.id||e.name&&e.name+'#'+i||'unnamed#'+i;out[key]=e.type==='checkbox'||e.type==='radio'?e.checked:e.multiple?Array.from(e.selectedOptions,x=>x.value):e.value;}return out;}
+function retroControls(doc){const out={};if(!doc)return out;const els=doc.querySelectorAll('input,select,textarea');for(let i=0;i<els.length;i++){const e=els[i];if(e.closest('#auditPanel')||['file','password','hidden','button','submit','reset'].includes(e.type))continue;const key=e.id||e.name&&e.name+'#'+i||'unnamed#'+i;out[key]=e.type==='checkbox'||e.type==='radio'?e.checked:e.multiple?Array.from(e.selectedOptions,x=>x.value):e.value;}return out;}
 function retroSettings(){
  let dg={};try{dg=retroControls(V15.frame?.contentDocument)}catch{}
  const assets={electrobayan:{...LIB.loaded},rail:[...R16.buffers.keys()],loader:Array.from(V17.results,([k,v])=>[k,v])};
@@ -5078,7 +5078,339 @@ function seqSetup(){
 function seqValidate(id,v){const e=$(id);if(e.type==='checkbox'){if(typeof v!=='boolean')throw Error('Invalid '+id);}else if(e.tagName==='SELECT'){if(!Array.from(e.options).some(o=>o.value===v))throw Error('Invalid '+id);}else if(typeof v!=='number'||!Number.isFinite(v)||v<Number(e.min)||v>Number(e.max))throw Error('Invalid '+id);}
 function seqSet(id,v){const e=$(id);if(e.type==='checkbox')e.checked=v;else e.value=v;const out=$(id+'Out');if(out&&e.dataset.unit!==undefined)out.textContent=e.value+e.dataset.unit;}
 
-init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();histCommit();})();
+
+/* APEX V17 runtime signal-path inspector. Non-audible analysis branches only. */
+const AIN={taps:new Map(),timer:null,active:null,captures:{},last:null,inventory:[],session:null,visible:false,live:false,status:'Open the library and start audio before measuring.',omitted:[],errors:[],serial:0,nodeIds:new WeakMap(),nodeSerial:0,lastPaint:0,history:[],ledger:[]};
+const AIN_GROUPS={
+ engine:'Combustion / engine inserts',space:'Reverb / environment / spatial',bayan:'Bayan / musical resonance',rail:'Rail / electromechanical',startup:'Startup envelopes',mix:'Mixer / output',all:'All available taps (bounded)'
+};
+const AIN_BANDS=[0,120,500,2000,6000,Infinity];
+const ainDb=p=>10*Math.log10(Math.max(1e-18,p));
+const ainAmpDb=p=>20*Math.log10(Math.max(1e-9,p));
+function ainNodeId(node){if(!AIN.nodeIds.has(node))AIN.nodeIds.set(node,++AIN.nodeSerial);return AIN.nodeIds.get(node);}
+function ainDefs(){
+ const m=new Map(),add=(key,label,node,groups,route)=>{if(node)m.set(key,{key,label,node,groups:groups.split(' '),route});};
+ add('final','Final stereo mix',SPEC.nodes.get('final'),'mix','MASTER → limiter → stereo/mono sum → destination');
+ add('master','Pre-limiter master',MASTER,'mix','Master summing gain → analyser / final limiter');
+ add('limiter','Master compressor',SP.out?.c,'mix','Compressor → stereo/mono selector');
+ add('output_stereo','Stereo output branch',SP.out?.st,'mix space','Compressor → stereo gain → final');
+ add('output_mono','Mono output branch',SP.out?.mono,'mix space','Compressor → mono gain → final');
+ add('engine_raw','Combustion loop bus',LOOP_BUS,'engine startup','Legacy/R4 carrier → startup gate and acoustic donors');
+ add('dg_raw','R4 renderer raw',SPEC.nodes.get('dgRaw'),'engine','R4 worklet → renderer gain → combustion loop bus');
+ add('engine_legacy','Legacy renderer gate',V15_LEGACY_GATE,'engine','Legacy loop voices → combustion loop bus');
+ add('startup_engine','Combustion startup envelope',startupGate,'engine startup','Loop bus → startup gain → EB3/EB4 insert');
+ add('eb3_corrected','Spectral EQ return',EB3.trim,'engine','Startup gate → EB3 filters → EB4 input');
+ add('eb4_input','EB4 insert input',EB4.input,'engine','Engine startup / spectral EQ → EB4');
+ add('eb4_dry','EB4 dry return',EB4.dry,'engine','EB4 input → labour input');
+ add('eb4_wet','EB4 spectral morph return',EB4.wet,'engine bayan','EB4 resynthesis → labour input');
+ add('labour_input','Labour input',LABOUR_FX?.input,'engine','EB4 dry/wet sum → labour filters');
+ add('labour_dry','Labour dry branch',LABOUR_FX?.dry,'engine','Labour input → engine FX input');
+ add('labour_wet','Labour wet branch',LABOUR_FX?.wet,'engine','Labour EQ/pulse → engine FX input');
+ add('fx_input','Engine FX input + recorded events',FX_INPUT,'engine startup space','Labour output and recorded startup / R4 events → engine FX');
+ add('fx_eq','Engine EQ output',FX?.lp,'engine space','HP / bass / mid / treble / LP → dry and convolution');
+ add('fx_dry','Engine FX dry',FX?.dry,'engine space','Engine EQ → FX processed sum');
+ add('fx_wet','Engine convolution wet return',FX?.wet,'engine space','Engine EQ → convolution → wet gain → processed sum');
+ add('fx_bypass','Engine FX bypass',FX?.bypass,'engine space','FX input → bypass → engine spatial input');
+ add('fx_processed','Engine FX processed return',FX?.processed,'engine space','FX dry/wet → environment');
+ add('environment_direct','Environment direct',ENV_FX?.direct,'space','Environment LP/bass/distance/pan → engine spatial input');
+ for(const [i,t] of (ENV_FX?.taps||[]).entries())add('env_reflect_'+i,'Environment reflection '+(i+1),t.p,'space','Environment distance → delay → gain/pan → engine spatial input');
+ add('engine_spatial_input','Engine spatial input',EB10.dry,'engine space','Processed or bypassed engine FX → spatial engine route');
+ for(const [i,r] of Array.from(SP.routes.values()).entries()){
+  // Several sources can have separate routes. Keep uniquely identified taps.
+  const key=r.key+'_'+ainNodeId(r.out);
+  add('spatial_'+key+'_dry',r.key+' · spatial dry',r.direct,'space','Source direct gain → spatial sum');
+  add('spatial_'+key+'_wet',r.key+' · spatial wet',r.wet,'space','HRTF and decorrelation → spatial sum');
+  add('spatial_'+key+'_out',r.key+' · spatial output',r.out,r.key==='engine'?'space engine':'space','Source dry/wet → destination bus');
+ }
+ add('eb2_send','Legacy bayan room send',EB2.send,'space bayan','Left manual + legacy V2 voices → room send → legacy convolver');
+ add('eb2_wet','Legacy bayan room wet',EB2.wet,'space bayan','Legacy convolver → room gain → EB7 Room');
+ add('cathedral_early','Cathedral early reflections',EB10.room?.early,'space bayan','Cathedral field image-source delays → early sum');
+ add('cathedral_late','Cathedral late reverb',EB10.room?.late,'space bayan','Predelay → cathedral convolution → late sum');
+ add('cathedral','Cathedral output',EB10.output,'space bayan','Cathedral direct/early/late → compressor → startup gate');
+ for(const key of ['foundation','extension','resonance','coupling','legacy','road','mechanics'])add('source_'+key,key,SPEC.nodes.get(key),['foundation','extension','resonance','coupling','legacy'].includes(key)?'bayan mix':'mix','Registered source tap; may overlap downstream buses');
+ for(const [k,g] of Object.entries(EB7.b||{}))add('mix_'+k,'Mixer · '+k,g,k==='Engine'?'mix engine':'mix bayan','EB7 mixer gain → engine or bayan startup return');
+ for(const [k,g] of Object.entries(SEQ.gates||{}))add('startup_'+k,'Startup · '+k,g,'startup bayan','Independent startup envelope → destination bus');
+ add('rail_all','Rail subsystem sum',R16.gate,'rail mix','Rail individual layers → rail master → MASTER');
+ for(const [k,g] of R16.buses)add('rail_'+k,R16_NAMES[k]||k,g,'rail startup','Rail layer gain → rail master');
+ return m;
+}
+function ainPick(defs,group,limit=24){
+ const all=[...defs.values()],wanted=all.filter(t=>t.key==='final'||t.key==='master'||group==='all'||t.groups.includes(group)),used=[],omitted=[],nodes=new Set();
+ // Prioritize the three distinct reverbs and environment returns over per-source spatial aliases.
+ const rank=t=>t.key==='final'?-2:t.key==='master'?-1:group==='space'&&/^(fx_wet|fx_dry|fx_bypass|fx_processed|environment_direct|env_reflect_|eb2_|cathedral)/.test(t.key)?0:1;
+ wanted.sort((a,b)=>rank(a)-rank(b));
+ for(const t of wanted){if(nodes.has(t.node)){omitted.push({key:t.key,reason:'same AudioNode as an earlier tap'});continue;}if(used.length>=limit){omitted.push({key:t.key,reason:'tap budget; choose narrower group'});continue;}nodes.add(t.node);used.push(t);}
+ return {used,omitted};
+}
+function ainParams(n){
+ const o={};for(const k of ['gain','frequency','Q','detune','delayTime','pan','threshold','knee','ratio','attack','release','positionX','positionY','positionZ']){const v=n?.[k]?.value;if(Number.isFinite(v))o[k]=v;}
+ if(Number.isFinite(n?.reduction))o.reduction=n.reduction;
+ if(typeof n?.type==='string')o.type=n.type;
+ if(Number.isFinite(n?.buffer?.duration))o.buffer_seconds=n.buffer.duration;
+ return o;
+}
+function ainDisconnect(t){try{t.def.node.disconnect(t.inlet)}catch{}for(const n of [t.inlet,t.split,t.l,t.r])try{n.disconnect()}catch{}}
+function ainClear(){for(const t of AIN.taps.values())ainDisconnect(t);AIN.taps.clear();}
+function ainAttach(def){
+ const inlet=AC.createGain(),split=AC.createChannelSplitter(2),l=AC.createAnalyser(),r=AC.createAnalyser();
+ inlet.channelCount=2;inlet.channelCountMode='explicit';inlet.channelInterpretation='speakers';inlet.gain.value=1;
+ for(const a of [l,r]){a.fftSize=4096;a.smoothingTimeConstant=0;}
+ try{inlet.connect(split);split.connect(l,0);split.connect(r,1);def.node.connect(inlet);}
+ catch(e){for(const n of [inlet,split,l,r])try{n.disconnect()}catch{}throw e;}
+ return {def,inlet,split,l,r,lt:new Float32Array(l.fftSize),rt:new Float32Array(r.fftSize),lf:new Float32Array(l.frequencyBinCount),rf:new Float32Array(r.frequencyBinCount)};
+}
+function ainSync(group){
+ if(!AC)return;const {used,omitted}=ainPick(ainDefs(),group,group==='all'?32:24),next=new Map(used.map(t=>[t.key,t]));
+ AIN.omitted=omitted;AIN.errors=[];
+ for(const [key,t] of AIN.taps){if(next.get(key)?.node!==t.def.node){ainDisconnect(t);AIN.taps.delete(key);}}
+ for(const d of used){if(AIN.taps.has(d.key))continue;try{AIN.taps.set(d.key,ainAttach(d));}catch(e){AIN.errors.push({key:d.key,error:e.message});}}
+}
+function ainFrame(lt,rt,lf,rf,sr){
+ let left=0,right=0,cross=0,peak=0;const n=Math.min(lt.length,rt.length);
+ for(let i=0;i<n;i++){const l=lt[i]||0,r=rt[i]||0;left+=l*l;right+=r*r;cross+=l*r;peak=Math.max(peak,Math.abs(l),Math.abs(r));}
+ const bands=[0,0,0,0,0];let sp=0,weighted=0,band=0;
+ for(let i=1;i<Math.min(lf.length,rf.length);i++){const hz=i*sr/(2*lf.length);while(band<bands.length-1&&hz>=AIN_BANDS[band+1])band++;const p=(Number.isFinite(lf[i])?10**(lf[i]/10):0)+(Number.isFinite(rf[i])?10**(rf[i]/10):0);bands[band]+=p;sp+=p;weighted+=p*hz;}
+ return {left:left/Math.max(1,n),right:right/Math.max(1,n),cross:cross/Math.max(1,n),peak,bands,sp,weighted};
+}
+function ainRead(t){t.l.getFloatTimeDomainData(t.lt);t.r.getFloatTimeDomainData(t.rt);t.l.getFloatFrequencyData(t.lf);t.r.getFloatFrequencyData(t.rf);return ainFrame(t.lt,t.rt,t.lf,t.rf,AC.sampleRate);}
+function ainAggregate(){return {n:0,left:0,right:0,cross:0,peak:0,bands:[0,0,0,0,0],sp:0,weighted:0};}
+function ainAccumulate(a,f){a.n++;a.left+=f.left;a.right+=f.right;a.cross+=f.cross;a.peak=Math.max(a.peak,f.peak);a.sp+=f.sp;a.weighted+=f.weighted;for(let i=0;i<5;i++)a.bands[i]+=f.bands[i];}
+function ainMetrics(a){
+ const n=a.n||1,p=(a.left+a.right)/(2*n),den=Math.sqrt(a.left*a.right),silent=p<1e-10;
+ return {frames:a.n,rms_dbfs:ainDb(p),left_dbfs:ainDb(a.left/n),right_dbfs:ainDb(a.right/n),peak_dbfs:ainAmpDb(a.peak),correlation:den>1e-15?Math.max(-1,Math.min(1,a.cross/den)):null,centroid_hz:a.sp>0&&!silent?a.weighted/a.sp:null,band_percent:a.bands.map(v=>a.sp>0&&!silent?100*v/a.sp:null),silent};
+}
+function ainGroup(scope,id){
+ if(scope==='R4')return /^(spec|r2|gpu|m4|g3|fft|window|zoom|axis)/i.test(id)?'monitor':'engine';
+ if(/^(audit|spec|r2|rpmMap|preset|undo|redo|history)/.test(id))return 'monitor';
+ if(/^(seq|keyIn|keyOut|keyDb|keyFade|crank|catchMs|idleFade|startupReplay|r16HumLead|r16DoorGap|r16HumRun|r16StartDelay|r16Door$|r16StartHiss)/.test(id))return 'startup';
+ if(/^r16/.test(id))return 'rail';
+ if(/^(env|sp)/.test(id)||['wet','decay','fxBypass'].includes(id)||/^(eb2Room|eb2Wet|eb10Room|eb10Spatial|eb10Scale)/.test(id))return 'space';
+ if(/^(eb[126789]|eb10|rb|unified)/.test(id))return 'bayan';
+ if(/^(eb[34]|labour|boom|rough|phase|v15|limiter|rpm|engine)/.test(id)||['hp','lp','bass','mid','treble'].includes(id))return 'engine';
+ if(/^(vol|eb7Mix|coast|knob)/.test(id))return 'mix';
+ return 'other';
+}
+function ainScopeHint(id,scope){
+ if(scope==='R4')return ['rpm','state','limiter'].includes(id)?'Linked simulation value; parent may overwrite it.':'R4 laboratory; renderer mode can gate effect.';
+ if(['wet','decay','fxBypass'].includes(id))return 'Engine convolution / bypass; does not bypass all other effects.';
+ if(/^env/.test(id))return 'Engine environment; gated by Engine FX bypass.';
+ if(/^labour|^boom|^rough/.test(id))return 'Positive load at low RPM; bypassed by Engine FX bypass.';
+ if(/^eb2(Room|Wet)/.test(id))return 'Legacy bayan wet-only reverb; independent of cathedral.';
+ if(/^eb10(Room|Spatial|Scale)/.test(id))return 'Cathedral field spatial/reflection geometry.';
+ if(/^sp/.test(id)&&!/^spec/.test(id))return 'Per-source spatial routing; mode and source availability matter.';
+ if(/^r16/.test(id))return 'Rail layer or choreography; loaded/enabled rail bank required.';
+ if(/^seq|^key|^crank|^catchMs|^idleFade/.test(id))return 'Next startup replay; not an ordinary steady-running control.';
+ if(/^eb[34]/.test(id))return 'Spectral engine/bayan processing; enable and donor bank conditions apply.';
+ if(/^eb7/.test(id))return 'EB7 instrument/mixer; not a global mixer of every source.';
+ if(/^v15/.test(id))return 'R4/legacy backend selection or renderer operating state.';
+ if(/^spec|^r2|^rpmMap/.test(id))return 'Analysis/display control; may have no audible effect by design.';
+ return 'Scope not individually mapped; verify in a suitable operating state.';
+}
+function ainInventory(){
+ const results=[];let child=null;try{child=V15.frame?.contentDocument}catch{}
+ for(const [scope,doc] of [['Main',document],['R4',child]]){
+  if(!doc)continue;let i=0;
+  for(const e of doc.querySelectorAll('input,select,textarea,button')){
+   i++;if(e.closest('#auditPanel')||e.id==='auditOpen'||['password','hidden'].includes(e.type))continue;
+   const id=e.id||e.name&&e.name+'#'+i||'unnamed#'+i,kind=e.tagName==='BUTTON'?'button':e.tagName==='SELECT'?'select':e.type||e.tagName.toLowerCase(),key=scope+':'+id;
+   const name=(e.getAttribute('aria-label')||e.labels?.[0]?.textContent||e.title||(kind==='button'?e.textContent:'')||id).trim().replace(/\s+/g,' ').slice(0,150);
+   const value=kind==='checkbox'||kind==='radio'?e.checked:kind==='button'||kind==='file'?null:e.multiple?Array.from(e.selectedOptions,o=>o.value):e.value;
+   const linked=scope==='R4'&&['rpm','state','limiter'].includes(id);
+   results.push({key,id,scope,name,kind,value,disabled:!!e.disabled,hidden:!e.getClientRects().length,linked,group:ainGroup(scope,id),hint:ainScopeHint(id,scope),editable:!!e.id&&!e.disabled&&!linked&&!e.multiple&&['range','number','checkbox','select'].includes(kind),min:e.min||null,max:e.max||null,step:e.step||null,element:e});
+  }
+ }
+ return results;
+}
+function ainSnapshot(){
+ const controls=ainInventory(),state=Object.fromEntries(controls.filter(c=>c.value!==null).map(c=>[c.key,c.value]));
+ const assets={roles:{...LIB.loaded},rail:[...R16.buffers.keys()],loader:[...V17.results],r4ready:!!v15Link()?.ready()};
+ return JSON.parse(JSON.stringify({state,vehicle:presetSnapshot().vehicle,assets}));
+}
+function ainDiffSettings(a,b){
+ const dynamic=new Set(['R4:rpm','R4:state','R4:limiter','Main:eb9Seek']);
+ const keys=new Set([...Object.keys(a.state),...Object.keys(b.state)]),changes=[];
+ for(const k of keys){if(dynamic.has(k))continue;const av=a.state[k],bv=b.state[k];if(JSON.stringify(av)!==JSON.stringify(bv))changes.push(k);}
+ if(JSON.stringify(a.assets)!==JSON.stringify(b.assets))changes.push('@assets');
+ if(JSON.stringify(a.vehicle)!==JSON.stringify(b.vehicle))changes.push('@vehicle');
+ return changes;
+}
+function ainTelemetry(){return {rpm:STATE.rpm,speed:STATE.speed*3.6,throttle:STATE.throttle,clutch,torque:clutchTorque,mode:STATE.mode,gear:STATE.gear,limiter:!!STATE.limiter,renderer:v15Using()?'R4':'legacy',overrun:!!STATE.overrun};}
+function ainSummarizeTelemetry(frames){
+ const out={};for(const k of ['rpm','speed','throttle','clutch','torque']){const a=frames.map(f=>f[k]).filter(Number.isFinite);out[k]=a.length?{mean:a.reduce((s,x)=>s+x,0)/a.length,min:Math.min(...a),max:Math.max(...a)}:null;}
+ for(const k of ['mode','gear','limiter','renderer','overrun'])out[k]=[...new Set(frames.map(f=>f[k]))];
+ return out;
+}
+function ainConditions(a,b){
+ const reasons=[];
+ for(const k of ['mode','gear','limiter','renderer','overrun'])if(a[k]?.length!==1||b[k]?.length!==1||JSON.stringify(a[k])!==JSON.stringify(b[k]))reasons.push(k+' changed');
+ for(const [k,minimum,fraction] of [['rpm',35,.015],['speed',1,.03],['throttle',.035,0],['clutch',.05,0],['torque',15,.15]]){
+  const x=a[k],y=b[k];if(!x||!y){reasons.push(k+' missing');continue;}const limit=Math.max(minimum,Math.abs(x.mean)*fraction,Math.abs(y.mean)*fraction);
+  if(Math.abs(x.mean-y.mean)>limit||x.max-x.min>limit*2||y.max-y.min>limit*2)reasons.push(k+' varies');
+ }
+ return reasons;
+}
+function ainDistance(x,y){
+ const d=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?Math.abs(a-b):0;
+ return {rms:d(x.rms_dbfs,y.rms_dbfs),peak:d(x.peak_dbfs,y.peak_dbfs),bands:Math.max(0,...x.band_percent.map((v,i)=>d(v,y.band_percent[i]))),centroid:d(x.centroid_hz,y.centroid_hz),stereo:d(x.correlation,y.correlation)};
+}
+function ainCompare(a1,a2,b,key){
+ const reasons=[];
+ if(!a1||!a2||!b)return {reasons:['Capture A1, A2 and B first.'],rows:[],valid:false};
+ for(const [name,c] of [['A1',a1],['A2',a2],['B',b]]){
+  if(c.control!==key||c.group!==a1.group||c.seconds!==a1.seconds)reasons.push(name+' scope/duration/control mismatch');
+  if(ainDiffSettings(c.before,c.after).length)reasons.push(name+' settings changed during capture');
+  if(c.coverage<.75)reasons.push(name+' insufficient sample snapshots');
+  if(c.routeChanged)reasons.push(name+' route changed during capture');
+  if(c.editEvents?.length)reasons.push(name+' control interaction during capture: '+[...new Set(c.editEvents.map(e=>e.key))].join(', '));
+ }
+ const aa=ainDiffSettings(a1.before,a2.before),ab=ainDiffSettings(a1.before,b.before);
+ if(aa.length)reasons.push('A/A settings differ: '+aa.join(', '));
+ if(!ab.includes(key))reasons.push('Selected control did not change');
+ const extras=ab.filter(k=>k!==key);if(extras.length)reasons.push('Other settings changed: '+extras.join(', '));
+ reasons.push(...ainConditions(a1.telemetry,a2.telemetry).map(x=>'A/A '+x),...ainConditions(a1.telemetry,b.telemetry).map(x=>'A/B '+x));
+ const keys=new Set([...Object.keys(a1.taps),...Object.keys(a2.taps),...Object.keys(b.taps)]),rows=[];
+ for(const k of keys){const x=a1.taps[k],y=a2.taps[k],z=b.taps[k];
+  if(!x||!y||!z){rows.push({key:k,label:z?.label||x?.label||k,result:'Tap missing in one window'});continue;}
+  if(x.node_id!==y.node_id||x.node_id!==z.node_id){rows.push({key:k,label:x.label,result:'Backing AudioNode changed; not directly comparable'});continue;}
+  const aa=ainDistance(x.metrics,y.metrics),ab=ainDistance(x.metrics,z.metrics),ab2=ainDistance(y.metrics,z.metrics);
+  const floors={rms:1,peak:1.5,bands:5,centroid:100,stereo:.10},evidence=Object.keys(floors).filter(k=>Math.min(ab[k],ab2[k])>Math.max(floors[k],2*aa[k]));
+  let result=x.metrics.silent&&y.metrics.silent&&z.metrics.silent?'Silent / unexercised':evidence.length?'Above repeat variation':'No resolved effect';
+  if(reasons.length&&result!=='Silent / unexercised')result='Confounded · '+result;
+  rows.push({key:k,label:x.label,baseline_rms_dbfs:x.metrics.rms_dbfs,candidate_rms_dbfs:z.metrics.rms_dbfs,delta_db:z.metrics.rms_dbfs-x.metrics.rms_dbfs,repeat:aa,change:ab,change_from_repeat:ab2,evidence,result});
+ }
+ return {valid:!reasons.length,reasons:[...new Set(reasons)],changes:ab,rows};
+}
+function ainTimer(){if(!AIN.timer)AIN.timer=setInterval(ainTick,100);}
+function ainIdle(){if(!AIN.active&&(!AIN.visible||!AIN.live)){clearInterval(AIN.timer);AIN.timer=null;ainClear();}}
+function ainCapture(label){
+ if(AIN.active)return;if(!AC||AC.state!=='running'){ainSetStatus('Start the audio system before capturing.');return;}
+ const control=$('auditControl').value,group=$('auditGroup').value,seconds=Number($('auditDuration').value);
+ if(!control){ainSetStatus('Select one control first.');return;}
+ const selected=ainInventory().find(x=>x.key===control);if(!selected?.editable){ainSetStatus('This is an action, linked value, or unavailable control. Use an event-specific or enabled-mode test instead.');return;}
+ if(label!=='A1'&&(!AIN.session||AIN.session.control!==control||AIN.session.group!==group||AIN.session.seconds!==seconds)){ainSetStatus('Capture A1 for this control, tap group and duration first.');return;}
+ if(label==='B'&&!AIN.captures.A2){ainSetStatus('Repeat baseline A2 before candidate B.');return;}
+ if(label==='A1'){AIN.captures={};AIN.session={control,group,seconds};AIN.last=null;}
+ else if(label==='A2'){delete AIN.captures.B;AIN.last=null;}
+ ainSync(group);if(!AIN.taps.has('final')){ainSetStatus('Final audio tap unavailable.');ainIdle();return;}
+ const a={label,control,group,seconds,created:new Date().toISOString(),warmup:AC.currentTime+.25,start:null,wall:performance.now(),before:null,aggs:new Map(),nodes:new Map(),telemetry:[],routeChanged:false,editEvents:[],omitted:AIN.omitted.slice(),errors:AIN.errors.slice()};
+ AIN.active=a;ainSetStatus(label+' · settling analysis branches…');ainTimer();ainButtons();
+}
+function ainFinish(a){
+ const taps={};for(const [key,x] of a.aggs){const t=AIN.taps.get(key);taps[key]={label:x.label,route:x.route,node_id:ainNodeId(a.nodes.get(key)),params_start:x.params,params_end:t?ainParams(t.def.node):null,metrics:ainMetrics(x.agg)};}
+ const after=ainSnapshot(),duration=Math.max(.001,AC.currentTime-a.start),expected=Math.max(1,a.seconds*10),coverage=Math.min(1,a.telemetry.length/expected);
+ AIN.captures[a.label]={label:a.label,control:a.control,group:a.group,seconds:a.seconds,created:a.created,audio_start:a.start,audio_end:AC.currentTime,actual_duration:duration,snapshot_count:a.telemetry.length,coverage,before:a.before,after,telemetry:ainSummarizeTelemetry(a.telemetry),omitted:a.omitted,errors:a.errors,routeChanged:a.routeChanged,editEvents:a.editEvents,taps};
+ AIN.active=null;AIN.last=ainCompare(AIN.captures.A1,AIN.captures.A2,AIN.captures.B,a.control);
+ if(a.label==='B')ainRemember();
+ ainSetStatus(a.label+' captured · '+a.telemetry.length+' snapshots · '+Object.keys(taps).length+' taps. '+(a.label==='A1'?'Repeat A2 without changing anything.':a.label==='A2'?'Change only the selected control, allow it to settle, then capture B.':'Comparison ready.'));
+ ainResults();ainButtons();ainIdle();
+}
+function ainAbort(message){AIN.active=null;ainSetStatus(message);ainButtons();ainIdle();}
+function ainTick(){
+ if(!AC||AC.state!=='running'){AIN.live=false;if($('auditLive'))$('auditLive').checked=false;if(AIN.active)ainAbort('Capture cancelled: audio context suspended.');else{ainSetStatus('Audio context suspended.');ainIdle();}return;}
+ const a=AIN.active,group=a?.group||$('auditGroup').value;
+ try{
+  if(a&&performance.now()-a.wall>(a.seconds+12)*1000){ainAbort('Capture timed out; keep the tab visible and audio running.');return;}
+  const now=AC.currentTime;if(a&&now<a.warmup)return;
+  if(!a){ainSync(group);}else if(a.start===null){
+   a.start=now;a.before=ainSnapshot();for(const [key,t] of AIN.taps){a.nodes.set(key,t.def.node);a.aggs.set(key,{label:t.def.label,route:t.def.route,params:ainParams(t.def.node),agg:ainAggregate()});}
+  }else{
+   const defs=ainDefs();for(const [key,node] of a.nodes)if(defs.get(key)?.node!==node)a.routeChanged=true;
+  }
+  const rows=[];for(const [key,t] of AIN.taps){const f=ainRead(t),agg=a?.aggs.get(key)?.agg;if(agg)ainAccumulate(agg,f);const single=ainAggregate();ainAccumulate(single,f);rows.push({key,label:t.def.label,route:t.def.route,params:ainParams(t.def.node),metrics:ainMetrics(single)});}
+  if(a){a.telemetry.push(ainTelemetry());ainSetStatus(a.label+' · '+Math.min(a.seconds,now-a.start).toFixed(1)+' / '+a.seconds+' s · '+rows.length+' taps');if(now-a.start>=a.seconds)ainFinish(a);}
+  if(AIN.visible&&(!a||AIN.live)&&performance.now()-AIN.lastPaint>=250){AIN.lastPaint=performance.now();ainMeter(rows);}
+ }catch(e){if(AIN.active)ainAbort('Capture error: '+e.message);else{AIN.live=false;$('auditLive').checked=false;ainSetStatus('Meter error: '+e.message);ainIdle();}}
+}
+function ainSetStatus(s){AIN.status=s;if($('auditStatus'))$('auditStatus').textContent=s;}
+function ainCell(row,text){const td=document.createElement('td');td.textContent=text;row.append(td);return td;}
+function ainTable(root,headers,rows){
+ const t=document.createElement('table'),h=document.createElement('thead'),hr=document.createElement('tr');for(const label of headers){const th=document.createElement('th');th.textContent=label;hr.append(th);}h.append(hr);t.append(h);const body=document.createElement('tbody');
+ for(const values of rows){const tr=document.createElement('tr');for(const v of values)ainCell(tr,v);body.append(tr);}t.append(body);root.replaceChildren(t);
+}
+function ainMeter(rows){
+ const root=$('auditMeters');ainTable(root,['Tap / scope','RMS dBFS','Peak dBFS','L/R dBFS','Stereo r','Node parameters'],rows.map(r=>[r.label+' · '+r.route,r.metrics.rms_dbfs.toFixed(1),r.metrics.peak_dbfs.toFixed(1),r.metrics.left_dbfs.toFixed(1)+' / '+r.metrics.right_dbfs.toFixed(1),r.metrics.correlation?.toFixed(2)??'—',Object.entries(r.params).map(([k,v])=>k+' '+(typeof v==='number'?v.toFixed(3):v)).join(' · ')||'—']));
+ $('auditTapNote').textContent=rows.length+' measured taps · '+AIN.omitted.length+' omitted/aliased · '+AIN.errors.length+' attach errors. Read-only taps, not additive stems. Node parameter values are nominal reads, not sample-by-sample automation.';
+}
+function ainResults(){
+ const c=AIN.captures,a=AIN.last,root=$('auditResults'),summary=$('auditCompareStatus');
+ summary.textContent=['A1','A2','B'].map(k=>k+': '+(c[k]?String(c[k].before.state[c[k].control]??'non-value control')+' · '+c[k].snapshot_count+' snapshots':'—')).join(' | ');
+ if(!c.B||!a){root.replaceChildren();return;}
+ const note=document.createElement('p');note.textContent=a.valid?'Conditions matched within diagnostic tolerances. Observed changes above A/A variation are evidence of an effect, not proof of causation.':'Confounded / incomplete: '+a.reasons.join(' · ');
+ const table=document.createElement('div');ainTable(table,['Tap','A RMS','B RMS','Δ dB','A/A rms Δ','Evidence','Result'],a.rows.map(r=>[r.label,r.baseline_rms_dbfs?.toFixed(1)??'—',r.candidate_rms_dbfs?.toFixed(1)??'—',r.delta_db?.toFixed(1)??'—',r.repeat?.rms.toFixed(1)??'—',r.evidence?.join(', ')||'—',r.result]));root.replaceChildren(note,table);
+}
+function ainRefreshInventory(){
+ const sel=$('auditControl'),old=sel.value,q=$('auditSearch').value.toLowerCase().trim(),filter=$('auditFilter').value;
+ AIN.inventory=ainInventory();const list=AIN.inventory.filter(c=>(filter==='all'||filter==='hidden'&&c.hidden||filter===c.group)&&(!q||[c.key,c.name,c.hint].some(x=>x.toLowerCase().includes(q))));
+ sel.replaceChildren(new Option('Select a named control…',''));for(const c of list)sel.add(new Option(c.key+' · '+c.name+(c.disabled?' [disabled]':c.hidden?' [hidden]':''),c.key));
+ if(list.some(c=>c.key===old))sel.value=old;
+ $('auditInventoryStatus').textContent=AIN.inventory.length+' controls/actions · '+AIN.inventory.filter(c=>c.hidden).length+' hidden or collapsed · '+list.length+' matching. Hidden does not mean inactive.';
+ ainSelected(false);
+}
+function ainSelected(suggest=true){
+ const key=$('auditControl').value,c=ainInventory().find(x=>x.key===key),editor=$('auditValueEditor');editor.replaceChildren();
+ if(!c){$('auditControlHint').textContent='Search by control ID or label. Buttons and linked values may be inspected but are not edited here.';return;}
+ $('auditControlHint').textContent=c.hint+' · '+c.kind+' · Current: '+String(c.value??'action')+' · '+(c.disabled?'disabled':c.hidden?'hidden/collapsed':'visible');
+ if(suggest&&AIN_GROUPS[c.group]){$('auditGroup').value=c.group;if(AIN.live&&!AIN.active)ainSync(c.group);}
+ if(c.editable){
+  const e=c.element;let input;
+  if(c.kind==='select'){input=document.createElement('select');for(const o of e.options){const opt=new Option(o.textContent,o.value);opt.disabled=o.disabled;input.add(opt);}input.value=e.value;}
+  else{input=document.createElement('input');input.type=c.kind==='checkbox'?'checkbox':'number';if(c.kind==='checkbox')input.checked=e.checked;else{input.min=e.min;input.max=e.max;input.step=e.step||'any';input.value=e.value;}}
+  const apply=document.createElement('button');apply.type='button';apply.textContent='Apply selected value';apply.onclick=()=>{try{if(AIN.active)throw Error('Wait for capture to finish');const current=ainInventory().find(x=>x.key===key);if(!current?.editable)throw Error('Control is currently unavailable');const value=c.kind==='checkbox'?input.checked:input.value;ainApply(current,value);ainSelected(false);ainSetStatus('Changed '+key+'; allow the audio to settle before B.');}catch(err){ainSetStatus(err.message);}};
+  editor.append(input,apply);
+ }
+}
+function ainApply(c,value){
+ const e=c.element;if(!c.editable||!e.isConnected||e.disabled)throw Error('Control is not editable');
+ if(c.kind==='checkbox'){if(typeof value!=='boolean')throw Error('Expected checkbox value');e.checked=value;}
+ else if(c.kind==='select'){if(!Array.from(e.options).some(o=>o.value===String(value)&&!o.disabled))throw Error('Unavailable option');e.value=value;}
+ else{const n=Number(value);if(value===''||!Number.isFinite(n)||(e.min!==''&&n<Number(e.min))||(e.max!==''&&n>Number(e.max)))throw Error('Value outside control range');const old=e.value;e.value=String(value);if(!e.checkValidity()){e.value=old;throw Error('Invalid value for control constraints');}}
+ const EventClass=e.ownerDocument.defaultView.Event;e.dispatchEvent(new EventClass('input',{bubbles:true}));e.dispatchEvent(new EventClass('change',{bubbles:true}));
+}
+function ainButtons(){
+ const busy=!!AIN.active;for(const id of ['auditA1','auditA2','auditB','auditGroup','auditDuration','auditControl','auditSearch','auditFilter','auditRefresh','auditRestore'])$(id).disabled=busy;$('auditA2').disabled=busy||!AIN.captures.A1;$('auditB').disabled=busy||!AIN.captures.A2;$('auditAbort').disabled=!busy;
+}
+function ainExport(){
+ const controls=ainInventory().map(({element,...x})=>x),defs=[...ainDefs().values()].map(({node,...x})=>({...x,params:ainParams(node)}));
+ const payload={schema_version:1,app:'APEX V17',ledger:AIN.ledger,session_reports:AIN.history,created_utc:new Date().toISOString(),method:'Stereo speaker-upmixed analyser snapshots, FFT 4096, ~10 Hz; A/A/B comparison. No proof of redundancy or null test.',sample_rate:AC?.sampleRate??null,inventory:controls,declared_path_taps:defs,session:AIN.session,captures:AIN.captures,comparison:AIN.last};
+ r2download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'APEX-control-audit-'+payload.created_utc.replace(/[:.]/g,'-')+'.json');
+}
+
+function ainAttachEvents(doc,scope){
+ if(!doc||doc.__apexAuditListener)return;doc.__apexAuditListener=true;
+ for(const type of ['input','change'])doc.addEventListener(type,e=>{const a=AIN.active,t=e.target;if(!a||a.start===null||!t?.id||t.closest('#auditPanel')||scope==='R4'&&['rpm','state','limiter'].includes(t.id))return;if(a.editEvents.length<200)a.editEvents.push({t:AC.currentTime,key:scope+':'+t.id,type});},true);
+}
+function ainLoadLedger(){try{const x=JSON.parse(localStorage.getItem('APEX_V17_AUDIT_LEDGER_1')||'[]');if(Array.isArray(x))AIN.ledger=x.filter(r=>r&&typeof r.control==='string'&&typeof r.utc==='string').slice(-1000);}catch{}}
+function ainRemember(){
+ const a=AIN.last,c=AIN.captures;if(!a||!c.B)return;
+ const effect=a.rows.filter(r=>r.result==='Above repeat variation'),nonSilent=a.rows.filter(r=>r.result==='No resolved effect');
+ const row={utc:new Date().toISOString(),control:c.B.control,group:c.B.group,baseline:c.A1.before.state[c.A1.control],candidate:c.B.before.state[c.B.control],valid:a.valid,status:!a.valid?'Confounded':effect.length?'Effect detected':nonSilent.length?'No resolved effect':'Unexercised / unavailable',effects:effect.map(r=>r.key),reasons:a.reasons};
+ AIN.ledger.push(row);AIN.ledger=AIN.ledger.slice(-1000);AIN.history.push({summary:row,captures:JSON.parse(JSON.stringify(c)),comparison:a});AIN.history=AIN.history.slice(-50);
+ try{localStorage.setItem('APEX_V17_AUDIT_LEDGER_1',JSON.stringify(AIN.ledger));}catch{}
+ ainLedgerUI();
+}
+function ainLedgerUI(){const root=$('auditLedger');if(!root)return;const tested=new Set(AIN.ledger.filter(r=>r.valid).map(r=>r.control));
+ $('auditLedgerStatus').textContent=AIN.ledger.length+' comparisons recorded · '+tested.size+' controls tested with matched conditions. Compact ledger retained locally when browser storage is available; export JSON for durable sharing. Last 12 shown.';
+ ainTable(root,['Control','A → B','Tap group','Status'],AIN.ledger.slice(-12).reverse().map(r=>[r.control,String(r.baseline)+' → '+String(r.candidate),r.group,r.status]));
+}
+
+function ainSetup(){
+ const style=document.createElement('style');style.textContent='#auditPanel{position:fixed;z-index:10006;top:3vh;bottom:78px;left:12px;width:min(1040px,calc(100vw - 24px));overflow:auto;background:#0d141c;border:1px solid #65e0ff;border-radius:10px;padding:14px;box-shadow:0 12px 50px #000c;color:#e8f1fa;font:13px system-ui;touch-action:pan-y}#auditPanel h2{color:#65e0ff;font-size:16px;margin:5px 0}#auditPanel h3{color:#ffb26b;margin:12px 0 5px}#auditPanel p{margin:7px 0;color:#a9c4d0}#auditPanel .auditRow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}#auditPanel select,#auditPanel input,#auditPanel button{background:#202b36;color:#edf3fa;border:1px solid #405268;border-radius:5px;padding:6px;max-width:100%;font:inherit;accent-color:#65e0ff}#auditPanel #auditControl{flex:1;min-width:220px}#auditPanel table{width:100%;border-collapse:collapse;font:11px system-ui}#auditPanel td,#auditPanel th{text-align:left;vertical-align:top;padding:5px 6px;border-bottom:1px solid #263543;overflow-wrap:anywhere}#auditPanel th{color:#65e0ff;position:sticky;top:0;background:#17222e}#auditPanel .auditScroll{overflow:auto;max-height:42vh}#auditPanel button:disabled{opacity:.45}';document.head.append(style);
+ const p=document.createElement('section');p.id='auditPanel';p.style.display='none';
+ p.innerHTML='<div class="auditRow"><h2 style="flex:1">Signal-path inspector / Control audit</h2><button id="auditExport" type="button">Export audit JSON</button><button id="auditClose" type="button">Close</button></div><p>Read-only diagnostic audio taps. Compare two identical baseline windows (A1/A2), then change exactly one control and capture B. Keep RPM, gear and load stable; no resolved effect is not proof of redundancy.</p><h3>1 · Control inventory</h3><div class="auditRow"><input id="auditSearch" placeholder="Filter ID or label"><select id="auditFilter"><option value="all">All controls</option><option value="hidden">Hidden / collapsed</option><option value="engine">Engine</option><option value="space">Reverb / space</option><option value="bayan">Bayan / field</option><option value="rail">Rail</option><option value="startup">Startup</option><option value="mix">Mixer</option><option value="monitor">Monitor</option><option value="other">Other</option></select><button id="auditRefresh" type="button">Refresh inventory</button><select id="auditControl"></select></div><p id="auditInventoryStatus"></p><p id="auditControlHint"></p><div id="auditValueEditor" class="auditRow"></div><h3>2 · Signal measurement</h3><div class="auditRow"><label>Tap group <select id="auditGroup"></select></label><label>Window <select id="auditDuration"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="8">8 s</option></select></label><label><input type="checkbox" id="auditLive"> Live meters</label><button id="auditA1" type="button">Capture A1</button><button id="auditA2" type="button">Repeat A2</button><button id="auditB" type="button">Capture B</button><button id="auditAbort" type="button">Cancel capture</button><button id="auditRestore" type="button">Restore selected A1 value</button></div><p id="auditStatus" role="status"></p><p id="auditTapNote"></p><div id="auditMeters" class="auditScroll"></div><h3>3 · A/A/B report</h3><p id="auditCompareStatus"></p><div id="auditResults" class="auditScroll"></div><h3>4 · Audit ledger</h3><p id="auditLedgerStatus"></p><div id="auditLedger" class="auditScroll"></div><p>Sampled stereo RMS/peak, normalized five-band FFT distribution, centroid and L/R correlation. Not continuous peak metering, LUFS, phase-aligned null testing or acoustic equivalence certification. Groups overlap; selecting a narrow group reduces CPU cost.</p>';
+ document.body.append(p);ainLoadLedger();ainLedgerUI();ainAttachEvents(document,'Main');try{ainAttachEvents(V15.frame?.contentDocument,'R4');V15.frame?.addEventListener('load',()=>ainAttachEvents(V15.frame.contentDocument,'R4'));}catch{}
+ for(const [k,v] of Object.entries(AIN_GROUPS))$('auditGroup').add(new Option(v,k));
+ $('auditSearch').oninput=ainRefreshInventory;$('auditFilter').onchange=ainRefreshInventory;$('auditRefresh').onclick=ainRefreshInventory;$('auditControl').onchange=()=>ainSelected(true);
+ $('auditGroup').onchange=()=>{if(AIN.live&&!AIN.active)ainSync($('auditGroup').value);};
+ $('auditLive').onchange=()=>{AIN.live=$('auditLive').checked;if(AIN.live){if(!AC||AC.state!=='running'){AIN.live=false;$('auditLive').checked=false;ainSetStatus('Start audio before enabling meters.');return;}ainSync($('auditGroup').value);ainTimer();}else ainIdle();};
+ for(const k of ['A1','A2','B'])$('audit'+k).onclick=()=>ainCapture(k);
+ $('auditAbort').onclick=()=>ainAbort('Capture cancelled.');
+ $('auditRestore').onclick=()=>{try{if(AIN.active)throw Error('Wait for capture to finish');const a=AIN.captures.A1,c=ainInventory().find(x=>x.key===$('auditControl').value);if(!a||!c||c.key!==a.control||!Object.hasOwn(a.before.state,c.key))throw Error('No baseline value for this selection');ainApply(c,a.before.state[c.key]);ainSelected(false);ainSetStatus('Selected control restored to A1 value.');}catch(e){ainSetStatus(e.message);}};
+ $('auditExport').onclick=ainExport;
+ $('auditClose').onclick=()=>{p.style.display='none';AIN.visible=false;AIN.live=false;$('auditLive').checked=false;ainIdle();};
+ const b=document.createElement('button');b.id='auditOpen';b.type='button';b.textContent='Signal-path inspector';b.onclick=()=>{p.style.display='block';AIN.visible=true;ainRefreshInventory();ainSetStatus(AIN.status);ainButtons();ainResults();};$('v15Dock').append(b);ainButtons();
+}
+
+init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();histCommit();})();
 </script>
 </body>
 </html>
