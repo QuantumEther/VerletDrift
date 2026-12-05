@@ -1804,11 +1804,11 @@ function labourTarget(rpm,throttle,torque,gear,disengaged,threshold){
 function setupLabourFX(){
  const input=AC.createGain(),dry=AC.createGain(),wet=AC.createGain(),bass=AC.createBiquadFilter(),boom=AC.createBiquadFilter(),treble=AC.createBiquadFilter(),pulse=AC.createGain(),mod=AC.createOscillator(),depth=AC.createGain(),trim=AC.createGain();
  bass.type='lowshelf';bass.frequency.value=150;boom.type='peaking';treble.type='highshelf';treble.frequency.value=1800;
- input.connect(dry);dry.connect(FX_INPUT);input.connect(bass);bass.connect(boom);boom.connect(treble);treble.connect(pulse);pulse.connect(trim);trim.connect(wet);wet.connect(FX_INPUT);
+ const shiftShelf=AC.createBiquadFilter();shiftShelf.type='highshelf';shiftShelf.frequency.value=1250;shiftShelf.gain.value=0;shiftShelf.connect(FX_INPUT);input.connect(dry);dry.connect(shiftShelf);input.connect(bass);bass.connect(boom);boom.connect(treble);treble.connect(pulse);pulse.connect(trim);trim.connect(wet);wet.connect(shiftShelf);
  // Control-rate oscillator modulates the recorded signal only, never connects to an audio output.
  mod.type='sine';mod.frequency.value=930/120;depth.gain.value=0;mod.connect(depth);depth.connect(pulse.gain);mod.start();
  dry.gain.value=1;wet.gain.value=0;pulse.gain.value=1;
- LABOUR_FX={input,dry,wet,bass,boom,treble,pulse,mod,depth,trim};applyLabour();
+ LABOUR_FX={input,dry,wet,bass,boom,treble,pulse,mod,depth,trim,shiftShelf};applyLabour();
 }
 function applyLabour(){
  for(const [id,def] of Object.entries(labourDefaults)){
@@ -1829,12 +1829,12 @@ function updateLabour(dt){
  if(!LABOUR_FX)return;
  const f=LABOUR_FX,now=AC.currentTime,set=(p,val)=>p.setTargetAtTime(val,now,.025),q=enabled?labourSmooth:0;
  // Filters scale with load. At zero load use a true dry path.
- const blend=clamp(q*10,0,1);
+ const extraLug=enabled?clamp(v.labour*Number($('gearLug')?.value||0),0,.8):0;const blend=clamp(q*10+extraLug,0,1);
  set(f.dry.gain,1-blend);set(f.wet.gain,blend);
  set(f.bass.gain,q*Number($('labourBass').value));set(f.boom.gain,q*Number($('boomGain').value));
  set(f.boom.frequency,Number($('boomHz').value));set(f.boom.Q,Number($('boomQ').value));
  set(f.treble.gain,-2*q);set(f.trim.gain,Math.pow(10,-q*1.8/20));
- const d=q*Number($('rough').value);
+ const extra=extraLug;GEAR_AUDIO.lug=extra;set(f.shiftShelf.gain,$('fxBypass').checked?0:-10*GEAR_AUDIO.fall);const d=clamp(q*Number($('rough').value)+extra*.65,0,.85);
  set(f.pulse.gain,1-d);set(f.depth.gain,d);
  set(f.mod.frequency,clamp(STATE.rpm/120,4,40));
 }
@@ -1853,6 +1853,7 @@ async function tryKnob(){
  knobLoading=true;try{const res=await fetch('./gear_shift_knob_sounds.wav');if(res.ok)await decodeKnob(await res.arrayBuffer());}catch(e){$('knobStatus').textContent='LOAD GEAR WAV MANUALLY';}finally{knobLoading=false;}
 }
 function playKnob(){
+ if(gearMetroSelect())return;
  if(!AC||!knobBuffers.length)return;
  let i=0;if(lastKnob<0)i=Math.floor(Math.random()*knobBuffers.length);else i=(lastKnob+1+Math.floor(Math.random()*(knobBuffers.length-1)))%knobBuffers.length;
  lastKnob=i;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=knobBuffers[i];src.playbackRate.value=1;
@@ -1996,7 +1997,7 @@ function tick(ts){
    if($('statusText').textContent==='CRANKING')STATE.rpm=clamp((elapsed-.05)*1150,0,idle);
  }else if(STATE.mode==='stopping'){STATE.rpm=idle*Math.max(0,1-(AC.currentTime-phaseStart)/.7);}
  if(STATE.mode!=='running'){STATE.limiter=false;clutchTorque=0;syncMismatch=0;shaftRPM=STATE.gear?targetGearRPM(STATE.gear,STATE.speed):0;clutch+=(Number(clutchHeld||clutchKeys)-clutch)*(1-Math.exp(-dt/.08));slipRPM=0;engineNetTorque=0;tractionLimited=false;const d=(brakeHeld||brakeKeys?6.5:0)+rollingAccel(STATE.speed);longAccel=STATE.speed===0?0:-Math.sign(STATE.speed)*d;STATE.speed=Math.sign(STATE.speed)*Math.max(0,Math.abs(STATE.speed)-d*dt);}
- updateLabour(dt);updateDriveUI();updatePowerUI();
+ gearAcousticTick(dt);updateLabour(dt);updateDriveUI();updatePowerUI();
  $('pedalPct').textContent=Math.round(STATE.throttle*100)+'%';
  $('pedal').style.setProperty('--pedalFill',STATE.throttle*100+'%');
  $('pedal').classList.toggle('down',held&&STATE.mode==='running');
@@ -4109,7 +4110,7 @@ function specBand(data,lo,hi){
 }
 function specTelemetry(now){
  const fv=EB.voice,ev=UNI.anchor&&UNI.voices.get(UNI.anchor);
- return {t:now,rpm:STATE.rpm,speed:STATE.speed*3.6,throttle:STATE.throttle,gear:STATE.gear,clutch:clutch,torque:clutchTorque,acceleration:longAccel,limiter:!!STATE.limiter,coast:COAST.blend,foundation:fv?.anchor?.n||'',foundationRate:fv?.rate||0,foundationPos:fv?.position??null,foundationLoop:fv?.buffer?.duration??null,extension:UNI.anchor?ebNote(UNI.anchor.f):'',extensionHz:UNI.target,extensionLevel:UNI.level,extensionRate:ev?.rate||0,extensionPos:ev?.position??null,extensionLoop:UNI.anchor?.b?.duration??null,independent:[...RB.voices].map(([m,v])=>{const n=RB.bank.get(m);return ebNote(n?.f||rbHz(m))+'@'+(n?((now-v.started+v.offset)%n.b.duration).toFixed(3):'—');}).join(' ')};
+ return {t:now,rpm:STATE.rpm,speed:STATE.speed*3.6,throttle:STATE.throttle,gear:STATE.gear,clutch:clutch,torque:clutchTorque,shift_acoustic:GEAR_AUDIO.fall,lug_acoustic:GEAR_AUDIO.lug,synchronizer_mismatch:syncMismatch,acceleration:longAccel,limiter:!!STATE.limiter,coast:COAST.blend,foundation:fv?.anchor?.n||'',foundationRate:fv?.rate||0,foundationPos:fv?.position??null,foundationLoop:fv?.buffer?.duration??null,extension:UNI.anchor?ebNote(UNI.anchor.f):'',extensionHz:UNI.target,extensionLevel:UNI.level,extensionRate:ev?.rate||0,extensionPos:ev?.position??null,extensionLoop:UNI.anchor?.b?.duration??null,independent:[...RB.voices].map(([m,v])=>{const n=RB.bank.get(m);return ebNote(n?.f||rbHz(m))+'@'+(n?((now-v.started+v.offset)%n.b.duration).toFixed(3):'—');}).join(' ')};
 }
 function specNearest(arr,t){
  if(!arr.length)return null;let lo=0,hi=arr.length-1;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<t)lo=m+1;else hi=m;}return lo>0&&Math.abs(arr[lo-1].t-t)<Math.abs(arr[lo].t-t)?arr[lo-1]:arr[lo];
@@ -4178,7 +4179,7 @@ function specSetup(){
 /* Settings history: UI transactions, not real-time driving or audio playback state. */
 const HIST={states:[],pos:-1,restoring:false,timer:null};
 const skipSettings=new Set(['eb9Seek','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
-function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel')&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
+function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel')&&e.id!=='r16PreviewFile'&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
 function presetSnapshot(){
  const values={};for(const e of settingElements())values[e.id]=e.type==='checkbox'?e.checked:e.value;
  return {schema_version:1,version:'electrobayan-v17',settings:values,vehicle:{active:{...car},ratios:GEAR_KEYS.map(g=>Math.abs(RATIOS[g])),pendingCar:pendingCar?{...pendingCar}:null,pendingRatios:pendingRatios?pendingRatios.slice():null}};
@@ -4186,8 +4187,28 @@ function presetSnapshot(){
 function histUI(){$('undoBtn').disabled=HIST.pos<=0;$('redoBtn').disabled=HIST.pos>=HIST.states.length-1;$('historyStatus').textContent='History '+(HIST.pos+1)+' / '+HIST.states.length;}
 function histCommit(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.timer=null;const v=presetSnapshot();if(HIST.pos>=0&&JSON.stringify(v)===JSON.stringify(HIST.states[HIST.pos]))return;HIST.states.splice(HIST.pos+1);HIST.states.push(v);if(HIST.states.length>80)HIST.states.shift();HIST.pos=HIST.states.length-1;histUI();}
 function histSchedule(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.timer=setTimeout(histCommit,280);}
-function specPreset(){return Object.fromEntries([...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')].filter(e=>e.id!=='specOn').map(e=>[e.id,e.value]));}
-function specPresetRestore(p){if(!p||typeof p!=='object')return;for(const e of [...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')]){if(e.id==='specOn'||!Object.hasOwn(p,e.id))continue;const v=p[e.id];if(typeof v!=='string'||v.length>512)continue;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))continue;if(['range','number'].includes(e.type)&&(!Number.isFinite(Number(v))||Number(v)<Number(e.min)||Number(v)>Number(e.max)))continue;e.value=v;if($(e.id+'Out'))$(e.id+'Out').textContent=e.value;}SPEC.dirty=true;SPEC.view=null;}
+function specPreset(){return Object.fromEntries([...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id],#calcPanel select[id]')].filter(e=>e.id!=='specOn').map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));}
+function specPresetRestore(p){if(!p||typeof p!=='object')return;for(const e of [...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id],#calcPanel select[id]')]){if(e.id==='specOn'||!Object.hasOwn(p,e.id))continue;const v=p[e.id];if(e.type==='checkbox'){if(typeof v==='boolean')e.checked=v;continue}if(typeof v!=='string'||v.length>512)continue;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))continue;if(['range','number'].includes(e.type)&&(!Number.isFinite(Number(v))||Number(v)<Number(e.min)||Number(v)>Number(e.max)))continue;e.value=v;if($(e.id+'Out'))$(e.id+'Out').textContent=e.value;}SPEC.dirty=true;SPEC.view=null;}
+function presetTranslate(raw){
+ const p=JSON.parse(JSON.stringify(raw)),notes=[];
+ if(!p.settings||typeof p.settings!=='object')return {p,notes};const v=p.settings;
+ for(const [old,keys] of [['r16SteadyType',['steady','tonal']],['r16RollType',['roll','rollHarm','rollMetro']]]){
+  if(v[old]!==undefined){if(keys.includes(v[old])){for(const k of keys)if(!Object.hasOwn(v,'r16Mix_'+k))v['r16Mix_'+k]=k===v[old]?'100':'0';notes.push(old+' → contribution sliders')}delete v[old]}
+ }
+ for(const [key,val] of Object.entries(p.analysis||{})){const e=$(key);if(e&&e.closest('#seqPanel')&&!Object.hasOwn(v,key)){v[key]=val;notes.push(key+' → startup timeline')}}
+ const legacyDefaults={r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
+ for(const [k,val] of Object.entries(legacyDefaults))if(!Object.hasOwn(v,k))v[k]=val;
+ const valid=new Map(settingElements().map(e=>[e.id,e]));
+ for(const [k,val] of Object.entries(v)){const e=valid.get(k);if(!e){delete v[k];notes.push(k+' unavailable');continue}
+  if(e.type==='checkbox'&&typeof val!=='boolean'){if(val==='true'||val==='false')v[k]=val==='true';else{delete v[k];notes.push(k+' ambiguous; retained current value')}}
+  else if(['range','number'].includes(e.type)&&Number.isFinite(Number(val))){const lo=e.min===''?-Infinity:Number(e.min),hi=e.max===''?Infinity:Number(e.max),y=clamp(Number(val),lo,hi);if(y!==Number(val)){v[k]=String(y);notes.push(k+': '+val+' → '+y)}}
+  else if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===val)){delete v[k];notes.push(k+' unavailable selection: '+val)}
+ }
+ return {p,notes};
+}
+function presetImport(raw,name){const {p,notes}=presetTranslate(raw);histCommit();presetApply(p);histCommit();$('historyStatus').textContent='Loaded '+name+' · '+notes.length+' migration note(s); sound library / MIDI files must be loaded separately';$('historyStatus').title=notes.join('\n');$('presetMigration').textContent=notes.length?notes.join(' · '):'All recognized settings retained.'}
+function presetBuiltins(){const status=document.createElement('small');status.id='presetMigration';status.style.display='block';status.style.maxHeight='4em';status.style.overflow='auto';$('historyStatus').after(status);}
+
 function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
  if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14','electrobayan-v17'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
  const v=p.vehicle,configChanged=JSON.stringify(v.active)!==JSON.stringify(car)||v.ratios.some((x,i)=>Math.abs(RATIOS[GEAR_KEYS[i]])!==x);
@@ -4226,7 +4247,7 @@ function v13Setup(){
  document.addEventListener('change',e=>{if(e.target.id&&!e.target.id.startsWith('spec')&&!skipSettings.has(e.target.id))histSchedule();});
  document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#historyBar'))histSchedule();});
  $('undoBtn').addEventListener('click',()=>histMove(-1));$('redoBtn').addEventListener('click',()=>histMove(1));$('presetSave').addEventListener('click',presetSave);$('presetOpen').addEventListener('click',()=>$('presetFile').click());
- $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');histCommit();presetApply(JSON.parse(await f.text()));histCommit();$('historyStatus').textContent='Preset loaded · '+f.name;}catch(err){$('historyStatus').textContent=err.message;}});
+ $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');presetImport(JSON.parse(await f.text()),f.name);}catch(err){$('historyStatus').textContent=err.message;}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();histMove(e.shiftKey?1:-1);}});
 }
 
@@ -4334,7 +4355,7 @@ function v15Tick(ts){
   }
   V15.using=using;
   const requested=$('v15State').value;
-  const state=requested!=='auto'?requested:STATE.overrun?'overrun':STATE.throttle>.68&&V15.slope>700?'rapid':'rise';
+  const state=requested!=='auto'?requested:(STATE.overrun||GEAR_AUDIO.fall>.25)?'overrun':STATE.throttle>.68&&V15.slope>700?'rapid':'rise';
   const rawNode=link?.raw();
   if(rawNode&&SPEC.nodes.get('dgRaw')!==rawNode)specRegister('dgRaw',rawNode);
   if(!rawNode&&SPEC.nodes.has('dgRaw'))specUnregister('dgRaw',SPEC.nodes.get('dgRaw'));
@@ -4378,7 +4399,7 @@ const R16_FILES={
   softFocus:'013_hiss_A_soft_release_focused.wav', strong:'020_hiss_B_strong_release_natural.wav',
   strongFocus:'020_hiss_B_strong_release_focused.wav', relay:'009_isolated_click.wav',
   settle:'035_gear_stop_clunk_candidate.wav', clunk:'029_gear_impact_candidate.wav',
-  impact:'061_bogie_suspension_impact_candidate.wav',
+  impact:'061_bogie_suspension_impact_candidate.wav', shiftClick:'003_low_mechanical_click.wav', shiftChatter:'004_metallic_chatter_a.wav', shiftRattle:'060_bogie_joint_rattle_candidate.wav',
   steady:'bogie_steady_tonal_roll_loop.wav', tonal:'metro_rolling_tonal_texture_loop.wav',
   roll:'bogie_repeating_rolling_impulses_loop.wav', rollHarm:'bogie_rolling_harmonic_layer_loop.wav',
   rollMetro:'metro_rolling_traction_texture_loop.wav'
@@ -4415,21 +4436,21 @@ function r16StopVoice(v,fade=.08){
 function r16StopLoops(fade=.12){for(const v of R16.voices.values())r16StopVoice(v,fade);R16.voices.clear()}
 function r16CancelShots(){for(const v of Array.from(R16.shots)){try{v.src.stop()}catch{}}}
 function r16Loop(slot,key,bus,level,rate=1,fade=.12){
-  let v=R16.voices.get(slot);const b=R16.buffers.get(key);
+  let v=R16.voices.get(slot);const b=railMatchedBuffer(key);
   if(!b||!AC||!R16.buses.has(bus))return;
   level=clamp(level,0,1);rate=clamp(rate,.45,2.4);
   // Preserve the actual recorded loop; don't reset it on every RPM update.
-  if(v&&v.key!==key){r16StopVoice(v,fade*3);R16.voices.delete(slot);v=null}
+  if(v&&(v.key!==key||v.buffer!==b)){r16StopVoice(v,fade*3);R16.voices.delete(slot);v=null}
   if(!v&&level>.0001){
     const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.loop=true;src.loopStart=0;src.loopEnd=b.duration;
     src.playbackRate.value=rate;g.gain.value=0;src.connect(g);g.connect(R16.buses.get(bus));
-    v={src,g,key,level:0};R16.voices.set(slot,v);src.onended=()=>{try{src.disconnect();g.disconnect()}catch{}if(R16.voices.get(slot)===v)R16.voices.delete(slot)};
+    v={src,g,key,buffer:b,level:0};R16.voices.set(slot,v);src.onended=()=>{try{src.disconnect();g.disconnect()}catch{}if(R16.voices.get(slot)===v)R16.voices.delete(slot)};
     src.start();
   }
   if(v){v.level=level;r16Param(v.src.playbackRate,rate,.065);r16Param(v.g.gain,level,fade)}
 }
 function r16Shot(key,bus,level=1,delay=0,rate=1){
-  const b=R16.buffers.get(key);if(!b||!r16InitAudio()||!R16.buses.has(bus))return null;
+  const b=railMatchedBuffer(key);if(!b||!r16InitAudio()||!R16.buses.has(bus))return null;
   const src=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime+Math.max(0,delay);
   src.buffer=b;src.playbackRate.value=clamp(rate,.65,1.5);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(clamp(level,0,1),now+.008);
   const dur=b.duration/src.playbackRate.value;g.gain.setValueAtTime(clamp(level,0,1),now+Math.max(.009,dur-.035));g.gain.linearRampToValueAtTime(0,now+dur);
@@ -4469,7 +4490,7 @@ async function r16Load(list){
       catch(e){failed.push(name+': '+e.message)}
     }
     const absent=required.filter(k=>!next.has(k));if(absent.length)throw Error('Missing required R2 recordings: '+absent.map(k=>R16_FILES[k]).join(', ')+(failed.length?' | Decode errors: '+failed.join('; '):''));
-    r16StopLoops();r16CancelShots();R16.buffers=next;R16.ready=true;
+    r16StopLoops();r16CancelShots();const matched=new Map();for(const [k,b] of next)if(RAIL_MATCH[k]){try{matched.set(k,railMatchBuffer(k,b))}catch(e){console.warn("Rail calibration",k,e)}}R16.matched=matched;R16.buffers=next;R16.ready=true;
     R16.note='R2 loaded · '+next.size+'/'+Object.keys(R16_FILES).length+' selected WAVs'+(missing.length?' · '+missing.length+' optional absent':'');
     if(failed.length)R16.note+=' · '+failed.length+' decode failures';
     const preview=$('r16PreviewFile');preview.replaceChildren();for(const [key,b] of next)preview.add(new Option(key+' · '+b.duration.toFixed(2)+' s',key));
@@ -4634,7 +4655,7 @@ function r16Setup(){
   const range=(id,label,min,max,step,value,unit='')=>'<label>'+label+' <output id="'+id+'Out">'+value+unit+'</output><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-unit="'+unit+'"></label>';
   const check=(id,label,on)=>'<label class="r16Check"><input id="'+id+'" type="checkbox" '+(on?'checked':'')+'> '+label+'</label>';
   const levels={hum:-18,acc:-19,dec:-19,steady:-23,roll:-23,hiss:-9,events:-12};
-  panel.innerHTML='<div class="r16Row"><h2 style="flex:1;margin:0">V16 · Electromechanical acoustics</h2><button id="r16Close" type="button">Close</button></div><p><small>Recorded R2 sources. No R4 engine or bayan asset replacement. Load the extracted R2 folder separately.</small></p><div class="r16Row"><button id="r16OpenBank" type="button">Open Rail R2 folder</button><input id="r16File" type="file" webkitdirectory multiple hidden>'+check('r16Enable','Enable rail subsystem',true)+check('r16Choreo','Ignition / shutdown choreography',true)+'</div><p id="r16Status" role="status"></p><div class="r16Grid">'+range('r16Master','Rail master trim',-36,0,1,-6,' dB')+'<label>Hum loop<select id="r16HumType"><option value="hum">Primary · 3.014 s</option><option value="humClean">Clean · reduced rumble</option><option value="humAlt">Alternate</option></select></label><label>Hiss mastering<select id="r16HissType"><option value="natural">Natural</option><option value="focused">Focused</option></select></label></div><section><h3>Independent layers · mute and level</h3><div class="r16Grid">'+Object.entries(levels).map(([k,v])=>'<div>'+check('r16On_'+k,R16_NAMES[k].replace('Rail · ',''),true)+range('r16Gain_'+k,'Gain',-48,0,1,v,' dB')+(['acc','dec','steady','roll'].includes(k)?'<meter id="r16Meter_'+k+'" min="0" max="1" value="0"></meter><small id="r16Value_'+k+'">0%</small>':'')+'</div>').join('')+'</div></section><section><h3>Ignition · electrical hum comes first</h3><div class="r16Grid">'+range('r16HumLead','Hum before door',.3,4,.05,1.25,' s')+range('r16DoorGap','Door to recorded key',.15,1.5,.05,.42,' s')+range('r16HumRun','Hum level while running',0,1,.01,.36)+range('r16StartDelay','Hiss after successful start',0,2,.05,.45,' s')+check('r16Door','Door slam before key',true)+check('r16StartHiss','Strong hiss after start',true)+'</div></section><section><h3>Shutdown · electrical hum last</h3><div class="r16Grid">'+range('r16StopDelay','Hiss after recorded rundown',.25,2,.05,.65,' s')+range('r16TailHold','Hum after hiss ends',.3,4,.05,1.25,' s')+check('r16StopHiss','Shutdown pressure release',true)+check('r16Settle','Metallic settling clunk',true)+check('r16Relay','Final relay click',true)+'</div></section><section><h3>Traction / overrun / steady running</h3><div class="r16Grid"><label>Pitch link<select id="r16PitchSource"><option value="engine">Engine RPM</option><option value="shaft">Driven shaft (gear-dependent)</option></select></label>'+range('r16Order','Acoustic order (artistic mapping)',1,8,.1,3)+range('r16Fade','Layer transition time',50,400,10,120,' ms')+range('r16Hyst','Anchor hysteresis',0,20,1,8,' Hz')+''+range('r16Mix_steady','Bogie steady tonal roll',0,100,1,100,'%')+range('r16Mix_tonal','Metro tonal texture',0,100,1,0,'%')+range('r16Mix_roll','Bogie rolling impulses',0,100,1,100,'%')+range('r16Mix_rollHarm','Bogie harmonic layer',0,100,1,0,'%')+range('r16Mix_rollMetro','Metro rolling traction',0,100,1,0,'%')+range('r16RollRef','Rolling reference speed',3,35,1,12,' m/s')+'</div><p id="r16Telemetry" style="color:#65e0ff;font:12px monospace">Waiting for audio</p><small>125/175/225/275 Hz traction anchors are experimental stabilized R2 loops. Separate steady/rolling recordings are independently weighted; their pitch mappings are approximate.</small></section><section><h3>Pneumatic reservoir / mechanical events</h3><div class="r16Grid">'+check('r16BrakeHiss','Hiss on brake release (moving)',true)+check('r16Regulate','Occasional pressure regulator hiss',false)+check('r16Backlash','Torque reversal clunk (moving)',false)+range('r16Recharge','Pressure refill per second',.02,.25,.01,.10)+range('r16Cooldown','Minimum release interval',2,12,.5,4,' s')+'</div><small>Reservoir is acoustic control only. No fabricated suspension telemetry; impact samples are available for audition.</small></section><section><h3>Audition · individual R2 recording</h3><div class="r16Row"><select id="r16PreviewFile"></select><button id="r16Preview" type="button" disabled>Play selected</button><button id="r16PreviewStop" type="button">Stop audition</button><button id="r16Reset" type="button">Reset rail controls</button></div><small>Audition follows layer/master trims. Use the existing GPU monitor and choose Rail · individual source / complete subsystem.</small></section>';
+  panel.innerHTML='<div class="r16Row"><h2 style="flex:1;margin:0">V16 · Electromechanical acoustics</h2><button id="r16Close" type="button">Close</button></div><p><small>Recorded R2 sources. No R4 engine or bayan asset replacement. Load the extracted R2 folder separately.</small></p><div class="r16Row"><button id="r16OpenBank" type="button">Open Rail R2 folder</button><input id="r16File" type="file" webkitdirectory multiple hidden>'+check('r16Enable','Enable rail subsystem',true)+check('r16Calibrate','81-reference tonal / level matching (A/B)',true)+check('r16Choreo','Ignition / shutdown choreography',true)+'</div><p id="r16Status" role="status"></p><div class="r16Grid">'+range('r16Master','Rail master trim',-36,0,1,-6,' dB')+'<label>Hum loop<select id="r16HumType"><option value="hum">Primary · 3.014 s</option><option value="humClean">Clean · reduced rumble</option><option value="humAlt">Alternate</option></select></label><label>Hiss mastering<select id="r16HissType"><option value="natural">Natural</option><option value="focused">Focused</option></select></label></div><section><h3>Independent layers · mute and level</h3><div class="r16Grid">'+Object.entries(levels).map(([k,v])=>'<div>'+check('r16On_'+k,R16_NAMES[k].replace('Rail · ',''),true)+range('r16Gain_'+k,'Gain',-48,0,1,v,' dB')+(['acc','dec','steady','roll'].includes(k)?'<meter id="r16Meter_'+k+'" min="0" max="1" value="0"></meter><small id="r16Value_'+k+'">0%</small>':'')+'</div>').join('')+'</div></section><section><h3>Ignition · electrical hum comes first</h3><div class="r16Grid">'+range('r16HumLead','Hum before door',.3,4,.05,1.25,' s')+range('r16DoorGap','Door to recorded key',.15,1.5,.05,.42,' s')+range('r16HumRun','Hum level while running',0,1,.01,.36)+range('r16StartDelay','Hiss after successful start',0,2,.05,.45,' s')+check('r16Door','Door slam before key',true)+check('r16StartHiss','Strong hiss after start',true)+'</div></section><section><h3>Shutdown · electrical hum last</h3><div class="r16Grid">'+range('r16StopDelay','Hiss after recorded rundown',.25,2,.05,.65,' s')+range('r16TailHold','Hum after hiss ends',.3,4,.05,1.25,' s')+check('r16StopHiss','Shutdown pressure release',true)+check('r16Settle','Metallic settling clunk',true)+check('r16Relay','Final relay click',true)+'</div></section><section><h3>Traction / overrun / steady running</h3><div class="r16Grid"><label>Pitch link<select id="r16PitchSource"><option value="engine">Engine RPM</option><option value="shaft">Driven shaft (gear-dependent)</option></select></label>'+range('r16Order','Acoustic order (artistic mapping)',1,8,.1,3)+range('r16Fade','Layer transition time',50,400,10,120,' ms')+range('r16Hyst','Anchor hysteresis',0,20,1,8,' Hz')+''+range('r16Mix_steady','Bogie steady tonal roll',0,100,1,100,'%')+range('r16Mix_tonal','Metro tonal texture',0,100,1,0,'%')+range('r16Mix_roll','Bogie rolling impulses',0,100,1,100,'%')+range('r16Mix_rollHarm','Bogie harmonic layer',0,100,1,0,'%')+range('r16Mix_rollMetro','Metro rolling traction',0,100,1,0,'%')+range('r16RollRef','Rolling reference speed',3,35,1,12,' m/s')+'</div><p id="r16Telemetry" style="color:#65e0ff;font:12px monospace">Waiting for audio</p><small>125/175/225/275 Hz traction anchors are experimental stabilized R2 loops. Separate steady/rolling recordings are independently weighted; their pitch mappings are approximate.</small></section><section><h3>Pneumatic reservoir / mechanical events</h3><div class="r16Grid">'+check('r16BrakeHiss','Hiss on brake release (moving)',true)+check('r16Regulate','Occasional pressure regulator hiss',false)+check('r16Backlash','Torque reversal clunk (moving)',false)+range('r16Recharge','Pressure refill per second',.02,.25,.01,.10)+range('r16Cooldown','Minimum release interval',2,12,.5,4,' s')+'</div><small>Reservoir is acoustic control only. No fabricated suspension telemetry; impact samples are available for audition.</small></section><section><h3>Audition · individual R2 recording</h3><div class="r16Row"><select id="r16PreviewFile"></select><button id="r16Preview" type="button" disabled>Play selected</button><button id="r16PreviewStop" type="button">Stop audition</button><button id="r16Reset" type="button">Reset rail controls</button></div><small>Audition follows layer/master trims. Use the existing GPU monitor and choose Rail · individual source / complete subsystem.</small></section>';
   document.body.append(panel);
   const btn=document.createElement('button');btn.id='r16Open';btn.type='button';btn.textContent='Rail acoustics / V16';$('v15Dock').append(btn);
   const info=document.createElement('span');info.id='r16DockStatus';info.style.color='#65e0ff';$('v15Dock').append(info);
@@ -5410,7 +5431,116 @@ function ainSetup(){
  const b=document.createElement('button');b.id='auditOpen';b.type='button';b.textContent='Signal-path inspector';b.onclick=()=>{p.style.display='block';AIN.visible=true;ainRefreshInventory();ainSetStatus(AIN.status);ainButtons();ainResults();};$('v15Dock').append(b);ainButtons();
 }
 
-init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();histCommit();})();
+
+// APEX R2 reference matching and drivetrain acoustic extensions (recorded sources only).
+const RAIL_MATCH={"steady": {"eq": [0.57, -1.92, 2.27, 2.28, -1.0, 0.08], "rms": -14.51, "width": 1, "source": "L041", "reference": ["L017"], "measuredRms": -14.73, "measuredWidth": 0.0}, "roll": {"eq": [-3.0, -0.5, 3.0, 3.0, 1.67, 3.0], "rms": -14.94, "width": 1, "source": "L065", "reference": ["L016"], "measuredRms": -16.92, "measuredWidth": 0.0}, "rollHarm": {"eq": [-3.0, -1.26, 3.0, 3.0, -0.29, 1.02], "rms": -14.51, "width": 1, "source": "L055", "reference": ["L017"], "measuredRms": -16.27, "measuredWidth": 0.0}, "clunk": {"eq": [0.79, 0.48, -2.92, 2.75, 3.0, 3.0], "rms": -18.22, "width": 1, "source": "M029", "reference": ["M003"], "measuredRms": -15.52, "measuredWidth": 0.0}, "settle": {"eq": [-0.78, -0.2, -1.0, 2.47, 1.63, 3.0], "rms": -18.22, "width": 1, "source": "M035", "reference": ["M003"], "measuredRms": -18.72, "measuredWidth": 0.001}, "shiftRattle": {"eq": [-3.0, -1.73, 2.01, 3.0, 3.0, 3.0], "rms": -17.86, "width": 1, "source": "M060", "reference": ["M004"], "measuredRms": -14.86, "measuredWidth": 0.0}, "acc125": {"eq": [1.18, 2.74, -2.08, 0.74, -0.38, -1.11], "rms": -12.05, "width": 1, "source": "G125_acc", "reference": ["N014", "N021"], "measuredRms": -13.77, "measuredWidth": 0.0}, "dec125": {"eq": [0.99, 2.63, -1.68, 0.56, -0.62, -1.43], "rms": -11.86, "width": 1, "source": "G125_dec", "reference": ["N018"], "measuredRms": -14.86, "measuredWidth": 0.0}, "acc175": {"eq": [3.0, 1.52, -1.58, -0.45, -0.46, -1.59], "rms": -12.05, "width": 1, "source": "G175_acc", "reference": ["N014", "N021"], "measuredRms": -14.63, "measuredWidth": 0.0}, "dec175": {"eq": [2.62, 1.7, -1.19, -0.53, -1.24, -2.41], "rms": -12.65, "width": 1, "source": "G175_dec", "reference": ["N018"], "measuredRms": -15.65, "measuredWidth": 0.0}, "acc225": {"eq": [1.34, 2.13, -1.55, -0.94, -1.66, -2.99], "rms": -12.05, "width": 1, "source": "G225_acc", "reference": ["N014", "N021"], "measuredRms": -14.73, "measuredWidth": 0.0}, "dec225": {"eq": [1.46, 2.84, -1.08, -1.3, -2.21, -3.0], "rms": -12.5, "width": 1, "source": "G225_dec", "reference": ["N018"], "measuredRms": -15.5, "measuredWidth": 0.0}, "acc275": {"eq": [2.46, 2.59, -0.54, -2.39, -1.18, -2.72], "rms": -12.21, "width": 1, "source": "G275_acc", "reference": ["N014", "N021"], "measuredRms": -15.21, "measuredWidth": 0.0}, "dec275": {"eq": [1.02, 2.82, -1.15, -1.17, -1.66, -2.73], "rms": -12.71, "width": 1, "source": "G275_dec", "reference": ["N018"], "measuredRms": -15.71, "measuredWidth": 0.0}};
+const GEAR_AUDIO={voice:null,shift:null,started:false,lastRpm:null,slope:0,fall:0,lug:0};
+function railMatchedBuffer(key){return $('r16Calibrate')?.checked?(R16.matched?.get(key)||R16.buffers.get(key)):R16.buffers.get(key)}
+function railMatchBuffer(key,b){
+ const m=RAIL_MATCH[key];if(!m)return b;
+ const out=AC.createBuffer(b.numberOfChannels,b.length,b.sampleRate),channels=[];
+ for(let c=0;c<b.numberOfChannels;c++){
+  const x=new Float32Array(b.getChannelData(c));
+  for(const [j,hz] of [90,250,700,2000,5000,10000].entries()){
+   if(hz>=b.sampleRate*.48)continue;
+   const A=10**(m.eq[j]/40),w=2*Math.PI*hz/b.sampleRate,a=Math.sin(w)/(2*.65),d=1+a/A;
+   const b0=(1+a*A)/d,b1=-2*Math.cos(w)/d,b2=(1-a*A)/d,a1=b1,a2=(1-a/A)/d;
+   let z1=0,z2=0;
+   // Warm loop filters through one full period; one-shots start at rest.
+   if(!['clunk','settle','shiftRattle'].includes(key))for(let i=0;i<x.length;i++){const y=b0*x[i]+z1;z1=b1*x[i]-a1*y+z2;z2=b2*x[i]-a2*y}
+   for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+z1;z1=b1*v-a1*y+z2;z2=b2*v-a2*y;x[i]=y}
+  }channels.push(x);
+ }
+ if(channels.length===2)for(let i=0;i<b.length;i++){const a=(channels[0][i]+channels[1][i])*.5,d=(channels[0][i]-channels[1][i])*.5*m.width;channels[0][i]=a+d;channels[1][i]=a-d}
+ let energy=0,peak=0;for(const x of channels)for(const y of x){energy+=y*y;peak=Math.max(peak,Math.abs(y))}
+ const gain=Math.min(10**(3/20),10**(m.rms/20)/Math.max(1e-10,Math.sqrt(energy/(b.length*channels.length))),.89/Math.max(1e-10,peak));
+ channels.forEach((x,c)=>{for(let i=0;i<x.length;i++)x[i]*=gain;out.copyToChannel(x,c)});return out;
+}
+function gearShot(key,level,sync=false){
+ const b=railMatchedBuffer(key);if(!AC||!b||!level)return null;const src=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime;src.buffer=b;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(level,now+.008);src.connect(g);g.connect(spatialMechanics());const voice={src,g};src.onended=()=>{try{src.disconnect();g.disconnect()}catch{}if(GEAR_AUDIO.voice===voice)GEAR_AUDIO.voice=null};if(!sync){g.gain.setValueAtTime(level,now+Math.max(.009,b.duration-.025));g.gain.linearRampToValueAtTime(0,now+Math.max(.01,b.duration))}src.start(now);return voice;
+}
+function gearMetroSelect(){
+ const mode=$('gearSource')?.value;if(mode==='original'||!R16.ready)return false;
+ const key=STATE.gear===0?'shiftClick':(R16.buffers.has('clunk')?'clunk':'shiftClick');
+ const gain=Number($('knobLevel').value)*Number($('gearMetroGain').value)*(mode==='blend'?.65:1);
+ if(!R16.buffers.has(key))return false;gearShot(key,gain);return mode==='metro';
+}
+function gearStopSync(){const v=GEAR_AUDIO.voice;if(v&&AC){try{v.g.gain.cancelScheduledValues(AC.currentTime);v.g.gain.setTargetAtTime(0,AC.currentTime,.015);v.src.stop(AC.currentTime+.065)}catch{}}GEAR_AUDIO.voice=null}
+function gearAcousticTick(dt){
+ const a=GEAR_AUDIO,run=STATE.mode==='running';const derivative=a.lastRpm===null?0:(STATE.rpm-a.lastRpm)/Math.max(dt,.001);a.lastRpm=STATE.rpm;
+ a.slope+=(derivative-a.slope)*(1-Math.exp(-dt/.07));
+ const up=run&&shift&&shift.old>0&&shift.to>shift.old;
+ const fall=up?clamp(-a.slope/1800,0,1)*clamp(clutch,0,1)*Number($('gearFall')?.value||0):0;
+ a.fall+=(fall-a.fall)*(1-Math.exp(-dt/(fall>a.fall?.035:.13)));
+ if(a.shift!==shift){gearStopSync();a.shift=shift;a.started=false}
+ const active=run&&shift&&!shift.selected&&shift.to!==0&&clutch>.4&&syncMismatch>75&&$('gearSource')?.value!=='original';
+ const intensity=active?clamp((syncMismatch-75)/900,0,1)*Number($('gearSyncGain')?.value||0):0;
+ if(intensity>.012&&!a.started&&AC&&R16.ready){a.voice=gearShot(R16.buffers.has('shiftChatter')?'shiftChatter':'shiftRattle',intensity,true);a.started=!!a.voice}
+ if(a.voice&&active)a.voice.g.gain.setTargetAtTime(intensity,AC.currentTime,.025);else if(a.voice)gearStopSync();
+ if($('gearAudioRead'))$('gearAudioRead').textContent='RPM velocity '+Math.round(a.slope)+' rpm/s · shift accent '+Math.round(a.fall*100)+'% · synchronizer '+Math.round(intensity*100)+'% · lug '+Math.round(a.lug*100)+'%';
+}
+function gearPanel(){
+ const p=$('r16Panel'),section=document.createElement('section');section.innerHTML='<h3>Gear selection & engine load acoustics</h3><div class="r16Grid"><label>Gear sample source<select id="gearSource"><option value="metro">Metro-derived mechanical events</option><option value="original">Original gear knob</option><option value="blend">Blend metro + original</option></select></label><label>Metro gear selection gain <output id="gearMetroGainOut">0.8</output><input id="gearMetroGain" type="range" min="0" max="1" step=".01" value=".8"></label><label>Synchronizer / grinding gain <output id="gearSyncGainOut">0.6</output><input id="gearSyncGain" type="range" min="0" max="1" step=".01" value=".6"></label><label>Upshift falling-RPM accent <output id="gearFallOut">0.75</output><input id="gearFall" type="range" min="0" max="1" step=".01" value=".75"></label><label>Extra lug / cough depth <output id="gearLugOut">0.65</output><input id="gearLug" type="range" min="0" max="1" step=".01" value=".65"></label></div><small>Recorded rail mechanisms are artistic proxies, not verified gearbox recordings. Synchronizer response follows shaft-speed mismatch. Upshift accent shapes engine audio only; vehicle physics remains unchanged.</small><p id="gearAudioRead"></p>';p.append(section);
+}
+
+// A separate analysis view: does not modify or feed back into the audio graph.
+const CALC={last:null,key:'',timer:null};
+function calcDerivative(a,coords,maxGap=Infinity){
+ return a.map((v,i)=>{if(i===0||i===a.length-1)return NaN;const l=coords[i]-coords[i-1],r=coords[i+1]-coords[i];if(l<=0||r<=0||l>maxGap||r>maxGap||![a[i-1],v,a[i+1]].every(Number.isFinite))return NaN;return (-r/(l*(l+r)))*a[i-1]+((r-l)/(l*r))*v+(l/(r*(l+r)))*a[i+1]});
+}
+function calcIntegrate(a,coords,maxGap=Infinity){
+ let sum=0;return a.map((v,i)=>{if(i===0)return Number.isFinite(v)?0:NaN;const dt=coords[i]-coords[i-1];if(dt<=0||dt>maxGap||!Number.isFinite(v)||!Number.isFinite(a[i-1])){sum=0;return NaN}sum+=(v+a[i-1])*.5*dt;return sum});
+}
+function calcMap(){
+ const p=$('calcPanel');if(!p||p.style.display==='none')return;
+ const frames=SPEC.frames,cv=$('calcCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
+ const cfg=['specCalcX','specCalcY','specCalcMetric','specCalcSpan','specCalcMax','specCalcAggregate'].map(id=>$(id).value),key=JSON.stringify(cfg);
+ if(CALC.last===frames.at(-1)&&CALC.key===key)return;CALC.last=frames.at(-1);CALC.key=key;
+ ctx.fillStyle='#0b1219';ctx.fillRect(0,0,w,h);
+ const [xAxis,yAxis,metric,span,maxFreq,aggregate]=cfg,frequencyAxis=v=>v==='hz'||v==='order';
+ const valid=frequencyAxis(xAxis)!==frequencyAxis(yAxis);
+ if(!valid){$('calcInfo').textContent='Choose one frequency/order axis and one time/telemetry axis. Other combinations are not a defined spectrogram.';return}
+ const spectral=frequencyAxis(xAxis)?xAxis:yAxis,temporal=frequencyAxis(xAxis)?yAxis:xAxis,swap=frequencyAxis(xAxis);
+ const data=frames.filter(f=>f.t>=((frames.at(-1)?.t||0)-Number(span))),stride=Math.max(1,Math.ceil(data.length/250)),fs=data.filter((_,i)=>i%stride===0);
+ if(fs.length<2||!AC){$('calcInfo').textContent='Enable the existing spectral capture and wait for frames.';return}
+ const n=96,hi=Math.min(Number(maxFreq),AC.sampleRate/2),ts=fs.map(f=>f.t),gap=3*Math.max(.001,(ts.at(-1)-ts[0])/(ts.length-1)),freq=Array.from({length:n},(_,i)=>i*hi/(n-1));
+ let matrix=fs.map(f=>freq.map(hz=>{const k=hz*SPEC.fft/AC.sampleRate;const a=Math.floor(k),b=Math.min(f.db.length-1,a+1);if(a>=f.db.length)return NaN;return f.db[a]+(f.db[b]-f.db[a])*(k-a)}));
+ const td=fn=>{for(let j=0;j<n;j++){const a=fn(matrix.map(r=>r[j]),ts,gap);for(let i=0;i<matrix.length;i++)matrix[i][j]=a[i]}};
+ if(/^dt[123]$/.test(metric))for(let i=0;i<Number(metric.slice(2));i++)td(calcDerivative);
+ if(/^df[123]$/.test(metric))for(let i=0;i<Number(metric.slice(2));i++)matrix=matrix.map(r=>calcDerivative(r,freq));
+ if(metric==='mixed'){td(calcDerivative);matrix=matrix.map(r=>calcDerivative(r,freq))}
+ if(metric==='it'||metric==='if'){matrix=matrix.map(r=>r.map(v=>10**(v/10)));if(metric==='it')td(calcIntegrate);else matrix=matrix.map(r=>calcIntegrate(r,freq))}
+ const coord=f=>temporal==='time'?f.t-ts[0]:temporal==='rpm'?f.telem?.rpm:temporal==='speed'?f.telem?.speed:temporal==='load'?Math.max(0,f.telem?.torque||0):f.telem?.throttle*100;
+ const xx=fs.map(coord).filter(Number.isFinite);if(!xx.length){$('calcInfo').textContent='No telemetry for selected axis.';return}
+ const lo=Math.min(...xx),up=Math.max(...xx),range=Math.max(.001,up-lo),orderMax=30;
+ const W=swap?n:Math.min(200,fs.length),H=swap?Math.min(200,fs.length):n,buf=new Float64Array(W*H),counts=new Uint16Array(W*H);
+ if(aggregate==='max')buf.fill(-Infinity);
+ for(let i=0;i<fs.length;i++){let x=coord(fs[i]);if(!Number.isFinite(x))continue;const a=Math.round((x-lo)/range*((swap?H:W)-1)),rpm=fs[i].telem?.rpm;
+  for(let j=0;j<n;j++){let v=matrix[i][j];if(!Number.isFinite(v))continue;let b=j;if(spectral==='order'){if(!(rpm>100))continue;b=Math.round(freq[j]/(rpm/60)/orderMax*(n-1));if(b<0||b>=n)continue}
+   const k=swap?(H-1-a)*W+b:(H-1-b)*W+a;if(aggregate==='max'){if(!counts[k]||Math.abs(v)>Math.abs(buf[k]))buf[k]=v}else buf[k]+=v;counts[k]++;
+  }
+ }
+ const signed=/^(dt|df|mixed)/.test(metric),values=[];for(let i=0;i<buf.length;i++)if(counts[i]){if(aggregate==='mean')buf[i]/=counts[i];values.push(signed?Math.abs(buf[i]):buf[i])}
+ values.sort((a,b)=>a-b);const vmax=metric==='db'?-20:Math.max(1e-18,values[Math.floor((values.length-1)*.97)]||0),vmin=metric==='db'?-120:signed?-vmax:0;
+ const scratch=document.createElement('canvas');scratch.width=W;scratch.height=H;const sc=scratch.getContext('2d'),img=sc.createImageData(W,H);
+ for(let i=0;i<buf.length;i++){let r=12,g=20,b=28;if(counts[i]){const v=buf[i];if(signed){const z=clamp(Math.abs(v)/vmax,0,1);if(v>=0){r=25+230*z;g=29+95*z;b=37-10*z}else{r=25-10*z;g=29+130*z;b=37+218*z}}else{const z=clamp((v-vmin)/Math.max(1e-18,vmax-vmin),0,1);r=12+243*z;g=20+150*z*z;b=28+95*Math.sin(z*Math.PI)}}img.data.set([r,g,b,255],i*4)}
+ sc.putImageData(img,0,0);ctx.imageSmoothingEnabled=false;const left=76,top=12,pw=w-left-16,ph=h-top-42;ctx.drawImage(scratch,left,top,pw,ph);
+ const bounds=axis=>frequencyAxis(axis)?[0,axis==='hz'?hi:orderMax]:[lo,up],label=axis=>({hz:'Frequency (Hz)',order:'Engine order (×)',time:'Time (s)',rpm:'RPM',speed:'Speed (km/h)',load:'Positive clutch torque (Nm)',throttle:'Throttle (%)'}[axis]);
+ ctx.fillStyle='#c5d4df';ctx.font='12px monospace';const xb=bounds(xAxis),yb=bounds(yAxis);
+ for(let i=0;i<=4;i++){const u=i/4;ctx.textAlign='center';ctx.fillText((xb[0]+u*(xb[1]-xb[0])).toFixed(1),left+pw*u,top+ph+16);ctx.textAlign='right';ctx.fillText((yb[0]+u*(yb[1]-yb[0])).toFixed(1),left-6,top+ph*(1-u)+4)}
+ ctx.textAlign='center';ctx.fillText(label(xAxis),left+pw/2,h-5);ctx.save();ctx.translate(13,top+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(label(yAxis),0,0);ctx.restore();
+ const unit={db:'dBFS (relative spectral bins)',dt1:'dB/s',dt2:'dB/s²',dt3:'dB/s³',df1:'dB/Hz',df2:'dB/Hz²',df3:'dB/Hz³',mixed:'dB/(s·Hz)',it:'relative power·s',if:'relative power·Hz'}[metric];
+ $('calcInfo').textContent=fs.length+' frames · '+unit+' · color '+vmin.toPrecision(3)+' to '+vmax.toPrecision(3)+(signed?' · cyan negative / orange positive':'')+' · empty cells dark · '+(spectral==='order'?'Derivatives computed in physical Hz before order remapping. ':'')+'Source: '+SPEC.source;
+}
+function calcSetup(){
+ const panel=document.createElement('div');panel.id='calcPanel';panel.style.cssText='display:none;position:fixed;z-index:10006;top:4vh;bottom:80px;left:12px;width:min(850px,calc(100vw - 24px));overflow:auto;background:#0d141c;border:1px solid #65e0ff;border-radius:10px;padding:14px;color:#dbe9f5;font:13px system-ui';
+ const axes=[['time','Time'],['hz','Frequency'],['order','Engine order'],['rpm','Engine RPM'],['speed','Vehicle speed'],['load','Positive clutch torque'],['throttle','Throttle']];
+ const opts=(a,d)=>a.map(([k,v])=>'<option value="'+k+'" '+(k===d?'selected':'')+'>'+v+'</option>').join('');
+ panel.innerHTML='<div style="display:flex;justify-content:space-between"><h2>Spectral calculus & coordinate lab</h2><button id="calcClose">Close</button></div><p>Uses the existing spectral capture, including any selected audio source. Coordinate transforms and derivatives are analysis only; no sound is changed.</p><div style="display:flex;flex-wrap:wrap;gap:12px"><label>X <select id="specCalcX">'+opts(axes,'time')+'</select></label><label>Y <select id="specCalcY">'+opts(axes,'hz')+'</select></label><label>Color / Z <select id="specCalcMetric">'+opts([['db','Spectral level'],['dt1','∂L/∂t · velocity'],['dt2','∂²L/∂t² · acceleration'],['dt3','∂³L/∂t³ · jerk'],['df1','∂L/∂f'],['df2','∂²L/∂f²'],['df3','∂³L/∂f³'],['mixed','∂²L/∂t∂f'],['it','Time-integrated relative power'],['if','Frequency-integrated relative power']],'db')+'</select></label><label>History <select id="specCalcSpan">'+opts([['2','2 s'],['5','5 s'],['10','10 s'],['20','20 s'],['30','30 s']],'10')+'</select></label><label>Frequency limit <select id="specCalcMax">'+opts([['1000','1 kHz'],['3000','3 kHz'],['8000','8 kHz'],['16000','16 kHz']],'3000')+'</select></label><label>Repeated cells <select id="specCalcAggregate">'+opts([['mean','Mean'],['max','Largest absolute value']],'mean')+'</select></label></div><canvas id="calcCanvas" width="760" height="360" style="display:block;width:100%;margin:10px 0"></canvas><p id="calcInfo" role="status"></p><small>Finite differences on a nonuniform time grid; gaps are masked rather than bridged. Derivatives emphasize noise and are not differential-equation solvers. Integrals are relative analyser power proxies, not calibrated physical energy. Telemetry axes aggregate repeated visits.</small>';
+ document.body.append(panel);const b=document.createElement('button');b.textContent='Spectral calculus / axes';b.type='button';$('v15Dock').append(b);b.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';CALC.key='';calcMap()};$('calcClose').onclick=()=>panel.style.display='none';panel.onchange=()=>{CALC.key='';calcMap()};CALC.timer=setInterval(()=>{try{calcMap()}catch(e){$('calcInfo').textContent=e.message}},250);
+}
+
+init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();gearPanel();presetBuiltins();calcSetup();histCommit();})();
 </script>
 </body>
 </html>
