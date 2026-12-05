@@ -4227,7 +4227,7 @@ function histSchedule(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.t
 function specPreset(){return Object.fromEntries([...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')].filter(e=>e.id!=='specOn').map(e=>[e.id,e.value]));}
 function specPresetRestore(p){if(!p||typeof p!=='object')return;for(const e of [...document.querySelectorAll('#spectralPanel input[id],#spectralPanel select[id]')]){if(e.id==='specOn'||!Object.hasOwn(p,e.id))continue;const v=p[e.id];if(typeof v!=='string'||v.length>512)continue;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))continue;if(['range','number'].includes(e.type)&&(!Number.isFinite(Number(v))||Number(v)<Number(e.min)||Number(v)>Number(e.max)))continue;e.value=v;if($(e.id+'Out'))$(e.id+'Out').textContent=e.value;}SPEC.dirty=true;SPEC.view=null;}
 function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
- if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
+ if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14','electrobayan-v17'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
  const v=p.vehicle,configChanged=JSON.stringify(v.active)!==JSON.stringify(car)||v.ratios.some((x,i)=>Math.abs(RATIOS[GEAR_KEYS[i]])!==x);
  if(configChanged&&!canConfigure())throw Error('Stop in neutral before restoring powertrain settings');
  if(v.pendingCar&&!validCar(v.pendingCar)||v.pendingRatios&&!validateRatios(v.pendingRatios))throw Error('Invalid pending vehicle settings');
@@ -4253,7 +4253,7 @@ function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
 }
 function histMove(delta){if(HIST.timer!==null)histCommit();const i=HIST.pos+delta;if(i<0||i>=HIST.states.length)return;try{presetApply(HIST.states[i]);HIST.pos=i;histUI();}catch(e){$('historyStatus').textContent=e.message;}}
 function presetSave(){
- histCommit();const name=window.prompt('Name this global preset','ElectroBayan V14');if(!name)return;
+ histCommit();const name=window.prompt('Name this global preset','ElectroBayan V17');if(!name)return;
  const p={...presetSnapshot(),name,analysis:specPreset(),library_reference:{roles:{...LIB.loaded},note:'Load the matching sound-library folder separately; recordings are not embedded.'}},url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-z0-9_-]+/gi,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function v13Setup(){
@@ -4266,7 +4266,6 @@ function v13Setup(){
  $('undoBtn').addEventListener('click',()=>histMove(-1));$('redoBtn').addEventListener('click',()=>histMove(1));$('presetSave').addEventListener('click',presetSave);$('presetOpen').addEventListener('click',()=>$('presetFile').click());
  $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');histCommit();presetApply(JSON.parse(await f.text()));histCommit();$('historyStatus').textContent='Preset loaded · '+f.name;}catch(err){$('historyStatus').textContent=err.message;}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();histMove(e.shiftKey?1:-1);}});
- histCommit();
 }
 
 // Shared APEX monitor repair: isolated measurement branch, capture health, no audio-path changes.
@@ -4955,7 +4954,7 @@ function retroSetup(){
  b.addEventListener('click',retroSave);retroAttachEvents(document,'parent');try{retroAttachEvents(V15.frame?.contentDocument,'r4');V15.frame?.addEventListener('load',()=>retroAttachEvents(V15.frame.contentDocument,'r4'))}catch{}retroStatus();
 }
 
-init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();})();
+init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();histCommit();})();
 </script>
 </body>
 </html>
