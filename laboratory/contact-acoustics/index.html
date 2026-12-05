@@ -8,7 +8,7 @@ const el=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x
 const names=['Tyre squeal','Rolling texture','Suspension impact','Bush creak','Brake squeal','Gear mesh','Lash clunk','Wind','Stone strikes','Water spray'];
 const channels=names.map((name,i)=>{
  const row=document.createElement('div');row.className='channel';
- row.innerHTML='<span>'+name+'</span><input type="range" min="0" max="150" value="85" aria-label="'+name+' level"><button aria-label="Mute '+name+'">M</button><button aria-label="Solo '+name+'">S</button>';el('mix').append(row);
+ row.innerHTML='<span>'+name+'</span><input type="range" min="0" max="150" value="100" aria-label="'+name+' level"><button aria-label="Mute '+name+'">M</button><button aria-label="Solo '+name+'">S</button>';el('mix').append(row);
  const [level,mute,solo]=row.querySelectorAll('input,button');for(const b of [mute,solo])b.onclick=()=>b.setAttribute('aria-pressed',b.classList.toggle('active'));
  el('monitor').add(new Option(name,i));return {level,mute,solo};
 });
@@ -17,27 +17,102 @@ function slider(parent,label,min,max,value,step){
 }
 const pitch=slider('tuning','Tyre mode (Hz)',180,1200,520,1), onset=slider('tuning','Slip onset (m/s)',0,5,.7,.05), grip=slider('tuning','Grip coefficient',.3,1.6,.95,.01);
 const speedDial=slider('bench','Road speed (km/h)',0,180,45,1), slipDial=slider('bench','Sliding speed (m/s)',0,30,3,.1),loadDial=slider('bench','Wheel load (kN)',0,8,3,.1),brakeDial=slider('bench','Brake pressure',0,1,0,.01),driveDial=slider('bench','Drive demand',0,1,.4,.01);
+const tonalBalance=slider('tuning','Tonal component',0,1,.38,.01);
+const roughness=slider('tuning','Rub texture',0,2,1,.01);
+const intermittent=slider('tuning','Squeal fluctuation',0,1,.55,.01);
+const growRate=slider('tuning','Instability growth (1/s)',3,60,25,1);
+const brakeTendency=slider('sourceTune','Brake squeal tendency',0,1,.32,.01);
+const articulationDial=slider('bench','Suspension articulation',0,1,0,.01);
 const colour=names.map(name=>slider('sourceTune',name+' frequency ×',.5,2,1,.01));
-let audio,master,analysis,voices=[],tyres=[],samples=[],buffer,noise,fft=new Uint8Array(512),wave=new Uint8Array(1024);
-function gain(parent,value){const n=audio.createGain();n.gain.value=value;n.connect(parent);return n}
-function voice(bus,type,hz,q=1,pan=0){
- const p=audio.createStereoPanner();p.pan.value=pan;p.connect(bus);const amp=gain(p,0);let source,freq;
- if(type==='noise'){source=audio.createBufferSource();source.buffer=noise;source.loop=true;const f=audio.createBiquadFilter();f.type='bandpass';f.Q.value=q;freq=f.frequency;source.connect(f);f.connect(amp)}
- else{source=audio.createOscillator();source.type=type;freq=source.frequency;source.connect(amp)}
- freq.value=hz;source.start(audio.currentTime,type==='noise'?Math.random()*2:0);return {amp:amp.gain,freq};
+let audio, master, analysis, tyres=[], samples=[], buffer, noise;
+let rolling=[], wind=[], spray=[], brakeModes=[], meshModes=[], gearRattle;
+const fft=new Uint8Array(512), wave=new Uint8Array(1024);
+function gain(parent,value){
+ const n=audio.createGain(); n.gain.value=value; n.connect(parent); return n;
+}
+function pan(parent,value){
+ const n=audio.createStereoPanner(); n.pan.value=value; n.connect(parent); return n;
+}
+function set(param,value,timeConstant=.035){
+ if(Number.isFinite(value))param.setTargetAtTime(value,audio.currentTime,timeConstant);
+}
+function tone(parent,hz,type='sine'){
+ const amp=gain(parent,0), source=audio.createOscillator();
+ source.type=type; source.frequency.value=hz; source.connect(amp); source.start();
+ return {amp:amp.gain,freq:source.frequency};
+}
+function band(parent,hz,q,kind='bandpass'){
+ const amp=gain(parent,0), filter=audio.createBiquadFilter(), source=audio.createBufferSource();
+ filter.type=kind; filter.frequency.value=hz; filter.Q.value=q;
+ source.buffer=noise; source.loop=true; source.connect(filter); filter.connect(amp);
+ source.start(0,Math.random()*noise.duration);
+ return {amp:amp.gain,freq:filter.frequency,q:filter.Q};
 }
 function setup(){
- audio=new AudioContext();master=gain(audio.destination,.55);analysis=audio.createAnalyser();analysis.fftSize=1024;master.connect(analysis);
- noise=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- channels.forEach(c=>{c.bus=gain(master,0);c.tap=audio.createAnalyser();c.tap.fftSize=1024;c.bus.connect(c.tap)});
- tyres=labels.map((_,i)=>voice(channels[0].bus,'triangle',520,1,i%2?.65:-.65));
- for(const [i,type,hz,q] of [[1,'noise',730,.65],[3,'sawtooth',48,1],[4,'sine',2100,1],[5,'triangle',400,1],[7,'noise',500,.6],[9,'noise',3000,.75]])voices[i]=voice(channels[i].bus,type,hz,q);
+ audio=new AudioContext();
+ const limiter=audio.createDynamicsCompressor();
+ limiter.threshold.value=-8; limiter.knee.value=10; limiter.ratio.value=5;
+ limiter.attack.value=.003; limiter.release.value=.15; limiter.connect(audio.destination);
+ master=gain(limiter,.8); analysis=audio.createAnalyser(); analysis.fftSize=1024; master.connect(analysis);
+ noise=audio.createBuffer(1,audio.sampleRate*18,audio.sampleRate);
+ const d=noise.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ channels.forEach(c=>{
+  c.bus=gain(master,0);c.tap=audio.createAnalyser();c.tap.fftSize=1024;c.bus.connect(c.tap);
+ });
+ tyres=labels.map((_,i)=>{
+  const bus=pan(channels[0].bus,i%2?.65:-.65);
+  return {tones:[tone(bus,520),tone(bus,1040),tone(bus,1560)],
+   resonant:band(bus,520,11),rubLow:band(bus,420,.8),rubHigh:band(bus,2200,.85),
+   amplitude:0,fluctuation:0,drift:0,active:false};
+ });
+ for(const side of [-1,1]){
+  const road=pan(channels[1].bus,side*.65);
+  rolling.push([band(road,95,.8),band(road,270,1.65),band(road,780,.75),band(road,2250,.65)]);
+  const air=pan(channels[7].bus,side*.78);
+  wind.push([band(air,130,.6),band(air,480,.55),band(air,1900,.65)]);
+  spray.push(band(pan(channels[9].bus,side*.7),2600,.7));
+ }
+ const brake=channels[4].bus;
+ brakeModes=[tone(brake,1930),tone(brake,1960),tone(brake,3860),band(brake,950,.7)];
+ meshModes=[tone(channels[5].bus,400),tone(channels[5].bus,800),tone(channels[5].bus,1200)];
+ gearRattle=band(channels[5].bus,320,1.4);
 }
-el('power').onclick=async()=>{if(!audio||audio.state!=='running'){if(!audio)setup();await audio.resume()}else await audio.suspend();el('power').textContent=audio.state==='running'?'Mute audio':'Enable audio';el('pad').focus()};
-el('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!audio)setup();buffer=await audio.decodeAudioData(await f.arrayBuffer());for(const s of samples)s.src.stop();samples=tyres.map((_,i)=>{const src=audio.createBufferSource(),p=audio.createStereoPanner();p.pan.value=i%2?.65:-.65;p.connect(channels[0].bus);const a=gain(p,0);src.buffer=buffer;src.loop=true;src.connect(a);src.start(0,buffer.duration*i/4);return {src,a}});for(const opt of el('method').options)opt.disabled=false;el('status').textContent=f.name}catch{el('status').textContent='Unable to decode this audio file.'}};
-function set(param,v){param.setTargetAtTime(v,audio.currentTime,.025)}
-function hit(bus,hz,amount,decay){
- if(!amount)return;const t=audio.currentTime,o=audio.createOscillator(),a=gain(channels[bus].bus,0);hz*=colour[bus]();o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.73,t+decay);a.gain.linearRampToValueAtTime(amount,t+.002);a.gain.exponentialRampToValueAtTime(.00001,t+decay);o.connect(a);o.start(t);o.stop(t+decay);o.onended=()=>{o.disconnect();a.disconnect()};
+el('power').onclick=async()=>{
+ if(!audio||audio.state!=='running'){if(!audio)setup();await audio.resume()}else await audio.suspend();
+ el('power').textContent=audio.state==='running'?'Mute audio':'Enable audio';el('pad').focus();
+};
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(!audio)setup();buffer=await audio.decodeAudioData(await f.arrayBuffer());
+  for(const s of samples){s.src.stop();s.src.disconnect();s.a.disconnect();s.p.disconnect();}
+  samples=tyres.map((_,i)=>{
+   const src=audio.createBufferSource(),p=pan(channels[0].bus,i%2?.65:-.65),a=gain(p,0);
+   src.buffer=buffer;src.loop=true;src.connect(a);src.start(0,buffer.duration*i/4);return {src,a,p};
+  });
+  for(const opt of el('method').options)opt.disabled=false;el('status').textContent=f.name;
+ }catch{el('status').textContent='Unable to decode this audio file.'}
+};
+function impact(channel,modes,amount,noiseAmount,noiseHz,noiseDuration){
+ if(amount<=0)return;
+ const t=audio.currentTime, destination=channels[channel].bus, scale=colour[channel]();
+ // Fixed structural resonances, excited by an impact with a short attack.
+ for(const [hz,weight,duration] of modes){
+  const oscillator=audio.createOscillator(), envelope=gain(destination,0);
+  oscillator.frequency.value=Math.min(audio.sampleRate*.42,hz*scale);
+  envelope.gain.setValueAtTime(0,t);
+  envelope.gain.linearRampToValueAtTime(amount*weight,t+.0015);
+  envelope.gain.exponentialRampToValueAtTime(.00001,t+duration);
+  oscillator.connect(envelope);oscillator.start(t);oscillator.stop(t+duration+.004);
+  oscillator.onended=()=>{oscillator.disconnect();envelope.disconnect()};
+ }
+ const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),envelope=gain(destination,0);
+ source.buffer=noise;filter.type='bandpass';filter.frequency.value=Math.min(audio.sampleRate*.42,noiseHz*scale);filter.Q.value=.8;
+ source.connect(filter);filter.connect(envelope);
+ envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(amount*noiseAmount,t+.001);
+ envelope.gain.exponentialRampToValueAtTime(.00001,t+noiseDuration);
+ source.start(t,Math.random()*(noise.duration-noiseDuration));source.stop(t+noiseDuration+.001);
+ source.onended=()=>{source.disconnect();filter.disconnect();envelope.disconnect()};
 }
 const keys=new Set(),blank=()=>({x:0,y:0,h:0,vx:0,vy:0,yaw:0,steer:0,spin:[0,0,0,0],gear:1,ax:0,ay:0});
 let car=blank(),bump=false,shift=false,recording=false,tape=[],cursor=0,lastTorque=0;
@@ -59,23 +134,102 @@ function live(dt){
  const xForce=tx*ca-ty*sa,yForce=tx*sa+ty*ca;fx+=xForce;fy+=yForce;moment+=x*yForce-y*xForce;
  let spin=c.spin[i]+dt*((front?0:drive*4800/Math.sqrt(c.gear))-tx)/24;
  if(!bench)c.spin[i]=Math.sign(spin)*Math.max(0,Math.abs(spin)-dt*(brake*650+(!front&&hand?900:0)));
- wheels.push({slip:bench?slipDial():Math.hypot(slip,lat),load:bench?loadDial()*1000:load,spin:bench?speedDial()/3.6:c.spin[i]});
+ wheels.push({slip:bench?slipDial():Math.hypot(slip,lat),
+  load:bench?loadDial()*1000:load,spin:bench?speedDial()/3.6:c.spin[i],
+  utilisation:bench?clamp(slipDial()/1.8,0,1):Math.min(1,Math.hypot(tx,ty)/limit),
+  lateral:bench?slipDial():Math.abs(lat)
+ });
  }
  if(!bench){c.ax=fx/1220;c.ay=fy/1220;c.vx+=dt*((fx*cs-fy*sn)/1220-.025*c.vx);c.vy+=dt*((fx*sn+fy*cs)/1220-.025*c.vy);c.yaw+=dt*(moment/1850-.12*c.yaw);c.h+=dt*c.yaw;c.x+=dt*c.vx;c.y+=dt*c.vy}
  const speed=bench?speedDial()/3.6:Math.hypot(c.vx,c.vy),torque=drive>.05?1:speed>2?-1:0;
- const frame={x:c.x,y:c.y,h:c.h,steer:c.steer,speed,wheels,drive,brake,surface,gear:c.gear,bump:bump||(!bench&&Math.floor(c.x/40)!==Math.floor((c.x-c.vx*dt)/40)),clunk:shift||torque*lastTorque<0,stone:surface==='Gravel'&&Math.random()<speed*.28*dt,creak:Math.min(1,Math.abs(c.yaw)*speed/9)};
+ const frame={x:c.x,y:c.y,h:c.h,steer:c.steer,speed,wheels,drive,brake,surface,gear:c.gear,bump:bump||(!bench&&speed>1.5&&Math.floor(c.x/40)!==Math.floor((c.x-c.vx*dt)/40)),clunk:shift||torque*lastTorque<0,stone:surface==='Gravel'&&Math.random()<speed*.28*dt,creak:bench?articulationDial():Math.min(1,Math.abs(c.yaw)*speed/9)};
  lastTorque=torque;bump=shift=false;return frame;
 }
+let brakeEnvelope=0, previousLoads=null, creakMemory=0;
+const tickSeconds=1/120;
 function sound(f){
  if(!audio||audio.state!=='running')return;
- const solo=channels.some(c=>c.solo.classList.contains('active'));channels.forEach(c=>set(c.bus.gain,(!solo||c.solo.classList.contains('active'))&&!c.mute.classList.contains('active')?+c.level.value/100:0));
+ const solo=channels.some(c=>c.solo.classList.contains('active'));
+ channels.forEach(c=>set(c.bus.gain,(!solo||c.solo.classList.contains('active'))&&!c.mute.classList.contains('active')?+c.level.value/100:0));
  const speed=f.speed,wet=f.surface==='Wet',gravel=f.surface==='Gravel',method=el('method').value;
- f.wheels.forEach((w,i)=>{const level=(1-Math.exp(-Math.max(0,w.slip-onset())/3))*Math.sqrt(w.load/3000)*(wet?.55:gravel?.26:1)*(el('wheel').selectedIndex===0||el('wheel').selectedIndex===i+1?1:0);
- const hz=pitch()*colour[0]() *(1.06-.1*w.load/3000+.12*Math.tanh(w.slip/7)+i*.006);
- set(tyres[i].freq,hz);set(tyres[i].amp,level*(method==='Sample'?0:method==='Hybrid'?.048:.08));if(samples[i]){set(samples[i].a.gain,level*(method==='Procedural'?0:.14));set(samples[i].src.playbackRate,hz/520)}});
- const s=Math.min(2,speed/25),mesh=Math.abs(f.wheels[2].spin+f.wheels[3].spin)/2/(2*Math.PI*.32)*[0,3.4,2.2,1.65,1.24,1,.82][f.gear]*23;
- for(const [i,hz,vol] of [[1,gravel?840:620,.17*s**1.5],[3,46+16*f.creak,.027*f.creak],[4,1930+180*f.brake,.095*f.brake*Math.min(1,speed/2)],[5,clamp(mesh,20,9000),mesh>30?.037*(.3+f.drive):0],[7,460+speed*9,.1*s**3],[9,2600,.24*s*wet]]){set(voices[i].freq,hz*colour[i]());set(voices[i].amp,vol)}
- if(f.bump){hit(2,54,.38,.21);hit(2,214,.19,.09)}if(f.clunk)hit(6,112,.22,.09);if(f.stone)hit(8,2100,.14,.026);
+ const toneMix=tonalBalance(), rubMix=roughness(), flutter=intermittent();
+ f.wheels.forEach((w,i)=>{
+  const tyre=tyres[i], load=clamp(w.load/3000,0,2.7);
+  const slip=Math.max(0,w.slip), utilization=w.utilisation??clamp(slip/1.8,0,1);
+  const sliding=Math.max(0,slip-onset());
+  // Gross contact slip is a proxy for local instability, with hysteresis.
+  const threshold=tyre.active?.72:.87;
+  tyre.active=load>.04&&utilization>threshold&&slip>onset()*(tyre.active?.78:1);
+  const contact=Math.sqrt(load)*(1-Math.exp(-sliding/2.3));
+  tyre.fluctuation+=.22*((Math.random()*2-1)-tyre.fluctuation);
+  tyre.drift+=.045*((Math.random()*2-1)-tyre.drift);
+  const coherence=clamp(1/(1+slip/13)*(1+flutter*tyre.fluctuation),.15,1.5);
+  const surfaceTone=wet?.38:gravel?.09:1;
+  const growth=tyre.active?growRate()*coherence*surfaceTone:-21;
+  // Reduced self-excited oscillator amplitude: positive growth saturates,
+  // negative growth decays; microscopic excitation seeds the onset.
+  const a=tyre.amplitude;
+  tyre.amplitude=clamp(a+tickSeconds*(growth*a-growRate()*a*a*a+(tyre.active?.10:0)),0,1.2);
+  const audible=el('wheel').selectedIndex===0||el('wheel').selectedIndex===i+1?1:0;
+  const hz=pitch()*colour[0]()*clamp(1.10-.11*load+.15*Math.tanh(w.lateral/5)+.045*tyre.drift+i*.035,.6,1.6);
+  const procedural=method==='Sample'?0:method==='Hybrid'?.55:1;
+  const tonal=audible*contact*tyre.amplitude*toneMix*surfaceTone*procedural;
+  const texture=audible*contact*rubMix*procedural;
+  // Narrow structural bands and broad friction texture remain independent.
+  tyre.tones.forEach((osc,j)=>{
+   set(osc.freq,Math.min(audio.sampleRate*.42,hz*(j+1)));
+   set(osc.amp,tonal*[.042,.013,.004][j]*coherence);
+  });
+  set(tyre.resonant.freq,hz*1.12);set(tyre.resonant.q,6+7*coherence);
+  set(tyre.resonant.amp,tonal*.065);
+  set(tyre.rubLow.freq,(gravel?620:430)*colour[0]());set(tyre.rubLow.amp,.082*texture*(1+.42*flutter*tyre.fluctuation));
+  set(tyre.rubHigh.freq,(wet?3100:1900)*colour[0]());set(tyre.rubHigh.amp,.055*texture*(1+.8*flutter*tyre.fluctuation));
+  if(samples[i]){
+   set(samples[i].a.gain,method==='Procedural'?0:audible*contact*.14*(method==='Hybrid'?.7:1));
+   set(samples[i].src.playbackRate,clamp(hz/520,.5,2));
+  }
+ });
+ const s=clamp(speed/27.8,0,2),roadLevel=Math.pow(s,1.45);
+ for(let side=0;side<2;side++){
+  const wheelSpeed=(Math.abs(f.wheels[side].spin)+Math.abs(f.wheels[side+2].spin))/2;
+  const tread=clamp(wheelSpeed/.028,70,4000);
+  const roadBands=rolling[side],roadFreq=[95,230,tread,1650];
+  const roadGains=gravel?[.16,.18,.11,.08]:wet?[.075,.11,.065,.11]:[.11,.13,.074,.045];
+  roadBands.forEach((voice,i)=>{
+   set(voice.freq,roadFreq[i]*colour[1]());set(voice.amp,roadGains[i]*roadLevel*.65);
+  });
+  wind[side].forEach((voice,i)=>{
+   set(voice.freq,[125,470,1600][i]*colour[7]());set(voice.amp,[.12,.09,.035][i]*Math.pow(s,2.7)*.23);
+  });
+  set(spray[side].freq,2400*colour[9]());set(spray[side].amp,wet?.12*Math.pow(s,1.25):0);
+ }
+ // Brake squeal is conditional: gentle, low-speed pad contact can excite a mode.
+ const tendency=brakeTendency(),pressure=clamp(f.brake,0,1);
+ const instability=pressure>0.015&&speed>.3&&speed<15?
+  tendency*Math.sin(Math.PI*clamp(pressure,.02,1))*Math.exp(-speed/12):0;
+ brakeEnvelope+=(instability-brakeEnvelope)*.05;
+ brakeModes.slice(0,3).forEach((osc,i)=>{
+  set(osc.freq,[1920,1966,3840][i]*colour[4]());
+  set(osc.amp,brakeEnvelope*[.035,.018,.006][i]);
+ });
+ set(brakeModes[3].freq,950*colour[4]());set(brakeModes[3].amp,.035*pressure*Math.min(1,speed/4));
+ const shaft=Math.abs(f.wheels[2].spin+f.wheels[3].spin)/2/(2*Math.PI*.32)*[0,3.4,2.2,1.65,1.24,1,.82][f.gear];
+ const mesh=shaft*23,meshLevel=mesh>30?Math.min(1,shaft/12)*(.25+.75*f.drive):0;
+ meshModes.forEach((osc,i)=>{
+  const hz=mesh*(i+1)*colour[5](),housing=.3+.7/(1+Math.pow((hz-720)/480,2));
+  set(osc.freq,clamp(hz,20,audio.sampleRate*.42));set(osc.amp,hz<audio.sampleRate*.42?meshLevel*housing*[.016,.011,.004][i]:0);
+ });
+ set(gearRattle.amp,meshLevel*.012);set(gearRattle.freq,320*colour[5]());
+ if(f.bump)impact(2,[[49,.7,.24],[128,.5,.13],[318,.16,.075],[712,.08,.045]],.23,.8,1200,.027);
+ if(f.clunk)impact(6,[[99,.5,.085],[240,.6,.058],[890,.18,.035]],.14,1.1,1600,.02);
+ if(f.stone&&speed>.2)impact(8,[[1300+Math.random()*1900,.55,.016],[3400+Math.random()*1100,.19,.009]],.07*(.3+Math.random()),1.5,5000,.008);
+ const loads=f.wheels.map(w=>w.load);
+ const articulation=previousLoads?loads.reduce((total,load,i)=>total+Math.abs(load-previousLoads[i]),0)/1400:0;
+ previousLoads=loads;
+ creakMemory+=tickSeconds*(f.creak*.8+Math.min(3,articulation)*2);
+ if(creakMemory>1){
+  creakMemory-=1;impact(3,[[170+Math.random()*160,.36,.056],[630,.21,.027]],.055,.7,1500,.018);
+ }
 }
 function stopRecord(){recording=false;el('record').textContent='Record run';el('play').disabled=!tape.length;el('mode').options[2].disabled=!tape.length}
 el('record').onclick=()=>{if(recording)return stopRecord();if(el('mode').value==='Replay')el('mode').selectedIndex=0;tape=[];cursor=0;recording=true;el('record').textContent='Stop recording';el('play').disabled=true;el('mode').options[2].disabled=true;el('bench').hidden=el('mode').value!=='Bench';el('pad').focus()};
