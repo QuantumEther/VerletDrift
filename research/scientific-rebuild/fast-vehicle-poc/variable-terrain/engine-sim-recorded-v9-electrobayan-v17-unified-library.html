@@ -1288,7 +1288,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label for="v12Couple">Reed coupling algorithm</label><select id="v12Couple"><option value="res">Sympathetic resonance</option><option value="imprint">Spectral imprint</option><option value="layer">Layer only</option><option value="both">Combined (advanced)</option></select>
 <label class="v4-range">Coupling intensity <output id="v12CouplingOut">65%</output><input type="range" id="v12Coupling" min="0" max="1" step=".01" value=".65"></label>
 <div id="v12Character"></div><label class="v4-range">Immersion<output id="spImmersionOut">65%</output><input type="range" id="spImmersion" min="0" max="1" step="0.01" value="0.65"></label><details><summary>Primary Bayan pitch &amp; limiter</summary><div id="unifiedControls"></div><label class="v4-range">Right-hand extension<output id="unifiedFillOut">72%</output><input type="range" id="unifiedFill" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Combustion cut character<output id="limiterStrengthOut">55%</output><input type="range" id="limiterStrength" min="0" max="1" step="0.01" value="0.55"></label><p id="unifiedStatus" role="status">Load either Bayan bank</p><p id="rightSustainStatus" role="status">Right-hand textures: awaiting library</p><p>Foundation preserves V12 pitch folding and loop processing. Extension follows the unfolded pitch; independent resonance remains separate.</p></details><details><summary>Score / Cathedral transport</summary><div id="v12Score"></div></details><div id="v12Field"></div></aside><section id="spectralPanel" class="v4-panel"><div class="specHead"><h3>APEX · ACOUSTIC LABORATORY / R2</h3><label><input id="specOn" type="checkbox" checked> Live</label><button type="button" id="specClear">Clear capture</button><button type="button" id="specExport">Export telemetry</button><button type="button" id="specFull">Fullscreen</button></div>
-<details><summary>Engine startup sequencer</summary><div class="specToolbar"><label>Key / beep gain (dB)<input id="keyDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Key clip in (s)<input id="keyIn" type="number" min="80" max="83" step="0.001" value="81.1"></label><label>Key clip out (s)<input id="keyOut" type="number" min="81" max="84" step="0.001" value="83.1"></label><label>Key fade-out (ms)<input id="keyFade" type="number" min="1" max="1000" step="1" value="25"></label><label>Starter gain (dB)<input id="crankDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Starter clip in (s)<input id="crankIn" type="number" min="12" max="16" step="0.001" value="13.94"></label><label>Starter clip out (s)<input id="crankOut" type="number" min="13" max="18" step="0.001" value="15.2"></label><label>Starter / idle overlap (ms)<input id="catchMs" type="number" min="0" max="1500" step="1" value="200"></label><label>Idle fade-in (ms)<input id="idleFade" type="number" min="1" max="2000" step="1" value="220"></label></div><button type="button" id="startupReplay">Replay startup in neutral</button></details><details id="rpmMapPanel"><summary>RPM map · compare captured spectra</summary>
+<details><summary>Engine startup sequencer</summary><div class="specToolbar"><label>Key / beep gain (dB)<input id="keyDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Key clip in (s)<input id="keyIn" type="number" min="80" max="83" step="0.001" value="81.1"></label><label>Key clip out (s)<input id="keyOut" type="number" min="81" max="84" step="0.001" value="83.1"></label><label>Key fade-out (ms)<input id="keyFade" type="number" min="1" max="1000" step="1" value="25"></label><label>Starter gain (dB)<input id="crankDb" type="number" min="-48" max="6" step="0.5" value="0"></label><label>Starter clip in (s)<input id="crankIn" type="number" min="12" max="16" step="0.001" value="13.94"></label><label>Starter clip out (s)<input id="crankOut" type="number" min="13" max="18" step="0.001" value="15.2"></label><label>Starter / idle overlap (ms)<input id="catchMs" type="number" min="0" max="1500" step="1" value="400"></label><label>Idle fade-in (ms)<input id="idleFade" type="number" min="1" max="2000" step="1" value="600"></label></div><button type="button" id="startupReplay">Replay startup in neutral</button></details><details id="rpmMapPanel"><summary>RPM map · compare captured spectra</summary>
 <label>Vertical axis <select id="rpmMapAxis"><option value="hz">Frequency (0–4 kHz)</option><option value="order">Rotational order (0–40)</option></select></label>
 <button id="rpmMapDraw" type="button">Plot current capture</button>
 <canvas id="rpmMapCanvas" width="760" height="250" style="width:100%;height:auto" aria-label="RPM spectral map"></canvas>
@@ -1393,7 +1393,7 @@ const msg=s=>{$('assetInfo').textContent=s;};
 const status=s=>{$('statusText').textContent=s;$('status').dataset.state=STATE.mode==='running'?'run':STATE.mode==='off'?'off':'cranking';$('powerText').textContent=STATE.mode==='off'?'START':'STOP';$('scopeLive').textContent=STATE.mode==='off'?'STANDBY':'LIVE';$('scopeLive').dataset.live=STATE.mode==='off'?'0':'1';$('powerBtn').classList.toggle('running',STATE.mode==='running');$('powerBtn').classList.toggle('cranking',STATE.mode==='cranking');};
 let startupGate;
 function ensureAudio(){
- if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;eb7Buses();EB10.dry=AC.createGain();EB10.dry.gain.value=1;spatialRoute(EB10.dry,EB7.b.Engine,"engine");
+ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;seqGateInit();eb7Buses();seqGateReturns();EB10.dry=AC.createGain();EB10.dry.gain.value=1;spatialRoute(EB10.dry,EB7.b.Engine,"engine");
  LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);V15_LEGACY_GATE=AC.createGain();V15_LEGACY_GATE.gain.value=1;V15_LEGACY_GATE.connect(LOOP_BUS);
  ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);}
  retroArm();
@@ -1651,45 +1651,7 @@ function mix(){
 function running(){
  STATE.mode='running';STATE.rpm=idle;STATE.throttle=0;STATE.gear=0;shift=null;STATE.shifting=false;stallTime=0;shaftRPM=idle;syncMismatch=0;clutchTorque=0;showShift('READY');stopPending=false;status('RUNNING');mix();
 }
-let catchAt=Infinity;
-function startupValue(id){
- const el=$(id);
- return clamp(Number.isFinite(el.valueAsNumber)?el.valueAsNumber:Number(el.defaultValue),Number(el.min),Number(el.max));
-}
-function startupCatch(){
- if(STATE.mode!=='cranking')return;
- catchAt=Infinity;
- const now=AC.currentTime;
- startupGate.gain.cancelScheduledValues(now);
- startupGate.gain.setValueAtTime(0,now);
- startupGate.gain.linearRampToValueAtTime(1,now+startupValue('idleFade')/1000);
- running();
-}
-$('startupReplay').onclick=()=>{
- if(starting||STATE.gear!==0||Math.abs(STATE.speed)>.1){msg('Replay requires neutral at rest');return;}
- stopEvent();stopBlip();if(AC)fadeLoops(.02);STATE.mode='off';catchAt=Infinity;startEngine();
-};
-async function startEngine(){
- if(STATE.mode!=='off'||loadTask||highTask||starting||LIB.busy)return;
- if(!raw&&location.protocol==='file:'){if(window.APEX_V17)window.APEX_V17.open();else $('libraryFolder').click();return;}
- stopAudition();starting=true;
- try{
-   await ensureAudio();await tryKnob();await tryHigh();
-   if(!raw){loadTask=loadDefault();const ok=await loadTask;loadTask=null;if(!ok){$('overlayNote').textContent='Choose WAV file, then press LOAD / START ENGINE.';return;}}
-   if(STATE.mode!=='off')return;
-   const ki=startupValue('keyIn'),ko=startupValue('keyOut'),ci=startupValue('crankIn'),co=startupValue('crankOut');
-   if(ki>=ko||ci>=co||Math.max(ko,co)>mono.length/fs){msg('Startup trim points must form valid intervals inside the recording');return;}
-   catchAt=Infinity;
-   $('overlay').classList.add('hide');
-   STATE.mode='cranking';STATE.rpm=0;STATE.throttle=0;phaseStart=AC.currentTime;status('KEY / IGNITION');
-   // Recorded key + electrical tone kept contiguous, preserving the audible transition.
-   playEvent(ki,ko,()=>{status('CRANKING');phaseStart=AC.currentTime;
-     const overlap=Math.min(startupValue('catchMs')/1000,(co-ci)*.66);
-     const duration=playEvent(ci,co,startupCatch,.004,Math.max(.004,overlap),10**(startupValue('crankDb')/20));
-     catchAt=eventStart+duration-overlap;
-   },.004,startupValue('keyFade')/1000,10**(startupValue('keyDb')/20));
- }catch(e){loadTask=null;msg(e.message);$('overlayNote').textContent=e.message;}finally{starting=false;}
-}
+async function startEngine(){return seqStart();}
 function beginShutdown(){
  stopBlip();stopPending=false;STATE.mode='stopping';STATE.throttle=0;phaseStart=AC.currentTime;status('SHUTDOWN');fadeLoops(.12);
  // Contiguous original engine-off sequence includes run-down, key/mechanical and electrical sound.
@@ -2018,7 +1980,7 @@ function throttleState(){
  lastDemand=demand;
 }
 function tick(ts){
- if(STATE.mode==='cranking' && AC && AC.currentTime>=catchAt)startupCatch();
+ seqTick();
  const dt=lastFrame?clamp((ts-lastFrame)/1000,0,.05):.016;lastFrame=ts;STATE.time+=dt;
  if(STATE.mode==='running'){
    const pedalTarget=stopPending?0:throttleDemand();
@@ -2686,8 +2648,8 @@ function eb3Init(){
  const trim=AC.createGain();trim.gain.value=1;
  for(let i=0;i<filters.length-1;i++)filters[i].connect(filters[i+1]);filters.at(-1).connect(trim);
  // Analyser is a separate unprocessed tap; its output is deliberately unconnected.
- try{LOOP_BUS.disconnect(EB4.input);LOOP_BUS.connect(tap);LOOP_BUS.connect(filters[0]);trim.connect(EB4.input);}
- catch(e){try{LOOP_BUS.disconnect(tap);}catch{}try{LOOP_BUS.disconnect(filters[0]);}catch{}try{trim.disconnect();}catch{}try{LOOP_BUS.connect(EB4.input);}catch{}throw e;}
+ try{startupGate.disconnect(EB4.input);LOOP_BUS.connect(tap);startupGate.connect(filters[0]);trim.connect(EB4.input);}
+ catch(e){try{LOOP_BUS.disconnect(tap);}catch{}try{startupGate.disconnect(filters[0]);}catch{}try{trim.disconnect();}catch{}try{startupGate.connect(EB4.input);}catch{}throw e;}
  EB3.tap=tap;EB3.filters=filters;EB3.trim=trim;EB3.data=new Float32Array(tap.frequencyBinCount);EB3.power=new Float64Array(tap.frequencyBinCount);EB3.ready=true;
 }
 function eb3Bypass(now){
@@ -3147,7 +3109,7 @@ function eb7Notes(mode,d,phrase,t,tempo,spread,rpm,i,c){
  return path[Math.floor(Math.max(0,t-(mode==='ensemble'?i*spread/1000:0))*tempo)%path.length];
 }
 function eb7Shared(){return $('eb7On').checked&&$('eb7Sync').checked&&EB7.active&&EB7.root>0?EB7.root:null;}
-function eb7Buses(){if(EB7.b)return;EB7.b={};for(const [k] of EB7_MIX){const g=AC.createGain();g.gain.value=k==='Harmony'?0:1;if(k==='Primary'||k==='Legacy')spatialRoute(g,MASTER,k==='Primary'?'bayan':'legacy');else g.connect(MASTER);EB7.b[k]=g;}}
+function eb7Buses(){if(EB7.b)return;EB7.b={};for(const [k] of EB7_MIX){const g=AC.createGain();g.gain.value=k==='Harmony'?0:1;if(k==='Primary'||k==='Legacy')spatialRoute(g,SEQ.gates.bayan,k==='Primary'?'bayan':'legacy');else g.connect(k==='Engine'?MASTER:SEQ.gates.bayan);EB7.b[k]=g;}}
 function eb7Mixer(){if(!EB7.b)return;const on=$('eb7On').checked,solo=on&&$('eb7Solo').checked,now=AC.currentTime;for(const [k] of EB7_MIX)EB7.b[k].gain.setTargetAtTime(k==='Harmony'?(on?eb7V(k):0):on?(solo?0:eb7V(k)):1,now,.025);}
 function eb7Wave(a){const r=new Float32Array(a.length+1),im=new Float32Array(a.length+1),n=Math.max(1e-9,a.reduce((s,x)=>s+Math.abs(x),0));a.forEach((x,i)=>im[i+1]=x/n);return AC.createPeriodicWave(r,im,{disableNormalization:true});}
 function eb7Profile(a){
@@ -3402,7 +3364,7 @@ function eb9Init(){
  if(EB9.initialized)return;
  const bus=AC.createGain(),comp=AC.createDynamicsCompressor(),out=AC.createGain();
  bus.gain.value=1;comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.008;comp.release.value=.15;out.gain.value=0;
- bus.connect(comp);comp.connect(out);out.connect(EB7.b.Engine);
+ bus.connect(comp);comp.connect(out);out.connect(SEQ.gates.cathedral);
  // All resonator inputs are the raw engine loop bus, before V3/V4. Never
  // connect their outputs to LOOP_BUS. No feedback or independent excitation.
  for(let i=0;i<48;i++){
@@ -3645,7 +3607,7 @@ async function eb10Init(){
    EB10.send=m=>r.receive(m);EB10.backend='COMPATIBILITY · SCRIPT PROCESSOR';
   }
   const direct=AC.createGain(),early=AC.createGain(),late=AC.createGain(),lateIn=AC.createGain(),convolver=AC.createConvolver(),predelay=AC.createDelay(.5),sum=AC.createGain(),drive=AC.createGain(),comp=AC.createDynamicsCompressor(),out=AC.createGain();
-  direct.connect(sum);early.connect(sum);lateIn.connect(predelay);predelay.connect(convolver);convolver.buffer=eb10IR(AC.sampleRate);convolver.connect(late);late.connect(sum);sum.connect(drive);drive.connect(comp);comp.connect(out);out.connect(EB7.b.Engine);
+  direct.connect(sum);early.connect(sum);lateIn.connect(predelay);predelay.connect(convolver);convolver.buffer=eb10IR(AC.sampleRate);convolver.connect(late);late.connect(sum);sum.connect(drive);drive.connect(comp);comp.connect(out);out.connect(SEQ.gates.cathedral);
   comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.006;comp.release.value=.18;out.gain.value=0;
   // Four directional first-order image-source reflection buses, each body
   // contributes its own geometry-derived relative delay and attenuation.
@@ -3806,7 +3768,7 @@ function rbInit(){
  RB.bus=AC.createGain();RB.bus.gain.value=0;RB.bus.connect(comp);comp.connect(EB7.b.Primary);specRegister('resonance',comp);
  RB.imprint=AC.createGain();RB.res=AC.createGain();RB.imprint.gain.value=0;RB.res.gain.value=0;
  const wet=AC.createDynamicsCompressor();wet.threshold.value=-22;wet.ratio.value=6;wet.attack.value=.008;wet.release.value=.15;
- RB.imprint.connect(wet);RB.res.connect(wet);spatialRoute(wet,EB7.b.Engine,"coupling");specRegister("coupling",wet);
+ RB.imprint.connect(wet);RB.res.connect(wet);spatialRoute(wet,SEQ.gates.coupling,"coupling");specRegister("coupling",wet);
  // Four stable candidate reeds, each with six parallel partials.
  for(let i=0;i<4;i++){const p=[];for(let j=0;j<6;j++){
    const narrow=AC.createBiquadFilter(),wide=AC.createBiquadFilter(),ng=AC.createGain(),wg=AC.createGain();
@@ -4554,34 +4516,12 @@ function r16Wait(seconds,token){
 }
 // Original V15 startup/shutdown remains authoritative for recorded ignition,
 // cranking and combustion. No duplicating its key/ignition/stop recordings.
-const r16BaseStart=startEngine,r16BaseStop=stopEngine,r16BaseRunning=running,r16BaseShutdown=beginShutdown;
-startEngine=async function(){
-  if(R16.prelude){r16ResetSequence();return}
-  if(!r16Enabled()||!r16On('r16Choreo'))return r16BaseStart();
-  if(STATE.mode!=='off'||loadTask||highTask||starting||LIB.busy||R16.loading)return;
-  if(!raw){ // Preserve normal asset loading rather than starting an incomplete sequence.
-    if(location.protocol==='file:'){R16.note='Load the V15 engine library first, then press START';r16Status();return r16BaseStart()}
-    try{await ensureAudio();loadTask=loadDefault();const ok=await loadTask;loadTask=null;if(!ok||!raw){R16.note='Load the original engine library first';r16Status();return}}catch(e){loadTask=null;R16.error=e.message;r16Status();return}
-  }
-  r16ResetSequence();const token=R16.generation;R16.prelude=true;R16.stage='electrical prelude';R16.note='Hum → door → recorded ignition';
-  try{
-    await ensureAudio();r16InitAudio();if(token!==R16.generation)return;
-    r16UpdateBusGains();R16.humLevel=1;r16Hum(1);r16Status();
-    if(!await r16Wait(r16Num('r16HumLead',1.25),token))return;
-    if(r16On('r16Door'))r16Shot('door','events',1);
-    R16.stage='door / key';r16Status();
-    if(!await r16Wait(r16Num('r16DoorGap',.42),token))return;
-    R16.stage='recorded ignition';R16.prelude=false;r16Status();
-    await r16BaseStart();
-    if(STATE.mode==='off'&&token===R16.generation)r16ResetSequence();
-  }catch(e){R16.error=e.message;r16ResetSequence()}
-  finally{if(token===R16.generation)R16.prelude=false}
-};
+const r16BaseStop=stopEngine,r16BaseRunning=running,r16BaseShutdown=beginShutdown;
 running=function(){
   r16BaseRunning();
   if(r16Enabled()){
     R16.stage='running';R16.shutdown=false;R16.humLevel=r16Num('r16HumRun',.36);R16.pressure=Math.max(.65,R16.pressure);
-    if(r16On('r16Choreo')&&r16On('r16StartHiss'))r16Hiss(true,1,r16Num('r16StartDelay',.45));
+    if(!SEQ.active&&r16On('r16Choreo')&&r16On('r16StartHiss'))r16Hiss(true,1,r16Num('r16StartDelay',.45));
     r16Status();
   }
 };
@@ -4590,6 +4530,7 @@ beginShutdown=function(){
   return r16BaseShutdown();
 };
 stopEngine=function(){
+  if(SEQ.active||SEQ.preparing||SEQ.shots.size)seqCancel('Stopped');
   if(R16.prelude){r16ResetSequence();return}
   if(STATE.mode==='cranking'||STATE.mode==='stopping'){r16ResetSequence()}
   return r16BaseStop();
@@ -4629,7 +4570,7 @@ function r16Tick(ts){
     if(r16On('r16Relay'))r16Shot('relay','events',.65,.18);
     r16Status();
   }
-  r16Hum(R16.humLevel);
+  if(!SEQ.active?.hum||R16.voices.get('hum')!==SEQ.active.hum)r16Hum(R16.humLevel);
   const movingEngine=mode==='running'||mode==='stopping';
   const rpm=Math.max(0,Number(STATE.rpm)||0),speed=Math.abs(Number(STATE.speed)||0);
   // Engine-linked layers follow engine RPM by default. Shaft option follows the
@@ -4702,7 +4643,7 @@ function r16Setup(){
   $('r16OpenBank').onclick=()=>window.APEX_V17?window.APEX_V17.open():$('r16File').click();
   $('r16File').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length){if(window.APEX_V17)window.APEX_V17.load(files);else r16Load(files)}};
   const defaults=Array.from(panel.querySelectorAll('input[type=range],input[type=checkbox],select')).filter(x=>x.id!=='r16PreviewFile').map(x=>[x,x.type==='checkbox'?x.checked:x.value]);
-  function refresh(){for(const x of panel.querySelectorAll('input[type=range]'))$(x.id+'Out').textContent=x.value+(x.dataset.unit||'');r16UpdateBusGains()}
+  function refresh(){for(const x of [...panel.querySelectorAll('input[type=range]'),...document.querySelectorAll('#seqPanel input[type=range][id^="r16"]')])$(x.id+'Out').textContent=x.value+(x.dataset.unit||'');r16UpdateBusGains();if($('seqPanel'))seqRender(true)}
   panel.addEventListener('input',refresh);
   $('r16Enable').onchange=()=>{if(!r16Enabled())r16ResetSequence();r16UpdateBusGains();r16Status()};
   $('r16Reset').onclick=()=>{for(const [x,v] of defaults){if(x.type==='checkbox')x.checked=v;else if(!Array.from(x.options||[]).some(o=>o.value===v&&o.disabled))x.value=v}refresh();r16Status()};
@@ -4869,6 +4810,8 @@ function retroSources(){
  if(EB7.b)for(const [k,n] of Object.entries(EB7.b))m.set('mix_'+k,n);
  if(LOOP_BUS)m.set('engine_pre_fx',LOOP_BUS);
  if(FX_INPUT)m.set('fx_input',FX_INPUT);
+ if(startupGate)m.set('startup_engine_envelope',startupGate);
+ for(const [k,g] of Object.entries(SEQ.gates))m.set('startup_'+k+'_envelope',g);
  if(MASTER)m.set('master_pre_limiter',MASTER);
  return new Map([['final',m.get('final')],...Array.from(m).filter(([k])=>k!=='final')].filter(([,n])=>n));
 }
@@ -4888,7 +4831,7 @@ function retroSettings(){
 }
 function retroSample(force=false){
  if(!RETRO.node)return;const t=RETRO.ctx.currentTime;retroSync();
- if(force||t-RETRO.lastTime>=.045){const tele=specTelemetry(t);RETRO.telemetry.push({...tele,t,mode:STATE.mode,overrun:!!STATE.overrun,shaft_rpm:shaftRPM,rendered_rpm:V15.rendered??null,rail_stage:R16.stage,rail_pressure:R16.pressure??null});RETRO.lastTime=t;retroTrim(RETRO.telemetry,t);}
+ if(force||t-RETRO.lastTime>=.045){const tele=specTelemetry(t);RETRO.telemetry.push({...tele,t,mode:STATE.mode,overrun:!!STATE.overrun,shaft_rpm:shaftRPM,rendered_rpm:V15.rendered??null,rail_stage:R16.stage,rail_pressure:R16.pressure??null,startup:seqTelemetry()});RETRO.lastTime=t;retroTrim(RETRO.telemetry,t);}
  const state=retroSettings(),json=JSON.stringify(state);if(json!==RETRO.lastSettings){RETRO.lastSettings=json;RETRO.changes.push({t,state});}
  retroTrim(RETRO.changes,t,true);retroTrim(RETRO.events,t);retroTrim(RETRO.routes,t);
 }
@@ -4954,7 +4897,188 @@ function retroSetup(){
  b.addEventListener('click',retroSave);retroAttachEvents(document,'parent');try{retroAttachEvents(V15.frame?.contentDocument,'r4');V15.frame?.addEventListener('load',()=>retroAttachEvents(V15.frame.contentDocument,'r4'))}catch{}retroStatus();
 }
 
-init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();histCommit();})();
+
+/* APEX V17 synchronized startup timeline. All scheduled clips share AC.currentTime. */
+const SEQ={active:null,preparing:false,token:0,timer:null,shots:new Set(),gates:{},last:null,previewToken:0,paint:0};
+const SEQ_IDS=['keyIn','keyOut','keyDb','keyFade','crankIn','crankOut','crankDb','catchMs','idleFade','r16HumLead','r16DoorGap','r16HumRun','r16StartDelay','r16Door','r16StartHiss',
+ 'seqKeyInFade','seqKeyCurve','seqCrankGap','seqCrankInFade','seqCrankOutFade','seqCrankCurve','seqIdleCurve','seqIdleDb','seqIdleHandoff','seqBayanDelay','seqBayanFade','seqBayanCurve','seqFieldDelay','seqFieldFade','seqFieldCurve','seqHumDb','seqHumFade','seqHumRelease','seqDoorDb','seqDoorIn','seqDoorOut','seqDoorFadeIn','seqDoorFadeOut','seqHissDb','seqHissIn','seqHissOut','seqHissFadeIn','seqHissFadeOut','seqRailCurve'];
+function seqEase(x,curve,falling=false){x=Math.max(0,Math.min(1,x));if(x===0||x===1)return x;return curve==='smooth'?x*x*(3-2*x):curve==='power'?(falling?1-Math.cos(Math.PI*x/2):Math.sin(Math.PI*x/2)):x;}
+function seqRamp(p,from,to,at,duration,curve='linear'){
+ p.setValueAtTime(from,at);const d=Math.max(.001,duration),n=curve==='linear'?1:24;
+ for(let i=1;i<=n;i++)p.linearRampToValueAtTime(from+(to-from)*seqEase(i/n,curve,to<from),at+d*i/n);
+}
+function seqHold(p,now){if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(now);else{const value=p.value;p.cancelScheduledValues(now);p.setValueAtTime(value,now);}}
+function seqGateInit(){
+ SEQ.gates.bayan=AC.createGain();SEQ.gates.bayan.connect(MASTER);
+}
+function seqGateReturns(){
+ for(const k of ['coupling','cathedral']){const g=AC.createGain();g.connect(EB7.b.Engine);SEQ.gates[k]=g;}
+}
+function seqGates(){return [startupGate,SEQ.gates.bayan,SEQ.gates.coupling,SEQ.gates.cathedral].filter(Boolean);}
+function seqResetGates(){if(!AC)return;for(const g of seqGates()){const t=AC.currentTime;seqHold(g.gain,t);g.gain.linearRampToValueAtTime(1,t+.03);}}
+function seqRead(){const v={};for(const id of SEQ_IDS){const e=$(id);if(!e)throw Error('Missing startup control '+id);if(e.type==='checkbox')v[id]=e.checked;else if(e.tagName==='SELECT')v[id]=e.value;else {const n=Number(e.value);if(e.value===''||!Number.isFinite(n)||n<Number(e.min)||n>Number(e.max))throw Error('Invalid value: '+id);v[id]=n;}}return v;}
+function seqRailInfo(){
+ const rail=r16Enabled()&&r16On('r16Choreo'),door=R16.buffers.get('door'),hissKey=$('r16HissType').value==='focused'?'strongFocus':'strong',hiss=R16.buffers.get(hissKey),humKey=$('r16HumType').value;
+ return {rail,doorDuration:door?.duration||0,hissDuration:hiss?.duration||0,hissKey,humKey:R16.buffers.has(humKey)?humKey:'hum'};
+}
+function seqPlan(v,info){
+ const keyLen=v.keyOut-v.keyIn,crankLen=v.crankOut-v.crankIn;
+ if(keyLen<=.01||crankLen<=.01)throw Error('Key and starter trim intervals must exceed 10 ms');
+ if(v.seqDoorIn>=v.seqDoorOut||v.seqHissIn>=v.seqHissOut)throw Error('Rail trim start must precede end');
+ const rail=info.rail,doorOn=rail&&v.r16Door&&info.doorDuration>0,hissOn=rail&&v.r16StartHiss&&info.hissDuration>0;
+ const keyAt=rail?v.r16HumLead+(doorOn?v.r16DoorGap:0):0;
+ const crankAt=keyAt+Math.max(.01,keyLen+v.seqCrankGap/1000),overlap=Math.min(v.catchMs/1000,crankLen-.01),catchAt=crankAt+crankLen-overlap;
+ const doorLen=info.doorDuration*(v.seqDoorOut-v.seqDoorIn)/100,hissLen=info.hissDuration*(v.seqHissOut-v.seqHissIn)/100;
+ const idleEnd=catchAt+v.idleFade/1000+v.seqIdleHandoff/1000,bayanAt=catchAt+v.seqBayanDelay/1000,fieldAt=catchAt+v.seqFieldDelay/1000,hissAt=catchAt+v.r16StartDelay;
+ const end=Math.max(crankAt+crankLen,keyAt+keyLen,idleEnd,bayanAt+v.seqBayanFade/1000,fieldAt+v.seqFieldFade/1000,rail?catchAt+v.seqHumRelease/1000:0,doorOn?v.r16HumLead+doorLen:0,hissOn?hissAt+hissLen:0);
+ const tracks=[...(rail?[{name:'Electrical hum',at:0,len:catchAt+v.seqHumRelease/1000,color:'#65e0ff'}]:[]),...(doorOn?[{name:'Door',at:v.r16HumLead,len:doorLen,color:'#65e0ff'}]:[]),
+ {name:'Key / beep',at:keyAt,len:keyLen,color:'#ffb26b'},{name:'Starter',at:crankAt,len:crankLen,color:'#ff8847'},
+ {name:'Combustion → idle',at:catchAt,len:idleEnd-catchAt,color:'#ff6b1a'},{name:'Bayan / coupling',at:bayanAt,len:v.seqBayanFade/1000,color:'#a5dd8e'},
+ {name:'Cathedral',at:fieldAt,len:v.seqFieldFade/1000,color:'#b8a6ff'},...(hissOn?[{name:'Pressure hiss',at:hissAt,len:hissLen,color:'#65e0ff'}]:[])];
+ return {keyAt,keyLen,crankAt,crankLen,catchAt,doorOn,doorLen,hissOn,hissAt,hissLen,rail,end,tracks};
+}
+function seqShot(buffer,dest,when,offset,duration,db,fadeIn,fadeOut,curve,label,rail=false){
+ if(!buffer||!dest)return null;
+ const dur=Math.min(buffer.duration-offset,duration);if(!Number.isFinite(dur)||dur<=0)throw Error('Empty startup clip: '+label);
+ const src=AC.createBufferSource(),g=AC.createGain(),level=10**(db/20),t=Math.max(when,AC.currentTime),f1=Math.min(Math.max(.001,fadeIn),dur*.49),f2=Math.min(Math.max(.001,fadeOut),dur*.49);
+ src.buffer=buffer;src.connect(g);g.connect(dest);g.gain.value=0;
+ seqRamp(g.gain,0,level,t,f1,curve);seqRamp(g.gain,level,0,t+dur-f2,f2,curve);
+ const shot={src,g,t,end:t+dur,label,rail};SEQ.shots.add(shot);if(rail)R16.shots.add(shot);
+ src.onended=()=>{SEQ.shots.delete(shot);R16.shots.delete(shot);try{src.disconnect();g.disconnect()}catch{}};
+ try{src.start(t,offset,dur)}catch(e){SEQ.shots.delete(shot);R16.shots.delete(shot);src.disconnect();g.disconnect();throw e;}
+ seqLog('scheduled',label,{start:t,end:t+dur,offset,db});return shot;
+}
+function seqStopShots(){
+ if(!AC)return;const t=AC.currentTime;
+ for(const shot of Array.from(SEQ.shots)){SEQ.shots.delete(shot);R16.shots.delete(shot);try{if(shot.t<=t){seqHold(shot.g.gain,t);shot.g.gain.linearRampToValueAtTime(0,t+.025);shot.src.stop(t+.027);}else shot.src.stop(t);}catch{}}
+}
+function seqLog(event,label,more={}){
+ if(!AC)return;const entry={t:AC.currentTime,scope:'startup',type:event,id:label,...more};
+ if(RETRO.node){RETRO.events.push(entry);retroTrim(RETRO.events,entry.t);}
+}
+function seqCancel(reason='cancelled'){
+ SEQ.token++;SEQ.previewToken++;const a=SEQ.active,was=!!a||SEQ.preparing;SEQ.active=null;SEQ.preparing=false;clearInterval(SEQ.timer);SEQ.timer=null;seqStopShots();
+ if(was){if(a?.hum&&AC){const p=a.hum.g.gain,t=AC.currentTime;seqHold(p,t);p.linearRampToValueAtTime(STATE.mode==='running'?r16Num('r16HumRun',.36):0,t+.05);}seqResetGates();seqLog('cancel',reason);SEQ.last=reason;}
+ seqRender(true);
+}
+function seqClip(label,v,info,at){
+ if(label==='key'||label==='crank'){const k=label==='key',b=slice(k?v.keyIn:v.crankIn,k?v.keyOut:v.crankOut,0);return seqShot(b,FX_INPUT,at,0,b.duration,k?v.keyDb:v.crankDb,(k?v.seqKeyInFade:v.seqCrankInFade)/1000,(k?v.keyFade:v.seqCrankOutFade)/1000,k?v.seqKeyCurve:v.seqCrankCurve,label);}
+ const door=label==='door',b=R16.buffers.get(door?'door':info.hissKey),bus=R16.buses.get(door?'events':'hiss');if(!b||!bus)return null;
+ const from=b.duration*(door?v.seqDoorIn:v.seqHissIn)/100,to=b.duration*(door?v.seqDoorOut:v.seqHissOut)/100;
+ return seqShot(b,bus,at,from,to-from,door?v.seqDoorDb:v.seqHissDb,(door?v.seqDoorFadeIn:v.seqHissFadeIn)/1000,(door?v.seqDoorFadeOut:v.seqHissFadeOut)/1000,v.seqRailCurve,label,true);
+}
+function seqCatch(a,t){
+ if(a.caught||STATE.mode!=='cranking')return;
+ a.caught=true;a.actualCatch=t;a.stage='RUNNING / HANDOFF';const v=a.v;
+ const p=startupGate.gain,level=10**(v.seqIdleDb/20);p.cancelScheduledValues(t);seqRamp(p,0,level,t,v.idleFade/1000,v.seqIdleCurve);seqRamp(p,level,1,t+v.idleFade/1000,v.seqIdleHandoff/1000,'smooth');
+ for(const [k,delay,fade,curve] of [['bayan',v.seqBayanDelay,v.seqBayanFade,v.seqBayanCurve],['coupling',v.seqBayanDelay,v.seqBayanFade,v.seqBayanCurve],['cathedral',v.seqFieldDelay,v.seqFieldFade,v.seqFieldCurve]]){
+  const g=SEQ.gates[k].gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);seqRamp(g,0,1,t+delay/1000,fade/1000,curve);
+ }
+ if(a.hum&&R16.voices.get('hum')===a.hum){const g=a.hum.g.gain;seqHold(g,t);const humLevel=10**(v.seqHumDb/20)*seqEase((t-a.base)/(v.seqHumFade/1000),v.seqRailCurve);seqRamp(g,humLevel,v.r16HumRun,t,v.seqHumRelease/1000,v.seqRailCurve);}
+ // Suppress the old R16 automatic hiss; this sequencer owns the event.
+ running();
+ if(a.plan.hissOn&&r16Enabled()){const at=t+v.r16StartDelay;R16.lastHiss=at;seqClip('hiss',v,a.info,at);}
+ a.finish=Math.max(a.base+a.plan.end,t+Math.max(v.idleFade+v.seqIdleHandoff,v.seqBayanDelay+v.seqBayanFade,v.seqFieldDelay+v.seqFieldFade,a.plan.rail?v.seqHumRelease:0,a.plan.hissOn?(v.r16StartDelay+a.plan.hissLen)*1000:0)/1000);
+ seqLog('catch','combustion',{planned:a.base+a.plan.catchAt,actual:t,lateness_ms:(t-a.base-a.plan.catchAt)*1000});
+}
+function seqTick(){
+ const a=SEQ.active;if(!a||!AC)return;const t=AC.currentTime;
+ try{
+ if(STATE.mode==='off'||STATE.mode==='stopping'){seqCancel('Sequence interrupted');return;}
+ if(!a.caught&&STATE.mode==='cranking'){
+  const elapsed=t-a.base;
+  const stage=elapsed>=a.plan.crankAt?'CRANKING':elapsed>=a.plan.keyAt||!a.plan.rail?'KEY / IGNITION':'ELECTRICAL PRELUDE';
+  if(stage!==a.stage){a.stage=stage;phaseStart=stage==='CRANKING'?a.base+a.plan.crankAt:a.base;status(stage);seqLog('stage',stage);}
+  if(t>=a.base+a.plan.catchAt)seqCatch(a,t);
+ }
+ if(a.caught&&t>=a.finish){SEQ.active=null;clearInterval(SEQ.timer);SEQ.timer=null;SEQ.last='Startup complete';seqLog('complete','startup');}
+ seqRender();
+ }catch(e){seqCancel('Timeline error: '+e.message);if(STATE.mode==='cranking'){r16ResetSequence();STATE.mode='off';STATE.rpm=0;status('STANDBY');}msg(e.message);}
+}
+async function seqStart(){
+ if(STATE.mode!=='off'||loadTask||highTask||starting||LIB.busy||V17.busy||R16.loading)return;
+ if(!raw&&location.protocol==='file:'){window.APEX_V17?.open();return;}
+ seqCancel();stopAudition();stopEvent();stopBlip();starting=true;SEQ.preparing=true;const token=++SEQ.token;seqRender(true);
+ try{
+  await ensureAudio();if(token!==SEQ.token)return;
+  await tryKnob();await tryHigh();if(token!==SEQ.token)return;
+  if(!raw){loadTask=loadDefault();const ok=await loadTask;loadTask=null;if(!ok){$('overlayNote').textContent='Choose WAV file, then press LOAD / START ENGINE.';return;}}
+  if(token!==SEQ.token||STATE.mode!=='off')return;
+  const v=seqRead(),info=seqRailInfo(),plan=seqPlan(v,info);
+  if(!mono||Math.max(v.keyOut,v.crankOut)>mono.length/fs)throw Error('Startup trims extend past the loaded recording');
+  r16ResetSequence();if(info.rail){r16InitAudio();r16UpdateBusGains();}
+  const base=AC.currentTime+.035;
+  for(const g of seqGates()){g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(0,AC.currentTime);}
+  const a={v,info,plan,base,caught:false,stage:'',actualCatch:null,finish:Infinity,hum:null};SEQ.active=a;SEQ.preparing=false;
+  if(info.rail&&R16.buffers.has(info.humKey)){
+   r16Loop('hum',info.humKey,'hum',1,1,.10);a.hum=R16.voices.get('hum')||null;
+   if(a.hum){const p=a.hum.g.gain,level=10**(v.seqHumDb/20);p.cancelScheduledValues(AC.currentTime);p.setValueAtTime(0,AC.currentTime);seqRamp(p,0,level,base,v.seqHumFade/1000,v.seqRailCurve);}
+  }
+  if(plan.doorOn)seqClip('door',v,info,base+v.r16HumLead);
+  seqClip('key',v,info,base+plan.keyAt);seqClip('crank',v,info,base+plan.crankAt);
+  $('overlay').classList.add('hide');STATE.mode='cranking';STATE.rpm=0;STATE.throttle=0;phaseStart=base;stopPending=false;
+  seqLog('begin','startup',{base,planned_catch:base+plan.catchAt,settings:v});seqTick();SEQ.timer=setInterval(seqTick,12);
+ }catch(e){seqCancel('Startup error: '+e.message);r16ResetSequence();if(STATE.mode==='cranking'){STATE.mode='off';STATE.rpm=0;status('STANDBY');}msg(e.message);$('overlayNote').textContent=e.message;}
+ finally{starting=false;SEQ.preparing=false;loadTask=null;seqRender(true);}
+}
+function seqReplay(){
+ if(starting||V17.busy||STATE.gear!==0||Math.abs(STATE.speed)>.1){msg('Replay requires neutral at rest and no pending load');return;}
+ seqCancel('Replay');stopEvent();stopBlip();if(AC)fadeLoops(.02);r16ResetSequence();STATE.mode='off';STATE.rpm=0;stopPending=false;startEngine();
+}
+async function seqAudition(label){
+ if(STATE.mode!=='off'||starting||V17.busy||SEQ.active){msg('Stop the engine before auditioning a startup clip');return;}
+ if((label==='key'||label==='crank')&&!raw){msg('Load the engine recording first');return;}
+ if((label==='door'||label==='hiss')&&!r16Enabled()){msg('Load and enable rail acoustics first');return;}
+ const token=++SEQ.previewToken;seqStopShots();stopAudition();
+ try{await ensureAudio();if(token!==SEQ.previewToken||STATE.mode!=='off'||starting)return;const v=seqRead(),info=seqRailInfo();seqPlan(v,info);if(label==='door'||label==='hiss'){r16InitAudio();r16UpdateBusGains();}if(!seqClip(label,v,info,AC.currentTime+.03))throw Error('Selected clip unavailable');}
+ catch(e){SEQ.last=e.message;seqRender(true);}
+}
+function seqTelemetry(){const a=SEQ.active;return a?{stage:a.stage,elapsed_s:AC.currentTime-a.base,planned_catch_s:a.plan.catchAt,actual_catch_s:a.actualCatch===null?null:a.actualCatch-a.base}:null;}
+function seqRender(force=false){
+ const panel=$('seqPanel');if(!panel||(!force&&performance.now()-SEQ.paint<100))return;SEQ.paint=performance.now();
+ const info=$('seqStatus'),chart=$('seqTimeline'),a=SEQ.active;try{
+  const plan=a?a.plan:seqPlan(seqRead(),seqRailInfo()),now=a?AC.currentTime-a.base:0;
+  info.textContent=SEQ.preparing?'Preparing recordings…':a?(a.caught?'RUNNING · acoustic handoff':a.stage)+' · '+Math.max(0,now).toFixed(2)+' s':(SEQ.last||'Ready')+' · '+(plan.rail?'Rail included':'Rail choreography inactive')+' · Catch '+plan.catchAt.toFixed(3)+' s';
+  if(panel.style.display==='none'&&!force)return;
+  const width=Math.max(.1,plan.end,now),key=JSON.stringify(plan.tracks)+width.toFixed(3);
+  if(chart.dataset.key!==key){chart.dataset.key=key;chart.replaceChildren();
+   for(const track of plan.tracks){const row=document.createElement('div');row.className='seqRow';const name=document.createElement('span');name.textContent=track.name;const lane=document.createElement('div');lane.className='seqLane';const bar=document.createElement('div');bar.className='seqBar';bar.style.cssText='left:'+(track.at/width*100)+'%;width:'+Math.max(.4,track.len/width*100)+'%;background:'+track.color;bar.title=track.at.toFixed(3)+' – '+(track.at+track.len).toFixed(3)+' s';lane.append(bar);row.append(name,lane);chart.append(row);}
+   const ticks=document.createElement('div');ticks.className='seqRow';const label=document.createElement('span');label.textContent='Seconds';const axis=document.createElement('div');axis.className='seqAxis';for(let i=0;i<=4;i++){const t=document.createElement('span');t.textContent=(i*width/4).toFixed(1);axis.append(t);}ticks.append(label,axis);chart.append(ticks);
+  }
+  for(const row of chart.querySelectorAll('.seqLane')){let c=row.querySelector('.seqCursor');if(!c){c=document.createElement('i');c.className='seqCursor';row.append(c);}c.style.left=Math.max(0,Math.min(100,now/width*100))+'%';c.style.display=a?'block':'none';}
+  $('seqCancel').disabled=!a&&!SEQ.preparing;$('startupReplay').disabled=starting||V17.busy;
+ }catch(e){info.textContent=e.message;chart.replaceChildren();delete chart.dataset.key;}
+}
+function seqSetup(){
+ const panel=$('startupReplay').closest('details');panel.id='seqPanel';panel.open=true;panel.style.display='none';document.body.append(panel);
+ const style=document.createElement('style');style.textContent='#seqPanel{position:fixed;z-index:10005;top:3vh;bottom:76px;left:12px;width:min(880px,calc(100vw - 24px));overflow:auto;background:#0d141c;border:1px solid #ff9b50;border-radius:10px;padding:14px;box-shadow:0 12px 50px #000c;color:#e8f1fa;font:13px system-ui;touch-action:pan-y}#seqPanel summary{color:#ffb26b;font-size:17px;font-weight:600;cursor:pointer}#seqPanel h3{color:#ffb26b;margin:13px 0 6px}#seqPanel .seqGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}#seqPanel label{display:flex;flex-direction:column;color:#b7c5d5;font:12px system-ui;gap:3px}#seqPanel input,#seqPanel select,#seqPanel button{background:#202b36;color:#edf3fa;border:1px solid #405268;border-radius:5px;padding:5px;font:inherit;min-width:0;accent-color:#ff8847}#seqPanel .seqActions{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}#seqTimeline{display:grid;gap:5px;padding:8px 0}.seqRow{display:grid;grid-template-columns:145px minmax(0,1fr);gap:8px;align-items:center}.seqLane{position:relative;height:18px;background:#19232f;border-radius:3px;overflow:hidden}.seqBar{position:absolute;top:3px;height:12px;border-radius:3px;opacity:.85}.seqCursor{position:absolute;top:0;height:100%;width:2px;background:white;z-index:2}.seqAxis{display:flex;justify-content:space-between;font:11px monospace;color:#a7b6c8}';document.head.append(style);
+ const old=panel.querySelector('.specToolbar');old.className='seqGrid';const actions=document.createElement('div');actions.className='seqActions';
+ const button=(id,label,fn)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);return b;};
+ const replay=$('startupReplay');replay.onclick=seqReplay;actions.append(replay);button('seqCancel','Cancel startup',()=>{if(SEQ.preparing||STATE.mode==='cranking'){seqCancel();stopEngine();}else if(SEQ.active)stopEngine();});button('seqClose','Close',()=>panel.style.display='none');
+ const note=document.createElement('p');note.style.color='#a9c4d0';note.textContent='Schedule uses the audio clock. Clips retain their original sources. Changes apply on the next replay; idle, bayan and field envelopes are independent. Rail choreography requires the loaded/enabled rail library.';
+ const st=document.createElement('p');st.id='seqStatus';st.setAttribute('role','status');const chart=document.createElement('div');chart.id='seqTimeline';panel.insertBefore(note,old);panel.insertBefore(st,old);panel.insertBefore(chart,old);panel.insertBefore(actions,old);
+ const group=(title,defs,existing=[])=>{const section=document.createElement('section'),h=document.createElement('h3'),grid=document.createElement('div');h.textContent=title;grid.className='seqGrid';section.append(h,grid);for(const id of existing){const el=$(id);if(el)grid.append(el.closest('label'));}for(const d of defs){const l=document.createElement('label');l.textContent=d[1];let e;if(d[2]==='curve'){e=document.createElement('select');for(const [v,n] of [['linear','Linear'],['power','Equal-power shaped'],['smooth','Smooth S-curve']])e.add(new Option(n,v));e.value=d[3];}else{e=document.createElement('input');e.type='number';[e.min,e.max,e.step,e.value]=d.slice(2);}e.id=d[0];l.append(e);grid.append(l);}panel.append(section);};
+ const n=(id,label,min,max,step,value)=>[id,label,min,max,step,value],c=(id,label,value)=>[id,label,'curve',value];
+ group('Key / ignition',[n('seqKeyInFade','Fade-in (ms)',1,1000,1,8),c('seqKeyCurve','Envelope curve','smooth')],['keyIn','keyOut','keyDb','keyFade']);
+ group('Starter / combustion catch',[n('seqCrankGap','Gap after key end (ms; negative = overlap)',-1000,3000,1,0),n('seqCrankInFade','Fade-in (ms)',1,1000,1,8),n('seqCrankOutFade','Fade-out (ms)',1,1500,1,350),c('seqCrankCurve','Envelope curve','power')],['crankIn','crankOut','crankDb','catchMs']);
+ group('Running sound handoff',[c('seqIdleCurve','Idle fade curve','smooth'),n('seqIdleDb','Catch-idle trim (dB)',-30,6,.5,0),n('seqIdleHandoff','Return to normal engine level (ms)',1,3000,1,600),n('seqBayanDelay','Bayan / coupling delay (ms)',0,5000,1,180),n('seqBayanFade','Bayan / coupling fade (ms)',1,5000,1,900),c('seqBayanCurve','Bayan fade curve','smooth'),n('seqFieldDelay','Cathedral delay (ms)',0,5000,1,350),n('seqFieldFade','Cathedral fade (ms)',1,5000,1,1200),c('seqFieldCurve','Cathedral fade curve','smooth')],['idleFade']);
+ group('Rail prelude · hum / door',[n('seqHumDb','Prelude hum gain (dB)',-48,0,.5,0),n('seqHumFade','Hum fade-in (ms)',1,2000,1,300),n('seqHumRelease','Hum → running level (ms)',1,3000,1,600),n('seqDoorDb','Door gain (dB)',-48,6,.5,0),n('seqDoorIn','Door trim start (%)',0,99,.1,0),n('seqDoorOut','Door trim end (%)',1,100,.1,100),n('seqDoorFadeIn','Door fade-in (ms)',1,1000,1,8),n('seqDoorFadeOut','Door fade-out (ms)',1,1000,1,35),c('seqRailCurve','Rail envelope curve','smooth')],['r16HumLead','r16DoorGap','r16HumRun','r16Door']);
+ group('Rail pressure release',[n('seqHissDb','Hiss gain (dB)',-48,6,.5,0),n('seqHissIn','Hiss trim start (%)',0,99,.1,0),n('seqHissOut','Hiss trim end (%)',1,100,.1,100),n('seqHissFadeIn','Hiss fade-in (ms)',1,1000,1,8),n('seqHissFadeOut','Hiss fade-out (ms)',1,1000,1,35)],['r16StartDelay','r16StartHiss']);
+ old.remove();
+ const audit=document.createElement('div');audit.className='seqActions';panel.append(audit);for(const k of ['key','crank','door','hiss']){const b=button('seqAudition_'+k,'Audition '+k,()=>seqAudition(k));audit.append(b);}
+ const defaults=seqRead();
+ button('seqReset','Reset startup controls',()=>{for(const [id,v] of Object.entries(defaults))seqSet(id,v);seqRender(true);histCommit();});
+ button('seqExportPreset','Export startup preset',()=>{try{const v=seqRead();seqPlan(v,seqRailInfo());r2download(new Blob([JSON.stringify({schema:1,kind:'apex-startup',settings:v},null,2)],{type:'application/json'}),'APEX-startup-preset.json');}catch(e){SEQ.last=e.message;seqRender(true);}});
+ const file=document.createElement('input');file.type='file';file.id='seqPresetFile';file.accept='.json,application/json';file.hidden=true;panel.append(file);button('seqImportPreset','Load startup preset',()=>file.click());
+ file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;let previous;try{previous=seqRead();if(f.size>65536)throw Error('Startup preset too large');const p=JSON.parse(await f.text());if(p.schema!==1||p.kind!=='apex-startup'||!p.settings)throw Error('Invalid startup preset');for(const id of SEQ_IDS){if(!Object.hasOwn(p.settings,id))throw Error('Missing '+id);seqValidate(id,p.settings[id]);}for(const id of SEQ_IDS)seqSet(id,p.settings[id]);seqPlan(seqRead(),seqRailInfo());histCommit();SEQ.last='Startup preset loaded';}catch(e){if(previous)for(const [id,v] of Object.entries(previous))seqSet(id,v);SEQ.last=e.message;}seqRender(true);};
+ panel.addEventListener('input',e=>{const out=$(e.target.id+'Out');if(out&&e.target.dataset.unit!==undefined)out.textContent=e.target.value+e.target.dataset.unit;seqRender(true);});panel.addEventListener('change',()=>seqRender(true));
+ const railNote=document.createElement('p');railNote.textContent='Ignition timing and startup hiss controls are now in the Startup sequencer.';const railSection=$('r16Panel')?.querySelector('section:nth-of-type(2)');if(railSection)railSection.append(railNote);
+ const dock=document.createElement('button');dock.id='seqOpen';dock.type='button';dock.textContent='Startup sequencer';dock.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';panel.open=true;seqRender(true);};$('v15Dock').append(dock);seqRender(true);
+}
+function seqValidate(id,v){const e=$(id);if(e.type==='checkbox'){if(typeof v!=='boolean')throw Error('Invalid '+id);}else if(e.tagName==='SELECT'){if(!Array.from(e.options).some(o=>o.value===v))throw Error('Invalid '+id);}else if(typeof v!=='number'||!Number.isFinite(v)||v<Number(e.min)||v>Number(e.max))throw Error('Invalid '+id);}
+function seqSet(id,v){const e=$(id);if(e.type==='checkbox')e.checked=v;else e.value=v;const out=$(id+'Out');if(out&&e.dataset.unit!==undefined)out.textContent=e.value+e.dataset.unit;}
+
+init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();histCommit();})();
 </script>
 </body>
 </html>
