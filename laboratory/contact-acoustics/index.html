@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VerletDrift · Contact lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101617;color:#e1e8dc;font:15px system-ui}main{max-width:1220px;margin:auto;padding:24px}header,.bar,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #405052}h1{font:600 30px Georgia;margin:12px 0}h2{font-size:16px;color:#deeeac}section{background:#182022;border:1px solid #394646;padding:14px;border-radius:7px;margin:12px 0}button,select,input::file-selector-button{background:#263332;color:inherit;border:1px solid #50615c;border-radius:4px;padding:6px;cursor:pointer}button.active,#power{background:#d2ed98;color:#192319}input{accent-color:#bdd785;max-width:100%}canvas{width:100%;display:block;background:#101718;border-radius:4px}#pad{height:270px}#scope{height:128px}p,small{color:#b4c3bf}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.82fr);gap:14px}.channel{display:grid;grid-template-columns:1fr 58px 34px 34px;align-items:center;gap:8px;padding:5px;border-top:1px solid #34403f}output,pre{font:13px monospace;white-space:pre-wrap}label{margin:6px 0}.bar{margin:8px 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #edd184}@media(max-width:780px){.grid{display:block}main{padding:12px}}
+</style><main><header><h1>Contact acoustics lab</h1><button id="power">Enable audio</button></header><div class="grid"><div><section><div class="bar"><select id="mode" aria-label="Input mode"><option>Drive</option><option>Bench</option><option disabled>Replay</option></select><select id="surface" aria-label="Surface"><option>Asphalt</option><option>Gravel</option><option>Wet</option></select><button id="reset">Reset car</button><button id="record">Record run</button><button id="play" disabled>Replay</button></div><canvas id="pad" width="720" height="320"></canvas><p>↑ throttle · ↓ brake · ← → steer · Space handbrake · Q/E shift · B bump. Click the pad to return to driving.</p><div class="bar"><button id="bump">Strike bump</button><output id="readout"></output></div><pre id="wheels"></pre><div id="bench" hidden></div></section><section><div class="bar"><h2>Signal monitor</h2><select id="monitor" aria-label="Monitor source"><option>Mix</option></select><select id="view" aria-label="Display"><option>Spectrogram</option><option>Waveform</option></select></div><canvas id="scope" width="600" height="130"></canvas><small id="axis"></small></section></div><div><section><h2>Source mixer</h2><p>Level · Mute · Solo</p><div id="mix"></div><details><summary>Source tuning</summary><div id="sourceTune"></div></details></section><section><h2>Tyre synthesis</h2><label>Wheel to audition <select id="wheel"><option>All</option><option>FL</option><option>FR</option><option>RL</option><option>RR</option></select></label><div id="tuning"></div><label>Squeal texture <select id="method"><option>Procedural</option><option disabled>Sample</option><option disabled>Hybrid</option></select></label><label>Import squeal loop <input id="file" type="file" accept="audio/*"></label><small id="status" role="status"></small></section></div></div></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), labels=['FL','FR','RL','RR'];
+const names=['Tyre squeal','Rolling texture','Suspension impact','Bush creak','Brake squeal','Gear mesh','Lash clunk','Wind','Stone strikes','Water spray'];
+const channels=names.map((name,i)=>{
+ const row=document.createElement('div');row.className='channel';
+ row.innerHTML='<span>'+name+'</span><input type="range" min="0" max="150" value="85" aria-label="'+name+' level"><button aria-label="Mute '+name+'">M</button><button aria-label="Solo '+name+'">S</button>';el('mix').append(row);
+ const [level,mute,solo]=row.querySelectorAll('input,button');for(const b of [mute,solo])b.onclick=()=>b.setAttribute('aria-pressed',b.classList.toggle('active'));
+ el('monitor').add(new Option(name,i));return {level,mute,solo};
+});
+function slider(parent,label,min,max,value,step){
+ const l=document.createElement('label'),s=document.createElement('input'),o=document.createElement('output');s.type='range';Object.assign(s,{min,max,value,step});s.oninput=()=>o.value=s.value;s.oninput();l.append(label,s,o);el(parent).append(l);return ()=>+s.value;
+}
+const pitch=slider('tuning','Tyre mode (Hz)',180,1200,520,1), onset=slider('tuning','Slip onset (m/s)',0,5,.7,.05), grip=slider('tuning','Grip coefficient',.3,1.6,.95,.01);
+const speedDial=slider('bench','Road speed (km/h)',0,180,45,1), slipDial=slider('bench','Sliding speed (m/s)',0,30,3,.1),loadDial=slider('bench','Wheel load (kN)',0,8,3,.1),brakeDial=slider('bench','Brake pressure',0,1,0,.01),driveDial=slider('bench','Drive demand',0,1,.4,.01);
+const colour=names.map(name=>slider('sourceTune',name+' frequency ×',.5,2,1,.01));
+let audio,master,analysis,voices=[],tyres=[],samples=[],buffer,noise,fft=new Uint8Array(512),wave=new Uint8Array(1024);
+function gain(parent,value){const n=audio.createGain();n.gain.value=value;n.connect(parent);return n}
+function voice(bus,type,hz,q=1,pan=0){
+ const p=audio.createStereoPanner();p.pan.value=pan;p.connect(bus);const amp=gain(p,0);let source,freq;
+ if(type==='noise'){source=audio.createBufferSource();source.buffer=noise;source.loop=true;const f=audio.createBiquadFilter();f.type='bandpass';f.Q.value=q;freq=f.frequency;source.connect(f);f.connect(amp)}
+ else{source=audio.createOscillator();source.type=type;freq=source.frequency;source.connect(amp)}
+ freq.value=hz;source.start(audio.currentTime,type==='noise'?Math.random()*2:0);return {amp:amp.gain,freq};
+}
+function setup(){
+ audio=new AudioContext();master=gain(audio.destination,.55);analysis=audio.createAnalyser();analysis.fftSize=1024;master.connect(analysis);
+ noise=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ channels.forEach(c=>{c.bus=gain(master,0);c.tap=audio.createAnalyser();c.tap.fftSize=1024;c.bus.connect(c.tap)});
+ tyres=labels.map((_,i)=>voice(channels[0].bus,'triangle',520,1,i%2?.65:-.65));
+ for(const [i,type,hz,q] of [[1,'noise',730,.65],[3,'sawtooth',48,1],[4,'sine',2100,1],[5,'triangle',400,1],[7,'noise',500,.6],[9,'noise',3000,.75]])voices[i]=voice(channels[i].bus,type,hz,q);
+}
+el('power').onclick=async()=>{if(!audio||audio.state!=='running'){if(!audio)setup();await audio.resume()}else await audio.suspend();el('power').textContent=audio.state==='running'?'Mute audio':'Enable audio';el('pad').focus()};
+el('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!audio)setup();buffer=await audio.decodeAudioData(await f.arrayBuffer());for(const s of samples)s.src.stop();samples=tyres.map((_,i)=>{const src=audio.createBufferSource(),p=audio.createStereoPanner();p.pan.value=i%2?.65:-.65;p.connect(channels[0].bus);const a=gain(p,0);src.buffer=buffer;src.loop=true;src.connect(a);src.start(0,buffer.duration*i/4);return {src,a}});for(const opt of el('method').options)opt.disabled=false;el('status').textContent=f.name}catch{el('status').textContent='Unable to decode this audio file.'}};
+function set(param,v){param.setTargetAtTime(v,audio.currentTime,.025)}
+function hit(bus,hz,amount,decay){
+ if(!amount)return;const t=audio.currentTime,o=audio.createOscillator(),a=gain(channels[bus].bus,0);hz*=colour[bus]();o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.73,t+decay);a.gain.linearRampToValueAtTime(amount,t+.002);a.gain.exponentialRampToValueAtTime(.00001,t+decay);o.connect(a);o.start(t);o.stop(t+decay);o.onended=()=>{o.disconnect();a.disconnect()};
+}
+const keys=new Set(),blank=()=>({x:0,y:0,h:0,vx:0,vy:0,yaw:0,steer:0,spin:[0,0,0,0],gear:1,ax:0,ay:0});
+let car=blank(),bump=false,shift=false,recording=false,tape=[],cursor=0,lastTorque=0;
+function changeGear(d){const g=clamp(car.gear+d,1,6);shift=g!==car.gear;car.gear=g}
+onkeydown=e=>{if(e.target.matches('input,select,button')||el('mode').value!=='Drive')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyQ','KeyE','KeyB'].includes(e.code)){e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='KeyB')bump=true;if(e.code==='KeyQ')changeGear(-1);if(e.code==='KeyE')changeGear(1)}}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
+el('pad').tabIndex=0;el('reset').onclick=()=>{car=blank();lastTorque=0;bump=shift=false;el('pad').focus()};el('bump').onclick=()=>{bump=true;el('pad').focus()};
+function live(dt){
+ const c=car,bench=el('mode').value==='Bench',surface=el('surface').value;
+ const drive=bench?driveDial():+keys.has('ArrowUp'),brake=bench?brakeDial():+keys.has('ArrowDown'),hand=keys.has('Space');
+ const cs=Math.cos(c.h),sn=Math.sin(c.h),u=cs*c.vx+sn*c.vy,v=-sn*c.vx+cs*c.vy;
+ c.steer+=((+keys.has('ArrowRight')-+keys.has('ArrowLeft'))*.53-c.steer)*.09;
+ let fx=0,fy=0,moment=0;const wheels=[];
+ for(let i=0;i<4;i++){
+ const front=i<2,x=front?1.25:-1.25,y=i%2?.77:-.77,a=front?c.steer:0,ca=Math.cos(a),sa=Math.sin(a);
+ const long=(u-c.yaw*y)*ca+(v+c.yaw*x)*sa,lat=-(u-c.yaw*y)*sa+(v+c.yaw*x)*ca;
+ const load=clamp(3000+(front?-1:1)*c.ax*65-Math.sign(y)*c.ay*100,400,6000);
+ const limit=load*grip()*({Asphalt:1,Gravel:.62,Wet:.68}[surface]);
+ const slip=c.spin[i]-long;let tx=slip*1700,ty=-lat*2200;const k=Math.min(1,limit/Math.max(1,Math.hypot(tx,ty)));tx*=k;ty*=k;
+ const xForce=tx*ca-ty*sa,yForce=tx*sa+ty*ca;fx+=xForce;fy+=yForce;moment+=x*yForce-y*xForce;
+ let spin=c.spin[i]+dt*((front?0:drive*4800/Math.sqrt(c.gear))-tx)/24;
+ if(!bench)c.spin[i]=Math.sign(spin)*Math.max(0,Math.abs(spin)-dt*(brake*650+(!front&&hand?900:0)));
+ wheels.push({slip:bench?slipDial():Math.hypot(slip,lat),load:bench?loadDial()*1000:load,spin:bench?speedDial()/3.6:c.spin[i]});
+ }
+ if(!bench){c.ax=fx/1220;c.ay=fy/1220;c.vx+=dt*((fx*cs-fy*sn)/1220-.025*c.vx);c.vy+=dt*((fx*sn+fy*cs)/1220-.025*c.vy);c.yaw+=dt*(moment/1850-.12*c.yaw);c.h+=dt*c.yaw;c.x+=dt*c.vx;c.y+=dt*c.vy}
+ const speed=bench?speedDial()/3.6:Math.hypot(c.vx,c.vy),torque=drive>.05?1:speed>2?-1:0;
+ const frame={x:c.x,y:c.y,h:c.h,steer:c.steer,speed,wheels,drive,brake,surface,gear:c.gear,bump:bump||(!bench&&Math.floor(c.x/40)!==Math.floor((c.x-c.vx*dt)/40)),clunk:shift||torque*lastTorque<0,stone:surface==='Gravel'&&Math.random()<speed*.28*dt,creak:Math.min(1,Math.abs(c.yaw)*speed/9)};
+ lastTorque=torque;bump=shift=false;return frame;
+}
+function sound(f){
+ if(!audio||audio.state!=='running')return;
+ const solo=channels.some(c=>c.solo.classList.contains('active'));channels.forEach(c=>set(c.bus.gain,(!solo||c.solo.classList.contains('active'))&&!c.mute.classList.contains('active')?+c.level.value/100:0));
+ const speed=f.speed,wet=f.surface==='Wet',gravel=f.surface==='Gravel',method=el('method').value;
+ f.wheels.forEach((w,i)=>{const level=(1-Math.exp(-Math.max(0,w.slip-onset())/3))*Math.sqrt(w.load/3000)*(wet?.55:gravel?.26:1)*(el('wheel').selectedIndex===0||el('wheel').selectedIndex===i+1?1:0);
+ const hz=pitch()*colour[0]() *(1.06-.1*w.load/3000+.12*Math.tanh(w.slip/7)+i*.006);
+ set(tyres[i].freq,hz);set(tyres[i].amp,level*(method==='Sample'?0:method==='Hybrid'?.048:.08));if(samples[i]){set(samples[i].a.gain,level*(method==='Procedural'?0:.14));set(samples[i].src.playbackRate,hz/520)}});
+ const s=Math.min(2,speed/25),mesh=Math.abs(f.wheels[2].spin+f.wheels[3].spin)/2/(2*Math.PI*.32)*[0,3.4,2.2,1.65,1.24,1,.82][f.gear]*23;
+ for(const [i,hz,vol] of [[1,gravel?840:620,.17*s**1.5],[3,46+16*f.creak,.027*f.creak],[4,1930+180*f.brake,.095*f.brake*Math.min(1,speed/2)],[5,clamp(mesh,20,9000),mesh>30?.037*(.3+f.drive):0],[7,460+speed*9,.1*s**3],[9,2600,.24*s*wet]]){set(voices[i].freq,hz*colour[i]());set(voices[i].amp,vol)}
+ if(f.bump){hit(2,54,.38,.21);hit(2,214,.19,.09)}if(f.clunk)hit(6,112,.22,.09);if(f.stone)hit(8,2100,.14,.026);
+}
+function stopRecord(){recording=false;el('record').textContent='Record run';el('play').disabled=!tape.length;el('mode').options[2].disabled=!tape.length}
+el('record').onclick=()=>{if(recording)return stopRecord();if(el('mode').value==='Replay')el('mode').selectedIndex=0;tape=[];cursor=0;recording=true;el('record').textContent='Stop recording';el('play').disabled=true;el('mode').options[2].disabled=true;el('bench').hidden=el('mode').value!=='Bench';el('pad').focus()};
+el('play').onclick=()=>{stopRecord();cursor=0;el('mode').selectedIndex=2;el('mode').onchange()};el('mode').onchange=()=>{keys.clear();el('bench').hidden=el('mode').value!=='Bench';if(el('mode').value==='Replay'){stopRecord();cursor=0}el('pad').focus()};
+const ctx=el('pad').getContext('2d'),scope=el('scope').getContext('2d');
+function draw(f){
+ ctx.fillStyle={Asphalt:'#20292b',Wet:'#192e39',Gravel:'#343028'}[f.surface];ctx.fillRect(0,0,720,320);ctx.strokeStyle='#435052';ctx.beginPath();
+ for(let x=360-(f.x*9)%45-405;x<720;x+=45){ctx.moveTo(x,0);ctx.lineTo(x,320)}for(let y=160-(f.y*9)%45-180;y<320;y+=45){ctx.moveTo(0,y);ctx.lineTo(720,y)}ctx.stroke();
+ ctx.fillStyle='#9a8961';ctx.fillRect(360-(f.x*9)%360,0,3,320);ctx.save();ctx.translate(360,160);ctx.rotate(f.h);ctx.fillStyle='#c7df99';ctx.fillRect(-20,-9,40,18);ctx.fillStyle='#54665b';ctx.fillRect(4,-7,7,14);f.wheels.forEach((w,i)=>{ctx.save();ctx.translate(i<2?12:-12,i%2?10:-10);ctx.rotate(i<2?f.steer:0);ctx.fillStyle=w.slip>onset()?'#ffb166':'#a1b3b0';ctx.fillRect(-5,-2,10,4);ctx.restore()});ctx.restore();
+ el('readout').value=(f.speed*3.6).toFixed(1)+' km/h · gear '+f.gear+' · '+f.surface+(recording?' · REC '+(tape.length/120).toFixed(1)+' s':'');
+ el('wheels').textContent=labels.map((l,i)=>l+'  '+f.wheels[i].slip.toFixed(1)+' m/s slip   '+(f.wheels[i].load/1000).toFixed(2)+' kN').join('\n');
+ if(!audio)return;const a=el('monitor').selectedIndex?channels[el('monitor').selectedIndex-1].tap:analysis;
+ if(el('view').selectedIndex){a.getByteTimeDomainData(wave);scope.clearRect(0,0,600,130);scope.beginPath();wave.forEach((v,i)=>i?scope.lineTo(i*600/1024,v/256*130):scope.moveTo(0,v/256*130));scope.strokeStyle='#ceedaa';scope.stroke();el('axis').textContent=(1024/audio.sampleRate*1000).toFixed(1)+' ms across'}
+ else{a.getByteFrequencyData(fft);scope.drawImage(el('scope'),-1,0);for(let i=0;i<130;i++){const v=fft[Math.min(511,Math.round(30*(10000/30)**(i/129)*1024/audio.sampleRate))];scope.fillStyle='rgb('+v+','+Math.min(255,v*1.4)+','+Math.round(v*.6)+')';scope.fillRect(599,129-i,1,1)}el('axis').textContent='30 Hz bottom · 10 kHz top · logarithmic'}
+}
+let prev=performance.now(),acc=0,frame;
+function tick(t){acc+=Math.min(.08,(t-prev)/1000);prev=t;while(acc>=1/120){acc-=1/120;frame=el('mode').value==='Replay'?tape[cursor++%tape.length]:live(1/120);if(recording){tape.push(frame);if(tape.length>=21600)stopRecord()}sound(frame)}if(frame)draw(frame);requestAnimationFrame(tick)}requestAnimationFrame(tick);
+</script></html>
