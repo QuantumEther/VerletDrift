@@ -2026,7 +2026,7 @@ function init(){
  for(const id of ['loadHigh','loadHighOverlay'])$(id).addEventListener('click',()=>{if(STATE.mode!=='off'){$('highStatus').textContent='STOP ENGINE FIRST';return;}$('highFile').click();});
  $('highFile').addEventListener('change',async e=>{if(highTask||starting||!e.target.files.length)return;const files=Array.from(e.target.files),errors=[];try{if(STATE.mode!=='off')throw Error('Stop engine first.');highTask=(async()=>{for(const f of files){try{await decodeShifted(await f.arrayBuffer());}catch(err){errors.push(f.name+': '+err.message);}}})();await highTask;updateHighStatus();if(errors.length)$('highStatus').textContent+=' · '+errors.join(' · ');}catch(err){$('highStatus').textContent=err.message;}finally{highTask=null;e.target.value='';}});
  $('knobFile').addEventListener('change',async e=>{try{if(!e.target.files[0])return;knobLoading=true;await decodeKnob(await e.target.files[0].arrayBuffer());}catch(err){$('knobStatus').textContent=err.message;}finally{knobLoading=false;e.target.value='';}});
- $('previewKnob').addEventListener('click',async()=>{await ensureAudio();if(!knobBuffers.length){await tryKnob();if(!knobBuffers.length){$('knobStatus').textContent='CHOOSE GEAR WAV FIRST';return;}}playKnob();});
+ $('previewKnob').addEventListener('click',async()=>{await ensureAudio();if(!knobBuffers.length)await tryKnob();playKnob();});
  for(const id of Object.keys(effectDefaults))$(id).addEventListener('input',()=>applyFX());
  $('decay').addEventListener('change',makeRoom);$('fxBypass').addEventListener('change',()=>applyFX());
  $('resetFx').addEventListener('click',()=>{for(const [id,v] of Object.entries(effectDefaults))$(id).value=v;$('fxBypass').checked=false;makeRoom();applyFX();});
@@ -5460,11 +5460,57 @@ function railMatchBuffer(key,b){
 function gearShot(key,level,sync=false){
  const b=railMatchedBuffer(key);if(!AC||!b||!level)return null;const src=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime;src.buffer=b;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(level,now+.008);src.connect(g);g.connect(spatialMechanics());const voice={src,g};src.onended=()=>{try{src.disconnect();g.disconnect()}catch{}if(GEAR_AUDIO.voice===voice)GEAR_AUDIO.voice=null};if(!sync){g.gain.setValueAtTime(level,now+Math.max(.009,b.duration-.025));g.gain.linearRampToValueAtTime(0,now+Math.max(.01,b.duration))}src.start(now);return voice;
 }
+// Alternate the short return movements around the existing engagement recording.
+const gearGestures = [
+ ['relay','settle'], ['shiftClick','impact'], ['relay','shiftRattle'], ['shiftClick','settle']
+];
+let lastGesture = -1;
+const gearAttacks = new WeakMap();
+function gearAccent(key, delay, rate, length, level, cutoff) {
+ const buffer = railMatchedBuffer(key);
+ if (!buffer || !AC || !level) return;
+ // Some library takes include a lead-in. Locate the first substantial transient once.
+ if (!gearAttacks.has(buffer)) {
+   const x = buffer.getChannelData(0);
+   let peak = 0;
+   for (const v of x) peak = Math.max(peak,Math.abs(v));
+   const first = x.findIndex(v=>Math.abs(v)>peak*.15);
+   gearAttacks.set(buffer,Math.max(0,first/buffer.sampleRate-.006));
+ }
+ const offset = gearAttacks.get(buffer);
+ const duration = Math.min(length,(buffer.duration-offset)/rate);
+ if (duration < .014) return;
+ const when = AC.currentTime+delay;
+ const src = AC.createBufferSource(), tone = AC.createBiquadFilter(), gain = AC.createGain();
+ src.buffer = buffer;
+ src.playbackRate.value = rate;
+ tone.type = 'lowpass';
+ tone.frequency.value = cutoff;
+ gain.gain.setValueAtTime(0,when);
+ gain.gain.linearRampToValueAtTime(level,when+.004);
+ gain.gain.exponentialRampToValueAtTime(.00001,when+duration);
+ src.connect(tone).connect(gain).connect(spatialMechanics());
+ src.onended = () => {src.disconnect(); tone.disconnect(); gain.disconnect()};
+ src.start(when,offset);
+ src.stop(when+duration);
+}
+function gearFollowThrough(level) {
+ const amount = Number($('gearMechanism').value);
+ if (!amount || !level || !AC) return;
+ lastGesture = (lastGesture+1+Math.floor(Math.random()*(gearGestures.length-1)))%gearGestures.length;
+ const [latch,tail] = gearGestures[lastGesture];
+ const heavy = shift && shift.old>shift.to && shift.to!==0;
+ const spacing = .034+Math.random()*.037;
+ gearAccent(latch,spacing,.82+Math.random()*.23,.085,level*amount*.60,3400);
+ if (STATE.gear!==0) {
+   gearAccent(tail,spacing+.047+Math.random()*.058,heavy?.66:.82,.24,level*amount*(heavy?.82:.62),1450);
+ }
+}
 function gearMetroSelect(){
  const mode=$('gearSource')?.value;if(mode==='original'||!R16.ready)return false;
  const key=STATE.gear===0?'shiftClick':(R16.buffers.has('clunk')?'clunk':'shiftClick');
  const gain=Number($('knobLevel').value)*Number($('gearMetroGain').value)*(mode==='blend'?.65:1);
- if(!R16.buffers.has(key))return false;gearShot(key,gain);return mode==='metro';
+ if(!R16.buffers.has(key))return false;gearShot(key,gain);gearFollowThrough(gain);return mode==='metro';
 }
 function gearStopSync(){const v=GEAR_AUDIO.voice;if(v&&AC){try{v.g.gain.cancelScheduledValues(AC.currentTime);v.g.gain.setTargetAtTime(0,AC.currentTime,.015);v.src.stop(AC.currentTime+.065)}catch{}}GEAR_AUDIO.voice=null}
 function gearAcousticTick(dt){
@@ -5481,7 +5527,7 @@ function gearAcousticTick(dt){
  if($('gearAudioRead'))$('gearAudioRead').textContent='RPM velocity '+Math.round(a.slope)+' rpm/s · shift accent '+Math.round(a.fall*100)+'% · synchronizer '+Math.round(intensity*100)+'% · lug '+Math.round(a.lug*100)+'%';
 }
 function gearPanel(){
- const p=$('r16Panel'),section=document.createElement('section');section.innerHTML='<h3>Gear selection & engine load acoustics</h3><div class="r16Grid"><label>Gear sample source<select id="gearSource"><option value="metro">Metro-derived mechanical events</option><option value="original">Original gear knob</option><option value="blend">Blend metro + original</option></select></label><label>Metro gear selection gain <output id="gearMetroGainOut">0.8</output><input id="gearMetroGain" type="range" min="0" max="1" step=".01" value=".8"></label><label>Synchronizer / grinding gain <output id="gearSyncGainOut">0.6</output><input id="gearSyncGain" type="range" min="0" max="1" step=".01" value=".6"></label><label>Upshift falling-RPM accent <output id="gearFallOut">0.75</output><input id="gearFall" type="range" min="0" max="1" step=".01" value=".75"></label><label>Extra lug / cough depth <output id="gearLugOut">0.65</output><input id="gearLug" type="range" min="0" max="1" step=".01" value=".65"></label></div><small>Recorded rail mechanisms are artistic proxies, not verified gearbox recordings. Synchronizer response follows shaft-speed mismatch. Upshift accent shapes engine audio only; vehicle physics remains unchanged.</small><p id="gearAudioRead"></p>';p.append(section);
+ const p=$('r16Panel'),section=document.createElement('section');section.innerHTML='<h3>Gear selection & engine load acoustics</h3><div class="r16Grid"><label>Gear sample source<select id="gearSource"><option value="metro">Metro-derived mechanical events</option><option value="original">Original gear knob</option><option value="blend">Blend metro + original</option></select></label><label>Metro gear selection gain <output id="gearMetroGainOut">0.8</output><input id="gearMetroGain" type="range" min="0" max="1" step=".01" value=".8"></label><label>Mechanical follow-through <output id="gearMechanismOut">0.65</output><input id="gearMechanism" type="range" min="0" max="1" step=".01" value=".65" oninput="this.previousElementSibling.value=this.value"></label><label>Synchronizer / grinding gain <output id="gearSyncGainOut">0.6</output><input id="gearSyncGain" type="range" min="0" max="1" step=".01" value=".6"></label><label>Upshift falling-RPM accent <output id="gearFallOut">0.75</output><input id="gearFall" type="range" min="0" max="1" step=".01" value=".75"></label><label>Extra lug / cough depth <output id="gearLugOut">0.65</output><input id="gearLug" type="range" min="0" max="1" step=".01" value=".65"></label></div><small>Recorded rail mechanisms are artistic proxies, not verified gearbox recordings. Synchronizer response follows shaft-speed mismatch. Upshift accent shapes engine audio only; vehicle physics remains unchanged.</small><p id="gearAudioRead"></p>';p.append(section);
 }
 
 // A separate analysis view: does not modify or feed back into the audio graph.
