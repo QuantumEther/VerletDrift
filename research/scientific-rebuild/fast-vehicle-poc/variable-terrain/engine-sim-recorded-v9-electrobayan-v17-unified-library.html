@@ -1307,7 +1307,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" id="specReset">Reset display</button><button type="button" id="specWeak">Reveal weak signals</button><button type="button" id="specContrast">High contrast</button><button type="button" id="specZoomReset">Reset zoom</button>
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
-<script src="apex-radio.js"></script>
+<script src="apex-radio.js?v=analog-drive"></script>
 <script>
 
 (function(){
@@ -1396,7 +1396,7 @@ let startupGate;
 function ensureAudio(){
  if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;seqGateInit();eb7Buses();seqGateReturns();EB10.dry=AC.createGain();EB10.dry.gain.value=1;spatialRoute(EB10.dry,EB7.b.Engine,"engine");
  LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);V15_LEGACY_GATE=AC.createGain();V15_LEGACY_GATE.gain.value=1;V15_LEGACY_GATE.connect(LOOP_BUS);
- ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);cabinHeadroom=AC.createGain();cabinHeadroom.gain.value=cabinMode()==="original"?1:cabinDb(-3);MASTER.connect(cabinHeadroom).connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);}
+ ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);cabinHeadroom=AC.createGain();cabinHeadroom.gain.value=cabinMode()==="original"?1:cabinDb(-3);MASTER.connect(cabinHeadroom).connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);cabinRadioBus();}
  retroArm();
  if(!phaseInit)phaseInit=setupPhase();
  return Promise.all([AC.resume(),phaseInit]);
@@ -1805,11 +1805,16 @@ function labourTarget(rpm,throttle,torque,gear,disengaged,threshold){
 function setupLabourFX(){
  const input=AC.createGain(),dry=AC.createGain(),wet=AC.createGain(),bass=AC.createBiquadFilter(),boom=AC.createBiquadFilter(),treble=AC.createBiquadFilter(),pulse=AC.createGain(),mod=AC.createOscillator(),depth=AC.createGain(),trim=AC.createGain();
  bass.type='lowshelf';bass.frequency.value=150;boom.type='peaking';treble.type='highshelf';treble.frequency.value=1800;
- const shiftShelf=AC.createBiquadFilter();shiftShelf.type='highshelf';shiftShelf.frequency.value=1250;shiftShelf.gain.value=0;shiftShelf.connect(FX_INPUT);input.connect(dry);dry.connect(shiftShelf);input.connect(bass);bass.connect(boom);boom.connect(treble);treble.connect(pulse);pulse.connect(trim);trim.connect(wet);wet.connect(shiftShelf);
+ const shiftShelf=AC.createBiquadFilter();shiftShelf.type='highshelf';shiftShelf.frequency.value=1250;shiftShelf.gain.value=0;
+ const body=AC.createBiquadFilter(),bodyGain=AC.createGain(),overrunShelf=AC.createBiquadFilter(),loadGain=AC.createGain();
+ body.type='bandpass';body.frequency.value=95;body.Q.value=2.5;bodyGain.gain.value=0;
+ overrunShelf.type='highshelf';overrunShelf.frequency.value=920;overrunShelf.gain.value=0;
+ shiftShelf.connect(overrunShelf).connect(loadGain).connect(FX_INPUT);
+ shiftShelf.connect(body).connect(bodyGain).connect(loadGain);input.connect(dry);dry.connect(shiftShelf);input.connect(bass);bass.connect(boom);boom.connect(treble);treble.connect(pulse);pulse.connect(trim);trim.connect(wet);wet.connect(shiftShelf);
  // Control-rate oscillator modulates the recorded signal only, never connects to an audio output.
  mod.type='sine';mod.frequency.value=930/120;depth.gain.value=0;mod.connect(depth);depth.connect(pulse.gain);mod.start();
  dry.gain.value=1;wet.gain.value=0;pulse.gain.value=1;
- LABOUR_FX={input,dry,wet,bass,boom,treble,pulse,mod,depth,trim,shiftShelf};applyLabour();
+ LABOUR_FX={input,dry,wet,bass,boom,treble,pulse,mod,depth,trim,shiftShelf,body,bodyGain,overrunShelf,loadGain};applyLabour();
 }
 function applyLabour(){
  for(const [id,def] of Object.entries(labourDefaults)){
@@ -1830,14 +1835,19 @@ function updateLabour(dt){
  if(!LABOUR_FX)return;
  const f=LABOUR_FX,now=AC.currentTime,set=(p,val)=>p.setTargetAtTime(val,now,.025),q=enabled?labourSmooth:0;
  // Filters scale with load. At zero load use a true dry path.
- const extraLug=enabled?clamp(v.labour*Number($('gearLug')?.value||0),0,.8):0;const blend=clamp(q*10+extraLug,0,1);
+ const extraLug=enabled?clamp(Math.pow(Math.max(0,labourSmooth),.65)*Number($('gearLug')?.value||0)*1.65,0,.85):0;const blend=clamp(q*10+extraLug,0,1);
  set(f.dry.gain,1-blend);set(f.wet.gain,blend);
- set(f.bass.gain,q*Number($('labourBass').value));set(f.boom.gain,q*Number($('boomGain').value));
+ set(f.bass.gain,(q+.55*extraLug)*Number($('labourBass').value));set(f.boom.gain,(q+.65*extraLug)*Number($('boomGain').value));
  set(f.boom.frequency,Number($('boomHz').value));set(f.boom.Q,Number($('boomQ').value));
  set(f.treble.gain,-2*q);set(f.trim.gain,Math.pow(10,-q*1.8/20));
  const extra=extraLug;GEAR_AUDIO.lug=extra;set(f.shiftShelf.gain,$('fxBypass').checked?0:-10*GEAR_AUDIO.fall);const d=clamp(q*Number($('rough').value)+extra*.65,0,.85);
  set(f.pulse.gain,1-d);set(f.depth.gain,d);
  set(f.mod.frequency,clamp(STATE.rpm/120,4,40));
+ set(f.body.frequency,clamp(62+STATE.rpm*.020,72,115));
+ set(f.bodyGain.gain,extraLug*.82);
+ const overrun=$('fxBypass').checked?0:GEAR_AUDIO.overrun;
+ set(f.overrunShelf.gain,-5.5*overrun);
+ set(f.loadGain.gain,1-.22*overrun-($("fxBypass").checked?0:.16*GEAR_AUDIO.unload));
 }
 
 async function decodeKnob(bytes){
@@ -2651,7 +2661,7 @@ function eb3Init(){
  for(let i=0;i<filters.length-1;i++)filters[i].connect(filters[i+1]);filters.at(-1).connect(trim);
  // Analyser is a separate unprocessed tap; its output is deliberately unconnected.
  try{startupGate.disconnect(EB4.input);LOOP_BUS.connect(tap);startupGate.connect(filters[0]);trim.connect(EB4.input);}
- catch(e){try{LOOP_BUS.disconnect(tap);}catch{}try{startupGate.disconnect(filters[0]);}catch{}try{trim.disconnect();}catch{}try{startupGate.connect(EB4.input);}catch{}throw e;}
+ catch(e){try{LOOP_BUS.disconnect(tap);}catch{}try{startupGate.disconnect(filters[0]);}catch{}try{trim.disconnect();}catch{}try{startupGate.connect(EB4.input);cabinRadioBus();}catch{}throw e;}
  EB3.tap=tap;EB3.filters=filters;EB3.trim=trim;EB3.data=new Float32Array(tap.frequencyBinCount);EB3.power=new Float64Array(tap.frequencyBinCount);EB3.ready=true;
 }
 function eb3Bypass(now){
@@ -4062,7 +4072,22 @@ const cabinSources = {
  rail:      {pos:[.24,-.65,.2], trim:-5, shelf:-2, width:.80, room:.09},
  field:     {pos:[0,0,-1], trim:-4, shelf:-1, width:1, room:0}
 };
-const acousticDefault = Object.freeze({enabled:false, receiver:'head', pattern:'cardioid',
+const railPositions={
+ hum:[.10,-.46,-1.08],acc:[.22,-.38,-1.32],dec:[.75,-.44,-.90],steady:[.53,-.47,-.66],
+ roll:[.36,-.67,.52],hiss:[1.0,-.08,.45],events:[1.09,-.16,-.30]
+};
+const acousticItems=[
+ ['engine','Engine','#ffad73'],['mechanics','Shifter','#ffd280'],['radio','Dispatcher','#b6aaff'],
+ ['bayan','Bayan','#f2a2b8'],['road','Road','#93b4a6'],['coupling','Coupling','#d9a8e4'],['field','Cathedral','#97b8df'],
+ ...Object.keys(railPositions).map((k,i)=>['rail_'+k,['Rail hum','Rail traction','Rail overrun','Rail steady','Rail rolling','Rail air','Rail events'][i],'#8ab8fa']),
+ ['listener','Listener','#7ee3ec']
+];
+for(const [k,pos] of Object.entries(railPositions))cabinSources['rail_'+k]={...cabinSources.rail,pos,trim:-5,width:k==='roll'?.77:.22};
+const spatialDefaults=Object.fromEntries(acousticItems.flatMap(([key])=>{
+ if(key==='listener')return [];
+ return cabinSources[key].pos.map((value,i)=>[key+['X','Y','Z'][i],value]);
+}));
+const acousticDefault = Object.freeze({...spatialDefaults,enabled:false, receiver:'head', pattern:'cardioid',
  x:0, z:0, height:0, yaw:0, engineX:.16, engineZ:-1.42,
  mechanicsX:.38, mechanicsZ:-.20, radioX:.42, radioZ:-.70});
 const acousticWalls = [
@@ -4072,8 +4097,8 @@ const acousticWalls = [
 let acousticScene = acousticDefault;
 function acousticGeometry(key, cfg, scene) {
  const source=[...cfg.pos];
- if(['engine','mechanics','radio'].includes(key)){
-   source[0]=scene[key+'X'];source[2]=scene[key+'Z'];
+ if(Object.hasOwn(scene,key+'X')){
+   source[0]=scene[key+'X'];source[1]=scene[key+'Y'];source[2]=scene[key+'Z'];
  }
  const heading=scene.yaw*Math.PI/180, cos=Math.cos(heading), sin=Math.sin(heading);
  const relative=point=>{
@@ -4111,7 +4136,7 @@ function acousticEditor(){
  #acousticEditor button:focus-visible,#acousticEditor select:focus-visible,#acousticEditor input:focus-visible{outline:2px solid #7bdff2;outline-offset:2px}
  </style>
  <header style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0;font-size:18px">Cockpit acoustic editor</h2><form method="dialog"><button>Close</button></form></header>
- <p style="margin:8px 0">Drag the listener or a source. Use the position and aim controls for fine adjustments.</p>
+ <p style="margin:8px 0">Drag to move on the floor plane. Hold Shift while dragging to adjust height, or use the height slider. Orbit changes the view.</p>
  <canvas id="acousticMap" width="600" height="300" aria-label="Cockpit and engine bay map. Position controls below provide the same adjustments." style="display:block;width:100%;height:auto;touch-action:none;border-radius:8px"></canvas>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center">
  <button type="button" id="acousticDriver">Driver seat</button><button type="button" id="acousticPassenger">Passenger seat</button>
@@ -4120,58 +4145,72 @@ function acousticEditor(){
  <div id="acousticControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
  <label>Receiver<select id="acousticReceiver"><option value="head">Binaural head</option><option value="mic">Virtual microphone</option></select></label>
  <label>Microphone pattern<select id="acousticPattern"><option value="omni">Omnidirectional</option><option value="cardioid">Cardioid</option><option value="figure8">Figure-eight</option></select></label>
- <label>Move<select id="acousticTarget"><option value="listener">Listener</option><option value="engine">Engine</option><option value="mechanics">Shifter</option><option value="radio">Speaker</option></select></label>
- </div><p style="margin-bottom:0;color:#c0d0df">Uses APEX’s headphone, speaker, or mono output setting. Original APEX mix bypasses this scene.</p>`;
+ <label>Move<select id="acousticTarget">${acousticItems.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join("")}</select></label>
+ <label>Orbit view (°)<input id="acousticOrbit" type="range" min="-180" max="180" value="-25"></label></div><p style="margin-bottom:0;color:#c0d0df">Uses APEX’s headphone, speaker, or mono output setting. Original APEX mix bypasses this scene.</p>`;
  document.body.append(panel);
  const inputs={};
  for(const [key,label,min,max,step] of [['x','Left / right (m)',-.38,1.10,.01],['z','Front / back (m)',-1.82,.85,.01],
-       ['height','Receiver height offset (m)',-.55,.35,.01],['yaw','Receiver aim (°)',-180,180,1]]){
+       ['height','Height offset (m)',-.85,.60,.01],['yaw','Receiver aim (°)',-180,180,1]]){
    const el=document.createElement('label');
    el.innerHTML=`<span>${label} <output></output></span><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}">`;
    $('acousticControls').append(el);inputs[key]=el.querySelector('input');
  }
  const saved={enabled:$('acousticEnabled'),receiver:$('acousticReceiver'),pattern:$('acousticPattern')};
  // Hidden preset controls store the whole scene including independently moved sources.
- const coordinates=['x','z','height','yaw','engineX','engineZ','mechanicsX','mechanicsZ','radioX','radioZ'];
+ const coordinates=['x','z','height','yaw',...Object.keys(spatialDefaults)];
  for(const key of coordinates){
    const control=document.createElement('input');control.type='number';control.hidden=true;
    control.id='acousticCoord_'+key;control.value=acousticDefault[key];panel.append(control);saved[key]=control;
  }
  const target=$('acousticTarget'),canvas=$('acousticMap'),g=canvas.getContext('2d');
- const keyFor=(axis,selection=target.value)=>selection==='listener'?axis:selection+axis.toUpperCase();
- const px=x=>24+(x+.46)*330;
- const depth=z=>18+(z+1.9)*94;
- const entries=[['engine','Engine','#ffad73'],['mechanics','Shifter','#ffd280'],['radio','Speaker','#b6aaff'],['listener','Listener','#7ee3ec']];
- function draw(){
-   const s=acousticScene;
-   g.fillStyle='#0b1119';g.fillRect(0,0,600,300);
-   g.fillStyle='#19232d';g.fillRect(px(-.46),depth(-1.90),px(1.19)-px(-.46),depth(.93)-depth(-1.90));
-   g.fillStyle='#22262f';g.fillRect(px(-.46),depth(-1.90),px(1.19)-px(-.46),depth(-.97)-depth(-1.90));
-   g.strokeStyle='#78909f';g.beginPath();g.moveTo(px(-.46),depth(-.97));g.lineTo(px(1.19),depth(-.97));g.stroke();
-   g.font='12px system-ui';g.fillStyle='#a8bbcd';g.fillText('ENGINE BAY',36,36);g.fillText('FIREWALL',36,depth(-.97)-5);
-   for(const sx of [0,.78]){g.strokeStyle='#405568';g.strokeRect(px(sx)-40,depth(0)-18,80,62)}
-   g.strokeStyle='#a1bbc455';g.setLineDash([3,5]);
-   for(const [key] of entries.slice(0,3)){g.beginPath();g.moveTo(px(s.x),depth(s.z));g.lineTo(px(s[key+'X']),depth(s[key+'Z']));g.stroke()}
-   g.setLineDash([]);
-   for(const [key,name,color] of entries){
-     const x=px(s[keyFor('x',key)]),z=depth(s[keyFor('z',key)]);
-     g.fillStyle=color;g.beginPath();g.arc(x,z,target.value===key?8:6,0,2*Math.PI);g.fill();g.fillText(name,x+11,z+4);
-     if(key==='listener'){const angle=s.yaw*Math.PI/180;g.strokeStyle=color;g.beginPath();g.moveTo(x,z);g.lineTo(x+Math.sin(angle)*29,z-Math.cos(angle)*29);g.stroke()}
-   }
+ const keyFor=(axis,selection=target.value)=>selection==='listener'?axis:selection+(axis==='height'?'Y':axis.toUpperCase());
+ const orbit=$('acousticOrbit'),entries=acousticItems,scale=137,tilt=.56;
+ const project=(x,y,z)=>{
+   const angle=Number(orbit.value)*Math.PI/180, c=Math.cos(angle),n=Math.sin(angle);
+   return [300+scale*((x-.36)*c+(z+.5)*n),157+scale*(tilt*(-(x-.36)*n+(z+.5)*c)-y*.85)];
+ };
+ function pointOf(key){
+   return ['x','height','z'].map(axis=>acousticScene[keyFor(axis,key)]);
  }
+ function line(a,b,color){
+   g.strokeStyle=color;g.beginPath();g.moveTo(...project(...a));g.lineTo(...project(...b));g.stroke();
+ }
+ function draw(){
+   g.fillStyle='#0b1119';g.fillRect(0,0,600,300);
+   for(const y of [-.65,.36]){
+     for(const [a,b] of [[[ -.46,y,-1.88],[1.19,y,-1.88]],[[1.19,y,-1.88],[1.19,y,.93]],
+       [[1.19,y,.93],[-.46,y,.93]],[[-.46,y,.93],[-.46,y,-1.88]]])line(a,b,'#405568');
+   }
+   for(const x of [-.46,1.19])for(const z of [-1.88,.93])line([x,-.65,z],[x,.36,z],'#405568');
+   for(let z=-1.8;z<=.91;z+=.3)line([-.46,-.65,z],[1.19,-.65,z],'#263b4c');
+   for(let x=-.45;x<=1.16;x+=.27)line([x,-.65,-1.88],[x,-.65,.93],'#263b4c');
+   line([-.46,-.65,-.97],[1.19,-.65,-.97],'#e69b5d');line([-.46,.30,-.97],[1.19,.30,-.97],'#e69b5d');
+   const selected=pointOf(target.value),listener=pointOf('listener');
+   if(target.value!=='listener')line(listener,selected,'#a1bbc4');
+   g.font='12px system-ui';
+   for(const [key,label,color] of entries){
+     const source=pointOf(key),[x,y]=project(...source), on=target.value===key;
+     if(on)line([source[0],-.65,source[2]],source,color);
+     g.fillStyle=color;g.beginPath();g.arc(x,y,on?8:5,0,2*Math.PI);g.fill();
+     if(on||['listener','engine','mechanics','radio'].includes(key))g.fillText(label,x+10,y+4);
+   }
+   const a=acousticScene.yaw*Math.PI/180;
+   line(listener,[listener[0]+Math.sin(a)*.27,listener[1],listener[2]-Math.cos(a)*.27],'#7ee3ec');
+ }
+ orbit.oninput=draw;
  function read(){
    const next={};
    for(const [key,el] of Object.entries(saved)){
      const defaults=acousticDefault[key];
      next[key]=typeof defaults==='number'?Number(el.value):typeof defaults==='boolean'?el.checked:el.value;
      if(typeof defaults==='number'){
-       const axis=key.endsWith('X')?'x':key.endsWith('Z')?'z':key, input=inputs[axis];
+       const axis=key.endsWith('X')?'x':key.endsWith('Y')?'height':key.endsWith('Z')?'z':key, input=inputs[axis];
        next[key]=clamp(Number.isFinite(next[key])?next[key]:defaults,Number(input.min),Number(input.max));
      }
    }
    if(Object.keys(next).some(key=>next[key]!==acousticScene[key]))acousticScene=next;
    for(const [axis,el] of Object.entries(inputs)){
-     el.disabled=['yaw','height'].includes(axis)&&target.value!=='listener';
+     el.disabled=axis==='yaw'&&target.value!=='listener';
      el.value=next[el.disabled?axis:keyFor(axis)];el.parentElement.querySelector('output').value=el.value;
    }
    saved.pattern.disabled=next.receiver!=='mic';draw();
@@ -4190,16 +4229,22 @@ function acousticEditor(){
  let drag=null;
  function point(event){const r=canvas.getBoundingClientRect();return [(event.clientX-r.left)*600/r.width,(event.clientY-r.top)*300/r.height]}
  function move(event){
-   const [x,z]=point(event);
-   set({enabled:true,[keyFor('x',drag.key)]:Math.round(clamp((x-drag.dx-24)/330-.46,-.38,1.10)*100)/100,
-     [keyFor('z',drag.key)]:Math.round(clamp((z-drag.dz-18)/94-1.9,-1.82,.85)*100)/100},false);
+   const [x,y]=point(event),dx=(x-drag.px)/scale,dy=(y-drag.py)/scale;
+   const angle=Number(orbit.value)*Math.PI/180,c=Math.cos(angle),n=Math.sin(angle);
+   const [sx,sy,sz]=drag.start;
+   if(drag.vertical)set({enabled:true,[keyFor('height',drag.key)]:clamp(sy-dy/.85,-.85,.60)},false);
+   else set({enabled:true,[keyFor('x',drag.key)]:clamp(sx+dx*c-dy*n/tilt,-.38,1.10),
+     [keyFor('z',drag.key)]:clamp(sz+dx*n+dy*c/tilt,-1.82,.85)},false);
  }
  canvas.onpointerdown=e=>{
    if(drag||e.button!==0)return;
-   const [x,z]=point(e);
-   const key=entries.map(([k])=>({k,d:Math.hypot(px(acousticScene[keyFor('x',k)])-x,depth(acousticScene[keyFor('z',k)])-z)})).sort((a,b)=>a.d-b.d)[0];
-   if(key.d>19)return;target.value=key.k;read();
-   drag={id:e.pointerId,key:key.k,dx:x-px(acousticScene[keyFor('x',key.k)]),dz:z-depth(acousticScene[keyFor('z',key.k)])};
+   const [x,y]=point(e);
+   const nearest=entries.map(([k])=>{
+     const [a,b]=project(...pointOf(k));return {k,d:Math.hypot(a-x,b-y)};
+   }).sort((a,b)=>a.d-b.d)[0];
+   if(nearest.d>19)return;
+   target.value=nearest.k;read();
+   drag={id:e.pointerId,key:nearest.k,px:x,py:y,start:pointOf(nearest.k),vertical:e.shiftKey};
    canvas.setPointerCapture(e.pointerId);
  };
  canvas.onpointermove=e=>{if(drag?.id===e.pointerId)move(e)};
@@ -4213,8 +4258,10 @@ function acousticEditor(){
 }
 
 const cabinRoutes=new Set();
+const cabinetOutputs=new Map();
 const cabinDb=db=>10**(db/20);
 let cabinRadio=null,cabinHeadroom=null;
+function acousticSplitRail(){return acousticScene.enabled&&cabinMode()!=='original'}
 function cabinPath(ctx,input,legacy,destination,key,initial) {
  const cfg=cabinSources[key], nodes=[];
  function keep(n){nodes.push(n);return n}
@@ -4251,7 +4298,7 @@ function cabinPath(ctx,input,legacy,destination,key,initial) {
  function apply(mode,pressure=0,instant=false,output='headphones',scene=acousticScene){
    const set=(param,v)=>instant?param.value=v:param.setTargetAtTime(v,ctx.currentTime,.055);
    const enabled=mode!=='original',soft=mode==='comfort';
-   const supporting=['rail','road','bayan','legacy','coupling','field'].includes(key);
+   const supporting=key.startsWith('rail')||['road','bayan','legacy','coupling','field'].includes(key);
    if(scene!==priorScene||output!==priorOutput){
      const mic=scene.enabled&&scene.receiver==='mic';
      const model=output==='headphones'&&!mic?'HRTF':'equalpower';
@@ -4280,7 +4327,13 @@ function cabinMode(){return $('cabinMix')?.value||'driver'}
 function cabinAttach(input,legacy,dest,key){
  const r=cabinPath(AC,input,legacy,dest,key,cabinMode());cabinRoutes.add(r);return r;
 }
-function cabinRadioBus(){if(!cabinRadio){cabinRadio=AC.createGain();cabinAttach(cabinRadio,cabinRadio,MASTER,'radio')}return cabinRadio}
+function cabinRadioBus(){
+ if(!cabinRadio){
+  cabinRadio=AC.createGain();const out=AC.createGain();out.connect(MASTER);
+  cabinAttach(cabinRadio,cabinRadio,out,'radio');cabinetOutputs.set('dispatcher_post_cockpit',out);
+ }
+ return cabinRadio;
+}
 let cabinMeterAt=0;
 function cabinUpdate(ts){
  if(!AC||ts-cabinMeterAt<45)return;cabinMeterAt=ts;
@@ -4707,10 +4760,16 @@ function r16InitAudio(){
   R16.ctx=AC;R16.voices.clear();R16.buses.clear();R16.shots.clear();
   R16.gate=AC.createGain();R16.gate.gain.value=0;
   // Feed the shared post-mix compressor/master, never a parallel destination.
-  cabinAttach(R16.gate,R16.gate,MASTER,'rail');specRegister('rail_all',R16.gate);
+  const railOut=AC.createGain(),railSum=AC.createGain();railOut.connect(MASTER);
+  R16.railSum=railSum;railSum.gain.value=acousticSplitRail()?0:1;R16.gate.connect(railSum);
+  cabinAttach(railSum,railSum,railOut,'rail');cabinetOutputs.set('rail_post_cockpit',railOut);
+  R16.spatialInputs=new Map();specRegister('rail_all',R16.gate);
   for(const key of Object.keys(R16_NAMES).filter(k=>k!=='all')){
     const bus=AC.createGain();bus.gain.value=0;bus.connect(R16.gate);
     R16.buses.set(key,bus);specRegister('rail_'+key,bus);
+    const spatialInput=AC.createGain();spatialInput.gain.value=0;
+    bus.connect(spatialInput);cabinAttach(spatialInput,spatialInput,railOut,'rail_'+key);
+    R16.spatialInputs.set(key,spatialInput);
   }
   return true;
 }
@@ -4751,7 +4810,9 @@ function r16Hiss(strong,scale=1,delay=0){
 }
 function r16UpdateBusGains(){
   if(!R16.gate)return;
-  r16Param(R16.gate.gain,r16Enabled()?r16Db(r16Num('r16Master',-6)):0,.05);
+  const level=r16Enabled()?r16Db(r16Num('r16Master',-6)):0,split=acousticSplitRail();
+  r16Param(R16.gate.gain,level,.05);r16Param(R16.railSum.gain,split?0:1,.045);
+  for(const input of R16.spatialInputs.values())r16Param(input.gain,split?level:0,.045);
   for(const [key,bus] of R16.buses){
     r16Param(bus.gain,r16On('r16On_'+key)?r16Db(r16Num('r16Gain_'+key,-18)):0,.045);
   }
@@ -4890,6 +4951,10 @@ function r16Tick(ts){
   R16.torque+=(load-R16.torque)*(1-Math.exp(-dt/.16));
   const w=r16Weights(R16.torque,linked,speed);
   if(!movingEngine){w.acc=w.dec=w.steady=0}
+  if(shift||speed>3&&STATE.gear===0){
+    const coupled=STATE.gear===0?.15:1-.80*r16Smooth(.18,.90,clutch);
+    w.acc*=coupled;w.steady*=coupled;w.dec*=coupled;
+  }
   if(mode==='stopping'){w.acc=0;w.dec=Math.max(w.dec,r16Smooth(0,900,rpm)*.3)}
   const fade=r16Num('r16Fade',120)/1000;
   for(const [type,weight] of [['acc',w.acc],['dec',w.dec]]){
@@ -4902,8 +4967,13 @@ function r16Tick(ts){
     const ratio=freq/reference;
     r16Loop(key,key,'steady',w.steady*r16Num('r16Mix_'+key,0)/100*r16Smooth(.4,.65,ratio),clamp(ratio,.45,2.4),fade);
   }
-  for(const key of ['roll','rollHarm','rollMetro']){
-    r16Loop(key,key,'roll',w.roll*r16Num('r16Mix_'+key,0)/100,clamp(speed/r16Num('r16RollRef',12),.55,2.1),fade);
+  const rollKeys=['roll','rollHarm','rollMetro'],rollRef=r16Num('r16RollRef',12);
+  const rollGains=rollKeys.map(key=>r16Num('r16Mix_'+key,0)/100);
+  const rollNorm=Math.max(1,Math.hypot(...rollGains));
+  const pace=clamp(speed/rollRef,0,4.5);
+  for(const [i,key] of rollKeys.entries()){
+    const rate=clamp(.55+.34*pace,.55,2.1),texture=i===2?.42+.58*r16Smooth(.55,3.70,pace):1;
+    r16Loop(key,key,'roll',w.roll*rollGains[i]*texture/rollNorm,rate,fade);
   }
   // Pneumatic reservoir is an optional sound-control model, not a vehicle brake simulation.
   const brake=!!(brakeHeld||brakeKeys);
@@ -5120,7 +5190,7 @@ function retroSources(){
  if(startupGate)m.set('startup_engine_envelope',startupGate);
  for(const [k,g] of Object.entries(SEQ.gates))m.set('startup_'+k+'_envelope',g);
  if(MASTER)m.set('master_pre_limiter',MASTER);
- return new Map([['final',m.get('final')],...Array.from(m).filter(([k])=>k!=='final')].filter(([,n])=>n));
+ return new Map([['final',m.get('final')],...cabinetOutputs,...Array.from(m).filter(([k])=>k!=='final')].filter(([,n])=>n));
 }
 function retroTrim(arr,t,baseline=false){const cutoff=t-RETRO.seconds-2;while(arr.length>(baseline?1:0)&&arr[baseline?1:0]?.t<cutoff)arr.shift();}
 function retroSync(){
@@ -5152,7 +5222,7 @@ function retroStatus(){
 function retroArm(){
  if(!AC||RETRO.init)return;RETRO.ctx=AC;const c=AC;
  if(!c.audioWorklet||typeof AudioWorkletNode==='undefined'){RETRO.error='Retrospective capture requires AudioWorklet (HTTPS)';retroStatus();return;}
- const frames=Math.round(c.sampleRate*RETRO.seconds);RETRO.capacity=Math.max(1,Math.min(32,Math.floor(160*1024*1024/(frames*8))));
+ const frames=Math.round(c.sampleRate*RETRO.seconds);RETRO.capacity=Math.max(1,Math.min(32,Math.floor(180*1024*1024/(frames*8))));
  const u=URL.createObjectURL(new Blob(['('+retroProcessorSource.toString()+')()'],{type:'text/javascript'}));
  RETRO.init=c.audioWorklet.addModule(u).then(()=>{
   RETRO.node=new AudioWorkletNode(c,'apex-retro-v1',{numberOfInputs:RETRO.capacity,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit',channelInterpretation:'speakers',processorOptions:{frames}});
@@ -5720,7 +5790,7 @@ function ainSetup(){
 
 // APEX R2 reference matching and drivetrain acoustic extensions (recorded sources only).
 const RAIL_MATCH={"steady": {"eq": [0.57, -1.92, 2.27, 2.28, -1.0, 0.08], "rms": -14.51, "width": 1, "source": "L041", "reference": ["L017"], "measuredRms": -14.73, "measuredWidth": 0.0}, "roll": {"eq": [-3.0, -0.5, 3.0, 3.0, 1.67, 3.0], "rms": -14.94, "width": 1, "source": "L065", "reference": ["L016"], "measuredRms": -16.92, "measuredWidth": 0.0}, "rollHarm": {"eq": [-3.0, -1.26, 3.0, 3.0, -0.29, 1.02], "rms": -14.51, "width": 1, "source": "L055", "reference": ["L017"], "measuredRms": -16.27, "measuredWidth": 0.0}, "clunk": {"eq": [0.79, 0.48, -2.92, 2.75, 3.0, 3.0], "rms": -18.22, "width": 1, "source": "M029", "reference": ["M003"], "measuredRms": -15.52, "measuredWidth": 0.0}, "settle": {"eq": [-0.78, -0.2, -1.0, 2.47, 1.63, 3.0], "rms": -18.22, "width": 1, "source": "M035", "reference": ["M003"], "measuredRms": -18.72, "measuredWidth": 0.001}, "shiftRattle": {"eq": [-3.0, -1.73, 2.01, 3.0, 3.0, 3.0], "rms": -17.86, "width": 1, "source": "M060", "reference": ["M004"], "measuredRms": -14.86, "measuredWidth": 0.0}, "acc125": {"eq": [1.18, 2.74, -2.08, 0.74, -0.38, -1.11], "rms": -12.05, "width": 1, "source": "G125_acc", "reference": ["N014", "N021"], "measuredRms": -13.77, "measuredWidth": 0.0}, "dec125": {"eq": [0.99, 2.63, -1.68, 0.56, -0.62, -1.43], "rms": -11.86, "width": 1, "source": "G125_dec", "reference": ["N018"], "measuredRms": -14.86, "measuredWidth": 0.0}, "acc175": {"eq": [3.0, 1.52, -1.58, -0.45, -0.46, -1.59], "rms": -12.05, "width": 1, "source": "G175_acc", "reference": ["N014", "N021"], "measuredRms": -14.63, "measuredWidth": 0.0}, "dec175": {"eq": [2.62, 1.7, -1.19, -0.53, -1.24, -2.41], "rms": -12.65, "width": 1, "source": "G175_dec", "reference": ["N018"], "measuredRms": -15.65, "measuredWidth": 0.0}, "acc225": {"eq": [1.34, 2.13, -1.55, -0.94, -1.66, -2.99], "rms": -12.05, "width": 1, "source": "G225_acc", "reference": ["N014", "N021"], "measuredRms": -14.73, "measuredWidth": 0.0}, "dec225": {"eq": [1.46, 2.84, -1.08, -1.3, -2.21, -3.0], "rms": -12.5, "width": 1, "source": "G225_dec", "reference": ["N018"], "measuredRms": -15.5, "measuredWidth": 0.0}, "acc275": {"eq": [2.46, 2.59, -0.54, -2.39, -1.18, -2.72], "rms": -12.21, "width": 1, "source": "G275_acc", "reference": ["N014", "N021"], "measuredRms": -15.21, "measuredWidth": 0.0}, "dec275": {"eq": [1.02, 2.82, -1.15, -1.17, -1.66, -2.73], "rms": -12.71, "width": 1, "source": "G275_dec", "reference": ["N018"], "measuredRms": -15.71, "measuredWidth": 0.0}};
-const GEAR_AUDIO={voice:null,shift:null,started:false,lastRpm:null,slope:0,fall:0,lug:0};
+const GEAR_AUDIO={voice:null,shift:null,started:false,lastRpm:null,slope:0,fall:0,lug:0,overrun:0,unload:0,lastImpact:null,loaded:false};
 function railMatchedBuffer(key){return $('r16Calibrate')?.checked?(R16.matched?.get(key)||R16.buffers.get(key)):R16.buffers.get(key)}
 function railMatchBuffer(key,b){
  const m=RAIL_MATCH[key];if(!m)return b;
@@ -5793,9 +5863,15 @@ function gearFollowThrough(level) {
 }
 function gearMetroSelect(){
  const mode=$('gearSource')?.value;if(mode==='original'||!R16.ready)return false;
- const key=STATE.gear===0?'shiftClick':(R16.buffers.has('clunk')?'clunk':'shiftClick');
+ const amount=Number($('gearMechanism').value);
+ const preferred=STATE.gear===0?'shiftClick':'clunk';
+ const pool=(STATE.gear===0?['shiftClick','relay']:['clunk','settle','impact']).filter(k=>R16.buffers.has(k));
+ const alternate=pool.filter(k=>k!==GEAR_AUDIO.lastImpact);
+ const choices=alternate.length?alternate:pool;
+ const key=amount>.15&&choices.length?choices[Math.floor(Math.random()*choices.length)]:
+   (R16.buffers.has(preferred)?preferred:'shiftClick');
  const gain=Number($('knobLevel').value)*Number($('gearMetroGain').value)*(mode==='blend'?.65:1);
- if(!R16.buffers.has(key))return false;gearShot(key,gain);gearFollowThrough(gain);return mode==='metro';
+ if(!R16.buffers.has(key))return false;GEAR_AUDIO.lastImpact=key;gearShot(key,gain);gearFollowThrough(gain);return mode==='metro';
 }
 function gearStopSync(){const v=GEAR_AUDIO.voice;if(v&&AC){try{v.g.gain.cancelScheduledValues(AC.currentTime);v.g.gain.setTargetAtTime(0,AC.currentTime,.015);v.src.stop(AC.currentTime+.065)}catch{}}GEAR_AUDIO.voice=null}
 function gearAcousticTick(dt){
@@ -5804,7 +5880,21 @@ function gearAcousticTick(dt){
  const up=run&&shift&&shift.old>0&&shift.to>shift.old;
  const fall=up?clamp(-a.slope/1800,0,1)*clamp(clutch,0,1)*Number($('gearFall')?.value||0):0;
  a.fall+=(fall-a.fall)*(1-Math.exp(-dt/(fall>a.fall?.035:.13)));
- if(a.shift!==shift){gearStopSync();a.shift=shift;a.started=false}
+ const mechanical=Number($('gearMechanism')?.value||0)*Number($('knobLevel').value)*Number($('gearMetroGain').value);
+ const renderGear=$('gearSource')?.value!=='original'&&R16.ready&&run;
+ if(a.shift!==shift){
+   gearStopSync();a.shift=shift;a.started=false;a.loaded=false;
+   if(renderGear&&shift?.old)gearAccent('relay',.005,1.04,.082,mechanical*.37,3500);
+ }
+ if(renderGear&&shift?.selected&&shift.to!==0&&!a.loaded&&clutch<.43&&Math.abs(clutchTorque)>35){
+   a.loaded=true;const push=clamp(Math.abs(clutchTorque)/340,.15,1);
+   gearAccent('settle',.018,.72+push*.21,.22,mechanical*(.32+.35*push),1650);
+   if(push>.55)gearAccent('shiftRattle',.043,.80,.17,mechanical*.26*push,2400);
+ }
+ const overrun=run&&STATE.gear!==0&&STATE.overrun?clamp((1-clutch)*(-clutchTorque+8)/100,0,1)*Number($('gearOverrun')?.value||0):0;
+ a.overrun+=(overrun-a.overrun)*(1-Math.exp(-dt/.12));
+ const unload=run&&shift?clamp(clutch,0,1)*Number($('gearFall')?.value||0):0;
+ a.unload+=(unload-a.unload)*(1-Math.exp(-dt/.09));
  const active=run&&shift&&!shift.selected&&shift.to!==0&&clutch>.4&&syncMismatch>75&&$('gearSource')?.value!=='original';
  const intensity=active?clamp((syncMismatch-75)/900,0,1)*Number($('gearSyncGain')?.value||0):0;
  if(intensity>.012&&!a.started&&AC&&R16.ready){a.voice=gearShot(R16.buffers.has('shiftChatter')?'shiftChatter':'shiftRattle',intensity,true);a.started=!!a.voice}
@@ -5812,7 +5902,7 @@ function gearAcousticTick(dt){
  if($('gearAudioRead'))$('gearAudioRead').textContent='RPM velocity '+Math.round(a.slope)+' rpm/s · shift accent '+Math.round(a.fall*100)+'% · synchronizer '+Math.round(intensity*100)+'% · lug '+Math.round(a.lug*100)+'%';
 }
 function gearPanel(){
- const p=$('r16Panel'),section=document.createElement('section');section.innerHTML='<h3>Gear selection & engine load acoustics</h3><div class="r16Grid"><label>Gear sample source<select id="gearSource"><option value="metro">Metro-derived mechanical events</option><option value="original">Original gear knob</option><option value="blend">Blend metro + original</option></select></label><label>Metro gear selection gain <output id="gearMetroGainOut">0.8</output><input id="gearMetroGain" type="range" min="0" max="1" step=".01" value=".8"></label><label>Mechanical follow-through <output id="gearMechanismOut">0.65</output><input id="gearMechanism" type="range" min="0" max="1" step=".01" value=".65" oninput="this.previousElementSibling.value=this.value"></label><label>Synchronizer / grinding gain <output id="gearSyncGainOut">0.6</output><input id="gearSyncGain" type="range" min="0" max="1" step=".01" value=".6"></label><label>Upshift falling-RPM accent <output id="gearFallOut">0.75</output><input id="gearFall" type="range" min="0" max="1" step=".01" value=".75"></label><label>Extra lug / cough depth <output id="gearLugOut">0.65</output><input id="gearLug" type="range" min="0" max="1" step=".01" value=".65"></label></div><small>Recorded rail mechanisms are artistic proxies, not verified gearbox recordings. Synchronizer response follows shaft-speed mismatch. Upshift accent shapes engine audio only; vehicle physics remains unchanged.</small><p id="gearAudioRead"></p>';p.append(section);
+ const p=$('r16Panel'),section=document.createElement('section');section.innerHTML='<h3>Gear selection & engine load acoustics</h3><div class="r16Grid"><label>Driven overrun depth <output id="gearOverrunOut">0.75</output><input id="gearOverrun" type="range" min="0" max="1" step=".01" value=".75" oninput="this.previousElementSibling.value=this.value"></label><label>Gear sample source<select id="gearSource"><option value="metro">Metro-derived mechanical events</option><option value="original">Original gear knob</option><option value="blend">Blend metro + original</option></select></label><label>Metro gear selection gain <output id="gearMetroGainOut">0.8</output><input id="gearMetroGain" type="range" min="0" max="1" step=".01" value=".8"></label><label>Mechanical follow-through <output id="gearMechanismOut">0.65</output><input id="gearMechanism" type="range" min="0" max="1" step=".01" value=".65" oninput="this.previousElementSibling.value=this.value"></label><label>Synchronizer / grinding gain <output id="gearSyncGainOut">0.6</output><input id="gearSyncGain" type="range" min="0" max="1" step=".01" value=".6"></label><label>Upshift falling-RPM accent <output id="gearFallOut">0.75</output><input id="gearFall" type="range" min="0" max="1" step=".01" value=".75"></label><label>Extra lug / cough depth <output id="gearLugOut">0.65</output><input id="gearLug" type="range" min="0" max="1" step=".01" value=".65"></label></div><small>Recorded rail mechanisms are artistic proxies, not verified gearbox recordings. Synchronizer response follows shaft-speed mismatch. Upshift accent shapes engine audio only; vehicle physics remains unchanged.</small><p id="gearAudioRead"></p>';p.append(section);
 }
 
 // A separate analysis view: does not modify or feed back into the audio graph.
