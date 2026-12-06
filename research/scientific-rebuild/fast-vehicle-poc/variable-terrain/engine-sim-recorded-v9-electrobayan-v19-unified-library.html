@@ -979,6 +979,7 @@
  <div class="v4-meter"><span>ENGINE LABOUR</span><b id="labourRead">0%</b><div><i id="labourBar" style="background:var(--orange)"></i></div></div>
  <label class="v4-toggle"><input type="checkbox" id="labourOn" checked> Load-dependent sound</label>
  <label class="v4-range">Labour intensity <output id="labourAmountOut">65%</output><input id="labourAmount" type="range" min="0" max="1" step=".01" value=".65"></label>
+ <label class="v4-range">Manual lugging drive <output id="labourDriveOut">0%</output><input id="labourDrive" type="range" min="0" max="1" step=".01" value="0"></label>
  <label class="v4-range">Low-RPM threshold <output id="labourThresholdOut">2500 RPM</output><input id="labourThreshold" type="range" min="1600" max="3500" step="50" value="2500"></label>
  <label class="v4-range">Bass reinforcement <output id="labourBassOut">4 dB</output><input id="labourBass" type="range" min="0" max="10" step=".5" value="4"></label>
  <label class="v4-range">Boom frequency <output id="boomHzOut">105 Hz</output><input id="boomHz" type="range" min="45" max="240" step="5" value="105"></label>
@@ -988,7 +989,7 @@
  <label class="v4-range">Attack <output id="labourAttackOut">0.08 s</output><input id="labourAttack" type="range" min=".02" max=".4" step=".01" value=".08"></label>
  <label class="v4-range">Release <output id="labourReleaseOut">0.18 s</output><input id="labourRelease" type="range" min=".03" max=".8" step=".01" value=".18"></label>
  <button id="resetLabour">RESET LABOUR</button>
- <p>Experimental shaping of the continuous recording, driven by transmitted clutch torque and accelerator demand. No new engine sound source; ignition, shift clicks and native-pitch blips are unchanged. The EQ bypass also bypasses labour processing.</p>
+ <p>Shapes the continuous recording according to clutch torque and accelerator demand. A cable into Lugging drive sets the trigger while it is active. Manual lugging drive provides a lower bound when the factory load response is active. Engine FX bypass disables this effect.</p>
  </div>
  <div class="v4-section"><h3>Phase continuity</h3>
  <label class="v4-toggle"><input id="phaseOn" type="checkbox" checked> Shared crank-cycle playback</label>
@@ -1794,11 +1795,13 @@ function applyFX(immediate=false){
  set(FX.dry.gain,1-m);set(FX.wet.gain,m);set(FX.bypass.gain,byp?1:0);set(FX.processed.gain,byp?0:1);
 }
 
-const labourDefaults={labourAmount:.65,labourThreshold:2500,labourBass:4,boomHz:105,boomGain:6,boomQ:1.2,rough:.12,labourAttack:.08,labourRelease:.18};
+const labourDefaults={labourAmount:.65,labourDrive:0,labourThreshold:2500,labourBass:4,boomHz:105,boomGain:6,boomQ:1.2,rough:.12,labourAttack:.08,labourRelease:.18};
+function engineDriveLoad(rpm,throttle,torque,gear,disengaged){
+ if(!gear||disengaged>=.995||throttle<=.03)return 0;
+ return clamp(torque/Math.max(1,fullTorque(rpm)),0,1)*clamp(throttle/.5,0,1);
+}
 function labourTarget(rpm,throttle,torque,gear,disengaged,threshold){
- if(!gear||disengaged>=.995||throttle<=.03)return {load:0,labour:0};
- // Positive torque leaving the engine, not engine braking or merely a large gear number.
- const load=clamp(torque/Math.max(1,fullTorque(rpm)),0,1)*clamp(throttle/.5,0,1);
+ const load=engineDriveLoad(rpm,throttle,torque,gear,disengaged);
  const low=clamp((threshold-rpm)/Math.max(1,threshold-930),0,1);
  return {load,labour:load*Math.pow(low,1.15)};
 }
@@ -1819,7 +1822,7 @@ function setupLabourFX(){
 function applyLabour(){
  for(const [id,def] of Object.entries(labourDefaults)){
   const v=Number($(id).value);
-  $(id+'Out').textContent=['labourAmount','rough'].includes(id)?Math.round(v*100)+'%':id==='labourThreshold'?v+' RPM':id==='boomHz'?v+' Hz':['labourBass','boomGain'].includes(id)?v+' dB':id==='boomQ'?v.toFixed(1):v.toFixed(2)+' s';
+  $(id+'Out').textContent=['labourAmount','labourDrive','rough'].includes(id)?Math.round(v*100)+'%':id==='labourThreshold'?v+' RPM':id==='boomHz'?v+' Hz':['labourBass','boomGain'].includes(id)?v+' dB':id==='boomQ'?v.toFixed(1):v.toFixed(2)+' s';
  }
 }
 function updateLabour(dt){
@@ -1827,7 +1830,10 @@ function updateLabour(dt){
  const v=STATE.mode==='running'?labourTarget(STATE.rpm,STATE.throttle,clutchTorque,STATE.gear,clutch,Number($('labourThreshold').value)):{load:0,labour:0};
  const attack=Number($('labourAttack').value),release=Number($('labourRelease').value);
  loadSmooth+=(v.load-loadSmooth)*(1-Math.exp(-dt/(v.load>loadSmooth?attack:release)));
- const goal=enabled?v.labour*Number($('labourAmount').value):0;
+ const patched=WIRE19.readings.get('labourDrive')?.active;
+ const drive=wireRead('labourDrive');
+ const trigger=patched?drive:Math.max(drive,v.labour);
+ const goal=enabled&&STATE.mode==='running'?trigger*Number($('labourAmount').value):0;
  labourSmooth+=(goal-labourSmooth)*(1-Math.exp(-dt/(goal>labourSmooth?attack:release)));
  // For a fully disconnected engine, allow a short release but no new load excitation.
  $('loadRead').textContent=Math.round(loadSmooth*100)+'%';$('loadBar').style.width=Math.round(loadSmooth*100)+'%';
@@ -3259,7 +3265,7 @@ const EB9={score:null,playing:false,pos:0,last:null,ui:0,track:'all',index:0,act
 /* V19 control modulation. The patch graph resolves values without writing to panel inputs. */
 const WIRE19 = {
  routes: [], order: [], incoming: new Map(), values: new Map(),
- controls: new Map(), ui: new Map(), meters: new Map(), lastPaint: -Infinity
+ controls: new Map(), ui: new Map(), meters: new Map(), inputs: new Map(), readings: new Map(), lastPaint: -Infinity
 };
 const wirePanelControls = [
  ['v12Coupling','Coupling intensity',false],
@@ -3267,10 +3273,12 @@ const wirePanelControls = [
  ['rbLevel','Right-hand bayan level',true],
  ['rbInertia','Bayan inertia',true],
  ['eb9Mix','Cathedral mix',true],
- ['coastLevel','Road texture level',true]
+ ['coastLevel','Road texture level',true],
+ ['labourDrive','Lugging drive',true]
 ];
 const wireSignals = new Map([
  ['rpm',['Engine RPM',()=>STATE.mode==='running'?STATE.rpm/10000:0]],
+ ['engineLoad',['Engine load',()=>STATE.mode==='running'?engineDriveLoad(STATE.rpm,STATE.throttle,clutchTorque,STATE.gear,clutch):0]],
  ['speed',['Vehicle speed',()=>Math.abs(STATE.speed)*3.6/200]],
  ['throttle',['Throttle',()=>STATE.mode==='running'?STATE.throttle:0]],
  ['clutch',['Clutch engagement',()=>STATE.mode==='running'&&STATE.gear?1-clutch:0]]
@@ -3279,11 +3287,84 @@ const wireLabel = key => WIRE19.controls.get(key)?.name ?? wireSignals.get(key)?
 function wireRead(id) {
  return WIRE19.values.get(id) ?? Number($(id)?.value || 0);
 }
-function wireExport(){
- return WIRE19.routes.map(({source,target,depth,muted,slew})=>({source,target,depth,muted,slew}));
+const wireRules = new Map([
+ ['sum','Sum'], ['strongest','Strongest'], ['average','Average'], ['min','Minimum'], ['max','Maximum'], ['product','Product']
+]);
+const wireShapes = new Map([
+ ['linear','Direct'], ['range','Map range'], ['curve','Curve'], ['deadzone','Dead zone'], ['window','Window'], ['threshold','Threshold']
+]);
+const wireDefaultInput = Object.freeze({rule:'sum',attack:0,release:0});
+const wireDefaultResponse = Object.freeze({shape:'linear',reverse:false,low:.25,high:.75,curve:1,hysteresis:.04});
+const wireInput = id => WIRE19.inputs.get(id)??wireDefaultInput;
+const wireBounded = (value,min,max) => Number.isFinite(value)&&value>=min&&value<=max;
+function wireResponse(saved={}){
+ const response={...wireDefaultResponse,...saved};
+ const {shape,reverse,low,high,curve,hysteresis}=response;
+ if(!saved||typeof saved!=='object'||Array.isArray(saved)||!wireShapes.has(shape)||typeof reverse!=='boolean'||
+    !wireBounded(low,0,1)||!wireBounded(high,0,1)||
+    ((shape==='range'||shape==='window')&&low>=high)||(shape==='deadzone'&&low===1)||!wireBounded(curve,.25,4)||!wireBounded(hysteresis,0,.5))
+  throw Error('Invalid cable response');
+ return {shape,reverse,low,high,curve,hysteresis};
 }
-function wirePrepare(saved){
- if(saved===undefined)return {routes:[],order:[],incoming:new Map()};
+function wirePrepareInputs(saved){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))throw Error('Invalid input rules');
+ const inputs=new Map();
+ for(const [id,entry] of Object.entries(saved)){
+  if(!WIRE19.controls.get(id)?.target||!entry||typeof entry!=='object')throw Error('Invalid modulation input');
+  const {rule='sum',attack=0,release=0}=entry;
+  if(!wireRules.has(rule)||!wireBounded(attack,0,2000)||!wireBounded(release,0,2000))throw Error('Invalid input rule or timing');
+  if(rule!=='sum'||attack||release)inputs.set(id,{rule,attack,release});
+ }
+ return inputs;
+}
+function wireExportInputs(){
+ return Object.fromEntries(WIRE19.inputs);
+}
+function wireShape(source,route){
+ const {shape,reverse,low,high,curve,hysteresis}=route.response;
+ let value=source;
+ switch(shape){
+  case 'range':value=clamp((source-low)/(high-low),0,1);break;
+  case 'curve':value=source**curve;break;
+  case 'deadzone':value=clamp((source-low)/(1-low),0,1);break;
+  case 'window':value=Number(source>=low&&source<=high);break;
+  case 'threshold':{
+   const boundary=route.gate?Math.max(0,low-hysteresis):low;
+   route.gate=source>=boundary;
+   value=Number(route.gate);break;
+  }
+ }
+ return reverse?1-value:value;
+}
+function wireCombine(rule,factors){
+ if(!factors.length)return 0;
+ switch(rule){
+  case 'strongest':return factors.reduce((best,n)=>Math.abs(n)>Math.abs(best)?n:best);
+  case 'min':return Math.min(...factors);
+  case 'max':return Math.max(...factors);
+  case 'product':return factors.reduce((result,n)=>result*n,1);
+ }
+ const sum=factors.reduce((total,n)=>total+n,0);
+ return rule==='average'?sum/factors.length:sum;
+}
+function wireSummary(id){
+ const base=Number(WIRE19.controls.get(id).input.value),reading=WIRE19.readings.get(id);
+ const {rule}=wireInput(id),count=WIRE19.incoming.get(id)?.length??0;
+ if(!reading)return {count,text:wireRules.get(rule)+' · Manual '+wirePct(base)};
+ const {raw,delta,goal}=reading;
+ const timing=Math.abs(delta-goal)>.005?' · Target '+wireSigned(goal):'';
+ return {count,text:wireRules.get(rule)+' · Manual '+wirePct(base)+' · Cables '+wireSigned(delta)+' → '+wirePct(clamp(raw,0,1))+
+  (raw>1||raw<0?' (limited from '+wirePct(raw)+')':'')+timing};
+}
+
+function wireExport(){
+ return WIRE19.routes.map(({source,target,depth,muted,slew,response})=>({
+  source,target,depth,muted,slew,
+  ...(Object.keys(wireDefaultResponse).some(key=>response[key]!==wireDefaultResponse[key])?{response:{...response}}:{})
+ }));
+}
+function wirePrepare(saved=[],savedInputs={}){
+ const inputs=wirePrepareInputs(savedInputs);
  if(!Array.isArray(saved)||saved.length>64)throw Error('Invalid modulation routes');
  const incoming=new Map(),outgoing=new Map(),indegree=new Map(),keys=new Set();
  const routes=saved.map(row=>{
@@ -3296,7 +3377,7 @@ function wirePrepare(saved){
   const id=source+'>'+target;
   if(keys.has(id))throw Error('That connection already exists');
   keys.add(id);
-  const route={id,source,target,depth,muted,slew,delta:undefined};
+  const route={id,source,target,depth,muted,slew,response:wireResponse(row.response),gate:false,delta:undefined};
   if(!incoming.has(target))incoming.set(target,[]);
   if(!outgoing.has(source))outgoing.set(source,[]);
   incoming.get(target).push(route);outgoing.get(source).push(target);
@@ -3311,34 +3392,47 @@ function wirePrepare(saved){
   }
  }
  if(order.length!==indegree.size)throw Error('That patch creates a loop. Choose another destination.');
- return {routes,order,incoming};
+ return {routes,order,incoming,inputs};
 }
-function wireApply(prepared){
+function wireApply(prepared,retain=true){
  const old=new Map(WIRE19.routes.map(route=>[route.id,route]));
- for(const route of prepared.routes)route.delta=old.get(route.id)?.delta;
+ for(const route of prepared.routes){
+  const previous=retain&&old.get(route.id);
+  if(previous&&!previous.muted&&!route.muted&&Object.keys(route.response).every(key=>route.response[key]===previous.response[key])){
+   route.delta=previous.delta;route.gate=previous.gate;
+  }
+ }
+ if(!retain)WIRE19.readings.clear();
+ for(const id of WIRE19.readings.keys()){
+  if((prepared.inputs.get(id)?.rule??'sum')!==wireInput(id).rule)WIRE19.readings.delete(id);
+ }
  Object.assign(WIRE19,prepared);
  wireEvaluate(0);
  wireRender();
 }
 function wireEvaluate(dt){
- const {order,incoming,values,controls}=WIRE19;
+ const {order,incoming,values,controls,readings}=WIRE19;
  values.clear();
+ for(const id of readings.keys())if(!incoming.has(id))readings.delete(id);
  for(const id of order){
   const control=controls.get(id);
   if(!control){values.set(id,clamp(wireSignals.get(id)[1](),0,1));continue}
   const parent=incoming.get(id);
   if(!parent)continue;
-  const base=Number(control.input.value);
-  let sum=base;
+  const base=Number(control.input.value),factors=[];
   for(const route of parent){
-   if(route.muted){route.delta=undefined;continue}
+   if(route.muted){route.delta=undefined;route.gate=false;continue}
    const source=values.get(route.source)??Number(controls.get(route.source)?.input.value||0);
-   const goal=source*route.depth;
+   const goal=wireShape(source,route)*route.depth;
    route.delta=route.slew&&route.delta!==undefined
       ?route.delta+(goal-route.delta)*(1-Math.exp(-dt*1000/route.slew)):goal;
-   sum+=route.delta;
+   factors.push(route.delta);
   }
-  values.set(id,clamp(sum,0,1));
+  const {rule,attack,release}=wireInput(id),goal=wireCombine(rule,factors);
+  const prior=readings.get(id)?.delta??0,ms=goal>prior?attack:release;
+  const delta=ms?prior+(goal-prior)*(1-Math.exp(-dt*1000/ms)):goal,raw=base+delta;
+  readings.set(id,{delta,goal,raw,active:factors.length,factors});
+  values.set(id,clamp(raw,0,1));
  }
 }
 function wireFrame(dt,ts){
@@ -3362,10 +3456,14 @@ function wireReadouts(){
  const ui=WIRE19.panel;
  if(ui?.dialog.open){
   ui.canvas?.updateValues();
-  const base=Number(WIRE19.controls.get(ui.target.value)?.input.value||0);
-  const raw=base+(WIRE19.incoming.get(ui.target.value)||[]).reduce((n,r)=>n+(r.muted?0:r.delta??0),0);
-  ui.effective.textContent='Manual '+wirePct(base)+' → Effective '+wirePct(wireRead(ui.target.value))
-   +(raw<0||raw>1?' · At limit':'');
+  if(ui.target.value)ui.effective.textContent=wireSummary(ui.target.value).text;
+  if(ui.inputReading?.isConnected){
+   const id=ui.inputReading.dataset.target,reading=WIRE19.readings.get(id);
+   const factors=reading?.factors??[];
+   const product=wireInput(id).rule==='product'&&factors.length>1?
+    ' · '+factors.map(n=>wirePct(n)).join(' × ')+' = '+wirePct(reading.goal):'';
+   ui.inputReading.textContent=wireSummary(id).text+product;
+  }
  }
 }
 function wireSay(){
@@ -3375,6 +3473,104 @@ function wireSay(){
  ui.detail.textContent=depth<0?'As the source rises, the destination falls.':depth>0?'As the source rises, the destination rises.':'Zero amount holds the manual value.';
  wireReadouts();
 }
+function wireNumber(label,min,max,step,value,update){
+ const input=document.createElement('input');input.type='number';
+ Object.assign(input,{min,max,step,value});
+ input.onchange=()=>{
+  if(input.value.trim()===''||!input.checkValidity()||update(Number(input.value))===false){input.value=value;return}
+  value=input.value;
+ };
+ const field=document.createElement('label');field.append(label,input);
+ return field;
+}
+function wireCableEditor(route,title,redraw){
+ const box=document.createElement('div');
+ box.className='wire-cable-edit';
+ const response=route.response,status=document.createElement('small');
+ status.setAttribute('role','status');
+ const update=changes=>{
+  try{const next=wireResponse({...route.response,...changes});histCommit();route.response=next;route.gate=false;status.textContent='';wireEvaluate(0);redraw();wireReadouts();histCommit();return true}
+  catch(e){status.textContent=e.message;return false}
+ };
+ const shape=document.createElement('select');
+ shape.setAttribute('aria-label','Response: '+title);
+ for(const [value,name] of wireShapes)shape.add(new Option(name,value));
+ shape.value=response.shape;
+ shape.onchange=()=>{
+  const {low,high}=route.response;
+  const changes=(shape.value==='range'||shape.value==='window')&&low>=high?
+   {low:wireDefaultResponse.low,high:wireDefaultResponse.high}:{};
+  update({shape:shape.value,...changes});settings();
+ };
+ const shapeLabel=document.createElement('label');shapeLabel.append('Response',shape);
+ const inverse=document.createElement('input');inverse.type='checkbox';inverse.checked=response.reverse;
+ inverse.onchange=()=>update({reverse:inverse.checked});
+ const inverseLabel=document.createElement('label');inverseLabel.className='wire-reverse';inverseLabel.append(inverse,'Reverse response');
+ const fields=document.createElement('div');fields.className='wire-cable-fields';
+ function settings(){
+  fields.replaceChildren();
+  const {shape,low,high,curve,hysteresis}=route.response;
+  const percent=(label,key,v,min,max)=>wireNumber(label,min,max,1,Math.round(v*100),n=>update({[key]:n/100}));
+  if(shape==='range'||shape==='window'){
+   fields.append(percent('Low source (%)','low',low,0,99),percent('High source (%)','high',high,1,100));
+  }else if(shape==='curve'){
+   fields.append(wireNumber('Exponent','0.25','4','any',curve,n=>update({curve:n})));
+  }else if(shape==='threshold'||shape==='deadzone'){
+   fields.append(percent(shape==='threshold'?'Turns on at (%)':'Ignore below (%)','low',low,0,99));
+   if(shape==='threshold')fields.append(percent('Hysteresis (points)','hysteresis',hysteresis,0,50));
+  }
+  fields.append(wireNumber('Cable smoothing (ms)',0,1000,1,route.slew,n=>{
+   histCommit();route.slew=n;wireEvaluate(0);wireReadouts();histCommit();
+  }));
+ }
+ settings();box.append(shapeLabel,inverseLabel,fields,status);
+ return box;
+}
+function wireRuleEditor(ui,route){
+ const scope=ui.scope,selected=route?.target??(scope?.direction==='in'?scope.id:null);
+ ui.inputEditor.hidden=!selected;
+ ui.inputEditor.replaceChildren();
+ if(!selected)return;
+ const current=wireInput(selected),rule=document.createElement('select'),label=document.createElement('label');
+ rule.setAttribute('aria-label','Input rule for '+wireLabel(selected));
+ for(const [value,name] of wireRules)rule.add(new Option(name,value));
+ rule.value=current.rule;label.append('How '+wireLabel(selected)+' combines cables',rule);
+ const update=change=>{
+  const next={...wireExportInputs(),[selected]:{...wireInput(selected),...change}};
+  wireChange(wireExport(),next);
+ };
+ rule.onchange=()=>update({rule:rule.value});
+ const help=document.createElement('small');
+ help.textContent=current.rule==='product'?'Multiply the active cables as factors. The result is added to the manual setting.':
+  current.rule==='strongest'?'Use the largest cable contribution and keep its sign.':
+  'The combined cable contribution is added to the manual setting.';
+ const fields=document.createElement('div');fields.className='wire-cable-fields';
+ fields.append(label,wireNumber('Input attack (ms)',0,2000,1,current.attack,n=>update({attack:n})),
+  wireNumber('Input release (ms)',0,2000,1,current.release,n=>update({release:n})));
+ ui.inputReading=document.createElement('output');ui.inputReading.dataset.target=selected;
+ ui.inputEditor.append(fields,help,ui.inputReading);
+}
+function wireLuggingExample(ui){
+ const target='labourDrive';
+ const demo=[
+  {source:'engineLoad',target,depth:1,response:{shape:'range',low:.14,high:.76}},
+  {source:'rpm',target,depth:1,response:{shape:'range',low:.105,high:.265,reverse:true}}
+ ];
+ const previous=wireExport().filter(r=>r.target===target);
+ const isDemo=previous.length===demo.length&&demo.every(a=>previous.some(b=>a.source===b.source&&a.depth===b.depth&&
+  b.slew===0&&!b.muted&&JSON.stringify(wireResponse(a.response))===JSON.stringify(wireResponse(b.response))))&&
+  wireInput(target).rule==='product'&&wireInput(target).attack===40&&wireInput(target).release===240;
+ if(previous.length&&!isDemo){
+  ui.canvas.focusInput(target,'Lugging drive already has cables. The example leaves this patch in place.');
+  return;
+ }
+ if(!isDemo&&!wireChange([...wireExport(),...demo],{...wireExportInputs(),[target]:{rule:'product',attack:40,release:240}})){
+  ui.canvas.focusInput(target,ui.status.textContent);return;
+ }
+ ui.canvas.focusInput(target,'Engine load × low RPM drives lugging. Engage a gear and apply throttle at low RPM.');
+ $('wireCanvasArrange').click();
+}
+
 function wireRender(){
  for(const [id,row] of WIRE19.ui){
   const incoming=WIRE19.incoming.get(id)?.length??0;
@@ -3391,7 +3587,14 @@ function wireRender(){
  for(const route of shown){
   const row=document.createElement('div');row.className='wire19-route';
   const title=document.createElement('strong'),sentence=document.createElement('small');title.textContent=wireLabel(route.source)+' → '+wireLabel(route.target);
-  const describe=()=>{sentence.textContent=route.depth>0?'As '+wireLabel(route.source)+' rises, '+wireLabel(route.target)+' rises.':route.depth<0?'As '+wireLabel(route.source)+' rises, '+wireLabel(route.target)+' falls.':'Zero amount. This cable makes no change.'};
+  const describe=()=>{
+   const {shape,reverse}=route.response;
+   const change=route.depth*(reverse?-1:1);
+   const direction=change>0?'rises':'falls';
+   sentence.textContent=!route.depth?'Zero cable amount.':
+    shape==='linear'?'As '+wireLabel(route.source)+' rises, '+wireLabel(route.target)+' '+direction+' with this cable.':
+    wireShapes.get(shape)+(reverse?' · Reversed':'')+' · '+wireSigned(route.depth)+' at full response.';
+  };
   describe();
   const controls=document.createElement('div');
   const now=document.createElement('output');WIRE19.meters.set(route,now);
@@ -3408,18 +3611,18 @@ function wireRender(){
   mute.onclick=()=>wireChange(wireExport().map(r=>r.source===route.source&&r.target===route.target?{...r,muted:!r.muted}:r));
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
   remove.onclick=()=>wireChange(wireExport().filter(r=>!(r.source===route.source&&r.target===route.target)));
-  controls.append(depth,amount,now,mute,remove);row.append(title,sentence,controls);ui.list.append(row);
+  controls.append(depth,amount,now,mute,remove);row.append(title,sentence,controls,wireCableEditor(route,title.textContent,describe));ui.list.append(row);
  }
  ui.showAll.hidden=!ui.scope&&!ui.routeId;
  ui.heading.textContent=ui.routeId?'Selected cable':ui.scope?(ui.scope.direction==='in'?'Incoming to ':'Outgoing from ')+wireLabel(ui.scope.id):'All connections';
- ui.canvas?.refresh();wireSay();
+ wireRuleEditor(ui,ui.routeId&&shown[0]);ui.canvas?.refresh();wireSay();
 }
-function wireChange(routes){
+function wireChange(routes,inputs=wireExportInputs()){
  const ui=WIRE19.panel;
  try{
-  const prepared=wirePrepare(routes);histCommit();wireApply(prepared);histCommit();
-  ui.status.textContent='Patch updated.';
- }catch(e){ui.status.textContent=e.message}
+  const prepared=wirePrepare(routes,inputs);histCommit();wireApply(prepared);histCommit();
+  ui.status.textContent='Patch updated.';return true;
+ }catch(e){ui.status.textContent=e.message;return false}
 }
 function wireOpen(direction,id){
  const ui=WIRE19.panel;
@@ -3471,7 +3674,7 @@ function wireCanvasSetup(ui){
   const old=WIRE19.routes.find(r=>r.source===source&&r.target===target);
   if(old){selectRoute(old);return}
   try{
-   const prepared=wirePrepare([...wireExport(),{source,target,depth:.35,slew:0,muted:false}]);
+   const prepared=wirePrepare([...wireExport(),{source,target,depth:.35,slew:0,muted:false}],wireExportInputs());
    histCommit();wireApply(prepared);histCommit();selectRoute(WIRE19.routes.at(-1));
   }catch(e){info(e.message)}
  }
@@ -3545,8 +3748,12 @@ function wireCanvasSetup(ui){
     const control=WIRE19.controls.get(id),base=Number(control?.input.value||0);
     const current=control?wireRead(id):clamp(wireSignals.get(id)[1](),0,1);
     if(n.slider&&Number(n.slider.value)!==base)n.slider.value=base;
-    n.readout.textContent=side==='out'?(control?'Sending ':'Signal ')+wirePct(current):
-      'Manual '+wirePct(base)+' · Effective '+wirePct(current);
+    if(side==='out')n.readout.textContent=(control?'Sending ':'Signal ')+wirePct(current)+(id==='rpm'?' · '+Math.round(current*10000).toLocaleString()+' RPM':'');
+    else {
+     const {count,text}=wireSummary(id);
+     n.port.textContent=count>1?(wireInput(id).rule==='sum'?'Σ IN · ':'IN · ')+count:'IN';
+     n.readout.textContent=text;
+    }
     n.mark.style.left=(current*100)+'%';
    }
   }
@@ -3600,12 +3807,14 @@ function wireCanvasSetup(ui){
    const active=new Set(WIRE19.routes.map(r=>side==='out'?r.source:r.target));
    for(const [id,n] of [...bySide[side]].sort(([a],[b])=>Number(active.has(b))-Number(active.has(a))))container.append(n.card);
   }
-  info('Connected controls moved to the top of each column.');schedule();
+  schedule();
  };
  ui.dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&armed){e.preventDefault();cancel()}});
  ui.dialog.addEventListener('close',()=>{armed=null;drag=null;selected=null;focus=null;ui.routeId=null});
  new ResizeObserver(schedule).observe(board);
- return {refresh,updateValues,highlight(route){if(route)selectRoute(route)},open(side,id){
+ return {refresh,updateValues,highlight(route){if(route)selectRoute(route)},
+ focusInput(id,description){armed=null;select('in',id);info(description);},
+ open(side,id){
   armed=null;focus=id?{side,id}:null;selected=null;ui.routeId=null;
   info('Drag OUT → IN, or choose the sockets in that order.');
   refresh();
@@ -3628,6 +3837,11 @@ function wireSetup(){
  .wire19-panel label{display:flex;flex-direction:column;min-width:0}.wire19-panel select,.wire19-panel input[type=number]{background:#1d2b36;color:inherit;border:1px solid #4a6377;padding:5px;border-radius:4px}
  .wire19-panel .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
  .wire19-panel .sentence{padding:8px;background:#1d2b36;color:#a1ecf1;border-radius:5px}
+ .wire-input-editor{padding:8px;background:#172732;border-radius:6px;margin-bottom:8px}
+ .wire-input-editor[hidden]{display:none}
+ .wire-cable-fields,.wire-cable-edit{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+ .wire-cable-fields input{width:9ch}.wire-input-editor small,.wire-input-editor output{display:block;margin-top:5px}
+ .wire19-panel .wire-reverse{flex-direction:row;gap:5px;align-items:center}
  .wire19-panel .routeList{display:grid;gap:5px}.wire19-route{padding:6px 0;border-bottom:1px solid #304353}
  .wire19-route small{display:block;color:#abc2cf;margin:3px 0}
  .wire-canvas-scroll{max-height:min(55vh,550px);overflow:auto;border:1px solid #3e5567;border-radius:8px;background:#0b151d}
@@ -3676,7 +3890,7 @@ function wireSetup(){
  const dialog=document.createElement('dialog');dialog.className='wire19-panel';dialog.id='wire19Panel';dialog.setAttribute('aria-labelledby','wire19Title');
  dialog.innerHTML=`<header><h2 id="wire19Title">Patch cables</h2><form method="dialog"><button>Close</button></form></header>
  <div class="toolbar"><button type="button" id="wireCanvasClearFocus">Show all cables</button><button type="button" id="wireCanvasArrange">Arrange connected first</button>
- <button type="button" id="wire19Example">Try Coupling → Brightness</button></div>
+ <button type="button" id="wire19Example">Try Coupling → Brightness</button><button type="button" id="wire19Lugging">Try Load × Low RPM</button></div>
  <p id="wireCanvasHelp" role="status">Drag OUT → IN.</p>
  <div class="wire-canvas-scroll"><div class="wire-canvas-board" id="wireCanvasBoard">
   <div id="wireCanvasSources" class="wire-canvas-col"><h3>FROM · YOU MOVE THIS</h3></div>
@@ -3684,6 +3898,7 @@ function wireSetup(){
   <svg id="wireCanvasSvg" aria-hidden="true"><defs id="wireCanvasDefs"></defs><g id="wireCanvasStrokes"></g></svg>
  </div></div>
  <div class="toolbar"><h3 id="wire19Heading"></h3><button type="button" id="wire19ShowAll">Show all routes</button></div>
+ <section class="wire-input-editor" id="wire19InputEditor" hidden></section>
  <div class="routeList" id="wire19List"></div>
  <details><summary>Connect by name</summary><div class="form">
  <label>From · source<select id="wire19Source"></select></label>
@@ -3695,7 +3910,7 @@ function wireSetup(){
  <div class="toolbar"><button type="button" id="wire19Add">Connect</button><span role="status" id="wire19Status"></span></div></details>`;
  document.body.append(dialog);
  const ui={dialog,scope:null};
- for(const name of ['source','target','depth','slew','sentence','detail','effective','status','heading','showAll','list'])ui[name]=$('wire19'+name[0].toUpperCase()+name.slice(1));
+ for(const name of ['source','target','depth','slew','sentence','detail','effective','status','heading','showAll','list','inputEditor'])ui[name]=$('wire19'+name[0].toUpperCase()+name.slice(1));
  WIRE19.panel=ui;
  for(const id of [...WIRE19.controls.keys(),...wireSignals.keys()])ui.source.add(new Option(wireLabel(id),id));
  for(const [id,control] of WIRE19.controls)if(control.target)ui.target.add(new Option(control.name,id));
@@ -3706,10 +3921,12 @@ function wireSetup(){
  };
  $('wire19Example').onclick=()=>{
   ui.source.value='v12Coupling';ui.target.value='rbBright';ui.depth.value='35';ui.slew.value='0';ui.scope=null;
-  if(WIRE19.routes.some(r=>r.source===ui.source.value&&r.target===ui.target.value)){wireRender();ui.status.textContent='The example is already connected.';return}
+  const existing=WIRE19.routes.find(r=>r.source===ui.source.value&&r.target===ui.target.value);
+  if(existing){ui.canvas.highlight(existing);return}
   $('wire19Add').click();
   ui.canvas.highlight(WIRE19.routes.find(r=>r.source==='v12Coupling'&&r.target==='rbBright'));
  };
+ $('wire19Lugging').onclick=()=>wireLuggingExample(ui);
  ui.showAll.onclick=()=>$('wireCanvasClearFocus').click();
  const launch=document.createElement('button');launch.type='button';launch.id='wire19Open';launch.textContent='Patch cables';launch.onclick=()=>wireOpen();
  $('v15Dock').append(launch);
@@ -4981,7 +5198,7 @@ const skipSettings=new Set(['acousticTarget','eb9Seek','presetFile','libraryFold
 function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel,#wire19Panel')&&e.id!=='r16PreviewFile'&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
 function presetSnapshot(){
  const values={};for(const e of settingElements())values[e.id]=e.type==='checkbox'?e.checked:e.value;
- return {schema_version:1,version:'electrobayan-v17',app_version:19,wires:wireExport(),settings:values,vehicle:{active:{...car},ratios:GEAR_KEYS.map(g=>Math.abs(RATIOS[g])),pendingCar:pendingCar?{...pendingCar}:null,pendingRatios:pendingRatios?pendingRatios.slice():null}};
+ return {schema_version:1,version:'electrobayan-v17',app_version:19,wires:wireExport(),wireInputs:wireExportInputs(),settings:values,vehicle:{active:{...car},ratios:GEAR_KEYS.map(g=>Math.abs(RATIOS[g])),pendingCar:pendingCar?{...pendingCar}:null,pendingRatios:pendingRatios?pendingRatios.slice():null}};
 }
 function histUI(){$('undoBtn').disabled=HIST.pos<=0;$('redoBtn').disabled=HIST.pos>=HIST.states.length-1;$('historyStatus').textContent='History '+(HIST.pos+1)+' / '+HIST.states.length;}
 function histCommit(){if(HIST.restoring)return;clearTimeout(HIST.timer);HIST.timer=null;const v=presetSnapshot();if(HIST.pos>=0&&JSON.stringify(v)===JSON.stringify(HIST.states[HIST.pos]))return;HIST.states.splice(HIST.pos+1);HIST.states.push(v);if(HIST.states.length>80)HIST.states.shift();HIST.pos=HIST.states.length-1;histUI();}
@@ -4995,7 +5212,7 @@ function presetTranslate(raw){
   if(v[old]!==undefined){if(keys.includes(v[old])){for(const k of keys)if(!Object.hasOwn(v,'r16Mix_'+k))v['r16Mix_'+k]=k===v[old]?'100':'0';notes.push(old+' → contribution sliders')}delete v[old]}
  }
  for(const [key,val] of Object.entries(p.analysis||{})){const e=$(key);if(e&&e.closest('#seqPanel')&&!Object.hasOwn(v,key)){v[key]=val;notes.push(key+' → startup timeline')}}
- const legacyDefaults={acousticEnabled:false,cabinMix:'original',r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
+ const legacyDefaults={acousticEnabled:false,cabinMix:'original',r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0',labourDrive:'0'};
  for(const [k,val] of Object.entries(legacyDefaults))if(!Object.hasOwn(v,k))v[k]=val;
  const valid=new Map(settingElements().map(e=>[e.id,e]));
  for(const [k,val] of Object.entries(v)){const e=valid.get(k);if(!e){delete v[k];notes.push(k+' unavailable');continue}
@@ -5010,7 +5227,7 @@ function presetBuiltins(){const status=document.createElement('small');status.id
 
 function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
  if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14','electrobayan-v17'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
- const patch=wirePrepare(p.wires);
+ const patch=wirePrepare(p.wires,p.wireInputs);
  const v=p.vehicle,configChanged=JSON.stringify(v.active)!==JSON.stringify(car)||v.ratios.some((x,i)=>Math.abs(RATIOS[GEAR_KEYS[i]])!==x);
  if(configChanged&&!canConfigure())throw Error('Stop in neutral before restoring powertrain settings');
  if(v.pendingCar&&!validCar(v.pendingCar)||v.pendingRatios&&!validateRatios(v.pendingRatios))throw Error('Invalid pending vehicle settings');
@@ -5031,7 +5248,7 @@ function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
   for(const id of ['rbResonance','rbImprint'])if(Object.hasOwn(p.settings,id)){$(id).value=p.settings[id];$(id).dispatchEvent(new Event('input'));}
   if(configChanged){setCar(v.active);for(let i=0;i<GEAR_KEYS.length;i++)RATIOS[GEAR_KEYS[i]]=v.ratios[i]*(GEAR_KEYS[i]<0?-1:1);}
   for(const [e,val] of entries)if(/^ratio\d$|^hpPower$|^mass$|^finalDrive$|^engineInertia$|^carPreset$|^gearProfile$/.test(e.id))set(e,val);
-  pendingCar=v.pendingCar?{...v.pendingCar}:null;pendingRatios=v.pendingRatios?v.pendingRatios.slice():null;carDirty=CAR_FIELDS.some(([id,key])=>Number($(id).value)!==car[key]);showCarDraft(carDraft());previewRatios();makeRoom();applyFX();applyEnvironment();applyLabour();if(AC)eb7Mixer();if(p.analysis)specPresetRestore(p.analysis);wireApply(patch);
+  pendingCar=v.pendingCar?{...v.pendingCar}:null;pendingRatios=v.pendingRatios?v.pendingRatios.slice():null;carDirty=CAR_FIELDS.some(([id,key])=>Number($(id).value)!==car[key]);showCarDraft(carDraft());previewRatios();makeRoom();applyFX();applyEnvironment();applyLabour();if(AC)eb7Mixer();if(p.analysis)specPresetRestore(p.analysis);wireApply(patch,false);
  }finally{HIST.restoring=false;}
 }
 function histMove(delta){if(HIST.timer!==null)histCommit();const i=HIST.pos+delta;if(i<0||i>=HIST.states.length)return;try{presetApply(HIST.states[i]);HIST.pos=i;histUI();}catch(e){$('historyStatus').textContent=e.message;}}
@@ -5665,7 +5882,7 @@ function retroControls(doc){const out={};if(!doc)return out;const els=doc.queryS
 function retroSettings(){
  let dg={};try{dg=retroControls(V15.frame?.contentDocument)}catch{}
  const assets={electrobayan:{...LIB.loaded},rail:[...R16.buffers.keys()],loader:Array.from(V17.results,([k,v])=>[k,v])};
- return {parent:retroControls(document),r4:dg,vehicle:presetSnapshot().vehicle,wires:wireExport(),assets};
+ return {parent:retroControls(document),r4:dg,vehicle:presetSnapshot().vehicle,wires:wireExport(),wireInputs:wireExportInputs(),assets};
 }
 function retroSample(force=false){
  if(!RETRO.node)return;const t=RETRO.ctx.currentTime;retroSync();
