@@ -1396,7 +1396,7 @@ let startupGate;
 function ensureAudio(){
  if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain();MASTER.gain.value=Number($('vol').value)*.65;seqGateInit();eb7Buses();seqGateReturns();EB10.dry=AC.createGain();EB10.dry.gain.value=1;spatialRoute(EB10.dry,EB7.b.Engine,"engine");
  LOOP_BUS=AC.createGain();LOOP_BUS.gain.value=1;LOOP_BUS.connect(MASTER);V15_LEGACY_GATE=AC.createGain();V15_LEGACY_GATE.gain.value=1;V15_LEGACY_GATE.connect(LOOP_BUS);
- ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);MASTER.connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);}
+ ANALYSER=AC.createAnalyser();ANALYSER.fftSize=2048;ANALYSER_DATA=new Float32Array(ANALYSER.fftSize);cabinHeadroom=AC.createGain();cabinHeadroom.gain.value=cabinMode()==="original"?1:cabinDb(-3);MASTER.connect(cabinHeadroom).connect(ANALYSER);outputInit(ANALYSER);setupFX();setupLabourFX();LOOP_BUS.disconnect();eb4InitInsert();startupGate=AC.createGain();LOOP_BUS.connect(startupGate);startupGate.connect(EB4.input);}
  retroArm();
  if(!phaseInit)phaseInit=setupPhase();
  return Promise.all([AC.resume(),phaseInit]);
@@ -2003,7 +2003,7 @@ function tick(ts){
  $('pedal').style.setProperty('--pedalFill',STATE.throttle*100+'%');
  $('pedal').classList.toggle('down',held&&STATE.mode==='running');
  $('pedalSub').textContent=STATE.mode==='running'?(STATE.overrun?'CLOSED THROTTLE':'TARGET '+Math.round(throttleDemand()*100)+'% · '+gearName(STATE.gear)):'0% LEFT · 100% RIGHT · RELEASE TO LIFT';
- coastUpdate(dt);foundationUpdate(ts);extensionUpdate(ts);eb2Update(ts);eb3Update(ts);eb4Update(ts);eb5Update(ts);eb7Update(ts);eb10Update(ts);rbUpdate(ts);spatialUpdate(ts);r16Tick(ts);v15Tick(ts);specDraw(ts);updateNeedle(dt);drawGauge();drawScope();requestAnimationFrame(tick);
+ coastUpdate(dt);foundationUpdate(ts);extensionUpdate(ts);eb2Update(ts);eb3Update(ts);eb4Update(ts);eb5Update(ts);eb7Update(ts);eb10Update(ts);rbUpdate(ts);spatialUpdate(ts);cabinUpdate(ts);r16Tick(ts);v15Tick(ts);specDraw(ts);updateNeedle(dt);drawGauge();drawScope();requestAnimationFrame(tick);
 }
 function init(){
  $('engine').value='1';
@@ -3111,7 +3111,7 @@ function eb7Notes(mode,d,phrase,t,tempo,spread,rpm,i,c){
  return path[Math.floor(Math.max(0,t-(mode==='ensemble'?i*spread/1000:0))*tempo)%path.length];
 }
 function eb7Shared(){return $('eb7On').checked&&$('eb7Sync').checked&&EB7.active&&EB7.root>0?EB7.root:null;}
-function eb7Buses(){if(EB7.b)return;EB7.b={};for(const [k] of EB7_MIX){const g=AC.createGain();g.gain.value=k==='Harmony'?0:1;if(k==='Primary'||k==='Legacy')spatialRoute(g,SEQ.gates.bayan,k==='Primary'?'bayan':'legacy');else g.connect(k==='Engine'?MASTER:SEQ.gates.bayan);EB7.b[k]=g;}}
+function eb7Buses(){if(EB7.b)return;EB7.b={};for(const [k] of EB7_MIX){const g=AC.createGain();g.gain.value=k==='Harmony'?0:1;if(k==='Primary'||k==='Legacy')spatialRoute(g,SEQ.gates.bayan,k==='Primary'?'bayan':'legacy');else if(k==='Engine')g.connect(MASTER);else cabinAttach(g,g,SEQ.gates.bayan,'field');EB7.b[k]=g;}}
 function eb7Mixer(){if(!EB7.b)return;const on=$('eb7On').checked,solo=on&&$('eb7Solo').checked,now=AC.currentTime;for(const [k] of EB7_MIX)EB7.b[k].gain.setTargetAtTime(k==='Harmony'?(on?eb7V(k):0):on?(solo?0:eb7V(k)):1,now,.025);}
 function eb7Wave(a){const r=new Float32Array(a.length+1),im=new Float32Array(a.length+1),n=Math.max(1e-9,a.reduce((s,x)=>s+Math.abs(x),0));a.forEach((x,i)=>im[i+1]=x/n);return AC.createPeriodicWave(r,im,{disableNormalization:true});}
 function eb7Profile(a){
@@ -4050,17 +4050,124 @@ function limiterAmount(rpm,limit,throttle,strength){return .85*strength*coastSmo
 
 /* Source-specific feed-forward spatial renderer. Original low end remains in direct path.
    No feedback, no fake recovered stereo. Headphone HRTF is a generic browser model. */
+// Driver coordinates in metres: right, up, behind. The rail and road beds retain stereo width.
+const cabinSources = {
+ engine:    {pos:[.16,-.34,-1.42], trim:-2, shelf:-3, width:.20, room:.16},
+ mechanics: {pos:[.38,-.46,-.20], trim:-3, shelf:-.8,width:.06, room:.10},
+ radio:     {pos:[.42,-.05,-.70], trim:-4, shelf:-1, width:.03, room:.13},
+ bayan:     {pos:[.12,-.24,-1.12], trim:-4, shelf:-2, width:.25, room:.18},
+ legacy:    {pos:[.12,-.24,-1.12], trim:-4, shelf:-2, width:.25, room:.18},
+ coupling:  {pos:[.10,-.26,-1.0], trim:-4, shelf:-2, width:.25, room:.16},
+ road:      {pos:[-.18,-.60,.3], trim:-3, shelf:-2, width:.82, room:.08},
+ rail:      {pos:[.24,-.65,.2], trim:-5, shelf:-2, width:.80, room:.09},
+ field:     {pos:[0,0,-1], trim:-4, shelf:-1, width:1, room:0}
+};
+const cabinRoutes=new Set();
+const cabinDb=db=>10**(db/20);
+let cabinRadio=null,cabinHeadroom=null;
+function cabinPath(ctx,input,legacy,destination,key,initial) {
+ const cfg=cabinSources[key], nodes=[];
+ function keep(n){nodes.push(n);return n}
+ const original=keep(ctx.createGain()), trim=keep(ctx.createGain()), tone=keep(ctx.createBiquadFilter());
+ const bed=keep(ctx.createGain()), spot=keep(ctx.createGain()), panner=keep(ctx.createPanner());
+ const dynamics=keep(ctx.createDynamicsCompressor()), meter=keep(ctx.createAnalyser());
+ meter.fftSize=512;
+ // Meter the source before automatic attenuation. The compressor operates at audio rate.
+ input.connect(meter);
+ legacy.connect(original).connect(destination);
+ tone.type='highshelf';tone.frequency.value=1700;
+ panner.panningModel='HRTF';panner.rolloffFactor=0;panner.setPosition(...cfg.pos);
+ bed.gain.value=cfg.width;spot.gain.value=1-cfg.width;
+ input.connect(tone).connect(bed).connect(dynamics);
+ tone.connect(panner).connect(spot).connect(dynamics);
+ // Identical reflection times anchor all emitters to one cabin; sends differ by source.
+ for(const [delayMs,pan,weight] of [[3.8,-.68,.58],[8.1,.72,.40],[15.2,-.24,.24]]){
+   const d=keep(ctx.createDelay(.03)),side=keep(ctx.createStereoPanner()),wall=keep(ctx.createBiquadFilter()),g=keep(ctx.createGain());
+   d.delayTime.value=delayMs/1000;side.pan.value=pan;wall.type='lowpass';wall.frequency.value=2900;
+   g.gain.value=weight*cfg.room;tone.connect(d).connect(wall).connect(side).connect(g).connect(dynamics);
+ }
+ dynamics.attack.value=.012;dynamics.release.value=.20;dynamics.knee.value=8;
+ dynamics.connect(trim).connect(destination);
+ const scratch=new Float32Array(meter.fftSize);
+ function rms(){meter.getFloatTimeDomainData(scratch);let sum=0;for(const x of scratch)sum+=x*x;return Math.sqrt(sum/scratch.length)}
+ function apply(mode,pressure=0,instant=false,output='headphones'){
+   const set=(param,v)=>instant?param.value=v:param.setTargetAtTime(v,ctx.currentTime,.055);
+   const enabled=mode!=='original',soft=mode==='comfort';
+   const supporting=['rail','road','bayan','legacy','coupling','field'].includes(key);
+   const model=output==='headphones'?'HRTF':'equalpower';
+   if(panner.panningModel!==model)panner.panningModel=model;
+   set(original.gain,enabled?0:1);set(trim.gain,enabled?cabinDb(cfg.trim-(soft?2:0)-(supporting?pressure*(soft?4:2):0)):0);
+   set(tone.gain,cfg.shelf-(soft?2:0));set(dynamics.threshold,soft?-21:-15);set(dynamics.ratio,soft?3:1.8);
+ }
+ apply(initial,0,true);
+ return {key,apply,rms,dispose(){input.disconnect(tone);input.disconnect(meter);legacy.disconnect(original);for(const n of nodes)n.disconnect()}};
+}
+function cabinMode(){return $('cabinMix')?.value||'driver'}
+function cabinAttach(input,legacy,dest,key){
+ const r=cabinPath(AC,input,legacy,dest,key,cabinMode());cabinRoutes.add(r);return r;
+}
+function cabinRadioBus(){if(!cabinRadio){cabinRadio=AC.createGain();cabinAttach(cabinRadio,cabinRadio,MASTER,'radio')}return cabinRadio}
+let cabinMeterAt=0;
+function cabinUpdate(ts){
+ if(!AC||ts-cabinMeterAt<90)return;cabinMeterAt=ts;
+ if(cabinHeadroom)cabinHeadroom.gain.setTargetAtTime(cabinMode()==='original'?1:cabinDb(-3),AC.currentTime,.055);
+ const rows=[...cabinRoutes].map(route=>({route,level:route.rms()}));
+ const engine=rows.find(row=>row.route.key==='engine')?.level||0;
+ const pressure=clamp((20*Math.log10(engine+.000001)+28)/17,0,1);
+ for(const {route} of rows)route.apply(cabinMode(),pressure,false,$('spOutput').value);
+ const meter=$('cabinLevels');
+ if(meter&&meter.offsetWidth)meter.textContent=rows.filter(row=>row.level>.0001).map(({route,level})=>route.key+' '+Math.round(20*Math.log10(level))+' dBFS').join(' · ')||'Waiting for audio';
+}
+function cabinSetup(){
+ const section=document.createElement('section');section.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;font:12px system-ui';
+ section.innerHTML='<label>Listening mix <select id="cabinMix"><option value="driver">Driver seat</option><option value="comfort">Driver seat · softer dense layers</option><option value="original">Original APEX mix</option></select></label> <button type="button" id="cabinCompare">Compare one upshift</button> <small id="cabinReport" role="status"></small><p><small id="cabinLevels" title="Source RMS before cockpit processing">Waiting for audio</small></p>';
+ $('v15Dock').prepend(section);
+ $('cabinCompare').onclick=cabinCompare;
+}
+async function cabinCompare(){
+ const button=$('cabinCompare'),report=$('cabinReport');
+ if(button.disabled)return;
+ if(STATE.mode!=='off'){report.textContent='Stop the engine to audition the comparison.';return}
+ button.disabled=true;
+ try {
+   await ensureAudio();
+   const engine=banks.drive?.find(a=>a.rpm===3800)?.buf||banks.drive?.[0]?.buf;
+   const gear=railMatchedBuffer('clunk')||knobBuffers[0];
+   if(!engine||!gear)throw Error('Load the engine and a rail or gear sample first.');
+   const takes=[],rate=AC.sampleRate,profile=cabinMode()==='original'?'driver':cabinMode();
+   for(const mode of ['original',profile]){
+     const ctx=new OfflineAudioContext(2,Math.ceil(rate*2.6),rate);
+     for(const [key,buffer,vol] of [['engine',engine,.55],['mechanics',gear,.55],['bayan',EB.bank[0]?.buffer,.2],['rail',railMatchedBuffer('rollMetro'),.2]]){
+       if(!buffer)continue;
+       const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffer;src.loop=key!=='mechanics';g.gain.value=vol;
+       src.connect(g);cabinPath(ctx,g,g,ctx.destination,key,mode);
+       if(key==='engine'){src.playbackRate.setValueAtTime(1.12,.75);src.playbackRate.linearRampToValueAtTime(.76,1.12);g.gain.setValueAtTime(vol,.72);g.gain.linearRampToValueAtTime(vol*.45,.91);g.gain.linearRampToValueAtTime(vol,1.27)}
+       src.start(key==='mechanics'?1:0);src.stop(2.45);
+     }
+     const b=await ctx.startRendering();let sum=0,peak=0;
+     for(let c=0;c<2;c++){const x=b.getChannelData(c);for(let i=0;i<x.length;i++){x[i]*=Math.min(1,i/(rate*.02),Math.max(0,(2.45-i/rate)/.035));sum+=x[i]*x[i];peak=Math.max(peak,Math.abs(x[i]))}}
+     takes.push({b,rms:Math.sqrt(sum/(2*b.length)),peak});
+   }
+   const target=Math.min(.10,...takes.map(t=>Math.min(t.rms,.76*t.rms/Math.max(.00001,t.peak))));
+   if(target<=0)throw Error('The audition samples are silent.');
+   let start=AC.currentTime+.05;
+   for(const t of takes){const src=AC.createBufferSource(),g=AC.createGain();src.buffer=t.b;g.gain.value=target/t.rms;src.connect(g).connect(MASTER);src.onended=()=>{src.disconnect();g.disconnect()};src.start(start);start+=2.9}
+   report.textContent='A: unprocessed sources → B: '+profile+' cabin. Same shift, RMS matched.';
+   await new Promise(resolve=>setTimeout(resolve,5800));
+ }catch(e){report.textContent=e.message}finally{button.disabled=false}
+}
+
 const SP={routes:new Map(),last:0,mechanics:null,out:null};
 function spatialRoute(input,dest,key){
  const direct=AC.createGain(),wet=AC.createGain(),hp=AC.createBiquadFilter(),p=AC.createPanner(),pg=AC.createGain(),diff=AC.createGain(),out=AC.createGain();
  hp.type='highpass';hp.frequency.value=key==='road'?65:key==='mechanics'?150:115;hp.Q.value=.707;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.maxDistance=20;p.rolloffFactor=.4;
  direct.gain.value=1;wet.gain.value=0;pg.gain.value=0;diff.gain.value=0;out.gain.value=1;
- input.connect(direct);direct.connect(out);input.connect(hp);hp.connect(p);p.connect(pg);pg.connect(wet);wet.connect(out);out.connect(dest);
+ input.connect(direct);direct.connect(out);input.connect(hp);hp.connect(p);p.connect(pg);pg.connect(wet);wet.connect(out);const mixed=AC.createGain();mixed.connect(dest);const cabin=cabinAttach(input,out,mixed,key);
  const legs=[];for(let i=0;i<4;i++){const ap=AC.createBiquadFilter(),ap2=AC.createBiquadFilter(),delay=AC.createDelay(.08),pan=AC.createStereoPanner(),g=AC.createGain();
   ap.type=ap2.type='allpass';ap.frequency.value=[210,370,580,820][i];ap2.frequency.value=[1050,1670,2300,3100][i];ap.Q.value=.78;ap2.Q.value=1.1;delay.delayTime.value=[.0043,.0077,.0131,.0193][i];pan.pan.value=[-.86,.86,-.43,.43][i];g.gain.value=[.48,.48,.28,.28][i];hp.connect(ap);ap.connect(ap2);ap2.connect(delay);delay.connect(pan);pan.connect(g);g.connect(diff);legs.push({ap,ap2,delay,pan,g});
- }diff.connect(wet);SP.routes.set(input,{input,direct,wet,hp,p,pg,diff,out,legs,key,mode:null});if(['engine','road','mechanics','legacy'].includes(key))specRegister(key,out);return input;
+ }diff.connect(wet);SP.routes.set(input,{input,direct,wet,hp,p,pg,diff,out,mixed,cabin,legs,key,mode:null});if(['engine','road','mechanics','legacy'].includes(key))specRegister(key,mixed);return input;
 }
-function spatialRemove(input){const r=SP.routes.get(input);if(!r)return;specUnregister(r.key,r.out);for(const n of [r.direct,r.wet,r.hp,r.p,r.pg,r.diff,r.out,...r.legs.flatMap(l=>Object.values(l))])try{n.disconnect();}catch{}SP.routes.delete(input);}
+function spatialRemove(input){const r=SP.routes.get(input);if(!r)return;specUnregister(r.key,r.mixed);r.cabin.dispose();cabinRoutes.delete(r.cabin);r.mixed.disconnect();for(const n of [r.direct,r.wet,r.hp,r.p,r.pg,r.diff,r.out,...r.legs.flatMap(l=>Object.values(l))])try{n.disconnect();}catch{}SP.routes.delete(input);}
 function spatialMechanics(){if(!SP.mechanics){SP.mechanics=AC.createGain();spatialRoute(SP.mechanics,EB7.b.Engine,'mechanics');}return SP.mechanics;}
 function outputInit(input){
  const c=AC.createDynamicsCompressor(),st=AC.createGain(),mono=AC.createGain(),sum=AC.createGain();
@@ -4197,7 +4304,7 @@ function presetTranslate(raw){
   if(v[old]!==undefined){if(keys.includes(v[old])){for(const k of keys)if(!Object.hasOwn(v,'r16Mix_'+k))v['r16Mix_'+k]=k===v[old]?'100':'0';notes.push(old+' → contribution sliders')}delete v[old]}
  }
  for(const [key,val] of Object.entries(p.analysis||{})){const e=$(key);if(e&&e.closest('#seqPanel')&&!Object.hasOwn(v,key)){v[key]=val;notes.push(key+' → startup timeline')}}
- const legacyDefaults={r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
+ const legacyDefaults={cabinMix:'original',r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
  for(const [k,val] of Object.entries(legacyDefaults))if(!Object.hasOwn(v,k))v[k]=val;
  const valid=new Map(settingElements().map(e=>[e.id,e]));
  for(const [k,val] of Object.entries(v)){const e=valid.get(k);if(!e){delete v[k];notes.push(k+' unavailable');continue}
@@ -4422,7 +4529,7 @@ function r16InitAudio(){
   R16.ctx=AC;R16.voices.clear();R16.buses.clear();R16.shots.clear();
   R16.gate=AC.createGain();R16.gate.gain.value=0;
   // Feed the shared post-mix compressor/master, never a parallel destination.
-  R16.gate.connect(MASTER);specRegister('rail_all',R16.gate);
+  cabinAttach(R16.gate,R16.gate,MASTER,'rail');specRegister('rail_all',R16.gate);
   for(const key of Object.keys(R16_NAMES).filter(k=>k!=='all')){
     const bus=AC.createGain();bus.gain.value=0;bus.connect(R16.gate);
     R16.buses.set(key,bus);specRegister('rail_'+key,bus);
@@ -4934,7 +5041,7 @@ function seqGateInit(){
  SEQ.gates.bayan=AC.createGain();SEQ.gates.bayan.connect(MASTER);
 }
 function seqGateReturns(){
- for(const k of ['coupling','cathedral']){const g=AC.createGain();g.connect(EB7.b.Engine);SEQ.gates[k]=g;}
+ for(const k of ['coupling','cathedral']){const g=AC.createGain();if(k==='cathedral')cabinAttach(g,g,EB7.b.Engine,'field');else g.connect(EB7.b.Engine);SEQ.gates[k]=g;}
 }
 function seqGates(){return [startupGate,SEQ.gates.bayan,SEQ.gates.coupling,SEQ.gates.cathedral].filter(Boolean);}
 function seqResetGates(){if(!AC)return;for(const g of seqGates()){const t=AC.currentTime;seqHold(g.gain,t);g.gain.linearRampToValueAtTime(1,t+.03);}}
@@ -5587,7 +5694,7 @@ function calcSetup(){
  document.body.append(panel);const b=document.createElement('button');b.textContent='Spectral calculus / axes';b.type='button';$('v15Dock').append(b);b.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';CALC.key='';calcMap()};$('calcClose').onclick=()=>panel.style.display='none';panel.onchange=()=>{CALC.key='';calcMap()};CALC.timer=setInterval(()=>{try{calcMap()}catch(e){$('calcInfo').textContent=e.message}},250);
 }
 
-let RADIO=null;init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();gearPanel();presetBuiltins();calcSetup();if(window.ApexRadio)RADIO=window.ApexRadio({ensure:ensureAudio,context:()=>AC,master:()=>MASTER,state:()=>STATE,limit:poweredLimit,dock:$('v15Dock')});histCommit();})();
+let RADIO=null;init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();cabinSetup();gearPanel();presetBuiltins();calcSetup();if(window.ApexRadio)RADIO=window.ApexRadio({ensure:ensureAudio,context:()=>AC,master:cabinRadioBus,state:()=>STATE,limit:poweredLimit,dock:$('v15Dock')});histCommit();})();
 </script>
 </body>
 </html>
