@@ -3403,9 +3403,6 @@ function wireApply(prepared,retain=true){
   }
  }
  if(!retain)WIRE19.readings.clear();
- for(const id of WIRE19.readings.keys()){
-  if((prepared.inputs.get(id)?.rule??'sum')!==wireInput(id).rule)WIRE19.readings.delete(id);
- }
  Object.assign(WIRE19,prepared);
  wireEvaluate(0);
  wireRender();
@@ -3463,6 +3460,7 @@ function wireReadouts(){
    const product=wireInput(id).rule==='product'&&factors.length>1?
     ' · '+factors.map(n=>wirePct(n)).join(' × ')+' = '+wirePct(reading.goal):'';
    ui.inputReading.textContent=wireSummary(id).text+product;
+   wireRulePreview(ui,id,factors);
   }
  }
 }
@@ -3526,12 +3524,35 @@ function wireCableEditor(route,title,redraw){
  settings();box.append(shapeLabel,inverseLabel,fields,status);
  return box;
 }
+const wireDisplayPct = value => (Math.round(value*1000)/10)+'%';
+const wireDisplayPoints = value => (value>=0?'+':'−')+(Math.round(Math.abs(value)*1000)/10)+' pts';
+function wireRulePreview(ui,id,factors){
+ const comparison=ui.rulePreview;
+ if(!comparison?.isConnected)return;
+ const base=Number(WIRE19.controls.get(id).input.value),rule=wireInput(id).rule;
+ comparison.hidden=factors.length<2;
+ ui.ruleNote.textContent=factors.length===1?'All input rules give the same value with one active cable.':
+  factors.length===0?'The rules will take effect when cables are active.':'';
+ if(comparison.hidden)return;
+ const outcomes=[];
+ for(const [candidate,row] of ui.ruleRows){
+  const delta=wireCombine(candidate,factors),raw=base+delta,effective=clamp(raw,0,1);
+  outcomes.push(effective);
+  row.row.dataset.current=String(candidate===rule);
+  row.cables.textContent=wireDisplayPoints(delta);
+  row.result.textContent=wireDisplayPct(effective)+(raw<0||raw>1?' (limited from '+wireDisplayPct(raw)+')':'');
+ }
+ const matching=outcomes.filter(value=>Math.abs(value-clamp(base+wireCombine(rule,factors),0,1))<.0005).length;
+ ui.ruleNote.textContent=matching>1?matching+' rules give the same effective value at these cable levels.':'';
+}
 function wireRuleEditor(ui,route){
  const scope=ui.scope,selected=route?.target??(scope?.direction==='in'?scope.id:null);
  ui.inputEditor.hidden=!selected;
  ui.inputEditor.replaceChildren();
  if(!selected)return;
+ const reopen=ui.rulePreview?.dataset.target===selected&&ui.rulePreview.open;
  const current=wireInput(selected),rule=document.createElement('select'),label=document.createElement('label');
+ rule.dataset.inputRule=selected;
  rule.setAttribute('aria-label','Input rule for '+wireLabel(selected));
  for(const [value,name] of wireRules)rule.add(new Option(name,value));
  rule.value=current.rule;label.append('How '+wireLabel(selected)+' combines cables',rule);
@@ -3539,7 +3560,11 @@ function wireRuleEditor(ui,route){
   const next={...wireExportInputs(),[selected]:{...wireInput(selected),...change}};
   wireChange(wireExport(),next);
  };
- rule.onchange=()=>update({rule:rule.value});
+ rule.onchange=()=>{
+  const restoreFocus=document.activeElement===rule;
+  update({rule:rule.value});
+  if(restoreFocus)ui.inputEditor.querySelector('[data-input-rule]')?.focus({preventScroll:true});
+ };
  const help=document.createElement('small');
  help.textContent=current.rule==='product'?'Multiply the active cables as factors. The result is added to the manual setting.':
   current.rule==='strongest'?'Use the largest cable contribution and keep its sign.':
@@ -3548,7 +3573,31 @@ function wireRuleEditor(ui,route){
  fields.append(label,wireNumber('Input attack (ms)',0,2000,1,current.attack,n=>update({attack:n})),
   wireNumber('Input release (ms)',0,2000,1,current.release,n=>update({release:n})));
  ui.inputReading=document.createElement('output');ui.inputReading.dataset.target=selected;
- ui.inputEditor.append(fields,help,ui.inputReading);
+ ui.rulePreview=document.createElement('details');
+ ui.rulePreview.className='wire-rule-preview';
+ ui.rulePreview.dataset.target=selected;
+ ui.rulePreview.open=Boolean(reopen);
+ const summary=document.createElement('summary');summary.textContent='Compare input rules';
+ const table=document.createElement('table'),caption=table.createCaption(),head=table.createTHead().insertRow();
+ caption.textContent='At the current cable levels, after input smoothing settles';
+ for(const name of ['Rule','Cable contribution','Effective value']){
+  const cell=document.createElement('th');cell.scope='col';cell.textContent=name;head.append(cell);
+ }
+ ui.ruleRows=new Map();
+ const rows=table.createTBody();
+ for(const [id,name] of wireRules){
+  const row=rows.insertRow(),ruleName=document.createElement('th');
+  ruleName.scope='row';ruleName.textContent=name;row.append(ruleName);
+  ui.ruleRows.set(id,{row,cables:row.insertCell(),result:row.insertCell()});
+ }
+ ui.ruleNote=document.createElement('small');ui.ruleNote.className='wire-rule-note';
+ ui.rulePreview.append(summary,table);
+ ui.inputEditor.append(fields,help,ui.inputReading,ui.ruleNote,ui.rulePreview);
+ if(selected==='rbInertia'){
+  const context=document.createElement('small');
+  context.textContent='Bayan inertia changes how quickly pressure responds. Change throttle or load to hear it.';
+  ui.inputEditor.append(context);
+ }
 }
 function wireLuggingExample(ui){
  const target='labourDrive';
@@ -3838,7 +3887,12 @@ function wireSetup(){
  .wire19-panel .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
  .wire19-panel .sentence{padding:8px;background:#1d2b36;color:#a1ecf1;border-radius:5px}
  .wire-input-editor{padding:8px;background:#172732;border-radius:6px;margin-bottom:8px}
- .wire-input-editor[hidden]{display:none}
+ .wire-input-editor[hidden],.wire-rule-preview[hidden],.wire-rule-note:empty{display:none}
+ .wire-rule-preview{margin-top:7px}.wire-rule-preview summary{cursor:pointer;color:#a1ecf1}
+ .wire-rule-preview table{width:100%;border-collapse:collapse;margin-top:7px;font-variant-numeric:tabular-nums}
+ .wire-rule-preview caption{text-align:left;color:#abc2cf;padding-bottom:4px}
+ .wire-rule-preview td,.wire-rule-preview th{text-align:left;padding:3px 6px;border-bottom:1px solid #304353}
+ .wire-rule-preview [data-current=true]{background:#274353;color:#c1f6ff}
  .wire-cable-fields,.wire-cable-edit{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
  .wire-cable-fields input{width:9ch}.wire-input-editor small,.wire-input-editor output{display:block;margin-top:5px}
  .wire19-panel .wire-reverse{flex-direction:row;gap:5px;align-items:center}
