@@ -4062,6 +4062,156 @@ const cabinSources = {
  rail:      {pos:[.24,-.65,.2], trim:-5, shelf:-2, width:.80, room:.09},
  field:     {pos:[0,0,-1], trim:-4, shelf:-1, width:1, room:0}
 };
+const acousticDefault = Object.freeze({enabled:false, receiver:'head', pattern:'cardioid',
+ x:0, z:0, height:0, yaw:0, engineX:.16, engineZ:-1.42,
+ mechanicsX:.38, mechanicsZ:-.20, radioX:.42, radioZ:-.70});
+const acousticWalls = [
+ {axis:0, at:-.46, weight:.58}, {axis:0, at:1.19, weight:.42},
+ {axis:2, at:.93, weight:.28}
+];
+let acousticScene = acousticDefault;
+function acousticGeometry(key, cfg, scene) {
+ const source=[...cfg.pos];
+ if(['engine','mechanics','radio'].includes(key)){
+   source[0]=scene[key+'X'];source[2]=scene[key+'Z'];
+ }
+ const heading=scene.yaw*Math.PI/180, cos=Math.cos(heading), sin=Math.sin(heading);
+ const relative=point=>{
+   const dx=point[0]-scene.x, dy=point[1]-scene.height, dz=point[2]-scene.z;
+   const distance=Math.hypot(dx,dy,dz);
+   return {x:dx*cos+dz*sin,y:dy,z:-dx*sin+dz*cos,distance};
+ };
+ const pickup=path=>{
+   if(scene.receiver==='head'||scene.pattern==='omni')return 1;
+   const cosAngle=-path.z/Math.max(.001,path.distance);
+   return scene.pattern==='figure8'?cosAngle:(1+cosAngle)/2;
+ };
+ const falloff=(distance,ref)=>Math.min(1.35,(.50+ref)/(.50+distance));
+ const direct=relative(source);
+ // The engine bay and cabin lie on opposite sides of the firewall.
+ const blocked=(source[2]<-.97)!==(scene.z<-.97);
+ const strength=falloff(direct.distance,Math.hypot(...cfg.pos))*pickup(direct);
+ const reflections=acousticWalls.map(wall=>{
+   const image=[...source];image[wall.axis]=2*wall.at-image[wall.axis];
+   const path=relative(image);
+   return {delay:Math.max(path.distance,direct.distance)/343,
+     pan:scene.receiver==='mic'?0:Math.max(-1,Math.min(1,path.x/Math.max(.12,path.distance))),
+     gain:cfg.room*wall.weight*falloff(path.distance,Math.hypot(...cfg.pos))*pickup(path)*(blocked?.62:1)};
+ });
+ return {direct,strength,blocked,reflections};
+}
+function acousticEditor(){
+ const panel=document.createElement('dialog');
+ panel.id='acousticEditor';
+ panel.style.cssText='position:fixed;bottom:16px;left:auto;right:16px;margin:auto 0 0 auto;max-width:calc(100vw - 32px);width:625px;max-height:82vh;overflow:auto;padding:16px;background:#101820;color:#eef5fb;border:1px solid #496273;border-radius:12px;z-index:10025;font:13px system-ui';
+ panel.innerHTML=`<style>
+ #acousticEditor label{display:flex;flex-direction:column;gap:4px;color:#c0d0df}
+ #acousticEditor select,#acousticEditor button{font:inherit;padding:5px 8px;color:#eef5fb;background:#1c2934;border:1px solid #536c80;border-radius:5px}
+ #acousticEditor input{width:100%;accent-color:#fb9556}
+ #acousticEditor button:focus-visible,#acousticEditor select:focus-visible,#acousticEditor input:focus-visible{outline:2px solid #7bdff2;outline-offset:2px}
+ </style>
+ <header style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0;font-size:18px">Cockpit acoustic editor</h2><form method="dialog"><button>Close</button></form></header>
+ <p style="margin:8px 0">Drag the listener or a source. Use the position and aim controls for fine adjustments.</p>
+ <canvas id="acousticMap" width="600" height="300" aria-label="Cockpit and engine bay map. Position controls below provide the same adjustments." style="display:block;width:100%;height:auto;touch-action:none;border-radius:8px"></canvas>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center">
+ <button type="button" id="acousticDriver">Driver seat</button><button type="button" id="acousticPassenger">Passenger seat</button>
+ <button type="button" id="acousticBay">Engine bay</button><button type="button" id="acousticReset">Reset scene</button>
+ <label style="display:inline-flex;flex-direction:row;align-items:center"><input style="width:auto" id="acousticEnabled" type="checkbox"> Use editor geometry</label></div>
+ <div id="acousticControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+ <label>Receiver<select id="acousticReceiver"><option value="head">Binaural head</option><option value="mic">Virtual microphone</option></select></label>
+ <label>Microphone pattern<select id="acousticPattern"><option value="omni">Omnidirectional</option><option value="cardioid">Cardioid</option><option value="figure8">Figure-eight</option></select></label>
+ <label>Move<select id="acousticTarget"><option value="listener">Listener</option><option value="engine">Engine</option><option value="mechanics">Shifter</option><option value="radio">Speaker</option></select></label>
+ </div><p style="margin-bottom:0;color:#c0d0df">Uses APEX’s headphone, speaker, or mono output setting. Original APEX mix bypasses this scene.</p>`;
+ document.body.append(panel);
+ const inputs={};
+ for(const [key,label,min,max,step] of [['x','Left / right (m)',-.38,1.10,.01],['z','Front / back (m)',-1.82,.85,.01],
+       ['height','Receiver height offset (m)',-.55,.35,.01],['yaw','Receiver aim (°)',-180,180,1]]){
+   const el=document.createElement('label');
+   el.innerHTML=`<span>${label} <output></output></span><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}">`;
+   $('acousticControls').append(el);inputs[key]=el.querySelector('input');
+ }
+ const saved={enabled:$('acousticEnabled'),receiver:$('acousticReceiver'),pattern:$('acousticPattern')};
+ // Hidden preset controls store the whole scene including independently moved sources.
+ const coordinates=['x','z','height','yaw','engineX','engineZ','mechanicsX','mechanicsZ','radioX','radioZ'];
+ for(const key of coordinates){
+   const control=document.createElement('input');control.type='number';control.hidden=true;
+   control.id='acousticCoord_'+key;control.value=acousticDefault[key];panel.append(control);saved[key]=control;
+ }
+ const target=$('acousticTarget'),canvas=$('acousticMap'),g=canvas.getContext('2d');
+ const keyFor=(axis,selection=target.value)=>selection==='listener'?axis:selection+axis.toUpperCase();
+ const px=x=>24+(x+.46)*330;
+ const depth=z=>18+(z+1.9)*94;
+ const entries=[['engine','Engine','#ffad73'],['mechanics','Shifter','#ffd280'],['radio','Speaker','#b6aaff'],['listener','Listener','#7ee3ec']];
+ function draw(){
+   const s=acousticScene;
+   g.fillStyle='#0b1119';g.fillRect(0,0,600,300);
+   g.fillStyle='#19232d';g.fillRect(px(-.46),depth(-1.90),px(1.19)-px(-.46),depth(.93)-depth(-1.90));
+   g.fillStyle='#22262f';g.fillRect(px(-.46),depth(-1.90),px(1.19)-px(-.46),depth(-.97)-depth(-1.90));
+   g.strokeStyle='#78909f';g.beginPath();g.moveTo(px(-.46),depth(-.97));g.lineTo(px(1.19),depth(-.97));g.stroke();
+   g.font='12px system-ui';g.fillStyle='#a8bbcd';g.fillText('ENGINE BAY',36,36);g.fillText('FIREWALL',36,depth(-.97)-5);
+   for(const sx of [0,.78]){g.strokeStyle='#405568';g.strokeRect(px(sx)-40,depth(0)-18,80,62)}
+   g.strokeStyle='#a1bbc455';g.setLineDash([3,5]);
+   for(const [key] of entries.slice(0,3)){g.beginPath();g.moveTo(px(s.x),depth(s.z));g.lineTo(px(s[key+'X']),depth(s[key+'Z']));g.stroke()}
+   g.setLineDash([]);
+   for(const [key,name,color] of entries){
+     const x=px(s[keyFor('x',key)]),z=depth(s[keyFor('z',key)]);
+     g.fillStyle=color;g.beginPath();g.arc(x,z,target.value===key?8:6,0,2*Math.PI);g.fill();g.fillText(name,x+11,z+4);
+     if(key==='listener'){const angle=s.yaw*Math.PI/180;g.strokeStyle=color;g.beginPath();g.moveTo(x,z);g.lineTo(x+Math.sin(angle)*29,z-Math.cos(angle)*29);g.stroke()}
+   }
+ }
+ function read(){
+   const next={};
+   for(const [key,el] of Object.entries(saved)){
+     const defaults=acousticDefault[key];
+     next[key]=typeof defaults==='number'?Number(el.value):typeof defaults==='boolean'?el.checked:el.value;
+     if(typeof defaults==='number'){
+       const axis=key.endsWith('X')?'x':key.endsWith('Z')?'z':key, input=inputs[axis];
+       next[key]=clamp(Number.isFinite(next[key])?next[key]:defaults,Number(input.min),Number(input.max));
+     }
+   }
+   if(Object.keys(next).some(key=>next[key]!==acousticScene[key]))acousticScene=next;
+   for(const [axis,el] of Object.entries(inputs)){
+     el.disabled=['yaw','height'].includes(axis)&&target.value!=='listener';
+     el.value=next[el.disabled?axis:keyFor(axis)];el.parentElement.querySelector('output').value=el.value;
+   }
+   saved.pattern.disabled=next.receiver!=='mic';draw();
+ }
+ function set(values,commit=true){
+   for(const [key,v] of Object.entries(values))if(typeof v==='boolean')saved[key].checked=v;else saved[key].value=v;
+   read();if(commit)histSchedule();
+ }
+ for(const [axis,el] of Object.entries(inputs))el.oninput=()=>set({[keyFor(axis)]:Number(el.value)});
+ for(const el of Object.values(saved)){el.addEventListener('change',read);el.addEventListener('input',read)}
+ target.onchange=read;
+ $('acousticDriver').onclick=()=>set({enabled:true,x:0,z:0,height:0,yaw:0,receiver:'head'});
+ $('acousticPassenger').onclick=()=>set({enabled:true,x:.78,z:0,height:0,yaw:0,receiver:'head'});
+ $('acousticBay').onclick=()=>set({enabled:true,x:.48,z:-1.67,height:-.12,yaw:-90,receiver:'mic'});
+ $('acousticReset').onclick=()=>set({...acousticDefault,enabled:true});
+ let drag=null;
+ function point(event){const r=canvas.getBoundingClientRect();return [(event.clientX-r.left)*600/r.width,(event.clientY-r.top)*300/r.height]}
+ function move(event){
+   const [x,z]=point(event);
+   set({enabled:true,[keyFor('x',drag.key)]:Math.round(clamp((x-drag.dx-24)/330-.46,-.38,1.10)*100)/100,
+     [keyFor('z',drag.key)]:Math.round(clamp((z-drag.dz-18)/94-1.9,-1.82,.85)*100)/100},false);
+ }
+ canvas.onpointerdown=e=>{
+   if(drag||e.button!==0)return;
+   const [x,z]=point(e);
+   const key=entries.map(([k])=>({k,d:Math.hypot(px(acousticScene[keyFor('x',k)])-x,depth(acousticScene[keyFor('z',k)])-z)})).sort((a,b)=>a.d-b.d)[0];
+   if(key.d>19)return;target.value=key.k;read();
+   drag={id:e.pointerId,key:key.k,dx:x-px(acousticScene[keyFor('x',key.k)]),dz:z-depth(acousticScene[keyFor('z',key.k)])};
+   canvas.setPointerCapture(e.pointerId);
+ };
+ canvas.onpointermove=e=>{if(drag?.id===e.pointerId)move(e)};
+ canvas.onlostpointercapture=()=>{if(drag){drag=null;histSchedule()}};
+ $('acousticOpen').onclick=()=>{
+   if(panel.open){panel.close();return}
+   if(cabinMode()==='original'){$('cabinMix').value='driver';$('cabinMix').dispatchEvent(new Event('change',{bubbles:true}))}
+   set({enabled:true});panel.show();
+ };
+ read();
+}
+
 const cabinRoutes=new Set();
 const cabinDb=db=>10**(db/20);
 let cabinRadio=null,cabinHeadroom=null;
@@ -4071,6 +4221,9 @@ function cabinPath(ctx,input,legacy,destination,key,initial) {
  const original=keep(ctx.createGain()), trim=keep(ctx.createGain()), tone=keep(ctx.createBiquadFilter());
  const bed=keep(ctx.createGain()), spot=keep(ctx.createGain()), panner=keep(ctx.createPanner());
  const dynamics=keep(ctx.createDynamicsCompressor()), meter=keep(ctx.createAnalyser());
+ const directDelay=keep(ctx.createDelay(.03)), occlusion=keep(ctx.createBiquadFilter()), mono=keep(ctx.createGain());
+ occlusion.type='highshelf';occlusion.frequency.value=1050;
+ mono.channelCount=1;mono.channelCountMode='explicit';mono.channelInterpretation='speakers';
  meter.fftSize=512;
  // Meter the source before automatic attenuation. The compressor operates at audio rate.
  input.connect(meter);
@@ -4078,24 +4231,45 @@ function cabinPath(ctx,input,legacy,destination,key,initial) {
  tone.type='highshelf';tone.frequency.value=1700;
  panner.panningModel='HRTF';panner.rolloffFactor=0;panner.setPosition(...cfg.pos);
  bed.gain.value=cfg.width;spot.gain.value=1-cfg.width;
- input.connect(tone).connect(bed).connect(dynamics);
- tone.connect(panner).connect(spot).connect(dynamics);
- // Identical reflection times anchor all emitters to one cabin; sends differ by source.
+ input.connect(tone).connect(occlusion).connect(directDelay);
+ directDelay.connect(bed).connect(dynamics);
+ directDelay.connect(mono).connect(panner).connect(spot).connect(dynamics);
+ // Keep the fixed-path preset available when the editor is off.
+ const taps=[];
  for(const [delayMs,pan,weight] of [[3.8,-.68,.58],[8.1,.72,.40],[15.2,-.24,.24]]){
    const d=keep(ctx.createDelay(.03)),side=keep(ctx.createStereoPanner()),wall=keep(ctx.createBiquadFilter()),g=keep(ctx.createGain());
    d.delayTime.value=delayMs/1000;side.pan.value=pan;wall.type='lowpass';wall.frequency.value=2900;
-   g.gain.value=weight*cfg.room;tone.connect(d).connect(wall).connect(side).connect(g).connect(dynamics);
+   g.gain.value=weight*cfg.room;
+   tone.connect(d).connect(wall).connect(side).connect(g).connect(dynamics);
+   taps.push({d,side,wall,g,fixed:{delay:delayMs/1000,pan,gain:weight*cfg.room}});
  }
  dynamics.attack.value=.012;dynamics.release.value=.20;dynamics.knee.value=8;
  dynamics.connect(trim).connect(destination);
  const scratch=new Float32Array(meter.fftSize);
  function rms(){meter.getFloatTimeDomainData(scratch);let sum=0;for(const x of scratch)sum+=x*x;return Math.sqrt(sum/scratch.length)}
- function apply(mode,pressure=0,instant=false,output='headphones'){
+ let priorScene,priorOutput;
+ function apply(mode,pressure=0,instant=false,output='headphones',scene=acousticScene){
    const set=(param,v)=>instant?param.value=v:param.setTargetAtTime(v,ctx.currentTime,.055);
    const enabled=mode!=='original',soft=mode==='comfort';
    const supporting=['rail','road','bayan','legacy','coupling','field'].includes(key);
-   const model=output==='headphones'?'HRTF':'equalpower';
-   if(panner.panningModel!==model)panner.panningModel=model;
+   if(scene!==priorScene||output!==priorOutput){
+     const mic=scene.enabled&&scene.receiver==='mic';
+     const model=output==='headphones'&&!mic?'HRTF':'equalpower';
+     if(panner.panningModel!==model)panner.panningModel=model;
+     const geometry=scene.enabled?acousticGeometry(key,cfg,scene):null;
+     const position=mic?[0,0,-1]:geometry?[geometry.direct.x,geometry.direct.y,geometry.direct.z]:cfg.pos;
+     set(panner.positionX,position[0]);set(panner.positionY,position[1]);set(panner.positionZ,position[2]);
+     set(directDelay.delayTime,geometry?geometry.direct.distance/343:0);
+     set(occlusion.gain,geometry?.blocked?-8:0);
+     set(bed.gain,mic?0:cfg.width*(geometry?.strength??1));
+     set(spot.gain,mic?geometry.strength:(1-cfg.width)*(geometry?.strength??1));
+     for(const [i,tap] of taps.entries()){
+       const path=geometry?.reflections[i]||tap.fixed;
+       set(tap.d.delayTime,path.delay);set(tap.side.pan,path.pan);set(tap.g.gain,path.gain);
+       set(tap.wall.frequency,geometry?.blocked?1750:2900);
+     }
+     priorScene=scene;priorOutput=output;
+   }
    set(original.gain,enabled?0:1);set(trim.gain,enabled?cabinDb(cfg.trim-(soft?2:0)-(supporting?pressure*(soft?4:2):0)):0);
    set(tone.gain,cfg.shelf-(soft?2:0));set(dynamics.threshold,soft?-21:-15);set(dynamics.ratio,soft?3:1.8);
  }
@@ -4109,7 +4283,7 @@ function cabinAttach(input,legacy,dest,key){
 function cabinRadioBus(){if(!cabinRadio){cabinRadio=AC.createGain();cabinAttach(cabinRadio,cabinRadio,MASTER,'radio')}return cabinRadio}
 let cabinMeterAt=0;
 function cabinUpdate(ts){
- if(!AC||ts-cabinMeterAt<90)return;cabinMeterAt=ts;
+ if(!AC||ts-cabinMeterAt<45)return;cabinMeterAt=ts;
  if(cabinHeadroom)cabinHeadroom.gain.setTargetAtTime(cabinMode()==='original'?1:cabinDb(-3),AC.currentTime,.055);
  const rows=[...cabinRoutes].map(route=>({route,level:route.rms()}));
  const engine=rows.find(row=>row.route.key==='engine')?.level||0;
@@ -4120,9 +4294,9 @@ function cabinUpdate(ts){
 }
 function cabinSetup(){
  const section=document.createElement('section');section.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;font:12px system-ui';
- section.innerHTML='<label>Listening mix <select id="cabinMix"><option value="driver">Driver seat</option><option value="comfort">Driver seat · softer dense layers</option><option value="original">Original APEX mix</option></select></label> <button type="button" id="cabinCompare">Compare one upshift</button> <small id="cabinReport" role="status"></small><p><small id="cabinLevels" title="Source RMS before cockpit processing">Waiting for audio</small></p>';
+ section.innerHTML='<label>Listening mix <select id="cabinMix"><option value="driver">Driver seat</option><option value="comfort">Driver seat · softer dense layers</option><option value="original">Original APEX mix</option></select></label> <button type="button" id="acousticOpen">Acoustic editor</button> <button type="button" id="cabinCompare">Compare one upshift</button> <small id="cabinReport" role="status"></small><p><small id="cabinLevels" title="Source RMS before cockpit processing">Waiting for audio</small></p>';
  $('v15Dock').prepend(section);
- $('cabinCompare').onclick=cabinCompare;
+ $('cabinCompare').onclick=cabinCompare;acousticEditor();
 }
 async function cabinCompare(){
  const button=$('cabinCompare'),report=$('cabinReport');
@@ -4135,12 +4309,16 @@ async function cabinCompare(){
    const gear=railMatchedBuffer('clunk')||knobBuffers[0];
    if(!engine||!gear)throw Error('Load the engine and a rail or gear sample first.');
    const takes=[],rate=AC.sampleRate,profile=cabinMode()==='original'?'driver':cabinMode();
-   for(const mode of ['original',profile]){
+   const scene={...acousticScene};
+   const compareSeats=scene.enabled;
+   const positions=compareSeats?[{...scene,receiver:'head',x:0,z:0,height:0,yaw:0},
+     {...scene,receiver:'head',x:.78,z:0,height:0,yaw:0}]:[acousticDefault,acousticDefault];
+   for(const [index,mode] of (compareSeats?[profile,profile]:['original',profile]).entries()){
      const ctx=new OfflineAudioContext(2,Math.ceil(rate*2.6),rate);
      for(const [key,buffer,vol] of [['engine',engine,.55],['mechanics',gear,.55],['bayan',EB.bank[0]?.buffer,.2],['rail',railMatchedBuffer('rollMetro'),.2]]){
        if(!buffer)continue;
        const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffer;src.loop=key!=='mechanics';g.gain.value=vol;
-       src.connect(g);cabinPath(ctx,g,g,ctx.destination,key,mode);
+       src.connect(g);cabinPath(ctx,g,g,ctx.destination,key,mode).apply(mode,0,true,'headphones',positions[index]);
        if(key==='engine'){src.playbackRate.setValueAtTime(1.12,.75);src.playbackRate.linearRampToValueAtTime(.76,1.12);g.gain.setValueAtTime(vol,.72);g.gain.linearRampToValueAtTime(vol*.45,.91);g.gain.linearRampToValueAtTime(vol,1.27)}
        src.start(key==='mechanics'?1:0);src.stop(2.45);
      }
@@ -4152,7 +4330,7 @@ async function cabinCompare(){
    if(target<=0)throw Error('The audition samples are silent.');
    let start=AC.currentTime+.05;
    for(const t of takes){const src=AC.createBufferSource(),g=AC.createGain();src.buffer=t.b;g.gain.value=target/t.rms;src.connect(g).connect(MASTER);src.onended=()=>{src.disconnect();g.disconnect()};src.start(start);start+=2.9}
-   report.textContent='A: unprocessed sources → B: '+profile+' cabin. Same shift, RMS matched.';
+   report.textContent=compareSeats?'Driver seat → Passenger seat. Same shift, RMS matched.':'Original audition → '+profile+' cabin. Same shift, RMS matched.';
    await new Promise(resolve=>setTimeout(resolve,5800));
  }catch(e){report.textContent=e.message}finally{button.disabled=false}
 }
@@ -4286,7 +4464,7 @@ function specSetup(){
 
 /* Settings history: UI transactions, not real-time driving or audio playback state. */
 const HIST={states:[],pos:-1,restoring:false,timer:null};
-const skipSettings=new Set(['eb9Seek','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
+const skipSettings=new Set(['acousticTarget','eb9Seek','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
 function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel')&&e.id!=='r16PreviewFile'&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
 function presetSnapshot(){
  const values={};for(const e of settingElements())values[e.id]=e.type==='checkbox'?e.checked:e.value;
@@ -4304,7 +4482,7 @@ function presetTranslate(raw){
   if(v[old]!==undefined){if(keys.includes(v[old])){for(const k of keys)if(!Object.hasOwn(v,'r16Mix_'+k))v['r16Mix_'+k]=k===v[old]?'100':'0';notes.push(old+' → contribution sliders')}delete v[old]}
  }
  for(const [key,val] of Object.entries(p.analysis||{})){const e=$(key);if(e&&e.closest('#seqPanel')&&!Object.hasOwn(v,key)){v[key]=val;notes.push(key+' → startup timeline')}}
- const legacyDefaults={cabinMix:'original',r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
+ const legacyDefaults={acousticEnabled:false,cabinMix:'original',r16Calibrate:false,gearSource:'original',gearMetroGain:'0.8',gearSyncGain:'0.6',gearFall:'0',gearLug:'0'};
  for(const [k,val] of Object.entries(legacyDefaults))if(!Object.hasOwn(v,k))v[k]=val;
  const valid=new Map(settingElements().map(e=>[e.id,e]));
  for(const [k,val] of Object.entries(v)){const e=valid.get(k);if(!e){delete v[k];notes.push(k+' unavailable');continue}
