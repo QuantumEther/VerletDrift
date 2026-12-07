@@ -3420,7 +3420,9 @@ function wireEvaluate(dt){
   for(const route of parent){
    if(route.muted){route.delta=undefined;route.gate=false;continue}
    const source=values.get(route.source)??Number(controls.get(route.source)?.input.value||0);
-   const goal=wireShape(source,route)*route.depth;
+   const shaped=wireShape(source,route);
+   const goal=shaped*route.depth;
+   route.signal=source;route.shaped=shaped;route.goal=goal;
    route.delta=route.slew&&route.delta!==undefined
       ?route.delta+(goal-route.delta)*(1-Math.exp(-dt*1000/route.slew)):goal;
    factors.push(route.delta);
@@ -3439,6 +3441,18 @@ function wireFrame(dt,ts){
 }
 function wirePct(n){return Math.round(n*100)+'%'}
 function wireSigned(n){return (n>=0?'+':'−')+Math.round(Math.abs(n)*100)+' pts'}
+const wireSignalFormat = new Intl.NumberFormat('en',{maximumFractionDigits:3});
+function wireSignalPct(value){return wireSignalFormat.format(value*100)+'%'}
+function wireCableReadout(route){
+ if(route.muted)return 'Muted';
+ const {signal=0,shaped=0,goal=0,delta=0,depth,response}=route;
+ const source=wireSignalPct(signal)+' from source';
+ const processed=response.shape==='linear'&&!response.reverse?source:source+' → '+wireSignalPct(shaped)+' after response';
+ const gain=wireSignalPct(depth);
+ const calculation=processed+' × '+(depth<0?'('+gain+')':gain)+' = ';
+ return Math.abs(goal-delta)>.000005?calculation+wireSignalPct(goal)+' target · '+wireSignalPct(delta)+' reaching input':
+  calculation+wireSignalPct(delta)+' reaching input';
+}
 function wireReadouts(){
  for(const [id,row] of WIRE19.ui){
   const value=wireRead(id),base=Number(WIRE19.controls.get(id).input.value);
@@ -3448,7 +3462,7 @@ function wireReadouts(){
   row.delta.style.right=wirePct(1-Math.max(value,base));
  }
  for(const [route,output] of WIRE19.meters){
-  output.textContent=route.muted?'Muted':wireSigned(route.delta??0);
+  output.textContent=wireCableReadout(route);
  }
  const ui=WIRE19.panel;
  if(ui?.dialog.open){
@@ -3458,8 +3472,13 @@ function wireReadouts(){
    const id=ui.inputReading.dataset.target,reading=WIRE19.readings.get(id);
    const factors=reading?.factors??[];
    const product=wireInput(id).rule==='product'&&factors.length>1?
-    ' · '+factors.map(n=>wirePct(n)).join(' × ')+' = '+wirePct(reading.goal):'';
-   ui.inputReading.textContent=wireSummary(id).text+product;
+    ' · '+factors.map(n=>n<0?'('+wireSignalPct(n)+')':wireSignalPct(n)).join(' × ')+' = '+wireSignalPct(reading.goal)+(Math.abs(reading.goal-reading.delta)>.000005?' before input smoothing':''):'';
+   const base=Number(WIRE19.controls.get(id).input.value);
+   const {raw=base,delta=0}=reading??{};
+   const sign=delta<0?' − ':' + ';
+   const limited=raw<0||raw>1?' (limited from '+wireSignalPct(raw)+')':'';
+   ui.inputReading.textContent=wireSignalPct(base)+' manual'+sign+wireSignalFormat.format(Math.abs(delta)*100)+
+    ' points = '+wireSignalPct(clamp(raw,0,1))+' effective'+limited+product;
    wireRulePreview(ui,id,factors);
   }
  }
@@ -3467,8 +3486,9 @@ function wireReadouts(){
 function wireSay(){
  const ui=WIRE19.panel;if(!ui)return;
  const depth=Number(ui.depth.value)/100;
- ui.sentence.textContent=wireLabel(ui.source.value)+' → '+wireLabel(ui.target.value)+' · '+wireSigned(depth)+' at full source.';
- ui.detail.textContent=depth<0?'As the source rises, the destination falls.':depth>0?'As the source rises, the destination rises.':'Zero amount holds the manual value.';
+ ui.sentence.textContent=wireLabel(ui.source.value)+' → '+wireLabel(ui.target.value)+' · Sends '+wireSignalPct(Math.abs(depth))+
+  ' of the source signal'+(depth<0?' with its sign flipped.':'.');
+ ui.detail.textContent='100% sends the full signal. 0% sends nothing. A negative value flips the sign.';
  wireReadouts();
 }
 function wireNumber(label,min,max,step,value,update){
@@ -3481,13 +3501,13 @@ function wireNumber(label,min,max,step,value,update){
  const field=document.createElement('label');field.append(label,input);
  return field;
 }
-function wireCableEditor(route,title,redraw){
+function wireCableEditor(route,title){
  const box=document.createElement('div');
  box.className='wire-cable-edit';
  const response=route.response,status=document.createElement('small');
  status.setAttribute('role','status');
  const update=changes=>{
-  try{const next=wireResponse({...route.response,...changes});histCommit();route.response=next;route.gate=false;status.textContent='';wireEvaluate(0);redraw();wireReadouts();histCommit();return true}
+  try{const next=wireResponse({...route.response,...changes});histCommit();route.response=next;route.gate=false;status.textContent='';wireEvaluate(0);wireReadouts();histCommit();return true}
   catch(e){status.textContent=e.message;return false}
  };
  const shape=document.createElement('select');
@@ -3640,32 +3660,33 @@ function wireRender(){
  if(!shown.length){const p=document.createElement('p');p.textContent='No connections in this view.';ui.list.append(p)}
  for(const route of shown){
   const row=document.createElement('div');row.className='wire19-route';
-  const title=document.createElement('strong'),sentence=document.createElement('small');title.textContent=wireLabel(route.source)+' → '+wireLabel(route.target);
-  const describe=()=>{
-   const {shape,reverse}=route.response;
-   const change=route.depth*(reverse?-1:1);
-   const direction=change>0?'rises':'falls';
-   sentence.textContent=!route.depth?'Zero cable amount.':
-    shape==='linear'?'As '+wireLabel(route.source)+' rises, '+wireLabel(route.target)+' '+direction+' with this cable.':
-    wireShapes.get(shape)+(reverse?' · Reversed':'')+' · '+wireSigned(route.depth)+' at full response.';
-  };
-  describe();
-  const controls=document.createElement('div');
-  const now=document.createElement('output');WIRE19.meters.set(route,now);
+  const title=document.createElement('strong');title.textContent=wireLabel(route.source)+' → '+wireLabel(route.target);
+  const controls=document.createElement('div');controls.className='wire-send-controls';
+  const now=document.createElement('output');now.className='wire-send-live';WIRE19.meters.set(route,now);
   const depth=document.createElement('input');depth.type='range';depth.min=-100;depth.max=100;depth.step=1;
   depth.value=Math.round(route.depth*100);
-  depth.setAttribute('aria-label','Cable amount: '+title.textContent);
-  const amount=document.createElement('output');amount.textContent=wireSigned(route.depth)+' at full source';
-  depth.oninput=()=>{
-   route.depth=Number(depth.value)/100;amount.textContent=wireSigned(route.depth)+' at full source';
-   describe();wireEvaluate(0);wireReadouts();histSchedule();
+  depth.setAttribute('aria-label','How much of the signal to send: '+title.textContent);
+  depth.setAttribute('aria-description','100 percent sends the full signal. Zero sends nothing. Negative values flip the sign.');
+  const label=document.createElement('label');label.className='wire-send-label';
+  const labelText=document.createElement('span');labelText.textContent='How much of the signal to send';
+  const value=document.createElement('output');value.className='wire-send-value';
+  const updateLabel=()=>{
+   value.textContent=wireSignalPct(route.depth)+(route.depth<0?' · sign flipped':'');
+   depth.setAttribute('aria-valuetext',value.textContent);
   };
+  updateLabel();
+  depth.oninput=()=>{
+   route.depth=Number(depth.value)/100;
+   updateLabel();wireEvaluate(0);wireReadouts();histSchedule();
+  };
+  label.append(labelText,depth,value);
   const mute=document.createElement('button');mute.type='button';mute.textContent=route.muted?'Unmute':'Mute';
   mute.setAttribute('aria-pressed',String(route.muted));
   mute.onclick=()=>wireChange(wireExport().map(r=>r.source===route.source&&r.target===route.target?{...r,muted:!r.muted}:r));
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
   remove.onclick=()=>wireChange(wireExport().filter(r=>!(r.source===route.source&&r.target===route.target)));
-  controls.append(depth,amount,now,mute,remove);row.append(title,sentence,controls,wireCableEditor(route,title.textContent,describe));ui.list.append(row);
+  controls.append(label,mute,remove);
+  row.append(title,controls,now,wireCableEditor(route,title.textContent));ui.list.append(row);
  }
  ui.showAll.hidden=!ui.scope&&!ui.routeId;
  const prefix={in:'Incoming to ',out:'Outgoing from ',both:'Connections for '};
@@ -3949,6 +3970,11 @@ function wireSetup(){
  .wire19-panel .wire-reverse{flex-direction:row;gap:5px;align-items:center}
  .wire19-panel .routeList{display:grid;gap:5px}.wire19-route{padding:6px 0;border-bottom:1px solid #304353}
  .wire19-route small{display:block;color:#abc2cf;margin:3px 0}
+ .wire19-panel .wire-send-label{display:grid;grid-template-columns:minmax(70px,1fr) auto;gap:4px 10px;flex:1;min-width:min(220px,100%)}
+ .wire-send-label span{grid-column:1/-1;color:#abc2cf}
+ .wire-send-label input{width:100%;min-width:0;margin:0;align-self:center}
+ .wire-send-value{grid-column:2}
+ .wire-send-live{display:block;color:#a1ecf1;margin:6px 0}
  .wire-canvas-scroll{max-height:min(56vh,560px);overflow:auto;border:1px solid #3e5567;border-radius:8px;background:#0b151d}
  .wire-canvas-board{position:relative;box-sizing:border-box;padding:14px}
  .wire-canvas-graph{display:grid;grid-template-columns:repeat(var(--wire-cols),minmax(210px,1fr));gap:64px;align-items:start}
@@ -4011,7 +4037,7 @@ function wireSetup(){
  <details><summary>Connect by name</summary><div class="form">
  <label>From · source<select id="wire19Source"></select></label>
  <label>To · destination<select id="wire19Target"></select></label>
- <label>Amount at full source (points)<input id="wire19Depth" type="number" min="-100" max="100" step="1" value="35"></label>
+ <label>How much of the signal to send (%)<input id="wire19Depth" type="number" min="-100" max="100" step="1" value="35"></label>
  <label>Smoothing (ms)<input id="wire19Slew" type="number" min="0" max="1000" step="5" value="0"></label>
  </div>
  <p class="sentence" id="wire19Sentence"></p><p id="wire19Detail"></p><p id="wire19Effective"></p>
