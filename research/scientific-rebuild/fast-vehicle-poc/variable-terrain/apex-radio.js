@@ -1,5 +1,5 @@
 /* APEX segmented voice announcer — original recordings, non-destructive DSP. */
-window.ApexRadio = function({ensure, context, master, state, limit, dock}) {
+window.ApexRadio = function({ensure, context, master, state, limit, dock, readSetting}) {
  const by=id=>document.getElementById(id), bank={}, buffers=new Map();
  const names=['shestj','semj','vosemj','devjatj','desjatj'];
  const presets={clean:[70,10500,0,0,0,0],metro:[380,2450,17,.017,.62,11],aviation:[520,2150,13,.025,.035,6],wired:[180,3400,8,.009,.16,4]};
@@ -9,7 +9,7 @@ window.ApexRadio = function({ensure, context, master, state, limit, dock}) {
  const ctl=by('radControls');ctl.innerHTML='<label>Channel <select id="radProfile"><option value="metro">Metro PA</option><option value="aviation">Aviation intercom</option><option value="wired">Wired radio</option><option value="clean">Clean</option></select></label><label>Channel gate <select id="radGate"><option value="continuous">Continuous</option><option value="switched">Per word</option></select></label>';
  const ranges=[['radGap','Word pause (ms)',0,600,10,160],['radPhrase','Attention pause (ms)',0,1500,25,400],['radJitter','Timing variation (ms)',0,100,5,10],['radSpeed','Playback rate',.75,1.25,.01,.96],['radVol','Voice level',0,1,.01,.7],['radHP','High-pass (Hz)',60,800,10,380],['radLP','Low-pass (Hz)',1100,11000,50,2450],['radDrive','Amplifier drive (dB)',0,32,.5,17],['radNoise','Noise',0,.10,.001,.017],['radRoom','Speaker reflections',0,1,.01,.62],['radHorn','Horn resonance (dB)',0,18,.5,11],['radClick','Relay click',0,.16,.002,.036],['radHum','Mains buzz',0,.08,.002,0],['radWow','Tape flutter (ms)',0,3,.1,0],['radFaultRate','Contact faults per second',0,4,.1,0],['radFaultDepth','Fault depth',0,1,.05,.7],['radFaultTime','Fault length (ms)',15,350,5,85],['radCabinTrim','Dispatcher trim (dB)',-24,6,1,-7],['radThreshold','Warning threshold (RPM)',6000,10000,100,9000],['radNumber','Test RPM (thousands)',6,10,1,9]];
  for(const [id,label,min,max,step,value] of ranges){const l=document.createElement('label');l.textContent=label+' ';const o=document.createElement('output');o.value=value;const i=document.createElement('input');Object.assign(i,{id,type:'range',min,max,step,value});i.style.width='100%';i.oninput=()=>o.value=i.value;l.append(o,i);ctl.append(l)}
- const val=id=>Number(by(id).value), status=s=>by('radStatus').textContent=s;
+ const val=id=>readSetting?.(id)??Number(by(id).value), status=s=>by('radStatus').textContent=s;
  by('radProfile').onchange=()=>presets[by('radProfile').value].forEach((v,i)=>{const el=by(['radHP','radLP','radDrive','radNoise','radRoom','radHorn'][i]);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
  ctl.addEventListener('input',()=>active?.updateChannel());
  by('radClean').onchange=()=>active?.updateChannel();
@@ -124,7 +124,7 @@ window.ApexRadio = function({ensure, context, master, state, limit, dock}) {
  active={nodes,sources,updateChannel};status('Playing: '+label);setTimeout(()=>{if(token===generation){const ready=queuedReady;stop();if(ready&&by("radEnabled").checked&&state().mode==="running")play(["sistema","gotova","k_rabote"],"Ready")}},Math.ceil((end-ac.currentTime+.3)*1000));
  }catch(e){if(token===generation){stop();status('Radio error: '+e.message)}}}
  by('radReady').onclick=()=>play(['sistema','gotova','k_rabote'],'Система… готова… к работе',2);by('radStart').onclick=()=>play(['zapusk'],'Запуск',2);by('radWarn').onclick=()=>play(rpmWords(val('radNumber')),'RPM warning',2);by('radCaution').onclick=()=>play(['ostorozhno'],'Осторожно',2);by('radFull').onclick=()=>play(['sistema_gotova_k_rabote'],'Full phrase',2);by('radStop').onclick=stop;by('radFaultTest').onclick=()=>play(['sistema_gotova_k_rabote'],'Analog fault test',2,true);
- return {tick(){
+ return {refreshChannel:()=>active?.updateChannel(),tick(){
    const s=state(),mode=s.mode,threshold=val('radThreshold'),now=context()?.currentTime??0;
    if(!by('radEnabled').checked||!required.every(k=>bank[k])){previous=mode;warned=false;aboveSince=null;cooldown=0;return}
    if(previous!==mode){
