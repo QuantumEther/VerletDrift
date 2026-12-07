@@ -3546,7 +3546,8 @@ function wireRulePreview(ui,id,factors){
  ui.ruleNote.textContent=matching>1?matching+' rules give the same effective value at these cable levels.':'';
 }
 function wireRuleEditor(ui,route){
- const scope=ui.scope,selected=route?.target??(scope?.direction==='in'?scope.id:null);
+ const scope=ui.scope,incoming=scope&&scope.direction!=='out'&&WIRE19.controls.get(scope.id)?.target;
+ const selected=route?.target??(incoming?scope.id:null);
  ui.inputEditor.hidden=!selected;
  ui.inputEditor.replaceChildren();
  if(!selected)return;
@@ -3617,7 +3618,6 @@ function wireLuggingExample(ui){
   ui.canvas.focusInput(target,ui.status.textContent);return;
  }
  ui.canvas.focusInput(target,'Engine load × low RPM drives lugging. Engage a gear and apply throttle at low RPM.');
- $('wireCanvasArrange').click();
 }
 
 function wireRender(){
@@ -3631,7 +3631,12 @@ function wireRender(){
  const ui=WIRE19.panel;if(!ui)return;
  WIRE19.meters.clear();ui.list.replaceChildren();
  if(ui.routeId&&!WIRE19.routes.some(r=>r.id===ui.routeId))ui.routeId=null;
- const shown=WIRE19.routes.filter(r=>ui.routeId?r.id===ui.routeId:!ui.scope||(ui.scope.direction==='in'?r.target===ui.scope.id:r.source===ui.scope.id));
+ const shown=WIRE19.routes.filter(r=>{
+  if(ui.routeId)return r.id===ui.routeId;
+  if(!ui.scope)return true;
+  const {direction,id}=ui.scope;
+  return (direction!=='out'&&r.target===id)||(direction!=='in'&&r.source===id);
+ });
  if(!shown.length){const p=document.createElement('p');p.textContent='No connections in this view.';ui.list.append(p)}
  for(const route of shown){
   const row=document.createElement('div');row.className='wire19-route';
@@ -3663,7 +3668,8 @@ function wireRender(){
   controls.append(depth,amount,now,mute,remove);row.append(title,sentence,controls,wireCableEditor(route,title.textContent,describe));ui.list.append(row);
  }
  ui.showAll.hidden=!ui.scope&&!ui.routeId;
- ui.heading.textContent=ui.routeId?'Selected cable':ui.scope?(ui.scope.direction==='in'?'Incoming to ':'Outgoing from ')+wireLabel(ui.scope.id):'All connections';
+ const prefix={in:'Incoming to ',out:'Outgoing from ',both:'Connections for '};
+ ui.heading.textContent=ui.routeId?'Selected cable':ui.scope?prefix[ui.scope.direction]+wireLabel(ui.scope.id):'All connections';
  wireRuleEditor(ui,ui.routeId&&shown[0]);ui.canvas?.refresh();wireSay();
 }
 function wireChange(routes,inputs=wireExportInputs()){
@@ -3684,44 +3690,53 @@ function wireOpen(direction,id){
  if(!ui.dialog.open)ui.dialog.show();
  ui.canvas.open(direction,id);wireRender();
 }
-/* The canvas and inline controls share the same V19 route objects and preset data. */
+/* Each endpoint appears once. The graph places a destination after its upstream controls. */
 function wireCanvasSetup(ui){
- const board=$('wireCanvasBoard'), strokes=$('wireCanvasStrokes'), overlay=$('wireCanvasSvg');
- const left=$('wireCanvasSources'), right=$('wireCanvasTargets'), message=$('wireCanvasHelp');
- const bySide={out:new Map(),in:new Map()},svg='http://www.w3.org/2000/svg';
+ const board=$('wireCanvasBoard'),strokes=$('wireCanvasStrokes'),overlay=$('wireCanvasSvg');
+ const graph=$('wireCanvasGraph'),unused=$('wireCanvasUnused'),unusedGrid=$('wireCanvasUnusedGrid');
+ const message=$('wireCanvasHelp'),nodes=new Map(),svg='http://www.w3.org/2000/svg';
  const colors=['#ffb979','#86e6ee','#c9b4ff','#e4d384','#8bdcb4'];
- let armed=null,drag=null,focus=null,selected=null,scheduled=0;
- const info=(s)=>message.textContent=s;
- const point=event=>{const r=board.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top}};
- function center(el){
-  const r=board.getBoundingClientRect(),p=el.getBoundingClientRect();
-  return {x:p.left+p.width/2-r.left,y:p.top+p.height/2-r.top};
+ const instructions='Drag OUT → IN, or click the two sockets in that order. Click a control to inspect its cables.';
+ let armed=null,drag=null,focus=null,selected=null,scheduled=0,layoutKey=null,overpasses=new Map();
+ const info=text=>message.textContent=text;
+ function point(event){
+  const rect=board.getBoundingClientRect();
+  return {x:event.clientX-rect.left,y:event.clientY-rect.top};
  }
- function routeActive(r){
-  return selected===r.id||(!selected&&focus&&(focus.side==='out'?r.source===focus.id:r.target===focus.id));
+ function anchor(socket,side){
+  const rect=board.getBoundingClientRect(),port=socket.getBoundingClientRect();
+  return {x:(side==='in'?port.left:port.right)-rect.left,y:port.top+port.height/2-rect.top};
+ }
+ function routeActive(route){
+  if(selected)return selected===route.id;
+  if(!focus)return false;
+  return (focus.side!=='in'&&route.source===focus.id)||(focus.side!=='out'&&route.target===focus.id);
  }
  function select(side,id){
   selected=null;focus={side,id};ui.routeId=null;ui.scope={direction:side,id};
-  if(side==='out'){
+  const node=nodes.get(id);
+  if(side==='out'||!node.input){
    ui.source.value=id;
-   if(ui.target.value===id)ui.target.value=[...bySide.in.keys()].find(key=>key!==id);
+   if(ui.target.value===id)ui.target.value=[...WIRE19.controls].find(([key,c])=>c.target&&key!==id)[0];
   }else{
    ui.target.value=id;
    if(ui.source.value===id)ui.source.value='v12Coupling';
   }
   wireRender();
  }
- function selectRoute(r){
-  armed=null;selected=r.id;focus=null;ui.scope=null;ui.routeId=r.id;
-  ui.source.value=r.source;ui.target.value=r.target;
-  info(wireLabel(r.source)+' controls '+wireLabel(r.target)+'. Adjust the cable below.');
+ function selectRoute(route){
+  armed=null;selected=route.id;focus=null;ui.scope=null;ui.routeId=route.id;
+  ui.source.value=route.source;ui.target.value=route.target;
+  info(wireLabel(route.source)+' controls '+wireLabel(route.target)+'. Adjust the cable below.');
   wireRender();
  }
  function connect(target){
-  if(!armed){select('in',target);info('Pick an OUT socket to connect a controller to '+wireLabel(target)+'.');return}
-  const source=armed;
-  const old=WIRE19.routes.find(r=>r.source===source&&r.target===target);
-  if(old){selectRoute(old);return}
+  if(!armed){
+   select('in',target);info('Showing what drives '+wireLabel(target)+'.');
+   return;
+  }
+  const source=armed,existing=WIRE19.routes.find(r=>r.source===source&&r.target===target);
+  if(existing){selectRoute(existing);return}
   try{
    const prepared=wirePrepare([...wireExport(),{source,target,depth:.35,slew:0,muted:false}],wireExportInputs());
    histCommit();wireApply(prepared);histCommit();selectRoute(WIRE19.routes.at(-1));
@@ -3735,97 +3750,138 @@ function wireCanvasSetup(ui){
  }
  function arm(id){
   armed=id;select('out',id);
-  info('FROM '+wireLabel(id)+' → choose a lit IN socket.');
+  info('FROM '+wireLabel(id)+' → choose a highlighted IN socket.');
  }
- function cancel(){armed=null;drag=null;info('Drag OUT → IN, or choose the sockets in that order.');refresh()}
- function node(side,id){
-  const source=side==='out', control=WIRE19.controls.get(id), card=document.createElement('div');
-  card.className='wire-canvas-card';card.dataset.side=side;card.dataset.endpoint=id;
+ function cancel(){armed=null;drag=null;info(instructions);refresh()}
+ function targetFromPointer(event){
+  const card=document.elementFromPoint(event.clientX,event.clientY)?.closest('.wire-canvas-card');
+  const target=card?.dataset.endpoint;
+  return nodes.get(target)?.input?target:null;
+ }
+ function socket(id,side){
+  const port=document.createElement('button');
+  port.type='button';port.className='wire-socket';port.dataset.jack=side;port.textContent=side.toUpperCase();
+  port.setAttribute('aria-label',(side==='out'?'OUT from ':'IN to ')+wireLabel(id));
+  if(side==='in'){
+   port.onclick=()=>connect(id);return port;
+  }
+  let suppressClick=false;
+  port.onclick=()=>{if(!suppressClick)arm(id);suppressClick=false};
+  port.onpointerdown=event=>{
+   if(event.button!==0||drag)return;
+   port.setPointerCapture(event.pointerId);arm(id);
+   drag={id:event.pointerId,...point(event),startX:event.clientX,startY:event.clientY,moved:false};schedule();
+  };
+  port.onpointermove=event=>{
+   if(drag?.id!==event.pointerId)return;
+   drag.moved ||= Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>5;
+   const target=targetFromPointer(event);
+   Object.assign(drag,target&&candidate(target)?anchor(nodes.get(target).input,'in'):point(event));
+   schedule();
+  };
+  port.onpointerup=event=>{
+   if(drag?.id!==event.pointerId)return;
+   const target=targetFromPointer(event),moved=drag.moved;
+   drag=null;
+   if(moved){
+    suppressClick=true;setTimeout(()=>{suppressClick=false},0);
+    if(target)connect(target);else info('OUT is selected. Choose a highlighted IN socket, or press Escape to cancel.');
+   }
+   refresh();
+  };
+  port.onpointercancel=cancel;
+  return port;
+ }
+ function node(id){
+  const control=WIRE19.controls.get(id),card=document.createElement('div');
+  card.className='wire-canvas-card';card.dataset.endpoint=id;
   const title=document.createElement('button');title.className='wire-canvas-name';title.type='button';title.textContent=wireLabel(id);
-  title.onclick=()=>{armed=null;select(side,id);info((source?'Showing what follows ':'Showing what drives ')+wireLabel(id)+'.')};
-  const port=document.createElement('button');port.className='wire-socket';port.type='button';port.textContent=source?'OUT':'IN';
-  port.setAttribute('aria-label',(source?'OUT from ':'IN to ')+wireLabel(id));
+  title.onclick=()=>{armed=null;select('both',id);info('Showing connections for '+wireLabel(id)+'.')};
+  const input=control?.target?socket(id,'in'):null,output=socket(id,'out');
   const readout=document.createElement('output');readout.className='wire-canvas-value';
   const slider=control?document.createElement('input'):null;
   const track=document.createElement('div'),mark=document.createElement('b');
   track.className='wire-canvas-track';track.setAttribute('aria-hidden','true');track.append(mark);
+  card.append(title);
+  if(input)card.append(input);
+  card.append(output);
   if(slider){
    slider.type='range';slider.min=0;slider.max=1;slider.step=.01;
-   slider.setAttribute('aria-label','Manual '+wireLabel(id)+' ('+(source?'source':'destination')+')');
-   slider.oninput=()=>{control.input.value=slider.value;control.input.dispatchEvent(new Event('input',{bubbles:true}));wireReadouts()};
+   slider.setAttribute('aria-label','Manual '+wireLabel(id));
+   slider.oninput=()=>{control.input.value=slider.value;control.input.dispatchEvent(new Event('input',{bubbles:true}))};
+   card.append(slider);
   }
-  card.append(title,port);
-  if(slider)card.append(slider);
   card.append(readout,track);
-  bySide[side].set(id,{card,port,slider,readout,mark,title});
-  if(source){
-   let suppressClick=false;
-   port.onclick=()=>{if(!suppressClick)arm(id);suppressClick=false};
-   port.onpointerdown=event=>{
-    if(event.button!==0||drag)return;
-    port.setPointerCapture(event.pointerId);arm(id);
-    drag={id:event.pointerId,...point(event),startX:event.clientX,startY:event.clientY,moved:false};schedule();
-   };
-   port.onpointermove=event=>{
-    if(drag?.id!==event.pointerId)return;
-    drag.moved ||= Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>5;
-    const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-side="in"]');
-    const target=hit?.dataset.endpoint;
-    const cursor=target&&candidate(target)?center(bySide.in.get(target).port):point(event);
-    Object.assign(drag,cursor);schedule();
-   };
-   port.onpointerup=event=>{
-    if(drag?.id!==event.pointerId)return;
-    const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-side="in"]'),moved=drag.moved;
-    drag=null;
-    if(moved){
-     suppressClick=true;setTimeout(()=>{suppressClick=false},0);
-     if(hit)connect(hit.dataset.endpoint);else info('OUT is still selected. Choose a lit IN socket or press Escape to cancel.');
-    }
-    refresh();
-   };
-   port.onpointercancel=cancel;
-  }else port.onclick=()=>connect(id);
-  return card;
+  return {card,input,output,slider,readout,mark,title};
  }
- for(const id of [...WIRE19.controls.keys(),...wireSignals.keys()])left.append(node('out',id));
- for(const [id,c] of WIRE19.controls)if(c.target)right.append(node('in',id));
+ for(const id of [...WIRE19.controls.keys(),...wireSignals.keys()])nodes.set(id,node(id));
+ function layout(){
+  const key=JSON.stringify(WIRE19.routes.map(r=>r.id));
+  if(key===layoutKey)return;
+  layoutKey=key;
+  const rank=new Map(),lanes=[];
+  for(const id of WIRE19.order){
+   const upstream=WIRE19.incoming.get(id);
+   const column=upstream?Math.max(...upstream.map(r=>rank.get(r.source)))+1:0;
+   rank.set(id,column);
+   (lanes[column]??=[]).push(id);
+  }
+  overpasses=new Map(WIRE19.routes.filter(r=>rank.get(r.target)>rank.get(r.source)+1).map((r,i)=>[r.id,i]));
+  graph.replaceChildren();
+  graph.hidden=!lanes.length;
+  graph.style.setProperty('--wire-cols',Math.max(1,lanes.length));
+  graph.style.paddingTop=overpasses.size?16+overpasses.size*8+'px':'0';
+  board.style.minWidth=lanes.length>1?210*lanes.length+64*(lanes.length-1)+30+'px':'';
+  for(const lane of lanes){
+   const column=document.createElement('div');column.className='wire-canvas-lane';
+   for(const id of lane)column.append(nodes.get(id).card);
+   graph.append(column);
+  }
+  const loose=[...nodes].filter(([id])=>!rank.has(id));
+  unused.hidden=!loose.length;
+  $('wireCanvasUnusedTitle').hidden=!lanes.length;
+  unusedGrid.replaceChildren(...loose.map(([,n])=>n.card));
+ }
  function updateValues(){
   if(!ui.dialog.open)return;
-  for(const [side,entries] of Object.entries(bySide)){
-   for(const [id,n] of entries){
-    const control=WIRE19.controls.get(id),base=Number(control?.input.value||0);
-    const current=control?wireRead(id):clamp(wireSignals.get(id)[1](),0,1);
-    if(n.slider&&Number(n.slider.value)!==base)n.slider.value=base;
-    if(side==='out')n.readout.textContent=(control?'Sending ':'Signal ')+wirePct(current)+(id==='rpm'?' · '+Math.round(current*10000).toLocaleString()+' RPM':'');
-    else {
-     const {count,text}=wireSummary(id);
-     n.port.textContent=count>1?(wireInput(id).rule==='sum'?'Σ IN · ':'IN · ')+count:'IN';
-     n.readout.textContent=text;
-    }
-    n.mark.style.left=(current*100)+'%';
-   }
+  for(const [id,n] of nodes){
+   const control=WIRE19.controls.get(id);
+   const current=control?wireRead(id):clamp(wireSignals.get(id)[1](),0,1);
+   if(control){
+    const base=Number(control.input.value),count=WIRE19.incoming.get(id)?.length??0;
+    if(Number(n.slider.value)!==base)n.slider.value=base;
+    if(n.input)n.input.textContent=count>1?'IN · '+count:'IN';
+    n.readout.textContent=count?'Manual '+wirePct(base)+' · Effective '+wireDisplayPct(current):wirePct(base);
+   }else n.readout.textContent=id==='rpm'?Math.round(current*10000).toLocaleString()+' RPM':wirePct(current);
+   n.mark.style.left=(current*100)+'%';
   }
  }
  function curve(a,b){
-  const wide=Math.max(30,Math.abs(b.x-a.x)*.41);
-  return 'M '+a.x+' '+a.y+' C '+(a.x+wide)+' '+a.y+' '+(b.x-wide)+' '+b.y+' '+b.x+' '+b.y;
+  const lead=Math.max(18,Math.min(58,Math.abs(b.x-a.x)*.45));
+  return 'M '+a.x+' '+a.y+' C '+(a.x+lead)+' '+a.y+' '+(b.x-lead)+' '+b.y+' '+b.x+' '+b.y;
+ }
+ function routePath(a,b,route){
+  const lane=overpasses.get(route.id);
+  if(lane===undefined)return curve(a,b);
+  const ceiling=16+lane*8,x0=a.x+20,x1=b.x-20;
+  return `M ${a.x} ${a.y} C ${a.x+14} ${a.y} ${x0} ${a.y-8} ${x0} ${a.y-20}
+   V ${ceiling+10} Q ${x0} ${ceiling} ${x0+10} ${ceiling} H ${x1-10}
+   Q ${x1} ${ceiling} ${x1} ${ceiling+10} V ${b.y-20} C ${x1} ${b.y-8} ${b.x-14} ${b.y} ${b.x} ${b.y}`;
  }
  function path(d,klass){
-  const p=document.createElementNS(svg,'path');p.setAttribute('d',d);p.setAttribute('class',klass);return p;
+  const element=document.createElementNS(svg,'path');element.setAttribute('d',d);element.setAttribute('class',klass);return element;
  }
  function draw(){
   scheduled=0;if(!ui.dialog.open)return;
   overlay.setAttribute('viewBox','0 0 '+board.clientWidth+' '+board.clientHeight);
   strokes.replaceChildren();
   WIRE19.routes.forEach((route,index)=>{
-   const a=center(bySide.out.get(route.source).port),b=center(bySide.in.get(route.target).port);
-   const d=curve(a,{x:b.x-18,y:b.y});
-   const isActive=routeActive(route),faded=(selected||focus)&&!isActive;
-   const shade=colors[index%colors.length];
+   const a=anchor(nodes.get(route.source).output,'out'),b=anchor(nodes.get(route.target).input,'in');
+   const d=routePath(a,{x:b.x-3,y:b.y},route);
+   const active=routeActive(route),faded=(selected||focus)&&!active;
    const hit=path(d,'wire-canvas-hit'),line=path(d,'wire-canvas-line');
-   line.setAttribute('stroke',shade);
-   line.setAttribute('stroke-width',isActive?'4':'2.8');
+   line.setAttribute('stroke',colors[index%colors.length]);
+   line.setAttribute('stroke-width',active?'4':'2.8');
    line.setAttribute('opacity',faded?'.17':route.muted?'.46':'.95');
    if(route.muted)line.setAttribute('stroke-dasharray','6 6');
    line.setAttribute('marker-end','url(#wireCanvasArrow'+(index%colors.length)+')');
@@ -3833,7 +3889,7 @@ function wireCanvasSetup(ui){
    strokes.append(line,hit);
   });
   if(armed&&drag){
-   const a=center(bySide.out.get(armed).port),line=path(curve(a,drag),'wire-canvas-line');
+   const a=anchor(nodes.get(armed).output,'out'),line=path(curve(a,drag),'wire-canvas-line');
    line.setAttribute('stroke','#9ee7ee');line.setAttribute('stroke-width','3');line.setAttribute('stroke-dasharray','5 4');
    line.setAttribute('marker-end','url(#wireCanvasArrow1)');strokes.append(line);
   }
@@ -3841,23 +3897,19 @@ function wireCanvasSetup(ui){
  $('wireCanvasDefs').innerHTML=colors.map((color,i)=>'<marker id="wireCanvasArrow'+i+'" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L12 5 L0 10 L3 5 Z" fill="'+color+'"/></marker>').join('');
  function schedule(){if(ui.dialog.open&&!scheduled)scheduled=requestAnimationFrame(draw)}
  function refresh(){
+  layout();
   if(selected&&!WIRE19.routes.some(r=>r.id===selected))selected=null;
   const relationship=selected&&WIRE19.routes.find(r=>r.id===selected);
-  for(const [side,items] of Object.entries(bySide))for(const [id,n] of items){
-   n.card.dataset.focus=String(focus?.side===side&&focus.id===id||(side==='out'?relationship?.source===id:relationship?.target===id));
-   n.port.dataset.ready=String(side==='in'&&candidate(id));
-   n.port.dataset.armed=String(side==='out'&&armed===id);
+  for(const [id,n] of nodes){
+   const active=focus?.id===id||relationship?.source===id||relationship?.target===id;
+   n.card.dataset.focus=String(active);
+   n.title.setAttribute('aria-pressed',String(focus?.id===id));
+   if(n.input)n.input.dataset.ready=String(candidate(id));
+   n.output.dataset.armed=String(armed===id);
   }
   updateValues();schedule();
  }
  $('wireCanvasClearFocus').onclick=()=>{selected=null;focus=null;ui.scope=null;ui.routeId=null;cancel();wireRender()};
- $('wireCanvasArrange').onclick=()=>{
-  for(const [side,container] of [['out',left],['in',right]]){
-   const active=new Set(WIRE19.routes.map(r=>side==='out'?r.source:r.target));
-   for(const [id,n] of [...bySide[side]].sort(([a],[b])=>Number(active.has(b))-Number(active.has(a))))container.append(n.card);
-  }
-  schedule();
- };
  ui.dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&armed){e.preventDefault();cancel()}});
  ui.dialog.addEventListener('close',()=>{armed=null;drag=null;selected=null;focus=null;ui.routeId=null});
  new ResizeObserver(schedule).observe(board);
@@ -3865,9 +3917,8 @@ function wireCanvasSetup(ui){
  focusInput(id,description){armed=null;select('in',id);info(description);},
  open(side,id){
   armed=null;focus=id?{side,id}:null;selected=null;ui.routeId=null;
-  info('Drag OUT → IN, or choose the sockets in that order.');
-  refresh();
-  if(id)bySide[side].get(id)?.title?.focus();
+  info(instructions);refresh();
+  if(id)nodes.get(id)?.title.focus();
  }};
 }
 
@@ -3898,23 +3949,24 @@ function wireSetup(){
  .wire19-panel .wire-reverse{flex-direction:row;gap:5px;align-items:center}
  .wire19-panel .routeList{display:grid;gap:5px}.wire19-route{padding:6px 0;border-bottom:1px solid #304353}
  .wire19-route small{display:block;color:#abc2cf;margin:3px 0}
- .wire-canvas-scroll{max-height:min(55vh,550px);overflow:auto;border:1px solid #3e5567;border-radius:8px;background:#0b151d}
- .wire-canvas-board{position:relative;display:grid;grid-template-columns:minmax(100px,1fr) clamp(50px,22%,190px) minmax(100px,1fr);padding:7px;gap:5px}
- .wire-canvas-col{z-index:2;min-width:0;pointer-events:none}.wire-canvas-col h3{margin:0;padding:5px 9px;color:#a8c2d1;font-size:11px;letter-spacing:.09em}
- #wireCanvasSources{grid-column:1}#wireCanvasTargets{grid-column:3}
- .wire-canvas-card{pointer-events:auto;position:relative;margin:3px 0 6px;padding:5px 9px;border-radius:6px;background:#182632;border:1px solid #3e5669;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 7px;min-width:0}
+ .wire-canvas-scroll{max-height:min(56vh,560px);overflow:auto;border:1px solid #3e5567;border-radius:8px;background:#0b151d}
+ .wire-canvas-board{position:relative;box-sizing:border-box;padding:14px}
+ .wire-canvas-graph{display:grid;grid-template-columns:repeat(var(--wire-cols),minmax(210px,1fr));gap:64px;align-items:start}
+ .wire-canvas-graph[hidden],.wire-canvas-unused[hidden],.wire-canvas-unused h3[hidden]{display:none}
+ .wire-canvas-lane{display:grid;gap:11px;z-index:2;pointer-events:none}
+ .wire-canvas-unused{position:relative;z-index:2;pointer-events:none}
+ .wire-canvas-unused h3{margin:15px 0 8px;padding-top:9px;border-top:1px solid #344959;font-size:12px;color:#b5c8d6}
+ .wire-canvas-unused-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));gap:11px}
+ .wire-canvas-card{pointer-events:auto;position:relative;padding:8px 8px 9px;border-radius:7px;background:#182632;border:1px solid #3e5669;display:grid;grid-template-columns:1fr 1fr;gap:6px 7px;align-items:center;min-width:0}
  .wire-canvas-card[data-focus=true]{border-color:#a7deef;background:#1d3442}
- .wire-canvas-card[data-side=in]{grid-template-columns:auto 1fr}
- .wire-canvas-name{border:0!important;background:transparent!important;text-align:left;padding:0!important;line-height:1.2}
- .wire-canvas-card[data-side=in] .wire-canvas-name{grid-column:2}
- .wire-canvas-card .wire-socket{grid-row:1;border-radius:9px;color:#ffd4b1;border-color:#e4a47b;background:#3c241b;padding:3px 6px;font-size:11px;font-weight:750;touch-action:none}
- .wire-canvas-card[data-side=out] .wire-socket{grid-column:2;cursor:grab;margin-right:-4px}
- .wire-canvas-card[data-side=in] .wire-socket{grid-column:1;color:#c1f6ff;border-color:#6aafbe;background:#10323a;margin-left:-4px}
+ .wire-canvas-name{grid-column:1/-1;border:0!important;background:transparent!important;text-align:left;padding:1px 0!important;font-weight:650!important;line-height:1.2}
+ .wire-canvas-card .wire-socket{grid-row:2;border-radius:9px;padding:3px 7px;font-size:11px;font-weight:750;touch-action:none}
+ .wire-canvas-card .wire-socket[data-jack=out]{grid-column:2;justify-self:end;margin-right:-9px;cursor:grab;color:#ffd4b1;border-color:#e4a47b;background:#3c241b}
+ .wire-canvas-card .wire-socket[data-jack=in]{grid-column:1;justify-self:start;margin-left:-9px;color:#c1f6ff;border-color:#6aafbe;background:#10323a}
  .wire-socket[data-ready=true],.wire-socket[data-armed=true]{box-shadow:0 0 0 2px #aff6f9,0 0 12px #86e6ee77}
  .wire-canvas-card input{grid-column:1/-1;width:100%;min-width:0;height:13px;margin:0;accent-color:#ffb979}
- .wire-canvas-card[data-side=in] input{accent-color:#86e6ee}
  .wire-canvas-value,.wire-canvas-track{grid-column:1/-1}
- .wire-canvas-value{font-size:11px;color:#bde9f1;line-height:1.1}
+ .wire-canvas-value{font-size:12px;color:#bde9f1;line-height:1.1}
  .wire-canvas-track{position:relative;background:#304657;height:3px;margin:0 2px;border-radius:3px}
  .wire-canvas-track b{position:absolute;top:-2px;width:3px;height:7px;border-radius:2px;background:#abedee;transform:translateX(-50%)}
  #wireCanvasSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
@@ -3922,8 +3974,7 @@ function wireSetup(){
  .wire-canvas-hit{fill:none;stroke:transparent;stroke-width:15;pointer-events:stroke;cursor:pointer}
  #wireCanvasHelp{margin:7px 0;color:#aee7ee;min-height:1em}
  @media(max-width:550px){.wire19-panel{inset:auto 5px 5px auto;width:calc(100vw - 10px);padding:8px}
- .wire-canvas-board{grid-template-columns:minmax(100px,1fr) 43px minmax(100px,1fr)}
- .wire-canvas-card{padding:5px}.wire-canvas-card button{font-size:11px}}
+ .wire-canvas-scroll{max-height:54vh}}
  .wire19-route output{font-variant-numeric:tabular-nums}.wire19-route div{margin-top:4px}
  .wire19-panel button:focus-visible,.wire19-inline button:focus-visible{outline:2px solid #9ee7ee;outline-offset:2px}
  `;document.head.append(style);
@@ -3943,12 +3994,15 @@ function wireSetup(){
  }
  const dialog=document.createElement('dialog');dialog.className='wire19-panel';dialog.id='wire19Panel';dialog.setAttribute('aria-labelledby','wire19Title');
  dialog.innerHTML=`<header><h2 id="wire19Title">Patch cables</h2><form method="dialog"><button>Close</button></form></header>
- <div class="toolbar"><button type="button" id="wireCanvasClearFocus">Show all cables</button><button type="button" id="wireCanvasArrange">Arrange connected first</button>
+ <div class="toolbar"><button type="button" id="wireCanvasClearFocus">Show all cables</button>
  <button type="button" id="wire19Example">Try Coupling → Brightness</button><button type="button" id="wire19Lugging">Try Load × Low RPM</button></div>
  <p id="wireCanvasHelp" role="status">Drag OUT → IN.</p>
  <div class="wire-canvas-scroll"><div class="wire-canvas-board" id="wireCanvasBoard">
-  <div id="wireCanvasSources" class="wire-canvas-col"><h3>FROM · YOU MOVE THIS</h3></div>
-  <div id="wireCanvasTargets" class="wire-canvas-col"><h3>TO · THIS RESPONDS</h3></div>
+  <div id="wireCanvasGraph" class="wire-canvas-graph" aria-label="Connected controls"></div>
+  <section id="wireCanvasUnused" class="wire-canvas-unused" aria-label="Unconnected controls">
+   <h3 id="wireCanvasUnusedTitle">Unconnected controls</h3>
+   <div id="wireCanvasUnusedGrid" class="wire-canvas-unused-grid"></div>
+  </section>
   <svg id="wireCanvasSvg" aria-hidden="true"><defs id="wireCanvasDefs"></defs><g id="wireCanvasStrokes"></g></svg>
  </div></div>
  <div class="toolbar"><h3 id="wire19Heading"></h3><button type="button" id="wire19ShowAll">Show all routes</button></div>
