@@ -1308,7 +1308,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" id="specReset">Reset display</button><button type="button" id="specWeak">Reveal weak signals</button><button type="button" id="specContrast">High contrast</button><button type="button" id="specZoomReset">Reset zoom</button>
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
-<script src="apex-radio.js?v=analog-drive"></script>
+<script src="apex-radio.js?v=41df759"></script>
 <script>
 
 (function(){
@@ -1735,7 +1735,7 @@ function updatePowerUI(){
 }
 // Separate recording coverage from a provisional mechanical shift guard; not a measured VW redline.
 const SHIFT_RPM_GUARD=10000; // virtual engine guard, not an actual VW specification
-const human=()=>Number($('human').value);
+const human=()=>wireRead('human');
 const randomSigned=()=>Math.random()*2-1;
 const gearName=g=>g===-1?'R':g===0?'N':String(g);
 const showShift=s=>{shiftMessage=s;};
@@ -1899,7 +1899,7 @@ function requestGear(g){
  if(g===STATE.gear&&!shift)return;
  if(STATE.mode==='off'){STATE.gear=g;playKnob();showShift('SELECTED '+gearName(g));return;}
  if(shift&&shift.to===g)return;
- const assist=$('assist').checked,h=human(),ease=Number($('syncEase').value);
+ const assist=$('assist').checked,h=human(),ease=wireRead('syncEase');
  const open=assist&&STATE.gear!==0&&g!==0?Math.max(.035,.075+(.025+.035*randomSigned())*h):0;
  const neutral=Math.max(.045,.10-.04*ease+(.045+.055*randomSigned())*h);
  const engage=Math.max(.12,.25+(.12+.17*randomSigned())*h);
@@ -2488,7 +2488,7 @@ function foundationUpdate(ts){
   if(EB.quant===null||Math.abs(m-EB.quant)>.62)EB.quant=Math.round(m);
   f=440*2**((EB.quant-69)/12);
  }else EB.quant=null;
- f*=2**(Number($('ebDetune').value)/1200);
+ f*=2**(wireRead('ebDetune')/1200);
  f=eb7Shared()||f;
  const distance=b=>Math.abs(1200*Math.log2(f/b.f));
  let best=EB.bank.reduce((a,b)=>distance(b)<distance(a)?b:a);
@@ -2549,7 +2549,7 @@ function eb2Root(){
  let f=STATE.rpm*Number($('ebCyl').value)/120*Number($('ebRatio').value);
  if($('ebFold').checked){while(f<196)f*=2;while(f>=392)f/=2;}
  if($('ebMode').value==='notes'&&EB.quant!==null)f=440*2**((EB.quant-69)/12);
- return f*2**(Number($('ebDetune').value)/1200);
+ return f*2**(wireRead('ebDetune')/1200);
 }
 function eb2Voice(slot,f,amp,now){
  if(!(f>0)||amp<.003){eb2Release(slot,now);return false;}
@@ -2701,7 +2701,7 @@ function eb3Graph(){
 function eb3Update(ts){
  if(ts-EB3.last<95)return;EB3.last=ts;
  const on=$('eb3On').checked,live=STATE.mode==='running'&&STATE.rpm>0;
- const depth=Number($('eb3Depth').value)*($('eb3Throttle').checked?Math.sqrt(clamp(STATE.throttle,0,1)):1);
+ const depth=wireRead('eb3Depth')*($('eb3Throttle').checked?Math.sqrt(clamp(STATE.throttle,0,1)):1);
  if(!on||!live||!AC||!EB.bank.length||depth<=0){
   if(AC&&EB3.active)eb3Bypass(AC.currentTime);
   $('eb3Status').textContent=!on?'BYPASS · V2':!EB.bank.length?'LOAD BAYAN DONOR':!live?'START ENGINE':'IDENTITY · 0%';
@@ -2719,11 +2719,11 @@ function eb3Update(ts){
    let f=fire*Number($('ebRatio').value);
    if($('ebFold').checked){while(f<196)f*=2;while(f>=392)f/=2;}
    if($('ebMode').value==='notes')f=440*2**((Math.round(69+12*Math.log2(f/440))-69)/12);
-   f*=2**(Number($('ebDetune').value)/1200);
+   f*=2**(wireRead('ebDetune')/1200);
    const d=p=>Math.abs(Math.log2(f/p.anchor.f));
    const p=EB3.profiles.reduce((a,b)=>d(b)<d(a)?b:a);donor=p.db;label=p.anchor.n;
   }
-  const limit=Number($('eb3Limit').value),tau=Number($('eb3Smooth').value)/3000;
+  const limit=wireRead('eb3Limit'),tau=wireRead('eb3Smooth')/3000;
   const correction=eb3Correct(engine,donor,depth,limit,$('eb3Bass').checked,fire,sr);
   // Conservative headroom for overlapping positive EQ bands. User trim is extra.
   const boost=Math.max(0,...correction);
@@ -2731,7 +2731,7 @@ function eb3Update(ts){
    const q=EB3.filters[i];q.frequency.setTargetAtTime(clamp(fire*EB3_ORDERS[i],18,sr*.42),now,.035);
    q.gain.setTargetAtTime(correction[i],now,tau);
   }
-  EB3.trim.gain.setTargetAtTime(10**((Number($('eb3Trim').value)*depth-.45*boost)/20),now,tau);
+  EB3.trim.gain.setTargetAtTime(10**((wireRead('eb3Trim')*depth-.45*boost)/20),now,tau);
   EB3.active=true;EB3.engine=engine;EB3.donor=donor;EB3.correction=correction;eb3Graph();
   $('eb3Status').textContent='ENVELOPE TRANSFER';$('eb3Actual').textContent=Math.round(depth*100)+'%';$('eb3Anchor').textContent=label;$('eb3Window').textContent=Math.round(1000*EB3_N/sr)+' ms';
  }catch(e){if(AC)eb3Bypass(AC.currentTime);$('eb3On').checked=false;$('eb3Status').textContent='DSP ERROR · '+e.message;console.error(e);}
@@ -2900,7 +2900,7 @@ function eb4Update(ts){
   const b=eb4Donor(donorPitch),m=eb4Val('Morph')*($('eb4Throttle').checked?Math.sqrt(clamp(STATE.throttle,0,1)):1);
   const a=eb4Target(e,b,m,$('eb4Interp').value,eb4Val('Tilt'),eb4Val('Body'),eb4Val('Partials'),f,sr);
   if(!a.some(v=>v>0)){if(EB4.active)eb4Bypass();return;}
-  EB4.node.port.postMessage({enabled:true,f,a,beat:eb4Val('Beat'),bhz:eb4Val('BeatHz'),disp:Number($('eb5Spread').value),res:eb4Val('Residual'),protect:$('eb4Protect').checked,response:eb4Val('Response')});
+  EB4.node.port.postMessage({enabled:true,f,a,beat:eb4Val('Beat'),bhz:eb4Val('BeatHz'),disp:wireRead('eb5Spread'),res:eb4Val('Residual'),protect:$('eb4Protect').checked,response:eb4Val('Response')});
   const mix=eb4Val('Mix'),trim=10**(eb4Val('Trim')/20);
   EB4.dry.gain.setTargetAtTime(1-mix,now,.035);EB4.wet.gain.setTargetAtTime(mix*trim,now,.035);
   EB4.active=true;EB4.carrier=e;EB4.donor=b;EB4.target=a;eb4Graph();
@@ -3277,6 +3277,10 @@ const wirePanelControls=[
  ['eb7Harmony','V7 harmony bus level',true]
 ];
 const additionalLive=new Set(["bass", "boomGain", "boomHz", "boomQ", "eb10Ahead", "eb10Behind", "eb10Boost", "eb10Decay", "eb10Excite", "eb10Mix", "eb10Over", "eb10Room", "eb10Scale", "eb10Seek", "eb10Spatial", "eb10Speed", "eb10Sync", "eb10Tol", "eb10Transpose", "eb2Level", "eb2Resolve", "eb2Spread", "eb2VoiceGain0", "eb2VoiceGain1", "eb2VoiceGain2", "eb2VoiceGain3", "eb4Beat", "eb4BeatHz", "eb4Body", "eb4Mix", "eb4Morph", "eb4Partials", "eb4Residual", "eb4Response", "eb4Tilt", "eb4Trim", "eb7Drone", "eb7Gain0", "eb7Gain1", "eb7Gain2", "eb7Gain3", "eb7Gain4", "eb7Glide", "eb7Morph", "eb7Ratio", "eb7Register", "eb7Spread", "eb7Tempo", "eb7Tonic", "eb7VibRate", "eb7Vibrato", "eb8Depth", "eb8Speed", "eb9Ahead", "eb9Behind", "eb9Boost", "eb9Decay", "eb9Excite", "eb9Mix", "eb9Over", "eb9Room", "eb9Scale", "eb9Seek", "eb9Spatial", "eb9Speed", "eb9Sync", "eb9Tol", "eb9Transpose", "envAmount", "envDistance", "envPan", "gearFall", "gearLug", "gearMechanism", "gearMetroGain", "gearOverrun", "gearSyncGain", "hp", "knobLevel", "labourAmount", "labourAttack", "labourBass", "labourRelease", "labourThreshold", "limiterStrength", "lp", "mid", "r16Cooldown", "r16Fade", "r16Gain_acc", "r16Gain_dec", "r16Gain_events", "r16Gain_hiss", "r16Gain_hum", "r16Gain_roll", "r16Gain_steady", "r16HumRun", "r16Hyst", "r16Master", "r16Mix_roll", "r16Mix_rollHarm", "r16Mix_rollMetro", "r16Mix_steady", "r16Mix_tonal", "r16Order", "r16Recharge", "r16RollRef", "rbField", "rbImprint", "rbMidi", "rbResonance", "rbShift", "rbTol", "rough", "spDepth", "spDiffuse", "spDist_bayan", "spDist_coupling", "spDist_engine", "spDist_legacy", "spDist_mechanics", "spDist_road", "spImmersion", "spPan_bayan", "spPan_coupling", "spPan_engine", "spPan_legacy", "spPan_mechanics", "spPan_road", "spReflections", "spWidth_bayan", "spWidth_coupling", "spWidth_engine", "spWidth_legacy", "spWidth_mechanics", "spWidth_road", "treble", "unifiedFill", "vol", "wet"]);
+const wireRadioChannel=['radVol','radHP','radLP','radDrive','radNoise','radRoom','radHorn','radClick','radHum','radWow','radFaultDepth','radCabinTrim'];
+const wireRadioSchedule=['radGap','radPhrase','radJitter','radSpeed','radFaultRate','radFaultTime','radThreshold'];
+for(const id of [...wireRadioChannel,...wireRadioSchedule,'ebDetune','human','syncEase','eb3Depth','eb3Limit','eb3Smooth','eb3Trim','eb5Spread',
+ 'r16StopDelay','r16TailHold','r16HumLead','r16DoorGap','r16StartDelay'])additionalLive.add(id);
 const mixerIds=new Set(['ebLevel','eb2Wet','eb7Engine','eb7Primary','eb7Legacy','eb7Room','eb7Harmony']);
 const wireRPM=()=>STATE.mode==='running'?STATE.rpm:0;
 const wireSignals=new Map([
@@ -3548,6 +3552,7 @@ function wireEvaluateNode(node,links,dt){
 }
 const wireAudioGroups=[
  {ids:['envDistance','envAmount','envPan'],apply:()=>applyEnvironment()},
+ {ids:wireRadioChannel,apply:()=>RADIO?.refreshChannel?.()},
  {ids:['bass','mid','treble','hp','lp','wet'],apply:()=>applyFX()},
  {ids:['vol'],apply:()=>{if(MASTER)MASTER.gain.setTargetAtTime(wireRead('vol')*.65,AC.currentTime,.025)}}
 ];
@@ -3842,7 +3847,12 @@ function wireCanvasSetup(ui){
   wireStatus(wireLabel(route.source)+' → '+wireLabel(route.target));
  }
  function connection(source,target,port){
-  const next=wireExportGraph();next.links.push({source,target,port});
+  const next=wireExportGraph();
+  if(target==='radSpeed'&&wireUnit(source)==='ratio'){
+   const id=wireNewNodeId(next,'units'),{low,high}=WIRE19.controls.get(target).limits;
+   next.nodes.push({id,kind:'units',unit:'factor',low,high});
+   next.links.push({source,target:id,port:'in'},{source:id,target,port});
+  }else next.links.push({source,target,port});
   return next;
  }
  function candidate(id,key){
@@ -3856,7 +3866,8 @@ function wireCanvasSetup(ui){
   if(existing){selectRoute(existing);return}
   const source=armed;
   if(wireChange(connection(source,id,key))){
-   selectRoute(WIRE19.routes.find(r=>r.source===source&&r.target===id&&r.port===key));
+   selectRoute(WIRE19.routes.findLast(r=>r.target===id&&r.port===key));
+   if(id==='radSpeed'&&wireUnit(source)==='ratio')wireStatus('Map to units converts the source range to the dispatcher’s playback rate.');
   }
  }
  function arm(id){
@@ -4099,7 +4110,7 @@ function wireRangeName(input,label){
 function wireRangeUnits(input,label,name,high){
  const id=input.id,readout=input.ownerDocument.getElementById(id+'Out')??label?.querySelector('output');
  const info=[input.dataset.unit,name,readout?.textContent].join(' ');
- const explicit={ebDetune:'cents',eb4BeatHz:'Hz',eb4Trim:'dB',eb4Tilt:'dB',eb4Response:'ms',
+ const explicit={radSpeed:'factor',radFaultRate:'Hz',ebDetune:'cents',eb4BeatHz:'Hz',eb4Trim:'dB',eb4Tilt:'dB',eb4Response:'ms',
   eb7Register:'scalar',eb7Ratio:'factor',eb7Tempo:'Hz',eb7Spread:'ms',eb7Vibrato:'cents',eb7VibRate:'Hz',
   specTilt:'dB',hpPower:'hp',mass:'kg',engineInertia:'inertia',envPan:'ratio'};
  if(explicit[id])return explicit[id];
@@ -4128,7 +4139,7 @@ function wireParameterKnob(control,name){
   finish:()=>input.dispatchEvent(new Event('change',{bubbles:true}))
  });
 }
-function wireRegisterRange(input,control){
+function wireRegisterRange(input,control,knob){
  const {id}=input;
  WIRE19.controls.set(id,control);
  const row=wireElement('div','wire19-inline'),value=wireElement('output');
@@ -4137,7 +4148,10 @@ function wireRegisterRange(input,control){
  from.setAttribute('aria-label','Drive another control from '+control.name);
  to.setAttribute('aria-label','Choose what drives '+control.name);
  const bar=wireElement('span','wire19-meter'),ghost=wireElement('b');bar.setAttribute('aria-hidden','true');bar.append(ghost);
- value.className='wire-effective';value.hidden=true;row.append(from);if(control.target)row.append(to,value,bar);
+ value.className='wire-effective';value.hidden=true;
+ if(control.target)row.append(to);
+ row.append(knob.element,from);
+ if(control.target)row.append(value,bar);
  WIRE19.ui.set(id,{from,to,value,bar,ghost});
  return row;
 }
@@ -4149,17 +4163,16 @@ function wireInstallRanges(doc){
   const fieldName=wireRangeName(input,label);
   const spatial=id.match(/^sp(Width|Pan|Dist)_(.+)$/),railGain=id.match(/^r16Gain_(.+)$/);
   const names={Width:'width',Pan:'pan',Dist:'distance'};
-  const name=base?.name??(spatial?spatial[2]+' '+names[spatial[1]]:railGain?'Rail '+railGain[1]+' gain':fieldName);
+  const name=base?.name??(id.startsWith('rad')?'Dispatcher '+fieldName.toLowerCase():spatial?spatial[2]+' '+names[spatial[1]]:railGain?'Rail '+railGain[1]+' gain':fieldName);
   const limits={low:input.min===''?0:Number(input.min),high:input.max===''?100:Number(input.max),step:Number(input.step)||1};
   if(limits.low>=limits.high)continue;
   const unit=base?'ratio':wireRangeUnits(input,label,name,limits.high);
   const canRegister=doc===document&&id&&id!=='eb9Seek';
   const control={input,name,unit,limits,catalog:!base||mixerIds.has(id),target:base?.target??additionalLive.has(id)};
   const knob=wireParameterKnob(control,name),wrapper=wireElement('span','wire-regular');
-  wrapper.append(knob.element);
   if(canRegister){
-   wrapper.append(wireRegisterRange(input,control));registered=true;
-  }
+   wrapper.append(wireRegisterRange(input,control,knob));registered=true;
+  }else wrapper.append(knob.element);
   input.insertAdjacentElement('afterend',wrapper);
   input.classList.add('wire-original-range');
   wireRegularKnobs.set(input,{...knob,wrapper,prior:null});
@@ -5134,7 +5147,7 @@ function extensionUpdate(ts){
  if(!UNI.bus){UNI.bus=AC.createGain();UNI.bus.gain.value=0;UNI.bus.connect(EB7.b.Primary);specRegister('extension',UNI.bus);}
  if(UNI.bank!==RB.bank){unifiedClear();UNI.bank=RB.bank;}
  const fire=STATE.rpm*Number($('ebCyl').value)/120,raw=fire*Number($('ebRatio').value);
- const target=extensionTarget(raw,$('ebMode').value,UNI.quant);UNI.quant=target.q;const f=eb7Shared()||target.f*2**(Number($('ebDetune').value)/1200);
+ const target=extensionTarget(raw,$('ebMode').value,UNI.quant);UNI.quant=target.q;const f=eb7Shared()||target.f*2**(wireRead('ebDetune')/1200);
  const distance=a=>Math.abs(1200*Math.log2(f/a.f)),bank=Array.from(RB.bank.values());let best=bank.reduce((a,b)=>distance(b)<distance(a)?b:a);
  if(UNI.anchor&&distance(UNI.anchor)<distance(best)+18)best=UNI.anchor;
  UNI.anchor=best;const rate=clamp(f/best.f,.45,2.2);const amount=wireRead('unifiedFill'),level=extensionGain(f,EB.bank,amount);
@@ -6386,7 +6399,7 @@ function seqGateReturns(){
 }
 function seqGates(){return [startupGate,SEQ.gates.bayan,SEQ.gates.coupling,SEQ.gates.cathedral].filter(Boolean);}
 function seqResetGates(){if(!AC)return;for(const g of seqGates()){const t=AC.currentTime;seqHold(g.gain,t);g.gain.linearRampToValueAtTime(1,t+.03);}}
-function seqRead(){const v={};for(const id of SEQ_IDS){const e=$(id);if(!e)throw Error('Missing startup control '+id);if(e.type==='checkbox')v[id]=e.checked;else if(e.tagName==='SELECT')v[id]=e.value;else {const n=Number(e.value);if(e.value===''||!Number.isFinite(n)||n<Number(e.min)||n>Number(e.max))throw Error('Invalid value: '+id);v[id]=n;}}return v;}
+function seqRead(){const v={};for(const id of SEQ_IDS){const e=$(id);if(!e)throw Error('Missing startup control '+id);if(e.type==='checkbox')v[id]=e.checked;else if(e.tagName==='SELECT')v[id]=e.value;else {const n=additionalLive.has(id)?wireRead(id):Number(e.value);if(e.value===''||!Number.isFinite(n)||n<Number(e.min)||n>Number(e.max))throw Error('Invalid value: '+id);v[id]=n;}}return v;}
 function seqRailInfo(){
  const rail=r16Enabled()&&r16On('r16Choreo'),door=R16.buffers.get('door'),hissKey=$('r16HissType').value==='focused'?'strongFocus':'strong',hiss=R16.buffers.get(hissKey),humKey=$('r16HumType').value;
  return {rail,doorDuration:door?.duration||0,hissDuration:hiss?.duration||0,hissKey,humKey:R16.buffers.has(humKey)?humKey:'hum'};
@@ -7058,7 +7071,7 @@ function calcSetup(){
  document.body.append(panel);const b=document.createElement('button');b.textContent='Spectral calculus / axes';b.type='button';$('v15Dock').append(b);b.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';CALC.key='';calcMap()};$('calcClose').onclick=()=>panel.style.display='none';panel.onchange=()=>{CALC.key='';calcMap()};CALC.timer=setInterval(()=>{try{calcMap()}catch(e){$('calcInfo').textContent=e.message}},250);
 }
 
-let RADIO=null;init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();cabinSetup();gearPanel();wireSetup();presetBuiltins();calcSetup();if(window.ApexRadio)RADIO=window.ApexRadio({ensure:ensureAudio,context:()=>AC,master:cabinRadioBus,state:()=>STATE,limit:poweredLimit,dock:$('v15Dock')});histCommit();})();
+let RADIO=null;init();v12Setup();v13Setup();specSetup();shSetup();r2setup();v15Setup();r16Setup();v17Setup();retroSetup();seqSetup();ainSetup();cabinSetup();gearPanel();presetBuiltins();calcSetup();if(window.ApexRadio)RADIO=window.ApexRadio({ensure:ensureAudio,context:()=>AC,master:cabinRadioBus,state:()=>STATE,limit:poweredLimit,dock:$('v15Dock'),readSetting:wireRead});wireSetup();histCommit();})();
 </script>
 </body>
 </html>
