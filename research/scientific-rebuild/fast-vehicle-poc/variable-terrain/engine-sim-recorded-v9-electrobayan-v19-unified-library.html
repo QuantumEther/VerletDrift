@@ -3742,11 +3742,14 @@ function wireOpen(direction,id){
  if(!ui.dialog.open)ui.dialog.show();
  ui.canvas.open(id);wireRender();
 }
+const wireSymbols={input:'→○',output:'○→'};
 function wireRender(){
  for(const [id,row] of WIRE19.ui){
   const incoming=WIRE19.incoming.get(id)?.length??0,outgoing=WIRE19.routes.filter(r=>r.source===id).length;
-  row.from.textContent=outgoing?'Drives '+outgoing:'Drive another control';
-  row.to.textContent=incoming?'Driven by cable':'Connect input';
+  row.from.title='Drive another control'+(outgoing?' · '+outgoing+' outgoing '+(outgoing===1?'cable':'cables'):'');
+  row.to.title=incoming?'View incoming cable':'Connect input';
+  row.from.dataset.connected=String(outgoing>0);
+  row.to.dataset.connected=String(incoming>0);
  }
  const ui=WIRE19.panel;
  if(!ui)return;
@@ -3782,7 +3785,7 @@ function wireCanvasSetup(ui){
  const board=$('wireCanvasBoard'),graph=$('wireCanvasGraph'),unused=$('wireCanvasUnused'),unusedGrid=$('wireCanvasUnusedGrid');
  const overlay=$('wireCanvasSvg'),strokes=$('wireCanvasStrokes'),svg='http://www.w3.org/2000/svg';
  const cards=new Map(),colors=['#ffb579','#88e2ed','#bfafff','#eed093','#8bdcb4'];
- const instructions='Drag OUT → IN, or click the two sockets. Add a math node to combine signals.';
+ const instructions='Drag '+wireSymbols.output+' (output) to '+wireSymbols.input+' (input), or click the two sockets in that order.';
  let armed=null,drag=null,scheduled=0,layoutKey=null,overpasses=new Map(),rank=new Map();
  function point(x,y){
   const rect=board.getBoundingClientRect();return {x:x-rect.left,y:y-rect.top};
@@ -3827,15 +3830,21 @@ function wireCanvasSetup(ui){
   return [];
  }
  function socket(id,port){
-  const input=Boolean(port),button=wireButton(input?port.name:'OUT',null,'wire-socket');
+  const input=Boolean(port),button=wireButton('',null,'wire-socket');
+  const symbol=wireElement('span','wire-direction',input?wireSymbols.input:wireSymbols.output);
+  symbol.setAttribute('aria-hidden','true');
+  button.append(symbol);
+  if(input&&port.name!=='IN')button.append(document.createTextNode(port.name));
   button.dataset.jack=input?'in':'out';button.dataset.endpoint=id;
   if(input){
    button.dataset.port=port.key;
    button.setAttribute('aria-label','IN to '+wireLabel(id)+(port.name==='IN'?'':' · '+port.name));
+   button.title=button.getAttribute('aria-label');
    button.onclick=()=>connect(id,port.key);
    return button;
   }
   button.setAttribute('aria-label','OUT from '+wireLabel(id));
+  button.title=button.getAttribute('aria-label');
   let suppress=false;
   button.onclick=()=>{if(!suppress)arm(id);suppress=false};
   button.onpointerdown=e=>{
@@ -4040,6 +4049,8 @@ function wireSetup(){
  style.textContent=`
  .wire19-inline{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0 0 9px;font:11px system-ui}
  .wire19-inline button,.wire19-panel button{background:#192632;color:#dcebf4;border:1px solid #486073;border-radius:5px;padding:5px 8px;font:inherit;text-transform:none;cursor:pointer}
+ .wire19-inline button.wire-direction,.wire-socket .wire-direction{font:600 14px system-ui;line-height:1;white-space:nowrap}
+ .wire19-inline button[data-connected=true]{border-color:currentColor}
  .wire19-inline .source{color:#ffbb87}.wire19-inline .target,.wire19-inline output{color:#9de5ef}
  .wire19-meter{position:relative;flex:1;min-width:45px;height:5px;background:#324554;border-radius:4px}
  .wire19-meter b{position:absolute;width:3px;height:11px;top:-3px;margin-left:-1px;border-radius:2px;background:#c2f6ff}
@@ -4070,7 +4081,7 @@ function wireSetup(){
  .wire-card-input .wire-socket{margin-left:-9px}
  .wire-card-output{justify-content:space-between}
  .wire-card-output .wire-socket{margin-left:auto;margin-right:-9px}
- .wire-canvas-card .wire-socket{border-radius:8px;padding:3px 6px;font-size:11px;font-weight:750;touch-action:none;white-space:nowrap}
+ .wire-canvas-card .wire-socket{display:inline-flex;align-items:center;gap:5px;min-height:23px;border-radius:8px;padding:3px 6px;font-size:11px;font-weight:750;touch-action:none;white-space:nowrap}
  .wire-canvas-card .wire-socket[data-jack=out]{cursor:grab;color:#ffd4b1;border-color:#e4a47b;background:#3c241b}
  .wire-canvas-card .wire-socket[data-jack=in]{color:#c1f6ff;border-color:#6aafbe;background:#10323a}
  .wire-socket[data-ready=true],.wire-socket[data-armed=true]{box-shadow:0 0 0 2px #aff6f9,0 0 12px #86e6ee77}
@@ -4108,8 +4119,8 @@ function wireSetup(){
   const input=$(id),label=input?.closest('label');if(!label)continue;
   WIRE19.controls.set(id,{name,target,input});
   const row=wireElement('div','wire19-inline'),value=wireElement('output');
-  const from=wireButton('Drive another control',()=>wireOpen('out',id),'source');
-  const to=wireButton('Connect input',()=>wireOpen('in',id),'target');
+  const from=wireButton(wireSymbols.output,()=>wireOpen('out',id),'source wire-direction');
+  const to=wireButton(wireSymbols.input,()=>wireOpen('in',id),'target wire-direction');
   from.setAttribute('aria-label','Drive another control from '+name);to.setAttribute('aria-label','Choose what drives '+name);
   const bar=wireElement('span','wire19-meter'),ghost=wireElement('b');bar.setAttribute('aria-hidden','true');bar.append(ghost);
   row.append(from);if(target)row.append(to,value,bar);
