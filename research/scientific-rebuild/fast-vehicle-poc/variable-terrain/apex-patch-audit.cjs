@@ -6,8 +6,8 @@ const {chromium} = require('playwright');
 const file = version => path.join(__dirname,'engine-sim-recorded-v9-electrobayan-'+(version==='z1'?version:'v'+version)+'-unified-library.html');
 const appVersion = process.env.APEX_VERSION || '19';
 const radio = fs.readFileSync(path.join(__dirname,'apex-radio.js'),'utf8');
-async function fixture(page,{initialize=true,version=appVersion,extend}={}) {
-  const html=fs.readFileSync(file(version),'utf8');
+async function fixture(page,{initialize=true,version=appVersion,extend,transform=html=>html}={}) {
+  const html=transform(fs.readFileSync(file(version),'utf8'));
   // Trace at the real setting read boundary. Only reads during named consumers count.
   const getter = 'const wireRead=id=>WIRE19.values.get(id)??wireManual(id);';
   assert(html.includes(getter));

@@ -1317,7 +1317,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" id="specReset">Reset display</button><button type="button" id="specWeak">Reveal weak signals</button><button type="button" id="specContrast">High contrast</button><button type="button" id="specZoomReset">Reset zoom</button>
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
-<script src="apex-radio.js?v=v19-ports2"></script>
+<script src="apex-radio.js?v=z1-trace"></script>
 <script>
 
 (function(){
@@ -1945,6 +1945,7 @@ function stepVehicle(dt,throttle,manualClutch,brake,launch,assist){
        syncMismatch=Math.abs(target-shaftRPM);
        const tolerance=40+160*z.ease;
        if(z.t>=z.open+z.neutral&&(z.to===0||syncMismatch<=tolerance)){
+         if(z.old>0&&z.to>z.old)wireLastUpshift=performance.now();
          STATE.gear=z.to;z.selected=true;z.engageAt=z.t;syncMismatch=0;playKnob();if(z.to!==0&&z.old!==z.to)rbShift();showShift('ENGAGING '+gearName(z.to));
        }else showShift('SYNCHRONIZING '+gearName(z.to));
      }
@@ -3273,6 +3274,7 @@ $('eb8Restore').addEventListener('click',()=>{const s=EB8.saved;if(!s)return;$('
    Theoretical order alignment is a gain mask, not pitch detection. */
 const EB9={score:null,playing:false,pos:0,last:null,ui:0,track:'all',index:0,active:[],cursor:0,slots:[],bus:null,comp:null,initialized:false,error:null,loadToken:0,starting:false,transportToken:0};
 /* A cable copies a value. Arithmetic belongs to explicit nodes. */
+let wireLastUpshift=null;
 const WIRE19={
  controls:new Map(),nodes:new Map(),routes:[],order:[],incoming:new Map(),
  values:new Map(),readings:new Map(),ui:new Map(),lastPaint:-Infinity
@@ -3843,6 +3845,79 @@ function wireRemoveNode(id){
  graph.links=graph.links.filter(l=>l.source!==id&&l.target!==id);
  if(wireChange(graph))wireStatus('Node and its cables removed.');
 }
+function wireLinkState(link){
+ if(link.muted||WIRE19.nodes.get(link.source)?.muted)return 'Muted connection';
+ return WIRE19.values.has(link.source)?'Live driver':'Missing signal';
+}
+function wireInspectValue(id){
+ const show=(value,unit)=>Number.isFinite(value)?wireValue(value,unit):'Missing signal';
+ const unit=wireUnit(id),node=WIRE19.nodes.get(id),incoming=WIRE19.incoming.get(id)??[];
+ if(WIRE19.controls.has(id)){
+  const driver=incoming[0],value=wireRead(id);
+  const why=driver?wireLinkState(driver):'No driver';
+  const limited=why==='Live driver'&&WIRE19.readings.get(id)?.raw!==value?' · limited to control range':'';
+  const last=id==='radSpeed'?RADIO?.playbackObservation?.():null;
+  const timing=id==='radSpeed'?' · Sampled at announcement start · '+(last?
+   'Last used '+wireValue(last.rate,unit)+' ('+last.label+')':'No announcement recorded'):'';
+  return 'Manual '+show(wireManual(id),unit)+' · Effective now '+show(value,unit)+' · '+why+limited+timing;
+ }
+ if(node?.kind==='map'){
+  const input=node.inputs?.get('in'),clamped=input<node.fromLow||input>node.fromHigh;
+  return show(node.fromLow,node.inputUnit)+' → '+show(node.toLow,unit)+' / '+
+   show(node.fromHigh,node.inputUnit)+' → '+show(node.toHigh,unit)+' · Input '+show(input,node.inputUnit)+
+   (clamped?' (clamped)':'')+' · Output '+(node.muted?'Muted':show(WIRE19.values.get(id),unit));
+ }
+ if(node){
+  const inputs=wirePorts(id).filter(({key})=>['a','b','c'].includes(key)).map(port=>{
+   const live=node.inputs?.get(port.key),link=incoming.find(link=>link.port===port.key);
+   return port.name+' '+show(live??node[port.key],port.unit)+' · '+(live===undefined?
+    'Manual'+(link?' ('+wireLinkState(link)+')':''):wireLabel(link.source));
+  });
+  return [...inputs,'Output '+(node.muted?'Muted':show(WIRE19.values.get(id),unit))].join(' · ');
+ }
+ return show(WIRE19.values.get(id),unit)+' · '+wireUnitName(unit);
+}
+const wireProbeValue=id=>WIRE19.controls.has(id)?wireRead(id):WIRE19.values.get(id);
+function wireDependencies(id,selected,ui){
+ const panel=ui.dependencies;
+ panel.hidden=!id&&!selected;panel.replaceChildren();ui.dependencyMeters=[];
+ if(panel.hidden)return;
+ const heading=wireElement('strong','','Signal dependencies'),current=wireElement('p');
+ panel.append(heading,current);
+ if(selected)panel.append(wireButton(wireLabel(selected.source),()=>ui.canvas.inspectNode(selected.source)),
+  wireButton(wireLabel(selected.target),()=>ui.canvas.inspectNode(selected.target)));
+ ui.dependencyMeters.push([current,()=>selected?
+  wireLinkState(selected)+(WIRE19.values.has(selected.source)?' · Source '+wireValue(WIRE19.values.get(selected.source),wireUnit(selected.source)):''):
+  wireInspectValue(id)]);
+ const outgoing=new Map();
+ for(const route of WIRE19.routes){
+  if(!outgoing.has(route.source))outgoing.set(route.source,[]);
+  outgoing.get(route.source).push(route);
+ }
+ for(const [label,root,links,next] of [
+  ['Upstream',selected?.source??id,WIRE19.incoming,'source'],
+  ['Downstream',selected?.target??id,outgoing,'target']
+ ]){
+  const list=wireElement('ul'),seen=new Set(),visited=new Set([root]),queue=[[root,0]];
+  for(const [endpoint,depth] of queue)for(const link of links.get(endpoint)??[]){
+   if(seen.has(link.id))continue;
+   seen.add(link.id);
+   if(!visited.has(link[next])){visited.add(link[next]);queue.push([link[next],depth+1])}
+   const operand=wirePorts(link.target).find(port=>port.key===link.port);
+   const row=wireElement('li'),reading=wireElement('span');
+   row.append(wireButton(wireLabel(link.source),()=>ui.canvas.inspectNode(link.source)),
+    wireButton('→',()=>ui.canvas.inspectCable(link),'wire-trace-arrow'),
+    wireButton(wireLabel(link.target)+(link.port==='in'?'':' · '+operand.name),()=>ui.canvas.inspectNode(link.target)),
+    reading);
+   row.querySelector('.wire-trace-arrow').setAttribute('aria-label','Inspect cable from '+wireLabel(link.source)+' to '+wireLabel(link.target));
+   row.style.paddingInlineStart=Math.min(depth,6)*8+'px';
+   list.append(row);
+   ui.dependencyMeters.push([reading,()=>wireLinkState(link)+' · '+wireInspectValue(link[next])]);
+  }
+  const group=wireElement('details');group.open=true;
+  group.append(wireElement('summary','',label+' ('+seen.size+')'),list);panel.append(group);
+ }
+}
 function wireReadouts(){
  for(const [id,row] of WIRE19.ui){
   const value=wireRead(id),reading=WIRE19.readings.get(id);
@@ -3859,6 +3934,10 @@ function wireReadouts(){
  const ui=WIRE19.panel;
  if(!ui?.dialog.open)return;
  ui.canvas.updateValues();
+ for(const [element,describe] of ui.dependencyMeters??[]){
+  const text=describe();
+  if(element.textContent!==text)element.textContent=text;
+ }
  if(ui.inspectedValue){
   const {id,effective}=ui.inspectedValue;
   effective.textContent=(WIRE19.readings.get(id)?.receiving?'Driven value · ':'Effective value · ')+wireValue(wireRead(id),wireUnit(id));
@@ -4034,7 +4113,7 @@ function wireRender(){
   actions.append(value,mute,wireButton('Remove cable',()=>edit(links=>links.filter(l=>wireRouteId(l)!==r.id))));
   row.append(title,actions);ui.list.append(row);
  }
- ui.canvas.refresh();wireReadouts();
+ ui.canvas.refresh();wireDependencies(id,selected,ui);wireReadouts();
  if(focused&&ui.dialog.open&&document.activeElement===document.body)(focused.isConnected?focused:$('wireCanvasBoard')).focus({preventScroll:true});
 }
 
@@ -4164,35 +4243,68 @@ function wireCanvasSetup(ui){
  function openAdd(){
   addMenu.hidden=false;addSearch.value='';fillAddMenu();addSearch.focus();addMenu.scrollIntoView({block:'nearest'});
  }
+ const traceWindow=6000,probeInterval=85;
+ let probeTimer=null;
  function pin(id){
   if(!id)return wireStatus('Select an output to preview.');
   if(traces.has(id)){traces.get(id).row.remove();traces.delete(id)}
   else{
-   if(traces.size===2)return wireStatus('Close a signal preview before pinning another.');
+   if(traces.size===3)return wireStatus('Close a signal preview before pinning another.');
    const row=wireElement('section','wire-node-inspector'),label=wireElement('span');
+   row.dataset.probe=id;
    const plot=document.createElementNS(svg,'svg');
-   plot.setAttribute('viewBox','0 0 240 44');plot.setAttribute('width','240');plot.setAttribute('height','44');
-   plot.setAttribute('role','img');plot.setAttribute('aria-label','Recent signal history for '+wireLabel(id));
-   const line=document.createElementNS(svg,'path');
+   plot.setAttribute('viewBox','0 0 240 56');
+   plot.setAttribute('preserveAspectRatio','none');
+   plot.setAttribute('role','img');plot.setAttribute('aria-label','Last six seconds for '+wireLabel(id));
+   const line=document.createElementNS(svg,'path'),markers=document.createElementNS(svg,'g');
    line.setAttribute('fill','none');line.setAttribute('stroke','var(--orange)');
-   plot.append(line);row.append(label,wireButton('Close preview',()=>pin(id)),plot);
-   tracePanel.append(row);traces.set(id,{row,label,line,history:[],unit:wireUnit(id)});
+   plot.append(line,markers);
+   row.append(label,wireButton('Close preview',()=>pin(id)),plot);
+   tracePanel.append(row);traces.set(id,{row,label,line,markers,history:[],unit:wireUnit(id)});
   }
   tracePanel.hidden=!traces.size;
+  if(traces.size&&!probeTimer)probeTimer=setInterval(sampleTraces,probeInterval);
+  if(!traces.size&&probeTimer){clearInterval(probeTimer);probeTimer=null}
+ }
+ function sampleTraces(){
+  if(!ui.dialog.open||document.hidden)return;
+  const time=performance.now();
+  for(const [id,t] of traces){
+   const unit=wireUnit(id),value=wireProbeValue(id);
+   if(unit!==t.unit){t.history=[];t.unit=unit}
+   t.history=t.history.filter(sample=>sample.time>=time-traceWindow);
+   t.history.push({time,value:Number.isFinite(value)?value:null});
+  }
  }
  function paintTraces(){
+  const now=performance.now(),left=now-traceWindow;
+  const x=time=>240*(time-left)/traceWindow;
+  const events=[[wireLastUpshift,'Upshift'],[RADIO?.playbackObservation?.()?.time,'Announcement start']];
   for(const [id,t] of traces){
    if(!cards.has(id)){pin(id);continue}
-   const unit=wireUnit(id),value=WIRE19.values.get(id);
-   if(unit!==t.unit){t.history=[];t.unit=unit}
-   t.history.push(Number.isFinite(value)?value:null);
-   if(t.history.length>100)t.history.shift();
-   const samples=t.history.filter(v=>v!==null);
+   const history=t.history.filter(sample=>sample.time>=left),value=wireProbeValue(id);
+   const samples=history.filter(sample=>sample.value!==null).map(sample=>sample.value);
    const low=Math.min(...samples),high=Math.max(...samples);
-   t.label.textContent=wireLabel(id)+' · '+(Number.isFinite(value)?wireValue(value,unit):'Waiting for signal')+
-    (samples.length?' · Recent '+wireValue(low,unit)+' to '+wireValue(high,unit):'');
-   t.line.setAttribute('d',t.history.map((v,i)=>v===null?'':(i&&t.history[i-1]!==null?'L':'M')+
-    (i*2.4)+' '+(40-36*(high===low?.5:(v-low)/(high-low)))).join(' '));
+   t.label.textContent=wireLabel(id)+' · '+(Number.isFinite(value)?wireValue(value,t.unit):'Missing sample · '+wireUnitName(t.unit))+
+    (samples.length?' · Range '+wireValue(low,t.unit)+' to '+wireValue(high,t.unit):'')+' · −6 s to now';
+   t.line.setAttribute('d',history.map((sample,i)=>{
+    if(sample.value===null)return '';
+    const prior=history[i-1],continuous=prior?.value!=null&&sample.time-prior.time<probeInterval*3;
+    const y=46-40*(high===low?.5:(sample.value-low)/(high-low));
+    return (continuous?'L':'M')+x(sample.time)+' '+y;
+   }).join(' '));
+   t.markers.replaceChildren();
+   for(const [time,label] of events){
+    if(time===null||time===undefined||time<left||time>now)continue;
+    const marker=document.createElementNS(svg,'line'),caption=document.createElementNS(svg,'title');
+    const pos=x(time);
+    for(const [key,value] of Object.entries({x1:pos,x2:pos,y1:0,y2:52,stroke:'#8bdcb4','stroke-dasharray':'2 2'}))
+     marker.setAttribute(key,value);
+    caption.textContent=label;marker.append(caption);
+    t.markers.append(marker);
+   }
+   const shown=events.filter(([time])=>time!=null&&time>=left&&time<=now);
+   if(shown.length)t.label.textContent+=' · '+shown.map(([time,label])=>label+' '+((time-now)/1000).toFixed(1)+' s').join(' · ');
   }
  }
  function swap(){
@@ -4875,7 +4987,7 @@ function wireCanvasSetup(ui){
  board.parentElement.addEventListener('scroll',schedule,{passive:true});
  new ResizeObserver(schedule).observe(board);
  for(const [id,row] of WIRE19.ui)bindOutput(row.from,id,true);
- return {refresh,updateValues,bindOutput,open(id){
+ return {refresh,updateValues,bindOutput,inspectNode:id=>{select(id);focusCanvas()},inspectCable:selectRoute,open(id){
    operands=id?[id]:[];closeAdd(false);finishGesture();cancel();
    (cards.get(id)?.title??board).focus({preventScroll:true});
   },
@@ -5111,6 +5223,12 @@ function wireSetup(){
  .wire19-route{border-bottom:1px solid #304353;padding:7px 0}
  .wire-route-actions{margin-top:5px}.wire-route-actions output{color:#a7edfb;margin-right:auto}
  .wire-node-inspector{background:#172732;padding:8px;margin-bottom:8px;border-radius:6px}
+ .wire-dependencies{font-size:.85rem}
+ .wire-dependencies ul{list-style:none;padding:0;max-height:13rem;overflow:auto}
+ .wire-dependencies li{margin:4px 0}
+ .wire-dependencies li span{display:block;color:var(--apex-label)}
+ .wire-dependencies button{padding:2px 5px}
+ #wireTraces svg{width:100%;height:3rem;display:block}
  .wire-node-inspector small{display:block;margin:0 0 5px;color:#c0d2df}
  .wire-node-fields{margin-bottom:5px}.wire-node-fields:empty{display:none}
  .wire-node-fields input[type=number]{width:8ch}
@@ -5257,7 +5375,7 @@ function wireSetup(){
   </section>
   <svg id="wireCanvasSvg" aria-hidden="true"><defs id="wireCanvasDefs"></defs><g id="wireCanvasStrokes"></g></svg>
  </div></div>
- <details id="wireInspector" open><summary id="wire19Heading">Connections</summary><div id="wire19List"></div></details>
+ <details id="wireInspector" open><summary id="wire19Heading">Connections</summary><section id="wireDependencies" class="wire-dependencies" aria-label="Signal dependencies" hidden></section><div id="wire19List"></div></details>
  </div>
  <details><summary>Connect by name</summary><div class="wire-tool-row">
   <label>Source <select id="wire19Source"></select></label>
@@ -5273,7 +5391,7 @@ function wireSetup(){
  mapper.querySelector('button[type=button]').onclick=()=>mapper.close();
  document.body.append(dialog,mapper);
  const ui={dialog,mapper,mapNext:$('wireMapNext'),scope:null,routeId:null,routeMeters:new Map(),mixerVisible:new Set(),clear:$('wireCanvasClearFocus'),status:$('wireCanvasHelp'),
-  list:$('wire19List'),heading:$('wire19Heading'),inspector:$('wireInspector')};
+  list:$('wire19List'),dependencies:$('wireDependencies'),heading:$('wire19Heading'),inspector:$('wireInspector')};
  const kind=$('wire19Kind'),from=$('wire19Source'),to=$('wire19Target');
  for(const [key,entry] of wireKinds)if(key!=='legacy'&&key!=='map')kind.add(new Option(entry.name,key));
  ui.byName=()=>{

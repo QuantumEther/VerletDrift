@@ -16,7 +16,13 @@ window.ApexRadio = function({ensure, context, master, state, limit, dock, readSe
  const required=[...names,"tysjach","vnimanie","prevyshenie_dopustimoj_chistoty_vraschenija","oborotov_v_minutu","sistema","gotova","k_rabote","zapusk","ostorozhno","sistema_gotova_k_rabote"];
  by("radFiles").onchange=async e=>{stop();for(const f of e.target.files){const k=f.name.replace(/\.mp3$/i,"");if(required.includes(k)){bank[k]=await f.arrayBuffer();buffers.delete(k)}}status("Loaded "+required.filter(k=>bank[k]).length+"/"+required.length+" clips")};
  let active=null, generation=0, previous=null, warned=false, pending=false, queuedReady=false, aboveSince=null, cooldown=0;
- function stop(){generation++;pending=false;queuedReady=false;if(active){const a=active;active=null;for(const n of a.sources)try{n.stop()}catch{};for(const n of a.nodes)try{n.disconnect()}catch{};}status('Standby')}
+ let lastPlayback=null;
+ function playbackObservation(){
+   const observation=active?.observation;
+   if(observation&&context()?.currentTime>=observation.start)lastPlayback=observation;
+   return lastPlayback;
+ }
+ function stop(){playbackObservation();generation++;pending=false;queuedReady=false;if(active){const a=active;active=null;for(const n of a.sources)try{n.stop()}catch{};for(const n of a.nodes)try{n.disconnect()}catch{};}status('Standby')}
  async function clip(key,ac){if(buffers.has(key))return buffers.get(key);if(!bank[key])throw Error('Missing clip: '+key);const b=await ac.decodeAudioData(bank[key].slice(0));const x=b.getChannelData(0);let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));let a=0,z=x.length-1;const threshold=Math.max(.002,peak*.018);while(a<z&&Math.abs(x[a])<threshold)a++;while(z>a&&Math.abs(x[z])<threshold)z--;a=Math.max(0,a-Math.round(b.sampleRate*.045));z=Math.min(x.length,z+Math.round(b.sampleRate*.065));const trimmed={buffer:b,offset:a/b.sampleRate,duration:Math.max(.02,(z-a)/b.sampleRate),gain:Math.min(3,.55/Math.max(.01,peak))};buffers.set(key,trimmed);return trimmed}
  function rpmWords(n){return ['vnimanie','prevyshenie_dopustimoj_chistoty_vraschenija',names[Math.max(0,Math.min(4,n-6))],'tysjach','oborotov_v_minutu']}
  async function play(words,label,priority=1,demoFaults=false){if((active||pending)&&priority<2)return;stop();const token=generation;pending=true;status('Loading '+label);try{await ensure();const ac=context();const clips=await Promise.all(words.map(k=>clip(k,ac)));if(token!==generation)return;pending=false;
@@ -121,10 +127,10 @@ window.ApexRadio = function({ensure, context, master, state, limit, dock, readSe
    }
  }
  {const noise=source(ac.createBufferSource()),ng=add(ac.createGain()),nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;noise.buffer=nb;noise.loop=true;noise.connect(ng).connect(noiseLevel);const level=1,gates=by('radGate').value==='switched'?spans:[[start,end]];ng.gain.value=0;for(const [a,b] of gates){ng.gain.setValueAtTime(0,a);ng.gain.linearRampToValueAtTime(level,a+.008);ng.gain.setValueAtTime(level,b-.008);ng.gain.linearRampToValueAtTime(0,b);const click=source(ac.createBufferSource()),cg=add(ac.createGain()),cb=ac.createBuffer(1,Math.ceil(ac.sampleRate*.018),ac.sampleRate),cx=cb.getChannelData(0);for(let j=0;j<cx.length;j++)cx[j]=(Math.random()*2-1)*Math.exp(-j/(ac.sampleRate*.003));click.buffer=cb;cg.gain.value=1;click.connect(cg).connect(clickLevel);click.start(a)}noise.start(start);noise.stop(end+.01)}
- active={nodes,sources,updateChannel};status('Playing: '+label);setTimeout(()=>{if(token===generation){const ready=queuedReady;stop();if(ready&&by("radEnabled").checked&&state().mode==="running")play(["sistema","gotova","k_rabote"],"Ready")}},Math.ceil((end-ac.currentTime+.3)*1000));
+ active={nodes,sources,updateChannel,observation:{rate,start,label,time:performance.now()+(start-ac.currentTime)*1000}};status('Playing: '+label);setTimeout(()=>{if(token===generation){const ready=queuedReady;stop();if(ready&&by("radEnabled").checked&&state().mode==="running")play(["sistema","gotova","k_rabote"],"Ready")}},Math.ceil((end-ac.currentTime+.3)*1000));
  }catch(e){if(token===generation){stop();status('Radio error: '+e.message)}}}
  by('radReady').onclick=()=>play(['sistema','gotova','k_rabote'],'Система… готова… к работе',2);by('radStart').onclick=()=>play(['zapusk'],'Запуск',2);by('radWarn').onclick=()=>play(rpmWords(Math.round(val('radNumber'))),'RPM warning',2);by('radCaution').onclick=()=>play(['ostorozhno'],'Осторожно',2);by('radFull').onclick=()=>play(['sistema_gotova_k_rabote'],'Full phrase',2);by('radStop').onclick=stop;by('radFaultTest').onclick=()=>play(['sistema_gotova_k_rabote'],'Analog fault test',2,true);
- return {refreshChannel:()=>active?.updateChannel(),tick(){
+ return {playbackObservation,refreshChannel:()=>active?.updateChannel(),tick(){
    const s=state(),mode=s.mode,threshold=val('radThreshold'),now=context()?.currentTime??0;
    if(!by('radEnabled').checked||!required.every(k=>bank[k])){previous=mode;warned=false;aboveSince=null;cooldown=0;return}
    if(previous!==mode){
