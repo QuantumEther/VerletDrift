@@ -1,0 +1,40 @@
+name: APEX regressions
+
+on:
+  push:
+    branches: [feature/electrobayan-v15-dg-r4]
+    paths:
+      - '.github/workflows/apex-regressions.yml'
+      - 'research/scientific-rebuild/fast-vehicle-poc/variable-terrain/**'
+      - 'package-lock.json'
+  pull_request:
+    paths:
+      - '.github/workflows/apex-regressions.yml'
+      - 'research/scientific-rebuild/fast-vehicle-poc/variable-terrain/**'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  patch-workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the V20 patch and audio workflows
+        working-directory: research/scientific-rebuild/fast-vehicle-poc/variable-terrain
+        env:
+          APEX_VERSION: '20'
+        run: |
+          node apex-patch-audit.cjs
+          node apex-patch-interaction.cjs
+          node apex-v20-workspace.test.cjs
+          node apex-signal-path-audit.test.cjs
+          node apex-startup-sequence.test.cjs

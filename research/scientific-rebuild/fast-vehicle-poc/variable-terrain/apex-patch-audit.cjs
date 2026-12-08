@@ -3,9 +3,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const html = fs.readFileSync(path.join(__dirname,'engine-sim-recorded-v9-electrobayan-v19-unified-library.html'),'utf8');
+const file = version => path.join(__dirname,'engine-sim-recorded-v9-electrobayan-v'+version+'-unified-library.html');
+const appVersion = process.env.APEX_VERSION || '19';
 const radio = fs.readFileSync(path.join(__dirname,'apex-radio.js'),'utf8');
-async function fixture(page,{initialize=true}={}) {
+async function fixture(page,{initialize=true,version=appVersion}={}) {
+  const html=fs.readFileSync(file(version),'utf8');
   // Trace at the real setting read boundary. Only reads during named consumers count.
   const getter = 'const wireRead=id=>WIRE19.values.get(id)??wireManual(id);';
   assert(html.includes(getter));
