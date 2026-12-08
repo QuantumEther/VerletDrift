@@ -39,6 +39,7 @@ function installLab() {
     },
     graph:wireExportGraph,apply,save:presetSnapshot,load:presetApply,read:wireRead,
     open:()=>wireOpen(),show:id=>{WIRE19.panel.mixerVisible.add(id);WIRE19.panel.canvas.choose(id)},
+    rpm(value){STATE.mode='running';STATE.rpm=value;wireEvaluate(0);wireReadouts()},
     speed(kmh){STATE.speed=kmh/3.6;wireEvaluate(0)},
     async prepareConsumers(){
       const buffer=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),data=buffer.getChannelData(0);
@@ -62,6 +63,7 @@ function installLab() {
       await new Promise(resolve=>setTimeout(resolve,160));
     },
     masterGain:()=>MASTER.gain.value,
+    distanceGain:()=>ENV_FX.distance.gain.value,
     originalClick(){
       $('gearSource').value='original';$('human').value=0;
       const g=empty();g.nodes.push({id:'node-click',kind:'constant',value:.22});
@@ -110,13 +112,13 @@ function installLab() {
       await new Promise(r=>setTimeout(r,0));
       check(WIRE19.controls.get(delayed.id).input===replacement,'stale range binding');
       const lateCard=$('wireCanvasBoard').querySelector('article[data-endpoint=auditDelayed]');
-      check(lateCard.querySelector('input').valueAsNumber===.63,'stale card knob');
+      check(lateCard.querySelector('.wire-card-value').textContent==='0.63','stale card knob');
       apply({version:2,nodes:[{id:'node-late',kind:'divide',unit:'scalar',b:1}],links:[{source:delayed.id,target:'node-late',port:'a'}]});
       check(near(WIRE19.nodes.get('node-late').output,.63),'late source');apply(empty());
       label.remove();
       // Remove this test-only endpoint before taking the production inventory.
       WIRE19.controls.delete(delayed.id);WIRE19.ui.delete(delayed.id);
-      WIRE19.panel.mixerVisible=new Set(WIRE19.controls.keys());wireRender();
+      WIRE19.panel.mixerVisible=new Set([...WIRE19.controls.keys(),...wireSignals.keys()]);wireRender();
       const cards=[...$('wireCanvasBoard').querySelectorAll('article')];
       check(cards.length===WIRE19.controls.size+wireSignals.size,'missing canvas control');
       for(const c of cards){
@@ -223,7 +225,7 @@ function installLab() {
           apply(graph);const n=WIRE19.nodes.get(target);
           const button=$('wireCanvasBoard').querySelector('button[data-endpoint="node-test"][data-port="'+port.key+'"]');
           check(button?.textContent.includes(port.name),kind+' '+port.key+' canvas socket');
-          const expected={multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,units:.3,legacy:wireManual('rbBright')+.3};
+          const expected={multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,map:.3,units:.3,legacy:wireManual('rbBright')+.3};
           check(near(n.output,expected[kind]),kind+':'+port.key);results.push([kind,port.key,n.output])
         }
         const graph={version:2,nodes:[config,{id:'node-sink',kind:'divide',unit:'ratio',b:1}],links:[{source:target,target:'node-sink',port:'a'}]};

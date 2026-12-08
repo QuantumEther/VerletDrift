@@ -3299,6 +3299,7 @@ const wireKinds=new Map([
  ['divide',{name:'Divide',formula:'Numerator ÷ Denominator'}],
  ['constant',{name:'Constant',formula:'Send a knob value'}],
  ['units',{name:'Map to units',formula:'0% → Low · 100% → High'}],
+ ['map',{name:'Map Range',formula:'Map two endpoints'}],
  ['shape',{name:'Signal shaping',formula:'Apply a response and scale the signal'}],
  ['smooth',{name:'Smooth',formula:'Apply attack and release'}],
  ['legacy',{name:'Legacy offset',formula:'Manual baseline + combined signals'}]
@@ -3332,7 +3333,7 @@ const wireUnitSpec=unit=>wireUnits[unit]??wireUnits.scalar;
 const wireUnitName=unit=>unit==='ratio'?'percentage (0–1 signal)':unit==='percent'?'percentage (0–100 value)':wireUnitSpec(unit)[0]||'scalar';
 const wireRouteId=({source,target,port})=>source+'>'+target+':'+port;
 const wireUnit=(id,nodes=WIRE19.nodes)=>wireSignals.get(id)?.unit??
- (['constant','units'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
+ (['constant','units','map'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
 const wireFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3});
 function wireValue(value,unit='ratio'){
  const suffix=wireUnitSpec(unit)[0];
@@ -3351,6 +3352,7 @@ function wirePorts(id,nodes=WIRE19.nodes){
   case 'divide':return [{key:'a',name:'Numerator',unit:n.unit},{key:'b',name:'Denominator',unit:n.unit}];
   case 'sum':
   case 'legacy':return [{key:'terms',name:'Signals',unit:ratio,many:true}];
+  case 'map':return [{key:'in',name:'Signal',unit:n.inputUnit}];
   case 'shape':
   case 'units':
   case 'smooth':return [{key:'in',name:'Signal',unit:ratio}];
@@ -3391,6 +3393,13 @@ function wireNodeConfig(raw){
    const [,low,high]=wireUnitSpec(n.unit);
    n.a=level(raw.a??0,low,high);n.b=level(raw.b??(rpm?10000:1),low,high);
   }
+ }else if(kind==='map'){
+  n.inputUnit=raw.inputUnit??'ratio';n.unit=raw.unit??'ratio';
+  if(!Object.hasOwn(wireUnits,n.inputUnit)||!Object.hasOwn(wireUnits,n.unit))throw Error('Invalid mapping unit');
+  const [,fromMin,fromMax]=wireUnitSpec(n.inputUnit),[,toMin,toMax]=wireUnitSpec(n.unit);
+  n.fromLow=level(raw.fromLow??0,fromMin,fromMax);n.fromHigh=level(raw.fromHigh??1,fromMin,fromMax);
+  n.toLow=level(raw.toLow??0,toMin,toMax);n.toHigh=level(raw.toHigh??1,toMin,toMax);
+  if(n.fromLow>=n.fromHigh)throw Error('The upper input endpoint must exceed the lower one.');
  }else if(kind==='multiply'||kind==='multiplyAdd'){
   n.a=level(raw.a??0);n.b=level(raw.b??0);
   if(kind==='multiplyAdd')n.c=level(raw.c??0);
@@ -3526,6 +3535,9 @@ function wireCombine(rule,values){
 function wireSlew(prior,goal,ms,dt){
  return ms&&prior!==undefined?prior+(goal-prior)*(1-Math.exp(-dt*1000/ms)):goal;
 }
+function wireMapValue(n,value){
+ return n.toLow+clamp((value-n.fromLow)/(n.fromHigh-n.fromLow),0,1)*(n.toHigh-n.toLow);
+}
 function wireEvaluateNode(node,links,dt){
  const values=WIRE19.values,inputs=new Map(),terms=[];
  for(const link of links){
@@ -3538,6 +3550,9 @@ function wireEvaluateNode(node,links,dt){
  let result;
  switch(node.kind){
   case 'constant':result=node.value;break;
+  case 'map':
+   if(signal===undefined){node.output=undefined;return undefined}
+   result=wireMapValue(node,signal);break;
   case 'units':result=node.low+clamp(signal??0,0,1)*(node.high-node.low);break;
   case 'multiply':result=a*b;break;
   case 'multiplyAdd':result=a*b+(inputs.get('c')??node.c);break;
@@ -3744,6 +3759,21 @@ function wireSelectField(name,choices,value,write){
  select.value=value;select.onchange=()=>{if(write(select.value)===false)select.value=value};
  label.append(select);return label;
 }
+const wireSocketUnit=unit=>wireUnitSpec(unit)[0]||'#';
+function wireMapFields(container,n){
+ const fields=new Map();
+ for(const [key,label,unit] of [
+  ['fromLow','Input low',n.inputUnit],['toLow','Output at input low',n.unit],
+  ['fromHigh','Input high',n.inputUnit],['toHigh','Output at input high',n.unit]
+ ]){
+  const scale=unit==='ratio'?100:1,[,min,max]=wireUnitSpec(unit);
+  const field=wireElement('label','',label+' ('+wireSocketUnit(unit)+')');
+  const input=wireElement('input');input.type='number';
+  Object.assign(input,{min:min*scale,max:max*scale,step:'any',required:true,value:n[key]*scale});
+  field.append(input);container.append(field);fields.set(key,{input,scale});
+ }
+ return ()=>Object.fromEntries([...fields].map(([key,{input,scale}])=>[key,input.valueAsNumber/scale]));
+}
 function wireNodeInspector(id){
  const n=WIRE19.nodes.get(id);
  if(!n)return null;
@@ -3755,6 +3785,18 @@ function wireNodeInspector(id){
     n.kind==='constant'?{unit,value:0}:{unit,a:0,b:unit==='rpm'?10000:1};
    return wirePatchNode(id,config);
   }));
+ }
+ if(n.kind==='map'){
+  const editor=wireElement('form','wire-map-form'),entries=wireElement('div','wire-map-fields');
+  const read=wireMapFields(entries,n),apply=wireButton('Apply range');
+  apply.type='submit';
+  editor.append(entries,apply);editor.onsubmit=e=>{e.preventDefault();wirePatchNode(id,read())};
+  fields.append(editor);
+ }
+ if(n.kind==='constant'||n.kind==='shape'){
+  const key=n.kind==='constant'?'value':'depth',unit=wireUnit(id),[,low,high,step]=wireUnitSpec(unit);
+  fields.append(wireMakeKnob({name:n.kind==='constant'?'Constant value':'Signal scale',unit,low,high,step,
+   read:()=>WIRE19.nodes.get(id)[key],write:v=>wireSetNodeValue(id,key,v)}).element);
  }
  if(n.kind==='units'){
   const [suffix,low,high]=wireUnitSpec(n.unit),scale=n.unit==='ratio'?100:1;
@@ -3794,7 +3836,7 @@ function wireNodeInspector(id){
 function wireOpen(direction,id){
  const ui=WIRE19.panel;
  ui.scope=id?{direction,id}:null;ui.routeId=null;
- if(id&&WIRE19.controls.get(id)?.catalog)ui.mixerVisible.add(id);
+ if(id&&WIRE19.controls.has(id))ui.mixerVisible.add(id);
  if(!ui.dialog.open)ui.dialog.show();
  ui.canvas.open(id);wireRender();
 }
@@ -3811,6 +3853,15 @@ function wireRender(){
  ui.list.replaceChildren();ui.routeMeters.clear();
  const editor=id&&wireNodeInspector(id);
  if(editor)ui.list.append(editor);
+ const control=WIRE19.controls.get(id);
+ if(control){
+  const settings=wireElement('section','wire-node-inspector');
+  settings.append(wireElement('small','','Manual value'),wireParameterKnob(control,'Manual '+control.name).element);
+  ui.list.append(settings);
+ }
+ if(id&&ui.mixerVisible.has(id)){
+  ui.list.append(wireButton('Unpin from canvas',()=>{ui.mixerVisible.delete(id);ui.scope=null;wireRender()}));
+ }
  const shown=WIRE19.routes.filter(r=>selected?r===selected:
   !id||(direction!=='in'&&r.source===id)||(direction!=='out'&&r.target===id));
  if(!shown.length)ui.list.append(wireElement('p','wire-empty','No cables in this view.'));
@@ -3852,21 +3903,50 @@ function wireCanvasSetup(ui){
   armed=null;ui.scope=null;ui.routeId=route.id;wireRender();
   wireStatus(wireLabel(route.source)+' → '+wireLabel(route.target));
  }
- function connection(source,target,port){
+ function connection(source,target,port,range){
   const next=wireExportGraph();
-  if(target==='radSpeed'&&wireUnit(source)==='ratio'){
+  if(range){
+   const id=wireNewNodeId(next,'map');
+   next.nodes.push({...range,id,kind:'map'});
+   next.links.push({source,target:id,port:'in'},{source:id,target,port});
+  }else if(target==='radSpeed'&&wireUnit(source)==='ratio'){
    const id=wireNewNodeId(next,'units'),{low,high}=WIRE19.controls.get(target).limits;
    next.nodes.push({id,kind:'units',unit:'factor',low,high});
    next.links.push({source,target:id,port:'in'},{source:id,target,port});
   }else next.links.push({source,target,port});
   return next;
  }
+ function suggestedRange(source,target,key){
+  const inputUnit=wireUnit(source),unit=wirePorts(target).find(p=>p.key===key).unit;
+  const sourceControl=WIRE19.controls.get(source),dest=WIRE19.controls.get(target);
+  const sourceRange=sourceControl?.limits??(source==='rpmRaw'?{low:900,high:7000}:inputUnit==='ratio'?{low:0,high:1}:null);
+  const [,inMin,inMax]=wireUnitSpec(inputUnit),[,outMin,outMax]=wireUnitSpec(unit);
+  const fromLow=clamp(sourceRange?.low??inMin,inMin,inMax),fromHigh=clamp(sourceRange?.high??inMax,inMin,inMax);
+  const low=dest?.limits.low??outMin,high=dest?.limits.high??outMax;
+  const toLow=clamp(dest?wireManual(target):0,low,high);
+  const toHigh=clamp(toLow+(high-low)*.4*(toLow+(high-low)*.4<=high?1:-1),low,high);
+  return {inputUnit,unit,fromLow,fromHigh,toLow,toHigh};
+ }
+ const unitConversions=[{ms:.001,s:1},{rpm:1,krpm:1000},{ratio:1,percent:.01}];
+ function conversion(source,target,key){
+  const from=wireUnit(source),to=wirePorts(target).find(p=>p.key===key)?.unit;
+  if(!to||from===to||target==='radSpeed'&&from==='ratio')return null;
+  const units=unitConversions.find(table=>Object.hasOwn(table,from)&&Object.hasOwn(table,to));
+  if(!units)return null;
+  const [,low,high]=wireUnitSpec(from),[,min,max]=wireUnitSpec(to),factor=units[from]/units[to];
+  const fromLow=Math.max(low,min/factor),fromHigh=Math.min(high,max/factor);
+  return {inputUnit:from,unit:to,fromLow,fromHigh,toLow:fromLow*factor,toHigh:fromHigh*factor};
+ }
+ function mapping(source,id,key){
+  const unit=wirePorts(id).find(p=>p.key===key)?.unit;
+  return unit&&(ui.mapNext.checked||unit!==wireUnit(source)&&!(id==='radSpeed'&&wireUnit(source)==='ratio'));
+ }
  const candidates=new Map();
  function candidate(id,key){
-  if(!armed||armed===id)return false;
+  if(!armed||armed===id||!wirePorts(id).some(p=>p.key===key))return false;
   const tag=id+':'+key;
   if(!candidates.has(tag)){
-   try{wirePrepareGraph(connection(armed,id,key));candidates.set(tag,true)}
+   try{wirePrepareGraph(connection(armed,id,key,mapping(armed,id,key)?suggestedRange(armed,id,key):null));candidates.set(tag,true)}
    catch{candidates.set(tag,false)}
   }
   return candidates.get(tag);
@@ -3876,10 +3956,40 @@ function wireCanvasSetup(ui){
   const existing=WIRE19.routes.find(r=>r.source===armed&&r.target===id&&r.port===key);
   if(existing){selectRoute(existing);return}
   const source=armed;
-  if(wireChange(connection(source,id,key))){
-   selectRoute(WIRE19.routes.findLast(r=>r.target===id&&r.port===key));
-   if(id==='radSpeed'&&wireUnit(source)==='ratio')wireStatus('Map to units converts the source range to the dispatcher’s playback rate.');
-  }
+  const mapped=mapping(source,id,key);
+  const exact=mapped&&conversion(source,id,key);
+  const range=mapped&&(exact??suggestedRange(source,id,key));
+  const apply=values=>{
+   if(!wireChange(connection(source,id,key,values)))return false;
+   ui.mapNext.checked=false;selectRoute(WIRE19.routes.findLast(r=>r.target===id&&r.port===key));
+   return true;
+  };
+  if(mapped&&candidate(id,key)){openMapper(source,id,range,apply,Boolean(exact));return}
+  if(apply(range||undefined)&&id==='radSpeed'&&wireUnit(source)==='ratio')wireStatus('Map to units converts the source range to the dispatcher’s playback rate.');
+ }
+ function openMapper(source,target,n,apply,exact){
+  if(!ui.dialog.open)ui.dialog.show();
+  const modal=ui.mapper,form=modal.querySelector('form'),fields=modal.querySelector('.wire-map-fields'),preview=modal.querySelector('output');
+  modal.querySelector('h3').textContent=wireLabel(source)+' → '+wireLabel(target);
+  modal.querySelector('.wire-map-note').textContent=exact?'Exact unit conversion prefilled. You can edit the endpoints.':'Values outside the input range use the nearest endpoint.';
+  fields.replaceChildren();
+  const read=wireMapFields(fields,n),confirm=modal.querySelector('[type=submit]'),error=modal.querySelector('[role=alert]');
+  const update=()=>{
+   const range={...n,...read()},value=wireRead(source);
+   const valid=form.checkValidity()&&range.fromLow<range.fromHigh;
+   confirm.disabled=!valid;
+   preview.textContent=valid&&Number.isFinite(value)?wireValue(value,n.inputUnit)+' → '+wireValue(wireMapValue(range,value),n.unit):'';
+   error.textContent=range.fromLow>=range.fromHigh?'Input high must be greater than input low.':'';
+  };
+  form.oninput=update;form.onsubmit=e=>{
+   e.preventDefault();
+   if(apply({...n,...read()}))modal.close();
+   else error.textContent=ui.status.textContent;
+  };
+  modal.onkeydown=e=>e.stopPropagation();
+  modal.onclose=()=>{if(armed)cancel()};
+  modal.showModal();update();
+  const timer=setInterval(()=>{if(modal.open)update();else clearInterval(timer)},120);
  }
  function arm(id){
   armed=id;select(id,'out');wireStatus('From '+wireLabel(id)+' → choose a highlighted input.');
@@ -3895,6 +4005,7 @@ function wireCanvasSetup(ui){
  function targetFromPointer(x,y){
   const hit=document.elementFromPoint(x,y),socket=hit?.closest('[data-jack="in"]');
   if(socket)return [socket.dataset.endpoint,socket.dataset.port];
+  if(hit?.closest('#wireMixerConnect:not(:disabled)'))return [$('wireMixerChoice').value,'in'];
   const main=hit?.closest('[data-wire-input]');
   if(main)return [main.dataset.wireInput,'in'];
   if(hit?.closest('button,input,select'))return [];
@@ -3967,87 +4078,75 @@ function wireCanvasSetup(ui){
   };
  }
  function makeCard(id){
-  const node=WIRE19.nodes.get(id),control=WIRE19.controls.get(id),signal=wireSignals.get(id);
+  const node=WIRE19.nodes.get(id),signal=wireSignals.get(id);
   const card=wireElement('article','wire-canvas-card'),inputs=new Map();
   card.dataset.endpoint=id;card.dataset.kind=node?'math':signal?'signal':'control';
   const title=wireButton(wireLabel(id),()=>{armed=null;select(id)},'wire-canvas-name');
   const output=socket(id),main=wireElement('div','wire-card-main');
-  const result=wireElement('output','wire-card-value'),hint=wireElement('small','wire-card-detail');
-  const row=wireElement('div','wire-card-output');
-  row.append(result,output);
-  card.append(title,main);
-  let knob=null,mode=null,baseline=null;
-  if(node){
-   const formula=node.kind==='legacy'?'Manual + '+wireRules.get(node.rule).toLowerCase()+' of cables':wireKinds.get(node.kind).formula;
-   main.append(wireElement('p','wire-card-formula',formula));
-   if(node.kind==='constant'||node.kind==='shape'){
-    const key=node.kind==='shape'?'depth':'value',unit=wireUnit(id),[,low,high,step]=wireUnitSpec(unit);
-    knob=wireMakeKnob({name:node.kind==='shape'?'Signal scale':'Constant value',unit,
-     low,high,step,read:()=>WIRE19.nodes.get(id)[key],write:v=>wireSetNodeValue(id,key,v)});
-    const entry=wireElement('div','wire-card-setting');
-    entry.append(wireElement('small','',node.kind==='shape'?'Signal scale':'Value'),knob.element);main.append(entry);
-   }
-   if(node.kind==='units'){
-    baseline=wireElement('small','wire-card-baseline');main.append(baseline);
-   }
-   if(node.kind==='legacy'){
-    baseline=wireElement('small','wire-card-baseline');main.append(baseline);
-   }
-  }
-  if(control){
-   mode=wireElement('small','wire-control-mode');
-   knob=wireParameterKnob(control,'Manual '+control.name);
-   const entry=wireElement('div','wire-card-setting');entry.append(mode,knob.element);main.append(entry);
-  }
-  for(const port of wirePorts(id)){
-   const button=socket(id,port),value=wireElement('span','wire-port-value'),portRow=wireElement('div','wire-card-input');
-   const fixed=node&&['a','b','c'].includes(port.key);
-   const field={button,value};
-   portRow.append(button,value);
-   if(fixed){
-    const [,low,high,step]=wireUnitSpec(port.unit),entry=wireElement('div','wire-port-knob');
-    const knob=wireMakeKnob({name:wireLabel(id)+' '+port.name,unit:port.unit,low,high,step,
-     read:()=>WIRE19.nodes.get(id)[port.key],write:v=>wireSetNodeValue(id,port.key,v)});
-    field.knob=knob;
-    entry.append(knob.element);portRow.append(entry);
-   }
+  const valueButton=wireButton('',()=>{select(id);ui.list.querySelector('input')?.focus()},'wire-card-value-button');
+  const result=wireElement('output','wire-card-value'),baseline=wireElement('div','wire-card-baseline');
+  const row=wireElement('div','wire-card-output'),ports=wirePorts(id);
+  card.append(title);
+  if(!node&&!signal){valueButton.append(result);row.append(valueButton)}else row.append(result);
+  row.append(output);
+  for(const port of ports){
+   const button=socket(id,port),field={button};
+   if(node){
+    const portRow=wireElement('div','wire-card-input'),value=wireElement('span','wire-port-value');
+    field.value=value;portRow.append(button,value);
+    if(['a','b','c'].includes(port.key)){
+     const input=wireElement('input','wire-operand');input.type='number';input.step='any';
+     input.setAttribute('aria-label',port.name+' ('+wireSocketUnit(port.unit)+')');
+     const scale=port.unit==='ratio'?100:1,[,min,max]=wireUnitSpec(port.unit);
+     input.min=min*scale;input.max=max*scale;
+     input.onchange=()=>{if(input.value!==''&&input.checkValidity())wirePatchNode(id,{[port.key]:input.valueAsNumber/scale});else updateValues()};
+     field.input=input;field.scale=scale;portRow.append(input);
+    }
+    main.append(portRow);
+   }else row.prepend(button);
    inputs.set(port.key,field);
-   if(node)main.append(portRow);else main.prepend(portRow);
   }
-  card.append(row,hint);
-  return {id,card,title,inputs,output,result,hint,knob,mode,baseline};
+  if(node&&ports.length)card.append(main);
+  card.append(row);
+  if(['map','units','legacy'].includes(node?.kind))card.append(baseline);
+  return {id,card,title,inputs,output,result,baseline};
  }
  function updateValues(){
   if(!ui.dialog.open)return;
   for(const [id,c] of cards){
-   const n=WIRE19.nodes.get(id),s=wireSignals.get(id),reading=WIRE19.readings.get(id);
-   const value=WIRE19.values.get(id)??(s?s.read():n?undefined:wireManual(id));
-   c.result.hidden=(WIRE19.controls.has(id)&&!reading?.receiving)||n?.kind==='constant';
-   c.result.textContent=value===undefined?'—':wireValue(value,wireUnit(id));
-   c.hint.textContent=reading&&(reading.raw<Number(WIRE19.controls.get(id).input.min)||reading.raw>Number(WIRE19.controls.get(id).input.max))?'Limited from '+wireValue(reading.raw,wireUnit(id)):
-    n?.kind==='divide'&&(n.inputs.get('b')??n.b)===0?'Denominator is zero. Output is 0%.':
-    s?.describe?.()??'';
-   if(c.mode)c.mode.textContent=reading?.receiving?'Manual fallback':'Manual value';
+   const n=WIRE19.nodes.get(id),signal=wireSignals.get(id),reading=WIRE19.readings.get(id);
+   const value=WIRE19.values.get(id)??(signal?signal.read():n?n.output:wireManual(id));
+   const display=value===undefined?'—':wireValue(value,wireUnit(id));
+   if(c.result.textContent!==display)c.result.textContent=display;
+   c.result.title=reading?.receiving?'Driven value':signal?.describe?.()??'';
    c.card.dataset.receiving=String(Boolean(reading?.receiving));
-   if(c.baseline)c.baseline.textContent=n.kind==='units'?wireValue(n.low,n.unit)+' → '+wireValue(n.high,n.unit):
-    wireLabel(n.control)+' manual baseline · '+wireValue(wireManual(n.control));
-   c.knob?.paint();
+   if(c.baseline.isConnected){
+    const text=n.kind==='map'?wireValue(n.fromLow,n.inputUnit)+' → '+wireValue(n.toLow,n.unit)+'\n'+
+     wireValue(n.fromHigh,n.inputUnit)+' → '+wireValue(n.toHigh,n.unit):
+     n.kind==='units'?'0% → '+wireValue(n.low,n.unit)+'\n100% → '+wireValue(n.high,n.unit):
+     'Manual baseline · '+wireValue(wireManual(n.control));
+    if(c.baseline.textContent!==text)c.baseline.textContent=text;
+   }
    const incoming=WIRE19.incoming.get(id)??[];
    for(const [key,p] of c.inputs){
+    if(!p.value)continue;
     const active=incoming.filter(r=>r.port===key&&!r.muted&&WIRE19.values.has(r.source));
     p.value.textContent=key==='terms'?(active.length?active.length+' active':''):
-     active.length&&n?wireValue(WIRE19.values.get(active[0].source),wireUnit(active[0].source)):'';
-    if(p.knob){p.knob.element.hidden=active.length>0;p.knob.paint()}
+     active.length?wireValue(WIRE19.values.get(active[0].source),wireUnit(active[0].source)):'';
+    if(p.input){
+     p.input.hidden=active.length>0;
+     if(document.activeElement!==p.input)p.input.value=n[key]*p.scale;
+    }
    }
   }
  }
  function layout(){
-  const key=JSON.stringify([[...WIRE19.nodes.values()].map(n=>[n.id,n.kind,n.unit]),WIRE19.routes.map(r=>r.id),[...ui.mixerVisible]]);
+  const key=JSON.stringify([[...WIRE19.nodes.values()].map(n=>[n.id,n.kind,n.unit,n.inputUnit]),WIRE19.routes.map(r=>r.id),[...ui.mixerVisible]]);
   if(layoutKey===key&&![...cards.values()].some(c=>c.boundInput!==WIRE19.controls.get(c.id)?.input))return;
   layoutKey=key;rank=new Map();
   const linked=new Set(WIRE19.routes.flatMap(r=>[r.source,r.target]));
- const ids=[...WIRE19.controls.keys()].filter(id=>!WIRE19.controls.get(id).catalog||ui.mixerVisible.has(id)||linked.has(id));
- ids.push(...wireSignals.keys(),...WIRE19.nodes.keys());
+  const ids=[...WIRE19.controls.keys(),...wireSignals.keys()].filter(id=>ui.mixerVisible.has(id)||linked.has(id));
+  ids.push(...WIRE19.nodes.keys());
   for(const id of cards.keys())if(!ids.includes(id)){cardResize.unobserve(cards.get(id).card);cards.get(id).card.remove();cards.delete(id)}
   for(const id of ids){
    const structure=JSON.stringify([WIRE19.nodes.get(id)?.kind,wireUnit(id),wirePorts(id)]);
@@ -4067,13 +4166,14 @@ function wireCanvasSetup(ui){
   graph.hidden=lanes.length===0;
   graph.style.setProperty('--wire-cols',Math.max(1,lanes.length));
   graph.style.paddingTop=overpasses.size?16+overpasses.size*8+'px':'0';
-  board.style.minWidth=lanes.length>1?210*lanes.length+64*(lanes.length-1)+30+'px':'';
+  board.style.minWidth=lanes.length>1?192*lanes.length+48*(lanes.length-1)+30+'px':'';
   graph.replaceChildren();
   for(const lane of lanes){
    const column=wireElement('div','wire-canvas-lane');
    for(const id of lane)column.append(cards.get(id).card);
    graph.append(column);
   }
+  $('wireCanvasEmpty').hidden=ids.length>0;
   const loose=ids.filter(id=>!rank.has(id));unused.hidden=!loose.length;
   $('wireCanvasUnusedTitle').hidden=!lanes.length;
   unusedGrid.replaceChildren(...loose.map(id=>cards.get(id).card));
@@ -4136,10 +4236,18 @@ function wireCanvasSetup(ui){
   const links=port?(WIRE19.incoming.get(id)??[]).filter(r=>r.port===port):WIRE19.routes.filter(r=>r.source===id);
   const peers=links.map(r=>(port?wireLabel(r.source):wireLabel(r.target)+' · '+(wirePorts(r.target).find(p=>p.key===r.port)?.name??r.port))+(r.muted?' (muted)':''));
   const identity=button.getAttribute('aria-label');
-  const state=!port&&armed===id?'armed':port&&armed?(candidate(id,port)?'compatible':'incompatible'):links.length?'connected':'unconnected';
-  const description=(peers.length?(port?'From ':'To ')+peers.join(', '):'No cables')+' · '+state;
+  const unit=port?wirePorts(id).find(p=>p.key===port).unit:wireUnit(id);
+  const family=unit==='ratio'||unit==='percent'?'percent':unit==='ms'||unit==='s'?'time':
+   ['rpm','krpm','Hz','m/s'].includes(unit)?'rate':unit==='m'?'distance':unit.startsWith('dB')?'gain':'number';
+  button.dataset.family=family;
+  let label=button.querySelector('.wire-unit');
+  if(!label){label=wireElement('span','wire-unit');button.append(label)}
+  const c=WIRE19.controls.get(id);
+  label.textContent=unit==='ratio'&&c?.limits.low<0?'±%':wireSocketUnit(unit);
+  const state=!port&&armed===id?'armed':port&&armed?(candidate(id,port)?mapping(armed,id,port)?'mappable':'compatible':'incompatible'):links.length?'connected':'unconnected';
+  const description=(peers.length?(port?'From ':'To ')+peers.join(', '):'No cables')+' · '+wireUnitName(unit)+' · '+(state==='mappable'?'Map Range available':state);
   button.dataset.state=state;
-  const mark={armed:'◎',compatible:'+',incompatible:'×'}[state]??'';
+  const mark={armed:'◎',compatible:'+',mappable:'↔',incompatible:'×'}[state]??'';
   button.dataset.badge=[mark,links.length||''].filter(Boolean).join(' ');
   button.title=identity+' · '+description;
   button.setAttribute('aria-description',description);
@@ -4240,17 +4348,17 @@ function wireCanvasSetup(ui){
   for(const [id,row] of WIRE19.ui){
    describe(row.from,id);if(WIRE19.controls.get(id).target)describe(row.to,id,'in');
   }
-  if(armed&&!cards.has(armed)&&!WIRE19.controls.has(armed)){armed=null;endDrag()}
+  if(armed&&!cards.has(armed)&&!WIRE19.controls.has(armed)&&!wireSignals.has(armed)){armed=null;endDrag()}
   const route=WIRE19.routes.find(r=>r.id===ui.routeId);
   for(const [id,c] of cards){
    c.card.dataset.focus=String(ui.scope?.id===id||route?.source===id||route?.target===id);
    c.title.setAttribute('aria-pressed',String(ui.scope?.id===id));
    c.output.dataset.armed=String(armed===id);describe(c.output,id);
    for(const [key,port] of c.inputs){
-    describe(port.button,id,key);port.button.dataset.ready=String(port.button.dataset.state==='compatible');
+    describe(port.button,id,key);port.button.dataset.ready=String(['compatible','mappable'].includes(port.button.dataset.state));
    }
   }
-  schedule();
+  if(ui.dialog.open)ui.refreshLibrary();schedule();
  }
  ui.clear.onclick=()=>{ui.scope=null;ui.routeId=null;cancel();wireRender()};
  ui.dialog.onkeydown=e=>{
@@ -4276,7 +4384,13 @@ function wireCanvasSetup(ui){
    if(direction==='out')arm(id);else if(armed)connect(id,'in');else select(id,'in');
    cards.get(id)?.title.focus();
   },
-  link(source,target,port){armed=source;connect(target,port)}
+  libraryStatus(id){
+   if(!armed)return '';
+   const ports=wirePorts(id).filter(p=>candidate(id,p.key));
+   return ports.length?(mapping(armed,id,ports[0].key)?' ↔':' +'):' ×';
+  },
+  libraryConnect(id){if(armed&&candidate(id,'in'))connect(id,'in')},
+  link(source,target,port){if(!WIRE19.nodes.has(source))ui.mixerVisible.add(source);armed=source;connect(target,port)}
  };
 }
 
@@ -4351,7 +4465,7 @@ function wireInstallRanges(doc){
   if(limits.low>=limits.high)continue;
   const unit=base?'ratio':wireRangeUnits(input,label,name,limits.high);
   const canRegister=doc===document&&id&&id!=='eb9Seek';
-  const control={input,name,unit,limits,catalog:!base||mixerIds.has(id),target:base?.target??additionalLive.has(id)};
+  const control={input,name,unit,limits,target:base?.target??additionalLive.has(id)};
   const knob=wireParameterKnob(control,name),wrapper=wireElement('span','wire-regular');
   if(canRegister){
    wrapper.append(wireRegisterRange(input,control,knob));registered=true;
@@ -4419,20 +4533,18 @@ function wireSetup(){
  #wireCanvasHelp{margin:7px 0;color:#aee7ee;min-height:1em}
  .wire-canvas-scroll{max-height:min(56vh,570px);overflow:auto;border:1px solid #3e5567;border-radius:8px;background:#0b151d}
  .wire-canvas-board{position:relative;box-sizing:border-box;padding:14px}
- .wire-canvas-graph{display:grid;grid-template-columns:repeat(var(--wire-cols),minmax(210px,1fr));gap:64px;align-items:start}
+ .wire-canvas-graph{display:grid;grid-template-columns:repeat(var(--wire-cols),192px);gap:48px;align-items:start}
  .wire-canvas-lane{display:grid;gap:11px;z-index:2;pointer-events:none}
  .wire-canvas-unused{position:relative;z-index:2;pointer-events:none}
  .wire-canvas-unused h3{margin:15px 0 8px;padding-top:9px;border-top:1px solid #344959;font-size:12px;color:#b5c8d6}
- .wire-canvas-unused-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:11px}
+ .wire-canvas-unused-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),192px));gap:8px}
  .wire-canvas-card{pointer-events:auto;position:relative;padding:8px;border-radius:8px;background:#182632;border:1px solid #3e5669;display:grid;gap:6px;min-width:0}
  .wire-canvas-card[data-kind=math]{background:#252439;border-color:#68618a}
  .wire-canvas-card[data-receiving=true]{background:#16323b;border-color:#5b8c99}
  .wire-canvas-card[data-focus=true]{outline:2px solid #b5e9f0;outline-offset:-1px}
  .wire-canvas-name{border:0!important;background:transparent!important;text-align:left;padding:1px 0!important;font-weight:650!important;line-height:1.15}
  .wire-card-main{display:grid;gap:6px}
- .wire-card-formula{margin:0;font:12px monospace;color:#cabbf0}
- .wire-card-input,.wire-card-output,.wire-card-setting{display:flex;min-width:0;gap:5px 7px;align-items:center;flex-wrap:wrap}
- .wire-card-input .wire-socket{margin-left:-9px}
+ .wire-card-input,.wire-card-output{display:flex;min-width:0;gap:5px 7px;align-items:center;flex-wrap:wrap}
  .wire-card-output{justify-content:space-between}
  .wire-card-output .wire-socket{margin-left:auto;margin-right:-9px}
  .wire-canvas-card .wire-socket{display:inline-flex;align-items:center;gap:5px;min-height:23px;border-radius:8px;padding:3px 6px;font-size:11px;font-weight:750;touch-action:none;white-space:nowrap}
@@ -4444,12 +4556,34 @@ function wireSetup(){
  [data-state=compatible]{outline:1px dashed currentColor}
  [data-state=incompatible]{border-style:dashed!important}
 
- .wire-card-value{font:600 19px system-ui;color:#a7edfb;letter-spacing:.01em}
+ .wire-card-value{font:600 12px system-ui;color:#cee2ec;white-space:nowrap}
+ .wire-canvas-card{padding:5px 7px;gap:4px}
+ .wire-canvas-card .wire-socket{min-height:23px;padding:2px 4px}
+ .wire-card-input .wire-socket{margin-left:-8px}
+ .wire-card-output>.wire-socket[data-jack=in]{margin-left:-8px}
+ .wire-card-output>.wire-socket[data-jack=out]{margin-right:-8px}
+ .wire-card-output{gap:3px;flex-wrap:nowrap}
+ .wire-canvas-card .wire-card-value-button{border:0;padding:1px 3px;background:transparent;margin-left:auto}
+ .wire-operand{width:5.4ch}
+ .wire-card-baseline{white-space:pre-line}
+ .wire-map-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .wire-map-fields input{width:100%;box-sizing:border-box}
+ .wire19-panel.wire-map-dialog{position:fixed;inset:0;margin:auto;width:min(410px,calc(100vw - 30px));height:fit-content}
+ .wire-map-dialog::backdrop{background:#060a10a8}
+ .wire-direction[data-family],.wire-canvas-card .wire-socket[data-family]{color:var(--socket-color);border-color:var(--socket-color);background:#16232e}
+ [data-family=percent]{--socket-color:#83e4dd}
+ [data-family=rate]{--socket-color:#ffd48a}
+ [data-family=distance]{--socket-color:#b6e28d}
+ [data-family=time]{--socket-color:#cfb6ff}
+ [data-family=gain]{--socket-color:#ffaeca}
+ [data-family=number]{--socket-color:#becfe6}
+ .wire-unit{margin-left:3px;font:600 10px system-ui}
+ [data-state=mappable]{outline:1px dashed currentColor;outline-offset:2px}
  .wire-port-value{font:12px monospace;color:#a7edfb}
- .wire-card-detail,.wire-card-baseline,.wire-card-setting small{font-size:11px;color:#a8c2d1}
- .wire-card-detail:empty,.wire-port-value:empty{display:none}
+ .wire-card-baseline{font-size:11px;color:#a8c2d1}
+ .wire-port-value:empty{display:none}
  .wire-knob-field,.wire-knob-entry{display:inline-flex;gap:4px;align-items:center}
- .wire-card-input .wire-knob-number,.wire-knob-number{width:6.2ch;min-width:0;text-align:right}
+ .wire-knob-number{width:6.2ch;min-width:0;text-align:right}
  .wire-knob-number::-webkit-inner-spin-button,.wire-knob-number::-webkit-outer-spin-button{appearance:none;margin:0}
  .wire-knob-number{appearance:textfield}
  .wire-knob-unit{font-size:11px;color:#c7d6e1}
@@ -4458,7 +4592,6 @@ function wireSetup(){
  .wire-dial::before{content:'';position:absolute;inset:4px;border-radius:50%;background:#1a2737;border:1px solid #63788c}
  .wire-dial-tick{position:absolute;inset:6px;transform:rotate(calc(-135deg + var(--wire-angle)))}
  .wire-dial-tick::before{content:'';position:absolute;left:50%;top:1px;transform:translateX(-50%);width:2px;height:7px;border-radius:1px;background:#ffd4b1}
- .wire-card-input .wire-dial{width:32px;height:32px}
  .wire-regular{display:inline-flex;grid-column:1/-1;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0}
  .wire-regular .wire19-inline{margin:0}
  .wire-regular input[type=number]{color:inherit;background:#1d2b36;border:1px solid #4a6377;border-radius:4px;font:inherit;padding:4px}
@@ -4488,17 +4621,18 @@ function wireSetup(){
  <div class="wire-tool-row">
   <label>Node type <select id="wire19Kind"></select></label><button type="button" id="wire19AddNode">Add node</button>
   <button type="button" id="wireCanvasClearFocus">Show all cables</button>
+  <label><input type="checkbox" id="wireMapNext"> Map next connection</label>
  </div>
  <details><summary>Control library</summary><div class="wire-tool-row">
-  <label>Group <select id="wireControlGroup"><option value="mixer">Mixer</option><option value="all">All controls</option></select></label>
+  <label>Group <select id="wireControlGroup"><option value="all">All controls</option><option value="mixer">Mixer</option><option value="signals">Telemetry</option></select></label>
   <label>Search <input type="search" id="wireMixerSearch" placeholder="Search controls"></label>
-  <label>Control <select id="wireMixerChoice"></select></label><button type="button" id="wireMixerAdd">Show control</button>
+  <label>Control <select id="wireMixerChoice"></select></label><button type="button" id="wireMixerAdd">Pin to canvas</button><button type="button" id="wireMixerConnect" hidden>Connect selected input</button>
  </div></details>
  <details><summary>Patch shortcuts</summary>
  <p>Drag from an output to an input on the canvas or beside the cockpit knobs. You can also click the two sockets in order. Use Tab and Enter or Space for keyboard wiring. Escape cancels.</p>
  <p>Ctrl + right-drag across cables to cut. Alt + right-drag between cards connects the first compatible free input. Add Shift to choose the operand.</p>
  <p>Drag a math node’s title onto a cable to insert it through its first compatible free input. Ctrl/Cmd + Z undoes a graph edit. Add Shift to redo.</p>
- <p>Socket marks: plain = empty, number = cable count, ◎ = armed, + = compatible, × = unavailable. Hover or focus for peer details.</p></details>
+ <p>Socket marks: plain = empty, number = cable count, ◎ = armed, + = direct, ↔ = map range, × = unavailable. Hover or focus for peer details.</p></details>
  <details><summary>Example patches</summary><div class="wire-tool-row">
   <button type="button" id="wire19Example">Try a direct cable</button>
   <button type="button" id="wire19OffsetExample">Try Multiply Add</button>
@@ -4506,9 +4640,10 @@ function wireSetup(){
  </div></details>
  <p id="wireCanvasHelp" role="status"></p>
  <div class="wire-canvas-scroll"><div class="wire-canvas-board" id="wireCanvasBoard" tabindex="0" aria-label="Patch cable canvas">
+  <p id="wireCanvasEmpty">Pin a control from the library or create a connection from the cockpit.</p>
   <div id="wireCanvasGraph" class="wire-canvas-graph" aria-label="Patch graph"></div>
-  <section id="wireCanvasUnused" class="wire-canvas-unused" aria-label="Unconnected controls">
-   <h3 id="wireCanvasUnusedTitle">Unconnected controls</h3><div id="wireCanvasUnusedGrid" class="wire-canvas-unused-grid"></div>
+  <section id="wireCanvasUnused" class="wire-canvas-unused" aria-label="Unwired nodes">
+   <h3 id="wireCanvasUnusedTitle">Unwired nodes</h3><div id="wireCanvasUnusedGrid" class="wire-canvas-unused-grid"></div>
   </section>
   <svg id="wireCanvasSvg" aria-hidden="true"><defs id="wireCanvasDefs"></defs><g id="wireCanvasStrokes"></g></svg>
  </div></div>
@@ -4518,11 +4653,18 @@ function wireSetup(){
   <label>Destination input <select id="wire19Target"></select></label>
   <button type="button" id="wire19Add">Connect</button>
  </div></details>`;
- document.body.append(dialog);
- const ui={dialog,scope:null,routeId:null,routeMeters:new Map(),mixerVisible:new Set(),clear:$('wireCanvasClearFocus'),status:$('wireCanvasHelp'),
+ const mapper=wireElement('dialog','wire19-panel wire-map-dialog');
+ mapper.setAttribute('aria-label','Map Range');mapper.innerHTML=`<h3></h3><form>
+  <div class="wire-map-fields"></div><p class="wire-map-note"></p>
+  <output aria-label="Live mapping preview"></output><p role="alert"></p>
+  <div class="wire-tool-row"><button type="submit">Connect mapped cable</button><button type="button">Cancel</button></div>
+ </form>`;
+ mapper.querySelector('button[type=button]').onclick=()=>mapper.close();
+ document.body.append(dialog,mapper);
+ const ui={dialog,mapper,mapNext:$('wireMapNext'),scope:null,routeId:null,routeMeters:new Map(),mixerVisible:new Set(),clear:$('wireCanvasClearFocus'),status:$('wireCanvasHelp'),
   list:$('wire19List'),heading:$('wire19Heading')};
  const kind=$('wire19Kind'),from=$('wire19Source'),to=$('wire19Target');
- for(const [key,entry] of wireKinds)if(key!=='legacy')kind.add(new Option(entry.name,key));
+ for(const [key,entry] of wireKinds)if(key!=='legacy'&&key!=='map')kind.add(new Option(entry.name,key));
  ui.byName=()=>{
   const sources=[...WIRE19.controls.keys(),...wireSignals.keys(),...WIRE19.nodes.keys()];
   const destination=to.value,source=from.value;
@@ -4534,10 +4676,17 @@ function wireSetup(){
  const search=$('wireMixerSearch'),choice=$('wireMixerChoice');
  function filterMixer(){
   const q=search.value.trim().toLowerCase();
-  const ids=$('wireControlGroup').value==='mixer'?[...mixerIds]:[...WIRE19.controls.keys()];
-  choice.replaceChildren(...ids.filter(id=>wireLabel(id).toLowerCase().includes(q)).map(id=>new Option(wireLabel(id),id)));
+  const selected=choice.value,group=$('wireControlGroup').value;
+  const ids=group==='mixer'?[...mixerIds]:group==='signals'?[...wireSignals.keys()]:[...WIRE19.controls.keys(),...wireSignals.keys()];
+  const options=ids.filter(id=>wireLabel(id).toLowerCase().includes(q));
+  choice.replaceChildren(...options.map(id=>new Option(wireLabel(id)+ui.canvas.libraryStatus(id),id)));
+  if(options.includes(selected))choice.value=selected;
+  const status=choice.value?ui.canvas.libraryStatus(choice.value):'';
+  $('wireMixerConnect').hidden=!status;$('wireMixerConnect').disabled=status===' ×';
  }
- ui.refreshLibrary=filterMixer;search.oninput=filterMixer;$('wireControlGroup').onchange=filterMixer;
+ ui.refreshLibrary=filterMixer;choice.onchange=filterMixer;search.oninput=filterMixer;
+ $('wireMixerConnect').onclick=()=>ui.canvas.libraryConnect(choice.value);
+ ui.mapNext.onchange=()=>ui.canvas.refresh();$('wireControlGroup').onchange=filterMixer;
  $('wireMixerAdd').onclick=()=>{if(!choice.value)return;ui.mixerVisible.add(choice.value);ui.canvas.choose(choice.value)};
  WIRE19.panel=ui;ui.canvas=wireCanvasSetup(ui);filterMixer();
  $('wire19AddNode').onclick=()=>{
