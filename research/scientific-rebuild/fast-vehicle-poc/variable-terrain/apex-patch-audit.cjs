@@ -43,7 +43,7 @@ function installLab() {
     graph:wireExportGraph,apply,save:presetSnapshot,load:presetApply,read:wireRead,
     open:()=>wireOpen(),show:id=>{WIRE19.panel.mixerVisible.add(id);WIRE19.panel.canvas.choose(id)},
     rpm(value){STATE.mode='running';STATE.rpm=value;wireEvaluate(0);wireReadouts()},
-    speed(kmh){STATE.speed=kmh/3.6;wireEvaluate(0)},
+    speed(kmh,dt=0){STATE.speed=kmh/3.6;wireEvaluate(dt);wireReadouts()},
     async prepareConsumers(){
       const buffer=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),data=buffer.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=.18*Math.sin(2*Math.PI*240*i/AC.sampleRate);

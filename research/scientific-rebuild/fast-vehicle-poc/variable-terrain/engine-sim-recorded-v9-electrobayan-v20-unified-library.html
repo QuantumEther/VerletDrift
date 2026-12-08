@@ -3298,7 +3298,8 @@ const wireSignals=new Map([
  ['rpmRaw',{name:'Engine RPM',unit:'rpm',read:wireRPM}],
  ['rpm',{name:'Normalized RPM',read:()=>clamp(wireRPM()/10000,0,1),describe:()=>Math.round(wireRPM()).toLocaleString()+' RPM / 10,000 RPM'}],
  ['engineLoad',{name:'Engine load',read:()=>STATE.mode==='running'?engineDriveLoad(STATE.rpm,STATE.throttle,clutchTorque,STATE.gear,clutch):0}],
- ['speed',{name:'Vehicle speed',read:()=>clamp(Math.abs(STATE.speed)*3.6/200,0,1),describe:()=>Math.round(Math.abs(STATE.speed)*3.6)+' km/h / 200 km/h'}],
+ ['speedPhysical',{name:'Vehicle speed (m/s)',unit:'m/s',read:()=>Math.abs(STATE.speed)}],
+ ['speed',{name:'Normalized vehicle speed (%)',read:()=>clamp(Math.abs(STATE.speed)*3.6/200,0,1),describe:()=>Math.round(Math.abs(STATE.speed)*3.6)+' km/h / 200 km/h'}],
  ['throttle',{name:'Throttle',read:()=>STATE.mode==='running'?STATE.throttle:0}],
  ['clutch',{name:'Clutch engagement',read:()=>STATE.mode==='running'&&STATE.gear?1-clutch:0}]
 ]);
@@ -3343,17 +3344,18 @@ const wireUnits={
 const wireRateInputs=Object.keys(wireUnits);
 for(const key of wireRateInputs){
  const [label,min,max,step]=wireUnits[key],limit=(max-min)*100;
- wireUnits['rate:'+key]=[key==='ratio'||key==='scalar'?'1/s':label+'/s',-limit,limit,step];
+ wireUnits['rate:'+key]=[key==='m/s'?'m/s²':key==='ratio'||key==='percent'?'pp/s':key==='scalar'?'1/s':label+'/s',-limit,limit,step];
 }
 const wireUnitSpec=unit=>wireUnits[unit]??wireUnits.scalar;
 const wireUnitName=unit=>unit==='ratio'?'percentage (0–1 signal)':unit==='percent'?'percentage (0–100 value)':wireUnitSpec(unit)[0]||'scalar';
 const wireRouteId=({source,target,port})=>source+'>'+target+':'+port;
 const wireUnit=(id,nodes=WIRE19.nodes)=>wireSignals.get(id)?.unit??
  (['constant','units','map','rate'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
-const wireFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3});
+const wireFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3,signDisplay:'negative'});
+const wireDisplayScale=unit=>unit==='ratio'||unit==='rate:ratio'?100:1;
 function wireValue(value,unit='ratio'){
  const suffix=wireUnitSpec(unit)[0];
- return wireFormat.format(unit==='ratio'?value*100:value)+(suffix==='%'?suffix:suffix?' '+suffix:'');
+ return wireFormat.format(value*wireDisplayScale(unit))+(suffix==='%'?suffix:suffix?' '+suffix:'');
 }
 function wirePorts(id,nodes=WIRE19.nodes){
  const n=nodes.get(id),ratio='ratio';
@@ -3708,7 +3710,7 @@ function wireStatus(message){if(WIRE19.panel)WIRE19.panel.status.textContent=mes
 function wireMakeKnob({name,unit='ratio',low=0,high=1,step=.01,read,write,finish=()=>{},disabled=()=>false}){
  const element=wireElement('div','wire-knob-field'),dial=wireButton('',null,'wire-dial');
  const input=wireElement('input','wire-knob-number');
- const scale=unit==='ratio'?100:1,number=v=>String(Math.round(v*scale*1000)/1000);
+ const scale=wireDisplayScale(unit),number=v=>String(Math.round(v*scale*1000)/1000);
  dial.setAttribute('role','slider');dial.setAttribute('aria-label',name);dial.tabIndex=0;
  dial.setAttribute('aria-valuemin',number(low));dial.setAttribute('aria-valuemax',number(high));
  input.type='number';input.min=number(low);input.max=number(high);input.step='any';
@@ -3815,7 +3817,7 @@ function wireMapFields(container,n){
   ['fromLow','Input low',n.inputUnit],['toLow','Output at input low',n.unit],
   ['fromHigh','Input high',n.inputUnit],['toHigh','Output at input high',n.unit]
  ]){
-  const scale=unit==='ratio'?100:1,[,min,max]=wireUnitSpec(unit);
+  const scale=wireDisplayScale(unit),[,min,max]=wireUnitSpec(unit);
   const field=wireElement('label','',label+' ('+wireSocketUnit(unit)+')');
   const input=wireElement('input');input.type='number';
   Object.assign(input,{min:min*scale,max:max*scale,step:'any',required:true,value:n[key]*scale});
@@ -3964,6 +3966,10 @@ function wireCanvasSetup(ui){
  }
  function connection(source,target,port,range){
   const next=wireExportGraph();
+  const targetNode=next.nodes.find(node=>node.id===target);
+  if(!range&&targetNode?.kind==='rate'&&!next.links.some(link=>link.target===target&&link.port===port)){
+   targetNode.inputUnit=wireUnit(source);
+  }
   if(range){
    const id=wireNewNodeId(next,'map');
    next.nodes.push({...range,id,kind:'map'});
@@ -3979,8 +3985,9 @@ function wireCanvasSetup(ui){
   const inputUnit=wireUnit(source),unit=wirePorts(target).find(p=>p.key===key).unit;
   const sourceControl=WIRE19.controls.get(source),dest=WIRE19.controls.get(target);
   const rate=WIRE19.nodes.get(source);
-  const rateRange=rate?.kind==='rate'&&rate.inputUnit==='rpm'?{low:rate.mode==='magnitude'?0:-3000,high:3000}:null;
-  const sourceRange=sourceControl?.limits??rateRange??(source==='rpmRaw'?{low:900,high:7000}:inputUnit==='ratio'?{low:0,high:1}:null);
+  const rateLimit=rate?.kind==='rate'?{rpm:3000,'m/s':5,ratio:.5,percent:50}[rate.inputUnit]:null;
+  const rateRange=rateLimit?{low:rate.mode==='magnitude'?0:-rateLimit,high:rateLimit}:null;
+  const sourceRange=sourceControl?.limits??rateRange??(source==='rpmRaw'?{low:900,high:7000}:source==='speedPhysical'?{low:0,high:200/3.6}:inputUnit==='ratio'?{low:0,high:1}:null);
   const [,inMin,inMax]=wireUnitSpec(inputUnit),[,outMin,outMax]=wireUnitSpec(unit);
   const fromLow=clamp(sourceRange?.low??inMin,inMin,inMax),fromHigh=clamp(sourceRange?.high??inMax,inMin,inMax);
   const low=dest?.limits.low??outMin,high=dest?.limits.high??outMax;
@@ -4000,6 +4007,7 @@ function wireCanvasSetup(ui){
  }
  function mapping(source,id,key){
   const unit=wirePorts(id).find(p=>p.key===key)?.unit;
+  if(WIRE19.nodes.get(id)?.kind==='rate'&&!ui.mapNext.checked)return false;
   return unit&&(ui.mapNext.checked||unit!==wireUnit(source)&&!(id==='radSpeed'&&wireUnit(source)==='ratio'));
  }
  const candidates=new Map();
@@ -4021,6 +4029,14 @@ function wireCanvasSetup(ui){
   const exact=mapped&&conversion(source,id,key);
   const range=mapped&&(exact??suggestedRange(source,id,key));
   const apply=values=>{
+   if(!values&&WIRE19.nodes.get(id)?.kind==='rate'&&wireUnit(source)!==wirePorts(id)[0].unit){
+    const outputs=WIRE19.routes.filter(link=>link.source===id).filter(link=>
+     wirePorts(link.target).find(port=>port.key===link.port)?.unit!=='rate:'+wireUnit(source));
+    if(outputs.length){
+     wireStatus('Changing the rate unit affects: '+outputs.map(link=>wireLabel(link.target)).join(', ')+'. Disconnect those outputs first.');
+     return false;
+    }
+   }
    if(!wireChange(connection(source,id,key,values)))return false;
    ui.mapNext.checked=false;selectRoute(WIRE19.routes.findLast(r=>r.target===id&&r.port===key));
    return true;
@@ -4158,7 +4174,7 @@ function wireCanvasSetup(ui){
     if(['a','b','c'].includes(port.key)){
      const input=wireElement('input','wire-operand');input.type='number';input.step='any';
      input.setAttribute('aria-label',port.name+' ('+wireSocketUnit(port.unit)+')');
-     const scale=port.unit==='ratio'?100:1,[,min,max]=wireUnitSpec(port.unit);
+     const scale=wireDisplayScale(port.unit),[,min,max]=wireUnitSpec(port.unit);
      input.min=min*scale;input.max=max*scale;
      input.onchange=()=>{if(input.value!==''&&input.checkValidity())wirePatchNode(id,{[port.key]:input.valueAsNumber/scale});else updateValues()};
      field.input=input;field.scale=scale;portRow.append(input);
@@ -4299,7 +4315,7 @@ function wireCanvasSetup(ui){
   const identity=button.getAttribute('aria-label');
   const unit=port?wirePorts(id).find(p=>p.key===port).unit:wireUnit(id);
   const family=unit==='ratio'||unit==='percent'?'percent':unit==='ms'||unit==='s'?'time':
-   ['rpm','krpm','Hz','m/s'].includes(unit)?'rate':unit==='m'?'distance':unit.startsWith('dB')?'gain':unit==='rate:rpm'?'rate':'number';
+   ['rpm','krpm','Hz','m/s'].includes(unit)?'rate':unit==='m'?'distance':unit.startsWith('dB')?'gain':['rate:rpm','rate:m/s'].includes(unit)?'rate':'number';
   button.dataset.family=family;
   let label=button.querySelector('.wire-unit');
   if(!label){label=wireElement('span','wire-unit');button.append(label)}
@@ -4717,6 +4733,17 @@ function wireSetup(){
  .wire-dial-tick::before{background:var(--orange-2)}
  .wire-quickstart{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--apex-label);margin:8px 0}
  .wire-zoom{display:inline-flex;gap:3px}
+ .wire-toolbar{justify-content:space-between;margin:0;padding:4px 0;border-bottom:1px solid var(--line)}
+ .wire-toolbar .wire-tool-row{margin:0}
+ .wire-build>button{border-color:var(--orange)!important;color:var(--orange-2)!important}
+ .wire-navigation{justify-content:flex-start}
+ .wire-help{position:relative;z-index:3;display:inline-block;margin-right:14px}
+ .wire-help summary{cursor:pointer;color:var(--orange-2)}
+ .wire-help-panel{position:absolute;left:0;top:100%;width:min(490px,75vw);max-height:52vh;overflow:auto;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:8px 14px;box-shadow:0 12px 28px #000b}
+ .wire-help+details{display:inline-block}
+ .wire-canvas-scroll{background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:18px 18px}
+ #wireInspector{border-top:2px solid var(--orange)}
+ .wire-canvas-card .wire-card-value{color:var(--cyan);font-variant-numeric:tabular-nums}
  #wireZoomRead{display:inline-block;min-width:4ch;font-variant-numeric:tabular-nums}
  .wire-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,27%);gap:12px;align-items:start;margin-bottom:10px}
  .wire-canvas-scroll{background:var(--bg);border-color:var(--line-2);min-height:min(280px,42vh);max-height:min(60vh,700px);touch-action:pan-x pan-y}
@@ -4745,8 +4772,8 @@ function wireSetup(){
  wireInstallRanges(document);
  const dialog=wireElement('dialog','wire19-panel');dialog.id='wire19Panel';dialog.setAttribute('aria-labelledby','wire19Title');
  dialog.innerHTML=`<header><h2 id="wire19Title">Patch cables</h2><form method="dialog"><button>Close</button></form></header>
- <div class="wire-tool-row">
-  <label>Node type <select id="wire19Kind"></select></label><button type="button" id="wire19AddNode">Add node</button>
+ <div class="wire-tool-row wire-toolbar">
+  <div class="wire-tool-row wire-build"><label>Node type <select id="wire19Kind"></select></label><button type="button" id="wire19AddNode">Add node</button></div><div class="wire-tool-row wire-navigation">
   <button type="button" id="wireCanvasClearFocus">Show all cables</button>
   <button type="button" id="wireFit">Fit graph</button>
   <div class="wire-zoom" role="group" aria-label="Canvas zoom">
@@ -4754,7 +4781,7 @@ function wireSetup(){
    <button type="button" id="wireZoomReset" aria-label="Reset zoom"><span id="wireZoomRead">100%</span></button>
    <button type="button" id="wireZoomIn" aria-label="Zoom in">+</button>
   </div>
-  <label><input type="checkbox" id="wireMapNext"> Map next connection</label>
+  <label><input type="checkbox" id="wireMapNext"> Map next connection</label></div>
  </div>
  <p class="wire-quickstart">Choose an output, then an input. Try a patch to see how the signal moves.
   <button type="button" id="wireDistanceExample">Try RPM → Distance</button>
@@ -4764,11 +4791,11 @@ function wireSetup(){
   <label>Search <input type="search" id="wireMixerSearch" placeholder="Search controls"></label>
   <label>Control <select id="wireMixerChoice"></select></label><button type="button" id="wireMixerAdd">Pin to canvas</button><button type="button" id="wireMixerConnect" hidden>Connect selected input</button>
  </div></details>
- <details><summary>Patch shortcuts</summary>
+ <details class="wire-help"><summary>Patch shortcuts</summary><div class="wire-help-panel">
  <p>Drag from an output to an input on the canvas or beside the cockpit knobs. You can also click the two sockets in order. Use Tab and Enter or Space for keyboard wiring. Escape cancels.</p>
  <p>Ctrl + right-drag across cables to cut. Alt + right-drag between cards connects the first compatible free input. Add Shift to choose the operand.</p>
  <p>Drag a math node’s title onto a cable to insert it through its first compatible free input. Ctrl/Cmd + Z undoes a graph edit. Add Shift to redo.</p>
- <p>Socket marks: plain = empty, number = cable count, ◎ = armed, + = direct, ↔ = map range, × = unavailable. Hover or focus for peer details.</p></details>
+ <p>Socket marks: plain = empty, number = cable count, ◎ = armed, + = direct, ↔ = map range, × = unavailable. Hover or focus for peer details.</p></div></details>
  <details><summary>Example patches</summary><div class="wire-tool-row">
   <button type="button" id="wire19Example">Try a direct cable</button>
   <button type="button" id="wire19OffsetExample">Try Multiply Add</button>
