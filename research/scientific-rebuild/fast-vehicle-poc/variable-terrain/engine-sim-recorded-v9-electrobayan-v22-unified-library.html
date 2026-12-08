@@ -3807,6 +3807,131 @@ function wireRandomize(){
  wireStatus('No responsive patch found. Try another seed or scope.');
 }
 
+const wireTotalRecent=[];
+function wireTotalCandidate(rng){
+ const graph={version:2,nodes:[],links:[]},features=new Set();
+ const sources=[...wireSignals.keys(),...WIRE19.controls.keys()];
+ const targets=[...WIRE19.controls].filter(([id,c])=>c.target&&wirePorts(id).length)
+  .map(([id])=>id);
+ const pick=items=>items[Math.floor(rng()*items.length)];
+ const between=(low,high)=>low+(high-low)*rng();
+ function sourceBounds(id){
+  const unit=wireUnit(id),control=WIRE19.controls.get(id);
+  if(control){
+   const [,min,max]=wireUnitSpec(unit);
+   return [Math.max(min,control.limits.low),Math.min(max,control.limits.high)];
+  }
+  if(id==='rpmRaw')return [0,10000];
+  if(id==='speedPhysical')return [0,55];
+  return [0,1];
+ }
+ const stages=new Map(),branches=[];
+ const count=Math.min(targets.length,rng()<.2?1:2+Math.floor(rng()*8));
+ for(let i=0;i<count;i++){
+  const index=Math.floor(rng()*targets.length);
+  stages.set(targets.splice(index,1)[0],i);
+ }
+ function node(kind,config,inputs,bounds,unit='ratio'){
+  const id=wireNewNodeId(graph,kind);
+  graph.nodes.push({id,kind,...config});
+  for(const [source,port] of inputs)graph.links.push({source:source.id,target:id,port});
+  return {id,unit,bounds,roots:new Set(inputs.flatMap(([s])=>[...s.roots])),
+   operators:new Set([kind,...inputs.flatMap(([s])=>[...s.operators])])};
+ }
+ function map(input,unit,[toLow,toHigh]){
+  const [fromLow,fromHigh]=input.bounds;
+  return node('map',{inputUnit:input.unit,unit,fromLow,fromHigh,toLow,toHigh},[[input,'in']],
+   [Math.min(toLow,toHigh),Math.max(toLow,toHigh)],unit);
+ }
+ const driven=new Map();
+ for(const [target,stage] of stages){
+  const available=sources.filter(id=>id!==target&&(!stages.has(id)||stages.get(id)<stage)&&
+   sourceBounds(id)[0]<sourceBounds(id)[1]);
+  function source(excluded){
+   const reusable=branches.filter(s=>s.id!==excluded);
+   if(reusable.length&&rng()<.26)return pick(reusable);
+   const ids=available.filter(id=>id!==excluded),telemetry=ids.filter(id=>wireSignals.has(id));
+   const id=pick(telemetry.length&&rng()<.28?telemetry:ids);
+   const upstream=driven.get(id);
+   return {id,unit:wireUnit(id),bounds:upstream?.bounds??sourceBounds(id),
+    roots:upstream?.roots??new Set([id]),operators:upstream?.operators??new Set()};
+  }
+  function ratio(signal){return signal.unit==='ratio'&&signal.bounds[0]===0&&signal.bounds[1]===1?
+   signal:map(signal,'ratio',[0,1]);}
+  let signal=source();
+  const other=()=>ratio(source(signal.id));
+  const operation=pick(['direct','direct','invert','curve','window','smooth','rate','multiply','multiplyAdd','subtract','sum','divide']);
+  if(operation==='rate'){
+   const mode=rng()<.5?'signed':'magnitude';
+   if(!wireRateInputs.includes(signal.unit))signal=ratio(signal);
+   const limit=(signal.bounds[1]-signal.bounds[0])*between(.2,1.5);
+   const unit='rate:'+signal.unit;
+   signal=node('rate',{inputUnit:signal.unit,mode,slew:between(30,230)},[[signal,'in']],
+    [mode==='signed'?-limit:0,limit],unit);
+  }else if(['multiply','multiplyAdd','subtract','sum','divide'].includes(operation)){
+   const a=ratio(signal),b=other();
+   if(operation==='sum')signal=node('sum',{},[[map(a,'ratio',[0,.5]),'terms'],[map(b,'ratio',[0,.5]),'terms']],[0,1]);
+   else if(operation==='divide')signal=node('divide',{unit:'ratio'},[[map(a,'ratio',[0,.4]),'a'],[map(b,'ratio',[.4,1]),'b']],[0,1]);
+   else if(operation==='multiplyAdd'){
+    const c=between(.05,.25);
+    signal=node(operation,{c},[[map(a,'ratio',[0,1-c]),'a'],[b,'b']],[c,1]);
+   }else signal=node(operation,{},[[a,'a'],[b,'b']],operation==='subtract'?[-1,1]:[0,1]);
+  }else if(operation==='smooth'){
+   signal=node('smooth',{attack:between(20,450),release:between(70,900)},[[ratio(signal),'in']],[0,1]);
+  }else if(operation==='curve'||operation==='window'){
+   const response=operation==='curve'?{shape:'curve',curve:between(.4,3)}:
+    {shape:'window',low:between(.05,.5),high:between(.55,.95)};
+   signal=node('shape',{response},[[ratio(signal),'in']],[0,1]);
+  }
+  if(signal.bounds[0]<signal.bounds[1])branches.push(signal);
+  const unit=wireUnit(target),limits=WIRE19.controls.get(target).limits;
+  const [,unitLow,unitHigh]=wireUnitSpec(unit);
+  const min=Math.max(limits.low,unitLow),max=Math.min(limits.high,unitHigh);
+  const manual=clamp(wireManual(target),min,max);
+  const span=max-min,center=clamp(manual+between(-.15,.15)*span,min,max);
+  const depth=between(.08,.32)*span;
+  const low=target==='vol'?Math.max(min,manual-depth):Math.max(min,center-depth);
+  const high=target==='vol'?manual:Math.min(max,center+depth);
+  const sourceLimits=WIRE19.controls.get(signal.id)?.limits;
+  const proven=driven.get(signal.id)?.bounds??(sourceLimits?[sourceLimits.low,sourceLimits.high]:
+   signal.unit==='ratio'?signal.bounds:null);
+  const direct=operation==='direct'&&target!=='vol'&&signal.unit===unit&&proven&&
+   proven[0]>=min&&proven[1]<=max&&rng()<.35;
+  const output=direct?signal:map(signal,unit,operation==='invert'||rng()<.25?[high,low]:[low,high]);
+  graph.links.push({source:output.id,target,port:'in'});
+  // A downstream connection from a driven control retains the provenance of its driver.
+  driven.set(target,output);
+  for(const root of signal.roots)features.add(root+'>'+target);
+  for(const kind of output.operators)features.add(target+':'+kind);
+ }
+ return {graph,features,count};
+}
+function wireTotalRandomize(){
+ const field=$('wireRollSeed');
+ if(!field.checkValidity()){field.reportValidity();return}
+ const seeded=field.value!=='';
+ const seed=seeded?field.valueAsNumber:crypto.getRandomValues(new Uint32Array(1))[0];
+ const rng=wireRollRandom(seed);
+ let best=null;
+ for(let attempt=0;attempt<14;attempt++){
+  const candidate=wireTotalCandidate(rng);
+  if(!candidate.count)continue;
+  try{wirePrepareGraph(candidate.graph)}catch{continue}
+  const similarity=seeded?0:Math.max(0,...wireTotalRecent.map(previous=>{
+   const shared=[...candidate.features].filter(feature=>previous.has(feature)).length;
+   return shared/(previous.size+candidate.features.size-shared);
+  }));
+  if(!best||similarity<best.similarity)best={...candidate,similarity};
+  if(similarity<.2)break;
+ }
+ if(!best)return wireStatus('No valid Total Randomize patch found.');
+ if(!wireChange(best.graph))return;
+ wireTotalRecent.push(best.features);
+ if(wireTotalRecent.length>10)wireTotalRecent.shift();
+ $('wireRollLast').textContent='Total · Seed '+seed+' · '+best.count+' driven controls · '+best.graph.nodes.length+' operators';
+ wireStatus('Patch replaced. Undo restores the previous patch.');
+}
+
 function wireAddExample(kind){
  const graph=wireExportGraph(),target=kind==='distance'?'envDistance':kind==='direct'?'rbBright':kind==='offset'?'coastLevel':'labourDrive';
  if(graph.links.some(l=>l.target===target)){
@@ -5209,6 +5334,7 @@ function wireSetup(){
  <p>Socket marks: plain = empty, number = cable count, ◎ = armed, + = direct, ↔ = map range, × = unavailable. Hover or focus for peer details.</p></div></details>
  <div class="wire-tool-row">
   <button type="button" id="wireRandomize">Randomize</button>
+  <button type="button" id="wireTotalRandomize" title="Replace the patch across all patchable controls, regardless of Scope. Undo restores your wiring.">Total Randomize</button>
   <label>Scope <select id="wireRollScope"><option value="all">Whole instrument</option><option value="bayan">Bayan</option><option value="cabin">Cabin &amp; road</option></select></label>
   <label>Seed <input id="wireRollSeed" type="number" min="0" max="4294967295" step="1" placeholder="Random"></label>
   <button type="button" id="wireRollKeep" disabled>Keep roll</button>
@@ -5284,6 +5410,7 @@ function wireSetup(){
  for(const [id,label] of wireRecipes)$('wireRecipe').add(new Option(label,id));
  $('wireRecipeApply').onclick=()=>wireApplyRecipe($('wireRecipe').value);
  $('wireRandomize').onclick=wireRandomize;
+ $('wireTotalRandomize').onclick=wireTotalRandomize;
  $('wireRollKeep').onclick=()=>{
   wireRoll=null;$('wireRollKeep').disabled=true;
   wireStatus('Roll kept. Future rolls use free targets.');

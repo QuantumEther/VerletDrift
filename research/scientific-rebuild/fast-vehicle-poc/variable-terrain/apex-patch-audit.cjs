@@ -41,6 +41,28 @@ function installLab() {
       window.observed=new Map();window.expected=new Map();
     },
     graph:wireExportGraph,apply,save:presetSnapshot,load:presetApply,read:wireRead,
+    auditTotalRandomize(){
+     const sources=new Set(),targets=new Set(),operators=new Set(),counts=new Set();
+     for(let seed=0;seed<160;seed++){
+      const {graph,count}=wireTotalCandidate(wireRollRandom(seed*8191));
+      const prepared=wirePrepareGraph(graph);
+      counts.add(count);
+      for(const n of graph.nodes)operators.add(n.kind);
+      for(const l of graph.links){
+       if(!prepared.nodes.has(l.source))sources.add(l.source);
+       const control=WIRE19.controls.get(l.target);
+       if(!control)continue;
+       targets.add(l.target);
+       const driver=prepared.nodes.get(l.source);
+       if(driver?.kind==='map'){
+        for(const bound of [driver.toLow,driver.toHigh]){
+         if(!(bound>=control.limits.low&&bound<=control.limits.high))throw Error('Outside target range: '+l.target);
+        }
+       }
+      }
+     }
+     return {sources:[...sources],targets:[...targets],operators:[...operators],counts:[...counts]};
+    },
     open:()=>wireOpen(),show:id=>{WIRE19.panel.mixerVisible.add(id);WIRE19.panel.canvas.choose(id)},
     rpm(value){STATE.mode='running';STATE.rpm=value;wireEvaluate(0);wireReadouts()},
     speed(kmh,dt=0){STATE.speed=kmh/3.6;wireEvaluate(dt);wireReadouts()},
