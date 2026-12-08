@@ -6,7 +6,7 @@ const {chromium} = require('playwright');
 const file = version => path.join(__dirname,'engine-sim-recorded-v9-electrobayan-v'+version+'-unified-library.html');
 const appVersion = process.env.APEX_VERSION || '19';
 const radio = fs.readFileSync(path.join(__dirname,'apex-radio.js'),'utf8');
-async function fixture(page,{initialize=true,version=appVersion}={}) {
+async function fixture(page,{initialize=true,version=appVersion,extend}={}) {
   const html=fs.readFileSync(file(version),'utf8');
   // Trace at the real setting read boundary. Only reads during named consumers count.
   const getter = 'const wireRead=id=>WIRE19.values.get(id)??wireManual(id);';
@@ -15,7 +15,7 @@ async function fixture(page,{initialize=true,version=appVersion}={}) {
     const value=WIRE19.values.get(id)??wireManual(id);
     if(window.observing&&window.expected?.get(id)===value)window.observed.set(id,window.observing);
     return value;
-  };`).replace('let RADIO=null;',`window.lab=(${installLab.toString()})();let RADIO=null;`);
+  };`).replace('let RADIO=null;',`window.lab=(${installLab.toString()})();${extend?`Object.assign(window.lab,(${extend.toString()})());`:''}let RADIO=null;`);
   await page.route('**/*',r=>{
     const url=new URL(r.request().url());
     if(url.origin!=='http://localhost')return r.abort();
