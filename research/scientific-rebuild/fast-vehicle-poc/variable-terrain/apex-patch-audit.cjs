@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const file = version => path.join(__dirname,'engine-sim-recorded-v9-electrobayan-v'+version+'-unified-library.html');
+const file = version => path.join(__dirname,'engine-sim-recorded-v9-electrobayan-'+(version==='z1'?version:'v'+version)+'-unified-library.html');
 const appVersion = process.env.APEX_VERSION || '19';
 const radio = fs.readFileSync(path.join(__dirname,'apex-radio.js'),'utf8');
 async function fixture(page,{initialize=true,version=appVersion,extend}={}) {
@@ -121,6 +121,7 @@ function installLab() {
       return levels;
     },
     throttleKey:()=>keys.has("KeyW"),
+    clutchKey:()=>clutchKeys,
     trackRates(){
       const create=AC.createBufferSource.bind(AC);this.clipRates=[];
       AC.createBufferSource=()=>{const s=create(),start=s.start.bind(s);s.start=(...args)=>{

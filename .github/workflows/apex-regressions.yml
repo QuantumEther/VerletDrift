@@ -28,18 +28,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Verify the V24 patch and audio workflows
+      - name: Verify the z1 manual editor and inherited audio workflows
         working-directory: research/scientific-rebuild/fast-vehicle-poc/variable-terrain
         env:
-          APEX_VERSION: '24'
+          APEX_VERSION: 'z1'
         run: |
           node apex-patch-audit.cjs
           node apex-patch-interaction.cjs
+          node apex-z1-editor.test.cjs
           node apex-v24-editor.test.cjs
           node apex-v20-workspace.test.cjs
           node apex-v21-randomize.test.cjs
           node apex-v22-wrangler.test.cjs
           node apex-v22-total-randomize.test.cjs
-          node apex-v23-character.test.cjs
+          APEX_VERSION=23 node apex-v23-character.test.cjs
+          node apex-v24-behavior.test.cjs
           node apex-signal-path-audit.test.cjs
           node apex-startup-sequence.test.cjs
