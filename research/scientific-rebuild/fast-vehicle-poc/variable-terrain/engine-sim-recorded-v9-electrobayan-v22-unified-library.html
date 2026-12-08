@@ -4384,7 +4384,7 @@ function wireCanvasSetup(ui){
   const timer=setInterval(()=>{if(modal.open)update();else clearInterval(timer)},120);
  }
  function arm(id){
-  armed=id;select(id,'out');wireStatus('From '+wireLabel(id)+' → choose a highlighted input.');
+  operands=[id];armed=id;select(id,'out');wireStatus('From '+wireLabel(id)+' → choose a highlighted input.');
  }
  function endDrag(){
   const held=drag;drag=null;
@@ -4811,7 +4811,7 @@ function wireCanvasSetup(ui){
    if(boxReady){boxReady=false;finishGesture();wireStatus('Box selection cancelled.');return}
    if(armed||gesture){finishGesture();cancel()}else ui.dialog.close();return}
   if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(!armed&&!gesture&&addMenu.hidden){
+  if(!drag&&!gesture&&addMenu.hidden){
    if(!e.ctrlKey&&!e.metaKey&&!e.repeat){
     let action;
     if(e.altKey&&e.shiftKey&&e.code==='KeyD')action=detachOutputs;
@@ -4828,18 +4828,21 @@ function wireCanvasSetup(ui){
      Home:()=>$('wireFit').click(),
      NumpadDecimal:frameSelection
     }[e.code];
-    if(action){e.preventDefault();action();return}
+    if(action){e.preventDefault();if(armed)cancel();action();return}
    }
    if(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.code==='KeyW'){
-    e.preventDefault();wrangler.open=!wrangler.open;wrangler.querySelector('summary').focus();return;
+    e.preventDefault();if(armed)cancel();wrangler.open=!wrangler.open;wrangler.querySelector('summary').focus();return;
    }
-   if(e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyS'){e.preventDefault();swap();return}
+   if(e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyS'){e.preventDefault();if(armed)cancel();swap();return}
    if(e.ctrlKey&&e.shiftKey&&!e.altKey&&!e.metaKey&&mergeKeys[e.code]){
-    e.preventDefault();merge(mergeKeys[e.code]);return;
+    e.preventDefault();if(armed)cancel();merge(mergeKeys[e.code]);return;
    }
   }
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.code==='KeyZ'){e.preventDefault();histMove(e.shiftKey?1:-1)}
  };
+ ui.dialog.addEventListener('click',()=>{
+  if(!ui.dialog.contains(document.activeElement))board.focus({preventScroll:true});
+ });
  ui.dialog.addEventListener('focusin',e=>{
   if(e.target.matches('.wire-socket')&&!gesture&&!drag)
    wireStatus(e.target.title+(armed?' · Choose an input or press Escape.':''));
