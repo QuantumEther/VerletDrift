@@ -41,6 +41,7 @@ function installLab() {
       window.observed=new Map();window.expected=new Map();
     },
     graph:wireExportGraph,apply,save:presetSnapshot,load:presetApply,read:wireRead,
+    trebleGain:()=>FX.treble.gain.value,
     auditTotalRandomize(){
      const sources=new Set(),targets=new Set(),operators=new Set(),counts=new Set();
      for(let seed=0;seed<160;seed++){
