@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
-<title>APEX DYNO · ElectroBayan V24 — Unified Sound Library</title>
+<title>APEX DYNO · ElectroBayan V24 — Patch Editor update</title>
 <style>
   :root {
     --bg: #06080b;
@@ -4399,11 +4399,19 @@ function wireMakeKnob({name,unit='ratio',low=0,high=1,step=.01,read,write,finish
   else input.value=number(read());
  };
  input.onblur=paint;
- input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}};
+ input.onkeydown=e=>{
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const editor=input.closest('#wire19Panel');
+  input.blur();
+  if(editor?.open&&document.activeElement===document.body)$('wireCanvasBoard').focus({preventScroll:true});
+ };
  paint();
  return {element,paint};
 }
 function wireSetNodeValue(id,key,value){
+ if(characterState.savedGraph){wireStatus('Listen to A, Keep, or Discard before editing the saved patch.');return}
+ if(characterState.candidate?.graph)characterForget();
  const n=WIRE19.nodes.get(id);
  if(!n||n[key]===value)return;
  n[key]=value;wireEvaluate(0);wireReadouts();histSchedule();
@@ -4435,6 +4443,10 @@ function wireReadouts(){
  const ui=WIRE19.panel;
  if(!ui?.dialog.open)return;
  ui.canvas.updateValues();
+ if(ui.inspectedValue){
+  const {id,effective}=ui.inspectedValue;
+  effective.textContent=(WIRE19.readings.get(id)?.receiving?'Driven value · ':'Effective value · ')+wireValue(wireRead(id),wireUnit(id));
+ }
  for(const [link,element] of ui.routeMeters){
   const value=WIRE19.values.get(link.source);
   element.textContent=(link.muted||WIRE19.nodes.get(link.source)?.muted)?'Muted':value===undefined?'Waiting for a signal':wireValue(value,wireUnit(link.source))+' on this cable';
@@ -4555,13 +4567,15 @@ function wireRender(){
  if(ui.scope&&!(WIRE19.nodes.has(ui.scope.id)||WIRE19.controls.has(ui.scope.id)||wireSignals.has(ui.scope.id)))ui.scope=null;
  const {direction,id}=ui.scope??{};
  ui.heading.textContent=selected?'Selected cable':id?wireLabel(id):'Connections';
- ui.list.replaceChildren();ui.routeMeters.clear();
+ ui.list.replaceChildren();ui.routeMeters.clear();ui.inspectedValue=null;
  const editor=id&&wireNodeInspector(id);
  if(editor)ui.list.append(editor);
  const control=WIRE19.controls.get(id);
  if(control){
   const settings=wireElement('section','wire-node-inspector');
-  settings.append(wireElement('small','','Manual value'),wireParameterKnob(control,'Manual '+control.name).element);
+  const effective=wireElement('output','wire-effective');
+  settings.append(wireElement('small','','Saved manual value'),wireParameterKnob(control,'Manual '+control.name).element,effective);
+  ui.inspectedValue={id,effective};
   ui.list.append(settings);
  }
  if(id&&ui.mixerVisible.has(id)){
@@ -4591,8 +4605,11 @@ function wireRender(){
 function wireCanvasSetup(ui){
  const board=$('wireCanvasBoard'),graph=$('wireCanvasGraph'),unused=$('wireCanvasUnused'),unusedGrid=$('wireCanvasUnusedGrid');
  const overlay=$('wireCanvasSvg'),strokes=$('wireCanvasStrokes'),svg='http://www.w3.org/2000/svg';
- const cards=new Map(),colors=['#ffb579','#88e2ed','#bfafff','#eed093','#8bdcb4'];
+ const cards=new Map(),cables=new Map(),colors=['#ffb579','#88e2ed','#bfafff','#eed093','#8bdcb4'];
  let operands=[],boxReady=false;
+ const focusCanvas=()=>board.focus({preventScroll:true});
+ const transient=document.createElementNS(svg,'g');
+ strokes.append(transient);
  const traces=new Map(),tracePanel=$('wireTraces'),wrangler=$('wireWrangler');
  const addMenu=$('wireQuickAdd'),addSearch=$('wireQuickSearch'),addResults=$('wireQuickResults');
  function showOperands(){
@@ -4611,7 +4628,7 @@ function wireCanvasSetup(ui){
  function pickOperand(id,extend=false){
   operands=extend?(operands.includes(id)?operands.filter(other=>other!==id):[...operands,id]):[id];
   $('wireCleanupConfirm').hidden=true;armed=null;
-  if(operands.includes(id))select(id);else selectNodes(operands);
+  if(operands.includes(id))select(id,'both',true);else selectNodes(operands);
  }
  function editSelection(action){
   const selected=new Set(operands),graph=wireExportGraph();
@@ -4677,9 +4694,9 @@ function wireCanvasSetup(ui){
   }
   if(!added||wireChange(graph))wireStatus('Connected '+added+' · Skipped '+(operands.length-1-added)+' · Uses free inputs of the same unit.');
  }
- $('wireBulkConnect').onclick=bulkConnect;
- $('wireDetach').onclick=detachOutputs;
- $('wireCleanup').onclick=cleanUnused;
+ $('wireBulkConnect').onclick=()=>command(bulkConnect);
+ $('wireDetach').onclick=()=>command(detachOutputs);
+ $('wireCleanup').onclick=()=>command(cleanUnused);
  function fillAddMenu(){
   const query=addSearch.value.trim().toLowerCase();
   const choices=[
@@ -4758,8 +4775,8 @@ function wireCanvasSetup(ui){
  }
  const mergeKeys={NumpadMultiply:'multiply',NumpadAdd:'sum',NumpadSubtract:'subtract',NumpadDivide:'divide'};
  $('wirePreview').onclick=()=>pin(ui.scope?.id);
- $('wireSwap').onclick=swap;
- $('wireMerge').onclick=()=>merge($('wireMergeKind').value);
+ $('wireSwap').onclick=()=>command(swap);
+ $('wireMerge').onclick=()=>command(()=>merge($('wireMergeKind').value));
  const cardResize=new ResizeObserver(schedule);
  let zoom=1;
  const instructions='Drag '+wireSymbols.output+' (output) to '+wireSymbols.input+' (input), or click the two sockets in that order.';
@@ -4770,14 +4787,15 @@ function wireCanvasSetup(ui){
  function anchor(socket,side){
   const p=socket.getBoundingClientRect();return point(side==='in'?p.left:p.right,p.top+p.height/2);
  }
- function select(id,direction='both'){
+ function select(id,direction='both',keepOperands=false){
+  if(!keepOperands)operands=[id];
   ui.inspector.open=true;
   ui.scope={direction,id};ui.routeId=null;wireRender();
  }
  function selectRoute(route){
   operands=[];
   ui.inspector.open=true;
-  armed=null;ui.scope=null;ui.routeId=route.id;wireRender();
+  armed=null;boxReady=false;ui.scope=null;ui.routeId=route.id;wireRender();
   board.focus({preventScroll:true});
   wireStatus(wireLabel(route.source)+' → '+wireLabel(route.target));
  }
@@ -4865,7 +4883,8 @@ function wireCanvasSetup(ui){
   if(!ui.dialog.open)ui.dialog.show();
   const modal=ui.mapper,form=modal.querySelector('form'),fields=modal.querySelector('.wire-map-fields'),preview=modal.querySelector('output');
   modal.querySelector('h3').textContent=wireLabel(source)+' → '+wireLabel(target);
-  modal.querySelector('.wire-map-note').textContent=exact?'Exact unit conversion prefilled. You can edit the endpoints.':'Values outside the input range use the nearest endpoint.';
+  modal.querySelector('.wire-map-note').textContent=exact?'Exact unit conversion prefilled. You can edit the endpoints.':
+   wireUnitName(n.inputUnit)+' → '+wireUnitName(n.unit)+'. Values outside the input range use the nearest endpoint.';
   fields.replaceChildren();
   const read=wireMapFields(fields,n),confirm=modal.querySelector('[type=submit]'),error=modal.querySelector('[role=alert]');
   const update=()=>{
@@ -4881,7 +4900,7 @@ function wireCanvasSetup(ui){
    else error.textContent=ui.status.textContent;
   };
   modal.onkeydown=e=>e.stopPropagation();
-  modal.onclose=()=>{if(armed)cancel()};
+  modal.onclose=()=>{if(armed)cancel();if(ui.dialog.open)focusCanvas()};
   modal.showModal();update();
   const timer=setInterval(()=>{if(modal.open)update();else clearInterval(timer)},120);
  }
@@ -4894,7 +4913,7 @@ function wireCanvasSetup(ui){
   if(held?.button.hasPointerCapture(held.id))held.button.releasePointerCapture(held.id);
  }
  function cancel(){
-  endDrag();armed=null;refresh();wireStatus(instructions)
+  endDrag();armed=null;boxReady=false;refresh();wireStatus(instructions)
  }
  function targetFromPointer(x,y){
   const hit=document.elementFromPoint(x,y),socket=hit?.closest('[data-jack="in"]');
@@ -4995,6 +5014,7 @@ function wireCanvasSetup(ui){
      const scale=wireDisplayScale(port.unit),[,min,max]=wireUnitSpec(port.unit);
      input.min=min*scale;input.max=max*scale;
      input.onchange=()=>{if(input.value!==''&&input.checkValidity())wirePatchNode(id,{[port.key]:input.valueAsNumber/scale});else updateValues()};
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur();focusCanvas()}};
      field.input=input;field.scale=scale;portRow.append(input);
     }
     main.append(portRow);
@@ -5102,19 +5122,32 @@ function wireCanvasSetup(ui){
    if(before[0]!==scroller.scrollLeft||before[1]!==scroller.scrollTop)schedule();
   }
   overlay.setAttribute('viewBox','0 0 '+board.clientWidth+' '+board.clientHeight);
-  strokes.replaceChildren();
+  transient.replaceChildren();
+  const routes=new Set(WIRE19.routes.map(r=>r.id));
+  for(const [id,cable] of cables){
+   if(routes.has(id))continue;
+   cable.line.remove();cable.hit.remove();cables.delete(id);
+  }
   WIRE19.routes.forEach((r,index)=>{
    const a=anchor(cards.get(r.source).output,'out'),b=anchor(cards.get(r.target).inputs.get(r.port).button,'in');
    const d=routePath(a,{x:b.x-3,y:b.y},r),scope=ui.scope;
    const focused=ui.routeId?r.id===ui.routeId:scope&&((scope.direction!=='in'&&r.source===scope.id)||(scope.direction!=='out'&&r.target===scope.id));
-   const line=path(d,'wire-canvas-line'),hit=path(d,'wire-canvas-hit');
+   let cable=cables.get(r.id);
+   if(!cable){
+    cable={line:path(d,'wire-canvas-line'),hit:path(d,'wire-canvas-hit')};
+    cables.set(r.id,cable);
+    transient.before(cable.line,cable.hit);
+   }
+   const {line,hit}=cable;
+   line.setAttribute('d',d);hit.setAttribute('d',d);
    line.setAttribute('stroke',colors[index%colors.length]);line.setAttribute('stroke-width',focused?'4':'2.8');
    const muted=r.muted||WIRE19.nodes.get(r.source)?.muted;
    line.setAttribute('opacity',(ui.routeId||scope)&&!focused?'.2':muted?'.5':'1');
    if(muted)line.setAttribute('stroke-dasharray','6 6');
+   else line.removeAttribute('stroke-dasharray');
    line.setAttribute('marker-end','url(#wireCanvasArrow'+index%colors.length+')');
    hit.dataset.route=r.id;if(gesture?.cut.has(r.id))line.setAttribute('stroke-dasharray','2 4');
-   hit.onclick=()=>selectRoute(r);strokes.append(line,hit);
+   hit.onclick=()=>selectRoute(r);
   });
   if(gesture?.moved&&gesture.mode==='box'){
    const {start,point:end}=gesture;
@@ -5122,15 +5155,15 @@ function wireCanvasSetup(ui){
    rect.setAttribute('x',Math.min(start.x,end.x));rect.setAttribute('y',Math.min(start.y,end.y));
    rect.setAttribute('width',Math.abs(start.x-end.x));rect.setAttribute('height',Math.abs(start.y-end.y));
    rect.setAttribute('fill','#ffb57922');rect.setAttribute('stroke','var(--orange)');rect.style.pointerEvents='none';
-   strokes.append(rect);
+   transient.append(rect);
   }else if(gesture?.moved){
    const g=gesture,line=path('M '+g.start.x+' '+g.start.y+' L '+g.point.x+' '+g.point.y,'wire-canvas-line');
-   line.setAttribute('stroke',g.mode==='cut'?'#ff9f85':'#a8ecff');line.setAttribute('stroke-width','3');strokes.append(line);
+   line.setAttribute('stroke',g.mode==='cut'?'#ff9f85':'#a8ecff');line.setAttribute('stroke-width','3');transient.append(line);
   }
   if(armed&&drag&&!drag.inline){
    const line=path(curve(anchor(cards.get(armed).output,'out'),drag),'wire-canvas-line');
    line.setAttribute('stroke',colors[1]);line.setAttribute('stroke-width','3');line.setAttribute('stroke-dasharray','5 4');
-   line.setAttribute('marker-end','url(#wireCanvasArrow1)');strokes.append(line);
+   line.setAttribute('marker-end','url(#wireCanvasArrow1)');transient.append(line);
   }
  }
  $('wireCanvasDefs').innerHTML=colors.map((color,i)=>'<marker id="wireCanvasArrow'+i+'" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L12 5 L0 10 L3 5 Z" fill="'+color+'"/></marker>').join('');
@@ -5152,7 +5185,8 @@ function wireCanvasSetup(ui){
   const description=(peers.length?(port?'From ':'To ')+peers.join(', '):'No cables')+' · '+wireUnitName(unit)+' · '+(state==='mappable'?'Map Range available':state);
   button.dataset.state=state;
   const mark={armed:'◎',compatible:'+',mappable:'↔',incompatible:'×'}[state]??'';
-  button.dataset.badge=[mark,links.length||''].filter(Boolean).join(' ');
+  const muted=links.length&&links.every(r=>r.muted||WIRE19.nodes.get(r.source)?.muted);
+  button.dataset.badge=[mark,muted?'Muted':'',links.length||''].filter(Boolean).join(' ');
   button.title=identity+' · '+description;
   button.setAttribute('aria-description',description);
  }
@@ -5163,7 +5197,7 @@ function wireCanvasSetup(ui){
  }
  function insert(id,route){
   const node=WIRE19.nodes.get(id);
-  if(!node||id===route.source||id===route.target)return;
+  if(!node||id===route.source||id===route.target)return wireStatus('Drop an operator on a cable between other nodes.');
   const options=wirePorts(id).filter(p=>p.unit===wireUnit(route.source)&&!(WIRE19.incoming.get(id)??[]).some(r=>r.port===p.key));
   if(!options.length){wireStatus('No free input accepts this cable.');return}
   const next=wireExportGraph();
@@ -5255,6 +5289,11 @@ function wireCanvasSetup(ui){
    }else connect(target,ports[0].key);
   }
  });
+ board.addEventListener('click',e=>{
+  if(e.target.closest('button,input,select,.wire-canvas-card,.wire-canvas-hit'))return;
+  if(armed){cancel();return}
+  focusCanvas();
+ });
  board.addEventListener('pointercancel',()=>{finishGesture();cancel()});
  board.addEventListener('lostpointercapture',e=>{if(gesture?.pointer===e.pointerId){finishGesture();cancel()}});
 
@@ -5288,7 +5327,9 @@ function wireCanvasSetup(ui){
  }
  function frameSelection(){
   const scroll=board.parentElement;
-  const selected=operands.map(id=>cards.get(id)?.card).filter(Boolean);
+  const route=WIRE19.routes.find(link=>link.id===ui.routeId);
+  const ids=route?[route.source,route.target]:operands;
+  const selected=ids.map(id=>cards.get(id)?.card).filter(Boolean);
   if(!selected.length){$('wireFit').click();return}
   const boxes=selected.map(card=>card.getBoundingClientRect());
   const min=point(Math.min(...boxes.map(r=>r.left)),Math.min(...boxes.map(r=>r.top)));
@@ -5304,43 +5345,63 @@ function wireCanvasSetup(ui){
   const fit=Math.min(1,(scroll.clientWidth-4)/Math.max(1,board.scrollWidth),(scroll.clientHeight-4)/Math.max(1,board.scrollHeight));
   setZoom(fit);scroll.scrollTo(0,0);
  };
- ui.clear.onclick=()=>{ui.scope=null;ui.routeId=null;cancel();wireRender()};
- ui.dialog.onkeydown=e=>{
-  // The cockpit also uses Space, arrows, digits and letter keys.
-  e.stopPropagation();
-  if(e.key==='Escape'){e.preventDefault();
-   if(!addMenu.hidden){closeAdd();return}
-   if(boxReady){boxReady=false;finishGesture();wireStatus('Box selection cancelled.');return}
-   if(armed||gesture){finishGesture();cancel()}else ui.dialog.close();return}
-  if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(!drag&&!gesture&&addMenu.hidden){
-   if(!e.ctrlKey&&!e.metaKey&&!e.repeat){
-    let action;
-    if(e.altKey&&e.shiftKey&&e.code==='KeyD')action=detachOutputs;
-    else if(e.altKey&&!e.shiftKey&&e.code==='KeyX')action=cleanUnused;
-    else if(!e.altKey&&e.shiftKey)action={KeyA:openAdd,KeyD:()=>editSelection('duplicate')}[e.code];
-    else if(e.altKey&&!e.shiftKey&&e.code==='KeyA')action=()=>selectNodes([]);
-    else if(!e.altKey&&!e.shiftKey)action={
-     KeyA:()=>selectNodes([...cards.keys()]),
-     KeyB:()=>{boxReady=true;wireStatus('Drag on the canvas to box-select nodes. Escape cancels.')},
-     KeyX:()=>editSelection('delete'),
-     KeyM:()=>editSelection('mute'),
-     Backslash:()=>{wrangler.open=true;$('wireBulkConnect').focus()},
-
-     Home:()=>$('wireFit').click(),
-     NumpadDecimal:frameSelection
-    }[e.code];
-    if(action){e.preventDefault();if(armed)cancel();action();return}
-   }
-   if(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.code==='KeyW'){
-    e.preventDefault();if(armed)cancel();wrangler.open=!wrangler.open;wrangler.querySelector('summary').focus();return;
-   }
-   if(e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyS'){e.preventDefault();if(armed)cancel();swap();return}
-   if(e.ctrlKey&&e.shiftKey&&!e.altKey&&!e.metaKey&&mergeKeys[e.code]){
-    e.preventDefault();if(armed)cancel();merge(mergeKeys[e.code]);return;
-   }
+ function pending(){return Boolean(armed||drag||gesture||boxReady)}
+ function cancelOperation(){
+  finishGesture();cancel();focusCanvas();
+ }
+ function command(action){
+  if(drag||gesture){wireStatus('Finish the pointer gesture or press Escape to cancel.');return}
+  if(armed||boxReady)cancel();
+  action();
+ }
+ const box=()=>{boxReady=true;focusCanvas();wireStatus('Drag on the canvas to box-select nodes. Escape cancels.')};
+ const openBulk=()=>{wrangler.open=true;$('wireBulkConnect').focus()};
+ const toggleWrangler=()=>{
+  wrangler.open=!wrangler.open;
+  wrangler.querySelector('summary').focus();
+ };
+ const normal={KeyA:()=>selectNodes([...cards.keys()]),KeyB:box,
+  KeyX:()=>editSelection('delete'),KeyM:()=>editSelection('mute'),Backslash:openBulk,
+  Home:()=>$('wireFit').click(),NumpadDecimal:frameSelection};
+ const shifted={KeyA:openAdd,KeyD:()=>editSelection('duplicate'),KeyW:toggleWrangler};
+ const alt={KeyA:()=>selectNodes([]),KeyS:swap,KeyX:cleanUnused};
+ function shortcut(e){
+  if(e.ctrlKey||e.metaKey){
+   if(e.altKey)return;
+   if(e.code==='KeyZ')return ()=>histMove(e.shiftKey?1:-1);
+   if(e.ctrlKey&&!e.metaKey&&e.shiftKey&&mergeKeys[e.code])return ()=>merge(mergeKeys[e.code]);
+   return;
   }
-  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.code==='KeyZ'){e.preventDefault();histMove(e.shiftKey?1:-1)}
+  if(e.altKey&&e.shiftKey)return e.code==='KeyD'?detachOutputs:undefined;
+  return (e.altKey?alt:e.shiftKey?shifted:normal)[e.code];
+ }
+ const menuActions={wireToolbarAdd:openAdd,wireFrameSelection:frameSelection,wireBoxSelect:box,
+  wireMuteSelection:normal.KeyM,wireDeleteSelection:normal.KeyX,wireDuplicateSelection:shifted.KeyD,
+  wireSelectAll:normal.KeyA,wireClearSelection:alt.KeyA};
+ for(const [id,action] of Object.entries(menuActions))$(id).onclick=()=>command(action);
+ $('wireCancelOperation').onclick=()=>{
+  if(!addMenu.hidden)closeAdd();
+  cancelOperation();
+ };
+ ui.clear.onclick=()=>command(()=>selectNodes([]));
+ ui.dialog.onkeydown=e=>{
+  // Keep cockpit bindings out of the editor, including native input keys.
+  e.stopPropagation();
+  if(e.defaultPrevented||e.isComposing)return;
+  const field=e.target.closest('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]');
+  if(e.key==='Escape'){
+   if(e.target.closest('select'))return;
+   e.preventDefault();
+   if(pending()){cancelOperation();return}
+   if(!addMenu.hidden){closeAdd();return}
+   if(field){focusCanvas();return}
+   const menu=e.target.closest('#wireEditorActions[open],#wireWrangler[open]');
+   if(menu){menu.open=false;focusCanvas();return}
+   ui.dialog.close();return;
+  }
+  if(field||!addMenu.hidden||e.repeat)return;
+  const action=shortcut(e);
+  if(action){e.preventDefault();command(action)}
  };
  ui.dialog.addEventListener('click',()=>{
   if(!ui.dialog.contains(document.activeElement))board.focus({preventScroll:true});
@@ -5657,11 +5718,13 @@ function wireSetup(){
  document.head.append(theme);
  wireInstallRanges(document);
  const dialog=wireElement('dialog','wire19-panel');dialog.id='wire19Panel';dialog.setAttribute('aria-labelledby','wire19Title');
- dialog.innerHTML=`<header><h2 id="wire19Title">Patch cables</h2><form method="dialog"><button>Close</button></form></header>
+ dialog.innerHTML=`<header><h2 id="wire19Title">Patch Editor · V24 update</h2><form method="dialog"><button>Close</button></form></header>
  <div class="wire-tool-row wire-toolbar">
   <div class="wire-tool-row wire-build"><label>Node type <select id="wire19Kind"></select></label><button type="button" id="wire19AddNode">Add node</button></div><div class="wire-tool-row wire-navigation">
   <button type="button" id="wireCanvasClearFocus">Show all cables</button>
   <button type="button" id="wireFit">Fit graph</button>
+  <button type="button" id="wireToolbarAdd">Search and add</button>
+  <button type="button" id="wireCancelOperation">Cancel action</button>
   <div class="wire-zoom" role="group" aria-label="Canvas zoom">
    <button type="button" id="wireZoomOut" aria-label="Zoom out">−</button>
    <button type="button" id="wireZoomReset" aria-label="Reset zoom"><span id="wireZoomRead">100%</span></button>
@@ -5669,6 +5732,17 @@ function wireSetup(){
   </div>
   <label><input type="checkbox" id="wireMapNext"> Map next connection</label></div>
  </div>
+ <details id="wireEditorActions"><summary>Selection actions</summary>
+  <div class="wire-tool-row">
+   <button type="button" id="wireSelectAll">Select all</button>
+   <button type="button" id="wireClearSelection">Clear selection</button>
+   <button type="button" id="wireBoxSelect">Box-select</button>
+   <button type="button" id="wireFrameSelection">Frame selection</button>
+   <button type="button" id="wireMuteSelection">Toggle mute</button>
+   <button type="button" id="wireDuplicateSelection">Duplicate operators</button>
+   <button type="button" id="wireDeleteSelection">Remove selection</button>
+  </div>
+ </details>
  <details id="wireWrangler"><summary>Node Wrangler · Shift+W</summary>
   <p>Select a node by its title. Shift-click a second title to choose operand B. Ctrl+Shift-click an output to pin its signal.</p>
   <div class="wire-tool-row">
@@ -7199,7 +7273,28 @@ function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
   pendingCar=v.pendingCar?{...v.pendingCar}:null;pendingRatios=v.pendingRatios?v.pendingRatios.slice():null;carDirty=CAR_FIELDS.some(([id,key])=>Number($(id).value)!==car[key]);showCarDraft(carDraft());previewRatios();makeRoom();applyFX();applyEnvironment();applyLabour();if(AC)eb7Mixer();if(p.analysis)specPresetRestore(p.analysis);wireApply(patch,false);
  }finally{HIST.restoring=false;}
 }
-function histMove(delta){if(HIST.timer!==null)histCommit();const i=HIST.pos+delta;if(i<0||i>=HIST.states.length)return;try{presetApply(HIST.states[i]);WIRE19.panel.mixerVisible=new Set(HIST.states[i].patchPins);wireRender();HIST.pos=i;histUI();apexSessionSchedule();}catch(e){$('historyStatus').textContent=e.message;}}
+function histMove(delta){
+ if(HIST.timer!==null)histCommit();
+ const i=HIST.pos+delta;
+ if(i<0||i>=HIST.states.length)return;
+ const next=HIST.states[i];
+ try{
+  const live=presetSnapshot(),pins=new Set(next.patchPins);
+  // Graph edits do not need to reload audio settings or replay cockpit handlers.
+  const graphOnly=['settings','analysis','vehicle'].every(key=>JSON.stringify(next[key])===JSON.stringify(live[key]));
+  if(graphOnly){
+   const patch=wirePrepareGraph(next.wireGraph);
+   if(characterState.candidate?.graph)characterForget();
+   else if(characterState.audition.size)characterListen('A');
+   WIRE19.panel.mixerVisible=pins;
+   wireApply(patch,false);
+  }else{
+   presetApply(next);
+   WIRE19.panel.mixerVisible=pins;wireRender();
+  }
+  HIST.pos=i;histUI();apexSessionSchedule();
+ }catch(e){$('historyStatus').textContent=e.message}
+}
 function presetSave(){
  histCommit();const name=window.prompt('Name this global preset','ElectroBayan V24');if(!name)return;
  const p={...presetSnapshot(),name,analysis:specPreset(),library_reference:{roles:{...LIB.loaded},note:'Load the matching sound-library folder separately; recordings are not embedded.'}},url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name.replace(/[^a-z0-9_-]+/gi,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

@@ -186,12 +186,13 @@ function installLab() {
         const values=[];
         for(const mode of ['off','running']){
           Object.assign(STATE,{mode,rpm:mode==='off'?0:2000,speed:mode==='off'?0:20,gear:2,throttle:.9});
+          shift=mode==='running'?{old:2,to:3}:null;
           clutch=.1;clutchTorque=100;wireEvaluate(0);const value=signal.read();
           check(near(WIRE19.nodes.get('node-sink').output,value),id+' telemetry');values.push(value);
         }
         check(values[0]!==values[1],id+' telemetry constant');rows.push({id,name:signal.name,unit,output:values,input:'telemetry'});
       }
-      apply(empty());return rows
+      shift=null;apply(empty());return rows
     },
     async inputs(ids){
       const g=empty(),manual=new Map();window.expected.clear();window.observed.clear();

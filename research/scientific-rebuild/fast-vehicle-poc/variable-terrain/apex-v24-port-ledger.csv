@@ -1,0 +1,196 @@
+socket_id,label,unit,output_probe_1,output_probe_2,input_probe,input_consumer_or_class
+vol,Master volume,ratio,0.23,0.79,0.43,master AudioParam
+coastLevel,Road texture level,ratio,0.23,0.79,0.43,phase mixer
+ebLevel,Primary Bayan level,ratio,0.23,0.79,0.43,extensionUpdate
+rbLevel,Right-hand bayan level,ratio,0.23,0.79,0.43,rbUpdate
+v12Coupling,Coupling intensity,ratio,0.23,0.79,,source only
+rbBright,Register brightness,ratio,0.23,0.79,0.43,rbUpdate
+rbInertia,Bayan inertia,ratio,0.23,0.79,0.43,rbUpdate
+eb9Mix,Cathedral mix,ratio,0.23,0.79,0.43,Cathedral resonator
+spImmersion,Immersion,ratio,0.23,0.79,0.43,Cathedral resonator
+ebDetune,Fine detune (cents),cents,-16,17,-4,extensionUpdate
+unifiedFill,Right-hand extension,ratio,0.23,0.79,0.43,extensionUpdate
+limiterStrength,Combustion cut character,ratio,0.23,0.79,0.43,phase mixer
+specBlack,Black point (dB),dB,-103,-61,-88,specView
+specWhite,White point (dB),dB,-31,-8,-23,specView
+specGamma,Gamma,scalar,1.1,3.2,1.85,specView
+specShadow,Curve · shadows,percent,23,79,43,specView
+specMid,Curve · midtones,percent,23,79,43,specView
+specHigh,Curve · highlights,percent,23,79,43,specView
+specTilt,Visual tilt (dB/oct),dB/oct,-4.75,5.25,-1.25,specView
+specSmooth,FFT smoothing (%),percent,21,71,39,specAttach
+hpPower,Rated engine power,hp,220,605,,source only
+mass,Vehicle mass,kg,1125,1900,,source only
+finalDrive,Final drive,scalar,3.35,4.7,,source only
+engineInertia,Engine inertia,inertia,0.24,0.54,,source only
+human,Humanization,ratio,0.23,0.79,0.43,gear selection
+syncEase,Synchronizer assistance,ratio,0.23,0.79,0.43,gear selection
+knobLevel,Knob gain,ratio,0.23,0.79,0.43,shift acoustics
+labourAmount,Labour intensity,ratio,0.23,0.79,0.43,updateLabour
+labourDrive,Lugging drive,ratio,0.23,0.79,0.43,updateLabour
+labourThreshold,Low-RPM threshold,rpm,2050,3100,2400,updateLabour
+labourBass,Bass reinforcement,dB,2.5,8,4.5,updateLabour
+boomHz,Boom frequency,Hz,90,200,130,updateLabour
+boomGain,Boom gain,dB,3,9.5,5,updateLabour
+boomQ,Resonance Q,scalar,1.2,3.2,1.9,updateLabour
+rough,Pulse roughness,ratio,0.07,0.24,0.13,updateLabour
+labourAttack,Attack,s,0.11,0.32,0.18,updateLabour
+labourRelease,Release,s,0.21,0.64,0.36,updateLabour
+envDistance,Distance,m,5.4,16,9.2,applyEnvironment
+envPan,Listener pan,ratio,-0.55,0.6,-0.15,applyEnvironment
+envAmount,Reflection strength,ratio,0.23,0.79,0.43,applyEnvironment
+bass,Bass · 120 Hz,dB,-6.5,7,-1.5,applyFX
+mid,Mid · 900 Hz,dB,-6.5,7,-1.5,applyFX
+treble,Treble · 4 kHz,dB,-6.5,7,-1.5,applyFX
+hp,High-pass,Hz,130,400,225,applyFX
+lp,Low-pass,Hz,5800,17600,10000,applyFX
+wet,Engine convolution mix,ratio,0.15,0.51,0.28,applyFX
+decay,Engine convolution decay,s,0.8,2.4,,source only
+eb9Sync,Harmonic synchronisation,ratio,0.23,0.79,0.43,Cathedral resonator
+eb9Over,Overtone richness,ratio,0.23,0.79,0.43,Cathedral resonator
+eb9Decay,Resonance persistence,ms,155,480,270,Cathedral resonator
+eb10Spatial,Spatial immersion,ratio,0.23,0.79,0.43,Cathedral resonator
+eb10Scale,Cathedral scale,factor,0.9,2.05,1.3,Cathedral resonator
+eb10Room,Cathedral reflections,ratio,0.23,0.79,0.43,Cathedral resonator
+eb10Excite,Broadband excitation,ratio,0.23,0.79,0.43,Cathedral resonator
+eb10Ahead,Spatial anticipation,ms,60,200,110,Cathedral resonator
+eb10Behind,Field persistence,ms,90,320,170,Cathedral resonator
+eb9Tol,Match tolerance,cents,60,160,95,Cathedral resonator
+eb9Boost,Resonance gain,dB,6,19,10,Cathedral resonator
+eb9Transpose,Score transpose,semitones,-13,14,-3,Cathedral resonator
+eb9Speed,Score speed,factor,0.65,1.65,1.05,Cathedral resonator
+rbImprint,Spectral imprint,ratio,0.23,0.79,0.43,rbUpdate
+rbResonance,Sympathetic resonance,ratio,0.23,0.79,0.43,rbUpdate
+rbTol,Resonance width (cents),cents,60,160,100,rbUpdate
+rbMidi,MIDI influence,ratio,0.23,0.79,0.43,rbUpdate
+rbField,Recorded Cathedral timbre,ratio,0.23,0.79,0.43,Cathedral resonator
+rbShift,Gear-change pressure,ratio,0.23,0.79,0.43,rbUpdate
+eb3Depth,Morph depth,ratio,0.23,0.79,0.43,eb3Update
+eb3Limit,Maximum correction,dB,5,12,8,eb3Update
+eb3Smooth,Response time,ms,240,640,380,eb3Update
+eb3Trim,Processed output trim,dB,-8.5,0,-5.5,eb3Update
+eb4Mix,Resynthesis wet/dry,ratio,0.23,0.79,0.43,eb4Update
+eb4Morph,Engine → bayan partials,ratio,0.23,0.79,0.43,eb4Update
+eb4Residual,Mechanical residual,ratio,0.23,0.79,0.43,eb4Update
+eb4Beat,Reed beating amount,ratio,0.23,0.79,0.43,eb4Update
+eb4BeatHz,Reed separation,Hz,2,6.4,3.6,eb4Update
+eb4Tilt,Harmonic tilt,dB,-6.5,7,-1.5,eb4Update
+eb4Body,Low-order reinforcement,ratio,0.23,0.79,0.43,eb4Update
+eb4Partials,Maximum partials,scalar,10,26,16,eb4Update
+eb4Response,Partial smoothing,ms,125,360,210,eb4Update
+eb4Trim,Resynthesis output trim,dB,-12.5,1,-7.5,eb4Update
+eb5Flatten,Envelope compensation,ratio,0.25,0.8,0.45,Bayan texture rebuild
+eb5Overlap,Overlap duration,ms,60,120,90,Bayan texture rebuild
+eb5Length,Texture length,s,21,39,27,Bayan texture rebuild
+eb5Spread,V4 reed beat dispersion,ratio,0.25,0.8,0.45,eb4Update
+eb2Level,Additional voice level,ratio,0.23,0.79,0.43,eb2Update
+eb2Spread,Idle detune spread,cents,14,47,26,eb2Update
+eb2Resolve,Resolution time,ms,340,960,560,eb2Update
+eb2VoiceGain0,Voice 1 relative level,ratio,0.23,0.79,0.43,eb2Update
+eb2VoiceGain1,Voice 2 relative level,ratio,0.23,0.79,0.43,eb2Update
+eb2VoiceGain2,Voice 3 relative level,ratio,0.23,0.79,0.43,eb2Update
+eb2VoiceGain3,Voice 4 relative level,ratio,0.23,0.79,0.43,eb2Update
+eb2Wet,Legacy Bayan room send,ratio,0.14,0.47,0.26,eb2Update
+eb7Engine,V7 engine bus level,ratio,0.23,0.79,0.43,eb7Update
+eb7Primary,V7 primary Bayan bus level,ratio,0.23,0.79,0.43,eb7Update
+eb7Legacy,V7 additional Bayan bus level,ratio,0.23,0.79,0.43,eb7Update
+eb7Room,V7 legacy room return level,ratio,0.23,0.79,0.43,eb7Update
+eb7Harmony,V7 harmony bus level,ratio,0.23,0.79,0.43,eb7Update
+eb7Tonic,Fixed tonic Hz,Hz,144,359,221,eb7Update
+eb7Ratio,Engine-to-tonic ratio,factor,2.25,6.45,3.75,eb7Update
+eb7Register,Register shift (octaves),octaves,-1,1,1,eb7Update
+eb7Glide,Portamento ms,ms,125,400,225,eb7Update
+eb7Tempo,Notes per second,Hz,1.5,4.1,2.4,eb7Update
+eb7Spread,Ensemble delay ms,ms,40,140,75,eb7Update
+eb7Vibrato,Vibrato cents,cents,8,28,15,eb7Update
+eb7VibRate,Vibrato Hz,Hz,3.4,6.7,4.6,eb7Update
+eb7Drone,Drone level,ratio,0.23,0.79,0.43,eb7Update
+eb7Morph,Engine → bayan partial timbre,ratio,0.23,0.79,0.43,eb7Update
+eb8Speed,Motion speed,factor,0.9,2.4,1.45,eb7Update
+eb8Depth,Motion depth,ratio,0.25,0.8,0.45,eb7Update
+eb7Gain0,Voice 1 gain,ratio,0.23,0.79,0.43,eb7Update
+eb7Gain1,Voice 2 gain,ratio,0.23,0.79,0.43,eb7Update
+eb7Gain2,Voice 3 gain,ratio,0.23,0.79,0.43,eb7Update
+eb7Gain3,Voice 4 gain,ratio,0.23,0.79,0.43,eb7Update
+eb7Gain4,Voice 5 gain,ratio,0.23,0.79,0.43,eb7Update
+spDepth,Acoustic depth,ratio,0.23,0.79,0.43,spatialUpdate
+spDiffuse,Diffusion / envelopment,ratio,0.23,0.79,0.43,spatialUpdate
+spReflections,Early reflections,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_engine,engine width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_engine,engine pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_engine,engine distance,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_road,road width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_road,road pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_road,road distance,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_bayan,bayan width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_bayan,bayan pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_bayan,bayan distance,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_coupling,coupling width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_coupling,coupling pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_coupling,coupling distance,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_mechanics,mechanics width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_mechanics,mechanics pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_mechanics,mechanics distance,ratio,0.23,0.79,0.43,spatialUpdate
+spWidth_legacy,legacy width,ratio,0.23,0.79,0.43,spatialUpdate
+spPan_legacy,legacy pan,ratio,-0.54,0.58,-0.14,spatialUpdate
+spDist_legacy,legacy distance,ratio,0.23,0.79,0.43,spatialUpdate
+r16Master,Rail master trim,dB,-28,-8,-21,rail tick
+r16Gain_hum,Rail hum gain,dB,-37,-10,-27,rail tick
+r16Gain_acc,Rail acc gain,dB,-37,-10,-27,rail tick
+r16Gain_dec,Rail dec gain,dB,-37,-10,-27,rail tick
+r16Gain_steady,Rail steady gain,dB,-37,-10,-27,rail tick
+r16Gain_roll,Rail roll gain,dB,-37,-10,-27,rail tick
+r16Gain_hiss,Rail hiss gain,dB,-37,-10,-27,rail tick
+r16Gain_events,Rail events gain,dB,-37,-10,-27,rail tick
+r16StopDelay,Hiss after recorded rundown,s,0.65,1.65,1,rail tick
+r16TailHold,Hum after hiss ends,s,1.15,3.2,1.9,rail tick
+r16Order,Acoustic order (artistic mapping),scalar,2.6,6.5,4,rail tick
+r16Fade,Layer transition time,ms,130,330,200,rail tick
+r16Hyst,Anchor hysteresis,Hz,5,16,9,rail tick
+r16Mix_steady,Bogie steady tonal roll,percent,23,79,43,rail tick
+r16Mix_tonal,Metro tonal texture,percent,23,79,43,rail tick
+r16Mix_roll,Bogie rolling impulses,percent,23,79,43,rail tick
+r16Mix_rollHarm,Bogie harmonic layer,percent,23,79,43,rail tick
+r16Mix_rollMetro,Metro rolling traction,percent,23,79,43,rail tick
+r16RollRef,Rolling reference speed,m/s,10,28,17,rail tick
+r16Recharge,Pressure refill per second,ratio,0.07,0.2,0.12,rail tick
+r16Cooldown,Minimum release interval,s,4.5,10,6.5,rail tick
+gearOverrun,Driven overrun depth,ratio,0.23,0.79,0.43,shift acoustics
+gearMetroGain,Metro gear selection gain,ratio,0.23,0.79,0.43,shift acoustics
+gearMechanism,Mechanical follow-through,ratio,0.23,0.79,0.43,shift acoustics
+gearSyncGain,Synchronizer / grinding gain,ratio,0.23,0.79,0.43,shift acoustics
+gearFall,Upshift falling-RPM accent,ratio,0.23,0.79,0.43,shift acoustics
+gearLug,Extra lug / cough depth,ratio,0.23,0.79,0.43,updateLabour
+r16HumLead,Hum before door,s,1.15,3.2,1.9,startup sequencer
+r16DoorGap,Door to recorded key,s,0.45,1.2,0.75,startup sequencer
+r16HumRun,Hum level while running,ratio,0.23,0.79,0.43,rail tick
+r16StartDelay,Hiss after successful start,s,0.45,1.6,0.85,startup sequencer
+acousticOrbit,Orbit view (°),degrees,-97,104,-24,room projection
+radGap,Dispatcher word pause (ms),ms,140,470,260,dispatcher announcement
+radPhrase,Dispatcher attention pause (ms),ms,350,1175,650,dispatcher announcement
+radJitter,Dispatcher timing variation (ms),ms,25,80,45,dispatcher announcement
+radSpeed,Dispatcher playback rate,factor,0.87,1.15,0.97,dispatcher announcement
+radVol,Dispatcher voice level,ratio,0.23,0.79,0.43,dispatcher announcement
+radHP,Dispatcher high-pass (hz),Hz,230,640,390,dispatcher announcement
+radLP,Dispatcher low-pass (hz),Hz,3400,8900,5350,dispatcher announcement
+radDrive,Dispatcher amplifier drive (db),dB,7.5,25.5,14,dispatcher announcement
+radNoise,Dispatcher noise,ratio,0.023,0.079,0.043,dispatcher announcement
+radRoom,Dispatcher speaker reflections,ratio,0.23,0.79,0.43,dispatcher announcement
+radHorn,Dispatcher horn resonance (db),dB,4,14,7.5,dispatcher announcement
+radClick,Dispatcher relay click,ratio,0.036,0.126,0.068,dispatcher announcement
+radHum,Dispatcher mains buzz,ratio,0.018,0.064,0.034,dispatcher announcement
+radWow,Dispatcher tape flutter (ms),ms,0.7,2.4,1.3,dispatcher announcement
+radFaultRate,Dispatcher contact faults per second,Hz,0.9,3.2,1.7,dispatcher announcement
+radFaultDepth,Dispatcher fault depth,ratio,0.25,0.8,0.45,dispatcher announcement
+radFaultTime,Dispatcher fault length (ms),ms,90,280,160,dispatcher announcement
+radCabinTrim,Dispatcher dispatcher trim (db),dB,-17,0,-11,dispatcher announcement
+radThreshold,Dispatcher warning threshold (rpm),rpm,6900,9200,7700,dispatcher tick
+radNumber,Dispatcher test rpm (thousands),krpm,7,9,8,dispatcher announcement
+rpmRaw,Engine RPM,rpm,0,2000,,telemetry
+rpm,Normalized RPM,ratio,0,0.2,,telemetry
+engineLoad,Engine load,ratio,0,0.28856409202631195,,telemetry
+speedPhysical,Vehicle speed (m/s),m/s,0,20,,telemetry
+speed,Normalized vehicle speed (%),ratio,0,0.36,,telemetry
+throttle,Throttle,ratio,0,0.9,,telemetry
+clutch,Clutch engagement,ratio,0,0.9,,telemetry
+upshift,Forward upshift in progress,ratio,0,1,,telemetry

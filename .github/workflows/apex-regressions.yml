@@ -28,13 +28,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Verify the V23 patch and audio workflows
+      - name: Verify the V24 patch and audio workflows
         working-directory: research/scientific-rebuild/fast-vehicle-poc/variable-terrain
         env:
-          APEX_VERSION: '23'
+          APEX_VERSION: '24'
         run: |
           node apex-patch-audit.cjs
           node apex-patch-interaction.cjs
+          node apex-v24-editor.test.cjs
           node apex-v20-workspace.test.cjs
           node apex-v21-randomize.test.cjs
           node apex-v22-wrangler.test.cjs

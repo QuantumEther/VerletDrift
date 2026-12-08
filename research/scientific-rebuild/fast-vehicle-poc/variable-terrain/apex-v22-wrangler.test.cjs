@@ -7,7 +7,7 @@ const {fixture}=require('./apex-patch-audit.cjs');
  try{
   const page=await browser.newPage({viewport:{width:1460,height:1050}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await fixture(page,{version:'22'});
+  await fixture(page,{version:process.env.APEX_VERSION||'22'});
   await page.locator('#wire19Open').click();
   await page.keyboard.press('Shift+a');
   assert(await page.locator('#wireQuickSearch').isVisible(),'Shift+A works immediately after opening Patch');

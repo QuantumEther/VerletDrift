@@ -7,7 +7,7 @@ const {fixture}=require('./apex-patch-audit.cjs');
  try{
   const page=await browser.newPage({viewport:{width:1460,height:1050}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await fixture(page,{version:'23'});
+  await fixture(page,{version:process.env.APEX_VERSION||'23'});
   await page.locator('#wire19Open').click();
   await page.evaluate(()=>lab.apply({version:2,nodes:[{id:'node-test',kind:'constant',value:.33}],links:[{source:'node-test',target:'rbLevel',port:'in'}]}));
   const read=id=>page.evaluate(key=>lab.read(key),id);

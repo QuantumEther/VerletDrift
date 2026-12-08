@@ -26,7 +26,7 @@ async function test(){
   const referenceInline=await sockets(v19,cockpit+' button.wire-direction');
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await fixture(page,{version:'20',initialize:false});
+  await fixture(page,{version:process.env.APEX_VERSION||'20',initialize:false});
   assert(await page.getByRole('dialog',{name:'Prepare your cockpit.'}).isVisible());
   assert.equal(await page.locator('#libraryOverlay').evaluate(e=>e===document.activeElement),true);
   await page.getByRole('button',{name:'Explore without samples'}).click();
