@@ -221,17 +221,17 @@ function installLab() {
     math(){
       const results=[];
       for(const [kind] of wireKinds){
-        const target='node-test',config={id:target,kind,unit:'ratio',a:.6,b:.4,c:.1,attack:0,release:0,control:'rbBright',low:0,high:1,value:.2};
+        const target='node-test',config={id:target,kind,inputUnit:'ratio',slew:0,unit:'ratio',a:.6,b:.4,c:.1,attack:0,release:0,control:'rbBright',low:0,high:1,value:.2};
         const defs=new Map([[target,wireNodeConfig(config)]]);
         for(const port of wirePorts(target,defs)){
           const graph={version:1,nodes:[config,{id:'node-source',kind:'constant',unit:port.unit,value:.3}],links:[{source:'node-source',target,port:port.key}]};
           apply(graph);const n=WIRE19.nodes.get(target);
           const button=$('wireCanvasBoard').querySelector('button[data-endpoint="node-test"][data-port="'+port.key+'"]');
           check(button?.textContent.includes(port.name),kind+' '+port.key+' canvas socket');
-          const expected={multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,map:.3,units:.3,legacy:wireManual('rbBright')+.3};
+          const expected={multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,rate:0,map:.3,units:.3,legacy:wireManual('rbBright')+.3};
           check(near(n.output,expected[kind]),kind+':'+port.key);results.push([kind,port.key,n.output])
         }
-        const graph={version:2,nodes:[config,{id:'node-sink',kind:'divide',unit:'ratio',b:1}],links:[{source:target,target:'node-sink',port:'a'}]};
+        const graph={version:2,nodes:[config,{id:'node-sink',kind:'divide',unit:kind==='rate'?'rate:ratio':'ratio',b:1}],links:[{source:target,target:'node-sink',port:'a'}]};
         if(kind!=='constant'){
           graph.nodes.push({id:'node-drive',kind:'constant',value:.2});
           graph.links.push({source:'node-drive',target,port:wirePorts(target,defs)[0].key});
@@ -244,6 +244,21 @@ function installLab() {
           check(near(actual,WIRE19.nodes.get(target).output),kind+' downstream');downstream.push(actual);
         }
         check(downstream[0]!==downstream[1],kind+' unchanged downstream');results.push([kind,'out',downstream]);
+      }
+      if(wireKinds.has('rate')){
+        const g={version:2,nodes:[{id:'node-rpm',kind:'constant',unit:'rpm',value:2000},
+          {id:'node-rate',kind:'rate',mode:'magnitude',slew:0},
+          {id:'node-map',kind:'map',inputUnit:'rate:rpm',unit:'ratio',fromLow:0,fromHigh:3000,toLow:.3,toHigh:.65}],
+          links:[{source:'node-rpm',target:'node-rate',port:'in'},{source:'node-rate',target:'node-map',port:'in'},
+            {source:'node-map',target:'rbBright',port:'in'}]};
+        apply(g);
+        const rate=WIRE19.nodes.get('node-rate');
+        const step=(rpm,dt)=>{WIRE19.nodes.get('node-rpm').value=rpm;wireEvaluate(dt);return rate.output};
+        check(near(step(2300,.1),3000)&&near(wireRead('rbBright'),.65),'rising rate');
+        check(near(step(2000,.1),3000)&&near(wireRead('rbBright'),.65),'falling magnitude');
+        rate.mode='signed';check(near(step(1700,.1),-3000),'falling signed rate');
+        check(step(1200,.5)===0,'resume reset');
+        apply(wireExportGraph());check(WIRE19.nodes.get('node-rate').output===0,'preset reset');
       }
       apply(empty());return results
     }

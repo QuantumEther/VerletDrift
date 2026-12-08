@@ -2008,7 +2008,8 @@ function throttleState(){
 }
 function tick(ts){
  seqTick();
- const dt=lastFrame?clamp((ts-lastFrame)/1000,0,.05):.016;lastFrame=ts;STATE.time+=dt;
+ const elapsed=lastFrame?Math.max(0,(ts-lastFrame)/1000):.016;
+ const dt=Math.min(elapsed,.05);lastFrame=ts;STATE.time+=dt;
  if(STATE.mode==='running'){
    const pedalTarget=stopPending?0:throttleDemand();
    const target=pedalTarget*(shift?.assist?(shift.selected?clamp((shift.t-shift.engageAt)/Math.max(.01,shift.engage),0,1):0):1);
@@ -2023,7 +2024,7 @@ function tick(ts){
    if($('statusText').textContent==='CRANKING')STATE.rpm=clamp((elapsed-.05)*1150,0,idle);
  }else if(STATE.mode==='stopping'){STATE.rpm=idle*Math.max(0,1-(AC.currentTime-phaseStart)/.7);}
  if(STATE.mode!=='running'){STATE.limiter=false;clutchTorque=0;syncMismatch=0;shaftRPM=STATE.gear?targetGearRPM(STATE.gear,STATE.speed):0;clutch+=(Number(clutchHeld||clutchKeys)-clutch)*(1-Math.exp(-dt/.08));slipRPM=0;engineNetTorque=0;tractionLimited=false;const d=(brakeHeld||brakeKeys?6.5:0)+rollingAccel(STATE.speed);longAccel=STATE.speed===0?0:-Math.sign(STATE.speed)*d;STATE.speed=Math.sign(STATE.speed)*Math.max(0,Math.abs(STATE.speed)-d*dt);}
- wireFrame(dt,ts);RADIO?.tick();gearAcousticTick(dt);updateLabour(dt);updateDriveUI();updatePowerUI();
+ wireFrame(dt,ts,elapsed);RADIO?.tick();gearAcousticTick(dt);updateLabour(dt);updateDriveUI();updatePowerUI();
  $('pedalPct').textContent=Math.round(STATE.throttle*100)+'%';
  $('pedal').style.setProperty('--pedalFill',STATE.throttle*100+'%');
  $('pedal').classList.toggle('down',held&&STATE.mode==='running');
@@ -3308,6 +3309,7 @@ const wireKinds=new Map([
  ['divide',{name:'Divide',formula:'Numerator ÷ Denominator'}],
  ['constant',{name:'Constant',formula:'Send a knob value'}],
  ['units',{name:'Map to units',formula:'0% → Low · 100% → High'}],
+ ['rate',{name:'Rate of Change',formula:'Change per second'}],
  ['map',{name:'Map Range',formula:'Map two endpoints'}],
  ['shape',{name:'Signal shaping',formula:'Apply a response and scale the signal'}],
  ['smooth',{name:'Smooth',formula:'Apply attack and release'}],
@@ -3338,11 +3340,16 @@ const wireUnits={
  semitones:['st',-48,48,1],degrees:['°',-360,360,1],factor:['×',-100,100,.01],
  hp:['hp',0,1000,1],kg:['kg',0,3000,1],inertia:['kg·m²',0,100,.01],'m/s':['m/s',0,100,.1],percent:['%',-100,100,1],scalar:['',-1000,1000,.01]
 };
+const wireRateInputs=Object.keys(wireUnits);
+for(const key of wireRateInputs){
+ const [label,min,max,step]=wireUnits[key],limit=(max-min)*100;
+ wireUnits['rate:'+key]=[key==='ratio'||key==='scalar'?'1/s':label+'/s',-limit,limit,step];
+}
 const wireUnitSpec=unit=>wireUnits[unit]??wireUnits.scalar;
 const wireUnitName=unit=>unit==='ratio'?'percentage (0–1 signal)':unit==='percent'?'percentage (0–100 value)':wireUnitSpec(unit)[0]||'scalar';
 const wireRouteId=({source,target,port})=>source+'>'+target+':'+port;
 const wireUnit=(id,nodes=WIRE19.nodes)=>wireSignals.get(id)?.unit??
- (['constant','units','map'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
+ (['constant','units','map','rate'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
 const wireFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3});
 function wireValue(value,unit='ratio'){
  const suffix=wireUnitSpec(unit)[0];
@@ -3361,6 +3368,7 @@ function wirePorts(id,nodes=WIRE19.nodes){
   case 'divide':return [{key:'a',name:'Numerator',unit:n.unit},{key:'b',name:'Denominator',unit:n.unit}];
   case 'sum':
   case 'legacy':return [{key:'terms',name:'Signals',unit:ratio,many:true}];
+  case 'rate':
   case 'map':return [{key:'in',name:'Signal',unit:n.inputUnit}];
   case 'shape':
   case 'units':
@@ -3402,6 +3410,13 @@ function wireNodeConfig(raw){
    const [,low,high]=wireUnitSpec(n.unit);
    n.a=level(raw.a??0,low,high);n.b=level(raw.b??(rpm?10000:1),low,high);
   }
+ }else if(kind==='rate'){
+  n.inputUnit=raw.inputUnit??'rpm';
+  if(!wireRateInputs.includes(n.inputUnit))throw Error('Invalid rate input unit');
+  n.unit='rate:'+n.inputUnit;
+  n.mode=raw.mode??'signed';
+  if(!['signed','magnitude'].includes(n.mode))throw Error('Invalid rate output mode');
+  n.slew=level(raw.slew??80,0,2000);
  }else if(kind==='map'){
   n.inputUnit=raw.inputUnit??'ratio';n.unit=raw.unit??'ratio';
   if(!Object.hasOwn(wireUnits,n.inputUnit)||!Object.hasOwn(wireUnits,n.unit))throw Error('Invalid mapping unit');
@@ -3510,6 +3525,10 @@ function wireApply(prepared,retain=true){
   const old=WIRE19.nodes.get(node.id);
   if(old?.kind===node.kind){
    node.output=old.output;node.envelope=old.envelope;
+   if(node.kind==='rate'&&old.inputUnit===node.inputUnit&&
+      JSON.stringify(prepared.incoming.get(node.id))===JSON.stringify(WIRE19.incoming.get(node.id))){
+    node.previous=old.previous;node.rate=old.rate;
+   }
    if(node.kind==='shape'&&JSON.stringify(old.response)===JSON.stringify(node.response))node.gate=old.gate;
   }
  }
@@ -3559,6 +3578,19 @@ function wireEvaluateNode(node,links,dt){
  let result;
  switch(node.kind){
   case 'constant':result=node.value;break;
+  case 'rate':{
+   if(signal===undefined){
+    node.previous=undefined;node.rate=undefined;node.output=undefined;return undefined;
+   }
+   if(node.previous===undefined||dt>.25){
+    node.previous=signal;node.rate=0;
+   }else if(dt>0){
+    const speed=(signal-node.previous)/dt;
+    node.previous=signal;node.rate=wireSlew(node.rate,speed,node.slew,dt);
+   }
+   result=node.mode==='magnitude'?Math.abs(node.rate):node.rate;
+   break;
+  }
   case 'map':
    if(signal===undefined){node.output=undefined;return undefined}
    result=wireMapValue(node,signal);break;
@@ -3590,7 +3622,7 @@ const wireAudioGroups=[
  {ids:['bass','mid','treble','hp','lp','wet'],apply:()=>applyFX()},
  {ids:['vol'],apply:()=>{if(MASTER)MASTER.gain.setTargetAtTime(wireRead('vol')*.65,AC.currentTime,.025)}}
 ];
-function wireEvaluate(dt){
+function wireEvaluate(dt,elapsed=dt){
  const {nodes,order,incoming,values,readings}=WIRE19;
  const previous=wireAudioGroups.map(({ids})=>ids.map(id=>readings.get(id)?.receiving?values.get(id):undefined));
  values.clear();readings.clear();
@@ -3599,7 +3631,7 @@ function wireEvaluate(dt){
   if(wireSignals.has(id))continue;
   const links=incoming.get(id)??[],node=nodes.get(id);
   if(node){
-   const value=wireEvaluateNode(node,links,dt);
+   const value=wireEvaluateNode(node,links,node.kind==='rate'?elapsed:dt);
    if(value!==undefined)values.set(id,value);
    continue;
   }
@@ -3613,8 +3645,8 @@ function wireEvaluate(dt){
   if(ids.some((id,i)=>previous[index][i]!==(readings.get(id)?.receiving?values.get(id):undefined)))apply();
  }
 }
-function wireFrame(dt,ts){
- if(WIRE19.routes.length||WIRE19.nodes.size||WIRE19.panel?.dialog.open)wireEvaluate(dt);
+function wireFrame(dt,ts,elapsed){
+ if(WIRE19.routes.length||WIRE19.nodes.size||WIRE19.panel?.dialog.open)wireEvaluate(dt,elapsed);
  if(ts-WIRE19.lastPaint>=85){
   WIRE19.lastPaint=ts;wirePaintRegular();
   if(WIRE19.routes.length||WIRE19.panel?.dialog.open)wireReadouts();
@@ -3803,6 +3835,13 @@ function wireNodeInspector(id){
    return wirePatchNode(id,config);
   }));
  }
+ if(n.kind==='rate'){
+  fields.append(wireSelectField('Input unit',wireRateInputs.map(unit=>[unit,wireUnitName(unit)]),n.inputUnit,
+   inputUnit=>wirePatchNode(id,{inputUnit})));
+  fields.append(wireSelectField('Output mode',[['signed','Signed'],['magnitude','Magnitude (unsigned)']],n.mode,
+   mode=>wirePatchNode(id,{mode})));
+  fields.append(config('Smoothing (ms)','slew',0,2000));
+ }
  if(n.kind==='map'){
   const editor=wireElement('form','wire-map-form'),entries=wireElement('div','wire-map-fields');
   const read=wireMapFields(entries,n),apply=wireButton('Apply range');
@@ -3939,7 +3978,9 @@ function wireCanvasSetup(ui){
  function suggestedRange(source,target,key){
   const inputUnit=wireUnit(source),unit=wirePorts(target).find(p=>p.key===key).unit;
   const sourceControl=WIRE19.controls.get(source),dest=WIRE19.controls.get(target);
-  const sourceRange=sourceControl?.limits??(source==='rpmRaw'?{low:900,high:7000}:inputUnit==='ratio'?{low:0,high:1}:null);
+  const rate=WIRE19.nodes.get(source);
+  const rateRange=rate?.kind==='rate'&&rate.inputUnit==='rpm'?{low:rate.mode==='magnitude'?0:-3000,high:3000}:null;
+  const sourceRange=sourceControl?.limits??rateRange??(source==='rpmRaw'?{low:900,high:7000}:inputUnit==='ratio'?{low:0,high:1}:null);
   const [,inMin,inMax]=wireUnitSpec(inputUnit),[,outMin,outMax]=wireUnitSpec(unit);
   const fromLow=clamp(sourceRange?.low??inMin,inMin,inMax),fromHigh=clamp(sourceRange?.high??inMax,inMin,inMax);
   const low=dest?.limits.low??outMin,high=dest?.limits.high??outMax;
@@ -4128,7 +4169,7 @@ function wireCanvasSetup(ui){
   }
   if(node&&ports.length)card.append(main);
   card.append(row);
-  if(['map','units','legacy'].includes(node?.kind))card.append(baseline);
+  if(['map','units','legacy','rate'].includes(node?.kind))card.append(baseline);
   return {id,card,title,inputs,output,result,baseline};
  }
  function updateValues(){
@@ -4141,7 +4182,7 @@ function wireCanvasSetup(ui){
    c.result.title=reading?.receiving?'Driven value':signal?.describe?.()??'';
    c.card.dataset.receiving=String(Boolean(reading?.receiving));
    if(c.baseline.isConnected){
-    const text=n.kind==='map'?wireValue(n.fromLow,n.inputUnit)+' → '+wireValue(n.toLow,n.unit)+'\n'+
+    const text=n.kind==='rate'?(n.mode==='magnitude'?'Magnitude':'Signed')+' · '+n.slew+' ms':n.kind==='map'?wireValue(n.fromLow,n.inputUnit)+' → '+wireValue(n.toLow,n.unit)+'\n'+
      wireValue(n.fromHigh,n.inputUnit)+' → '+wireValue(n.toHigh,n.unit):
      n.kind==='units'?'0% → '+wireValue(n.low,n.unit)+'\n100% → '+wireValue(n.high,n.unit):
      'Manual baseline · '+wireValue(wireManual(n.control));
@@ -4258,7 +4299,7 @@ function wireCanvasSetup(ui){
   const identity=button.getAttribute('aria-label');
   const unit=port?wirePorts(id).find(p=>p.key===port).unit:wireUnit(id);
   const family=unit==='ratio'||unit==='percent'?'percent':unit==='ms'||unit==='s'?'time':
-   ['rpm','krpm','Hz','m/s'].includes(unit)?'rate':unit==='m'?'distance':unit.startsWith('dB')?'gain':'number';
+   ['rpm','krpm','Hz','m/s'].includes(unit)?'rate':unit==='m'?'distance':unit.startsWith('dB')?'gain':unit==='rate:rpm'?'rate':'number';
   button.dataset.family=family;
   let label=button.querySelector('.wire-unit');
   if(!label){label=wireElement('span','wire-unit');button.append(label)}
