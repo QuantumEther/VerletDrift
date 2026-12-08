@@ -228,7 +228,7 @@ function installLab() {
           apply(graph);const n=WIRE19.nodes.get(target);
           const button=$('wireCanvasBoard').querySelector('button[data-endpoint="node-test"][data-port="'+port.key+'"]');
           check(button?.textContent.includes(port.name),kind+' '+port.key+' canvas socket');
-          const expected={multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,rate:0,map:.3,units:.3,legacy:wireManual('rbBright')+.3};
+          const expected={subtract:port.key==='a'?-.1:.3,multiply:port.key==='a'?.12:.18,multiplyAdd:port.key==='a'?.22:port.key==='b'?.28:.54,divide:port.key==='a'?.75:2,sum:.3,shape:.3,smooth:.3,rate:0,map:.3,units:.3,legacy:wireManual('rbBright')+.3};
           check(near(n.output,expected[kind]),kind+':'+port.key);results.push([kind,port.key,n.output])
         }
         const graph={version:2,nodes:[config,{id:'node-sink',kind:'divide',unit:kind==='rate'?'rate:ratio':'ratio',b:1}],links:[{source:target,target:'node-sink',port:'a'}]};
