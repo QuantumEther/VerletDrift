@@ -54,7 +54,7 @@ async function test(){
   });
   assert(offset<2,'Zoomed cable endpoint follows its socket');
   await page.getByRole('button',{name:'Fit graph'}).click();
-  await page.reload();
+  await page.reload({waitUntil:'domcontentloaded',timeout:20000});
   await page.getByRole('button',{name:'Explore without samples'}).click();
   await page.getByRole('button',{name:'Restore session'}).click();
   assert(Math.abs(await page.evaluate(()=>lab.read('envDistance'))-7.85)<1e-8);

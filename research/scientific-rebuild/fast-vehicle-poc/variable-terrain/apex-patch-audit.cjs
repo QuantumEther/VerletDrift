@@ -16,13 +16,14 @@ async function fixture(page,{initialize=true,version=appVersion}={}) {
     if(window.observing&&window.expected?.get(id)===value)window.observed.set(id,window.observing);
     return value;
   };`).replace('let RADIO=null;',`window.lab=(${installLab.toString()})();let RADIO=null;`);
-  await page.route('http://localhost/**',r=>{
+  await page.route('**/*',r=>{
     const url=new URL(r.request().url());
+    if(url.origin!=='http://localhost')return r.abort();
     if(url.pathname==='/')return r.fulfill({body:instrumented,contentType:'text/html'});
     if(url.pathname==='/apex-radio.js')return r.fulfill({body:radio,contentType:'application/javascript'});
     return r.fulfill({status:404,body:''});
   });
-  await page.goto('http://localhost/');
+  await page.goto('http://localhost/',{waitUntil:'domcontentloaded',timeout:20000});
   if(initialize)await page.evaluate(()=>lab.initialize());
 }
 function installLab() {

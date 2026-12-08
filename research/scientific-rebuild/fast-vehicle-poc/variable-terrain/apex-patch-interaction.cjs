@@ -182,7 +182,7 @@ async function run(){
   await drag(radioOut,radioIn);assert.equal(await p.locator('#wire19Panel').isVisible(),false);
   await state(radioIn,'connected');assert.match(await radioIn.getAttribute('title'),/voice level/i);
   assert.equal(await p.evaluate(()=>lab.read('radRoom')),.7);
-  await p.reload();await p.evaluate(()=>lab.initialize());await p.evaluate(s=>{lab.load(s);lab.speed(150)},saved);
+  await p.reload({waitUntil:'domcontentloaded',timeout:20000});await p.evaluate(()=>lab.initialize());await p.evaluate(s=>{lab.load(s);lab.speed(150)},saved);
   assert.equal(await p.evaluate(()=>lab.read('radSpeed')),1.125);assert.deepEqual(await graph(),saved.wireGraph);
   // The graph validator must reject each invalid edit atomically.
   const link=(source,target,port='in')=>({source,target,port});
