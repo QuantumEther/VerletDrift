@@ -1,0 +1,465 @@
+{
+  "version": 4,
+  "name": "Mechanical Requiem",
+  "nodes": [
+    {
+      "id": "e3-requiem-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Procession cue"
+    },
+    {
+      "id": "e3-requiem-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choir MIDI"
+    },
+    {
+      "id": "e3-requiem-gear",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear accent"
+    },
+    {
+      "id": "e3-requiem-clutch",
+      "kind": "clutch",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Clutch accent"
+    },
+    {
+      "id": "e3-requiem-toll",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.91,
+        "attack": 0.029,
+        "decay": 9.3,
+        "pitch": -14,
+        "amplitude": 0.82,
+        "bend": 0,
+        "sound": "bell",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Processional toll"
+    },
+    {
+      "id": "e3-requiem-glass",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.76,
+        "attack": 0.026,
+        "decay": 1.8,
+        "pitch": -12,
+        "amplitude": 0.61,
+        "bend": 0,
+        "sound": "glass",
+        "note": "follow"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Glass choir"
+    },
+    {
+      "id": "e3-requiem-plate",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.7,
+        "attack": 0.007,
+        "decay": 4.1,
+        "pitch": -5,
+        "amplitude": 0.46,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Steel accents"
+    },
+    {
+      "id": "e3-requiem-cantor",
+      "kind": "panner",
+      "params": {
+        "pan": -0.45
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choir pan"
+    },
+    {
+      "id": "e3-requiem-striker",
+      "kind": "panner",
+      "params": {
+        "pan": 0.36
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Machine pan"
+    },
+    {
+      "id": "e3-requiem-space-in",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.8
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber send"
+    },
+    {
+      "id": "e3-requiem-shadow",
+      "kind": "delay",
+      "params": {
+        "time": 0.37
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber predelay"
+    },
+    {
+      "id": "e3-requiem-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Distant chamber"
+    },
+    {
+      "id": "e3-requiem-tail",
+      "kind": "gain",
+      "params": {
+        "gain": 0.47
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber return"
+    },
+    {
+      "id": "e3-requiem-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.8
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Requiem mix"
+    },
+    {
+      "id": "e3-requiem-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.88
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-requiem-hand",
+      "target": "e3-requiem-toll",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-notes",
+      "target": "e3-requiem-glass",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-gear",
+      "target": "e3-requiem-plate",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-clutch",
+      "target": "e3-requiem-plate",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-glass",
+      "target": "e3-requiem-cantor",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-cantor",
+      "target": "e3-requiem-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-plate",
+      "target": "e3-requiem-striker",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-striker",
+      "target": "e3-requiem-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-toll",
+      "target": "e3-requiem-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-toll",
+      "target": "e3-requiem-space-in",
+      "port": "audio",
+      "muted": false,
+      "level": 0.83
+    },
+    {
+      "source": "e3-requiem-cantor",
+      "target": "e3-requiem-space-in",
+      "port": "audio",
+      "muted": false,
+      "level": 0.57
+    },
+    {
+      "source": "e3-requiem-striker",
+      "target": "e3-requiem-space-in",
+      "port": "audio",
+      "muted": false,
+      "level": 0.75
+    },
+    {
+      "source": "e3-requiem-space-in",
+      "target": "e3-requiem-shadow",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-shadow",
+      "target": "e3-requiem-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-room",
+      "target": "e3-requiem-tail",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-tail",
+      "target": "e3-requiem-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-requiem-sum",
+      "target": "e3-requiem-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-requiem-voices",
+      "name": "Processional voices",
+      "description": "Manual, musical and vehicle events excite distinct resonant bodies.",
+      "members": [
+        "e3-requiem-gear",
+        "e3-requiem-clutch",
+        "e3-requiem-toll",
+        "e3-requiem-glass",
+        "e3-requiem-plate",
+        "e3-requiem-cantor",
+        "e3-requiem-striker"
+      ],
+      "inputs": [
+        {
+          "id": "e3-requiem-toll",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-requiem-glass",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-requiem-cantor",
+        "e3-requiem-striker",
+        "e3-requiem-toll"
+      ],
+      "parameters": [
+        {
+          "id": "e3-requiem-glass",
+          "key": "decay"
+        },
+        {
+          "id": "e3-requiem-toll",
+          "key": "decay"
+        }
+      ]
+    },
+    {
+      "id": "grp-requiem-echo-field",
+      "name": "Chamber response",
+      "description": "Each voice feeds an explicitly weighted delayed send.",
+      "members": [
+        "e3-requiem-space-in",
+        "e3-requiem-shadow",
+        "e3-requiem-room",
+        "e3-requiem-tail"
+      ],
+      "inputs": [
+        {
+          "id": "e3-requiem-space-in",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-requiem-tail"
+      ],
+      "parameters": [
+        {
+          "id": "e3-requiem-shadow",
+          "key": "time"
+        },
+        {
+          "id": "e3-requiem-tail",
+          "key": "gain"
+        }
+      ]
+    },
+    {
+      "id": "grp-requiem-instrument",
+      "name": "Mechanical Requiem",
+      "description": "Independent acoustic voices form a composition from human, MIDI and cockpit actions.",
+      "members": [
+        "grp-requiem-voices",
+        "grp-requiem-echo-field",
+        "e3-requiem-sum"
+      ],
+      "inputs": [
+        {
+          "id": "e3-requiem-toll",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-requiem-glass",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-requiem-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-requiem-toll",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-requiem-glass",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-requiem-plate",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-requiem-tail",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "start": 0.47,
+      "end": 0.9199999999999999,
+      "n": 55,
+      "vel": 0.82
+    },
+    {
+      "start": 1.22,
+      "end": 1.67,
+      "n": 63,
+      "vel": 0.82
+    },
+    {
+      "start": 2.03,
+      "end": 2.6599999999999997,
+      "n": 62,
+      "vel": 0.82
+    },
+    {
+      "start": 3.18,
+      "end": 3.92,
+      "n": 58,
+      "vel": 0.82
+    },
+    {
+      "start": 3.18,
+      "end": 3.92,
+      "n": 67,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 4.43,
+      "end": 5,
+      "n": 63,
+      "vel": 0.82
+    },
+    {
+      "start": 5.48,
+      "end": 6.37,
+      "n": 55,
+      "vel": 0.82
+    },
+    {
+      "start": 5.48,
+      "end": 6.37,
+      "n": 60,
+      "vel": 0.7549999999999999
+    }
+  ]
+}

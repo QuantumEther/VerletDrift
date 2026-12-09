@@ -1,0 +1,393 @@
+{
+  "version": 4,
+  "name": "Titan Cathedral",
+  "nodes": [
+    {
+      "id": "e3-titan-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike"
+    },
+    {
+      "id": "e3-titan-gear",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear strike"
+    },
+    {
+      "id": "e3-titan-bass",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.96,
+        "attack": 0.037,
+        "decay": 8.2,
+        "pitch": -17,
+        "amplitude": 0.78,
+        "bend": 0,
+        "sound": "bell",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Sub bell"
+    },
+    {
+      "id": "e3-titan-bronze",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.76,
+        "attack": 0.006,
+        "decay": 6.7,
+        "pitch": -3,
+        "amplitude": 0.54,
+        "bend": 0,
+        "sound": "bell",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bronze toll"
+    },
+    {
+      "id": "e3-titan-rim",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.67,
+        "attack": 0.003,
+        "decay": 1.3,
+        "pitch": 9,
+        "amplitude": 0.29,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Plate rim"
+    },
+    {
+      "id": "e3-titan-metal",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.72
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bell body"
+    },
+    {
+      "id": "e3-titan-dry",
+      "kind": "panner",
+      "params": {
+        "pan": -0.17
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Dry body"
+    },
+    {
+      "id": "e3-titan-reflection",
+      "kind": "delay",
+      "params": {
+        "time": 0.115
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Predelay"
+    },
+    {
+      "id": "e3-titan-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber"
+    },
+    {
+      "id": "e3-titan-tail",
+      "kind": "gain",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber gain"
+    },
+    {
+      "id": "e3-titan-side",
+      "kind": "panner",
+      "params": {
+        "pan": 0.36
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Reflection pan"
+    },
+    {
+      "id": "e3-titan-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.82
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Cathedral mix"
+    },
+    {
+      "id": "e3-titan-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.85
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-titan-hand",
+      "target": "e3-titan-bass",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-hand",
+      "target": "e3-titan-bronze",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-hand",
+      "target": "e3-titan-rim",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-gear",
+      "target": "e3-titan-bass",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-gear",
+      "target": "e3-titan-bronze",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-gear",
+      "target": "e3-titan-rim",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-bass",
+      "target": "e3-titan-metal",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-bronze",
+      "target": "e3-titan-metal",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-rim",
+      "target": "e3-titan-metal",
+      "port": "audio",
+      "muted": false,
+      "level": 0.77
+    },
+    {
+      "source": "e3-titan-metal",
+      "target": "e3-titan-dry",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-dry",
+      "target": "e3-titan-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-metal",
+      "target": "e3-titan-reflection",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-reflection",
+      "target": "e3-titan-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-room",
+      "target": "e3-titan-tail",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-tail",
+      "target": "e3-titan-side",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-side",
+      "target": "e3-titan-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-titan-sum",
+      "target": "e3-titan-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-titan-body",
+      "name": "Foundry body",
+      "description": "A low bell, a bronze strike and a brief plate edge sum before spatial processing.",
+      "members": [
+        "e3-titan-gear",
+        "e3-titan-bass",
+        "e3-titan-bronze",
+        "e3-titan-rim",
+        "e3-titan-metal"
+      ],
+      "inputs": [
+        {
+          "id": "e3-titan-bass",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-titan-bronze",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-titan-rim",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-titan-metal"
+      ],
+      "parameters": [
+        {
+          "id": "e3-titan-bronze",
+          "key": "pitch"
+        },
+        {
+          "id": "e3-titan-rim",
+          "key": "decay"
+        }
+      ]
+    },
+    {
+      "id": "grp-titan-space",
+      "name": "Vault reflections",
+      "description": "A bounded predelay and a wet room return with independent stereo position.",
+      "members": [
+        "e3-titan-reflection",
+        "e3-titan-room",
+        "e3-titan-tail",
+        "e3-titan-side"
+      ],
+      "inputs": [
+        {
+          "id": "e3-titan-reflection",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-titan-side"
+      ],
+      "parameters": [
+        {
+          "id": "e3-titan-reflection",
+          "key": "time"
+        },
+        {
+          "id": "e3-titan-tail",
+          "key": "gain"
+        }
+      ]
+    },
+    {
+      "id": "grp-titan-instrument",
+      "name": "Titan Cathedral",
+      "description": "Separate strike layers and a wet return share a single output.",
+      "members": [
+        "grp-titan-body",
+        "grp-titan-space",
+        "e3-titan-dry",
+        "e3-titan-sum"
+      ],
+      "inputs": [
+        {
+          "id": "e3-titan-bass",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-titan-bronze",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-titan-rim",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-titan-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-titan-bass",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-titan-bronze",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-titan-bronze",
+          "key": "decay"
+        },
+        {
+          "id": "e3-titan-tail",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": []
+}

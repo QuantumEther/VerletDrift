@@ -1,0 +1,426 @@
+{
+  "version": 4,
+  "name": "TITAN Cathedral · The Last Sanctuary",
+  "nodes": [
+    {
+      "id": "e3-sanctuary-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.87
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-sanctuary-accent",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.1,
+        "accent": 0.83,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "toll"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Structural bell accents"
+    },
+    {
+      "id": "e3-sanctuary-shift",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear engagement"
+    },
+    {
+      "id": "e3-sanctuary-toll",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.76,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "voices": 4,
+        "sound": "local",
+        "note": "follow",
+        "play": "natural",
+        "loop": "off",
+        "tuning": "native",
+        "bank": "TITAN Church Bells",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "TITAN church bell"
+    },
+    {
+      "id": "e3-sanctuary-low",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 56,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "bass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Fold to C0–B0"
+    },
+    {
+      "id": "e3-sanctuary-reed",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.19,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.82,
+        "bend": 0,
+        "release": 0.43,
+        "transpose": 3,
+        "voices": 12,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Bayan Titan",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bayan Titan foundation"
+    },
+    {
+      "id": "e3-sanctuary-keys",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 59,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Glass choir notes"
+    },
+    {
+      "id": "e3-sanctuary-choir",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 3.3,
+        "pitch": -4,
+        "amplitude": 0.51,
+        "bend": 0,
+        "sound": "glass",
+        "note": "follow"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Glass choir"
+    },
+    {
+      "id": "e3-sanctuary-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Stone reflections"
+    },
+    {
+      "id": "e3-sanctuary-wet",
+      "kind": "gain",
+      "params": {
+        "gain": 0.36
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber gain"
+    },
+    {
+      "id": "e3-sanctuary-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.76
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choir and stone"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-sanctuary-accent",
+      "target": "e3-sanctuary-toll",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-shift",
+      "target": "e3-sanctuary-toll",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-low",
+      "target": "e3-sanctuary-reed",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-keys",
+      "target": "e3-sanctuary-choir",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-toll",
+      "target": "e3-sanctuary-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-reed",
+      "target": "e3-sanctuary-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-choir",
+      "target": "e3-sanctuary-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-choir",
+      "target": "e3-sanctuary-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-room",
+      "target": "e3-sanctuary-wet",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-wet",
+      "target": "e3-sanctuary-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-sum",
+      "target": "e3-sanctuary-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-sanctuary",
+      "name": "TITAN Cathedral · The Last Sanctuary",
+      "description": "Sparse tolls, pedal-depth reeds and a moving glass choir share an original minor score.",
+      "members": [
+        "e3-sanctuary-accent",
+        "e3-sanctuary-shift",
+        "e3-sanctuary-toll",
+        "e3-sanctuary-low",
+        "e3-sanctuary-reed",
+        "e3-sanctuary-keys",
+        "e3-sanctuary-choir",
+        "e3-sanctuary-room",
+        "e3-sanctuary-wet",
+        "e3-sanctuary-sum"
+      ],
+      "inputs": [],
+      "outputs": [
+        "e3-sanctuary-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-sanctuary-toll",
+          "key": "bank"
+        },
+        {
+          "id": "e3-sanctuary-reed",
+          "key": "bank"
+        },
+        {
+          "id": "e3-sanctuary-toll",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-sanctuary-reed",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-sanctuary-wet",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "n": 48,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 1.35,
+      "end": 2.2,
+      "vel": 0.59
+    },
+    {
+      "n": 44,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.9
+    },
+    {
+      "n": 56,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 60,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 72,
+      "start": 3.85,
+      "end": 4.7,
+      "vel": 0.59
+    },
+    {
+      "n": 41,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.9
+    },
+    {
+      "n": 53,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 68,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 80,
+      "start": 6.35,
+      "end": 7.2,
+      "vel": 0.59
+    },
+    {
+      "n": 43,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 59,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 71,
+      "start": 8.85,
+      "end": 9.7,
+      "vel": 0.59
+    },
+    {
+      "n": 48,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 11.35,
+      "end": 12.2,
+      "vel": 0.59
+    }
+  ]
+}

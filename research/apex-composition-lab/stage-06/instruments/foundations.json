@@ -1,0 +1,452 @@
+{
+  "version": 4,
+  "name": "ElectroBayan Titan · Imperial Foundations",
+  "nodes": [
+    {
+      "id": "e3-foundations-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.87
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-foundations-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Polyphonic score"
+    },
+    {
+      "id": "e3-foundations-bass",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 54,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": -5,
+        "source": "any",
+        "interpretation": "bass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Folded fifth below"
+    },
+    {
+      "id": "e3-foundations-pedal",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.22,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.7,
+        "bend": 0,
+        "release": 0.57,
+        "transpose": 24,
+        "voices": 12,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Bayan Titan",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Titan pedal reeds"
+    },
+    {
+      "id": "e3-foundations-principal",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.65,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "voices": 12,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "principal rank"
+    },
+    {
+      "id": "e3-foundations-bourdon",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 0.42,
+        "pitch": -12,
+        "amplitude": 0.59,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "voices": 12,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "bourdon rank"
+    },
+    {
+      "id": "e3-foundations-octave",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 0.42,
+        "pitch": 12,
+        "amplitude": 0.24,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "voices": 12,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "octave rank"
+    },
+    {
+      "id": "e3-foundations-ranks",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.66
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rank sum"
+    },
+    {
+      "id": "e3-foundations-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Nave"
+    },
+    {
+      "id": "e3-foundations-wet",
+      "kind": "gain",
+      "params": {
+        "gain": 0.26
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nave send"
+    },
+    {
+      "id": "e3-foundations-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.8
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Main sum"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-foundations-notes",
+      "target": "e3-foundations-principal",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-notes",
+      "target": "e3-foundations-bourdon",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-notes",
+      "target": "e3-foundations-octave",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-bass",
+      "target": "e3-foundations-pedal",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-pedal",
+      "target": "e3-foundations-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-principal",
+      "target": "e3-foundations-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-bourdon",
+      "target": "e3-foundations-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-octave",
+      "target": "e3-foundations-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-ranks",
+      "target": "e3-foundations-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-ranks",
+      "target": "e3-foundations-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-room",
+      "target": "e3-foundations-wet",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-wet",
+      "target": "e3-foundations-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-foundations-sum",
+      "target": "e3-foundations-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-foundations",
+      "name": "ElectroBayan Titan · Imperial Foundations",
+      "description": "Three sampled ranks rest above a long, low Bayan layer. The foundation follows only the low notes of the score.",
+      "members": [
+        "e3-foundations-notes",
+        "e3-foundations-bass",
+        "e3-foundations-pedal",
+        "e3-foundations-principal",
+        "e3-foundations-bourdon",
+        "e3-foundations-octave",
+        "e3-foundations-ranks",
+        "e3-foundations-room",
+        "e3-foundations-wet",
+        "e3-foundations-sum"
+      ],
+      "inputs": [],
+      "outputs": [
+        "e3-foundations-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-foundations-pedal",
+          "key": "bank"
+        },
+        {
+          "id": "e3-foundations-pedal",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-foundations-principal",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-foundations-wet",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "n": 48,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 1.35,
+      "end": 2.2,
+      "vel": 0.59
+    },
+    {
+      "n": 44,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.9
+    },
+    {
+      "n": 56,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 60,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 72,
+      "start": 3.85,
+      "end": 4.7,
+      "vel": 0.59
+    },
+    {
+      "n": 41,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.9
+    },
+    {
+      "n": 53,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 68,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 80,
+      "start": 6.35,
+      "end": 7.2,
+      "vel": 0.59
+    },
+    {
+      "n": 43,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 59,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 71,
+      "start": 8.85,
+      "end": 9.7,
+      "vel": 0.59
+    },
+    {
+      "n": 48,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 11.35,
+      "end": 12.2,
+      "vel": 0.59
+    }
+  ]
+}

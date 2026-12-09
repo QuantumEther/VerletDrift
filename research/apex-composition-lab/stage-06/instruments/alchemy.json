@@ -1,0 +1,350 @@
+{
+  "version": 4,
+  "name": "Spectral Alchemy · Furnace Choir",
+  "nodes": [
+    {
+      "id": "e3-alchemy-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.87
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-alchemy-engine",
+      "kind": "pre",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Recorded engine pre-FX"
+    },
+    {
+      "id": "e3-alchemy-bands",
+      "kind": "analyzer",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine band energy"
+    },
+    {
+      "id": "e3-alchemy-tilt",
+      "kind": "mask",
+      "params": {
+        "tilt": 0.1
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Profile tilt"
+    },
+    {
+      "id": "e3-alchemy-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choir score"
+    },
+    {
+      "id": "e3-alchemy-glass",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 3,
+        "pitch": -7,
+        "amplitude": 0.67,
+        "bend": 0,
+        "sound": "glass",
+        "note": "follow"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Glass ensemble"
+    },
+    {
+      "id": "e3-alchemy-imprint",
+      "kind": "imprint",
+      "params": {
+        "mix": 0.86
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Engine-shaped choir"
+    },
+    {
+      "id": "e3-alchemy-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Furnace reflection"
+    },
+    {
+      "id": "e3-alchemy-return",
+      "kind": "gain",
+      "params": {
+        "gain": 0.27
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Reflection level"
+    },
+    {
+      "id": "e3-alchemy-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.79
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choir sum"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-alchemy-engine",
+      "target": "e3-alchemy-bands",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-bands",
+      "target": "e3-alchemy-tilt",
+      "port": "profile",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-tilt",
+      "target": "e3-alchemy-imprint",
+      "port": "profile",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-notes",
+      "target": "e3-alchemy-glass",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-glass",
+      "target": "e3-alchemy-imprint",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-imprint",
+      "target": "e3-alchemy-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-imprint",
+      "target": "e3-alchemy-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-room",
+      "target": "e3-alchemy-return",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-return",
+      "target": "e3-alchemy-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-alchemy-sum",
+      "target": "e3-alchemy-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-alchemy",
+      "name": "Spectral Alchemy · Furnace Choir",
+      "description": "The recorded engine supplies a live band-energy profile that carves the glass choir’s timbre.",
+      "members": [
+        "e3-alchemy-engine",
+        "e3-alchemy-bands",
+        "e3-alchemy-tilt",
+        "e3-alchemy-notes",
+        "e3-alchemy-glass",
+        "e3-alchemy-imprint",
+        "e3-alchemy-room",
+        "e3-alchemy-return",
+        "e3-alchemy-sum"
+      ],
+      "inputs": [],
+      "outputs": [
+        "e3-alchemy-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-alchemy-tilt",
+          "key": "tilt"
+        },
+        {
+          "id": "e3-alchemy-imprint",
+          "key": "mix"
+        },
+        {
+          "id": "e3-alchemy-return",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "n": 48,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 1.35,
+      "end": 2.2,
+      "vel": 0.59
+    },
+    {
+      "n": 44,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.9
+    },
+    {
+      "n": 56,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 60,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 72,
+      "start": 3.85,
+      "end": 4.7,
+      "vel": 0.59
+    },
+    {
+      "n": 41,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.9
+    },
+    {
+      "n": 53,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 68,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 80,
+      "start": 6.35,
+      "end": 7.2,
+      "vel": 0.59
+    },
+    {
+      "n": 43,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 59,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 71,
+      "start": 8.85,
+      "end": 9.7,
+      "vel": 0.59
+    },
+    {
+      "n": 48,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 11.35,
+      "end": 12.2,
+      "vel": 0.59
+    }
+  ]
+}
