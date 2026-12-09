@@ -1065,8 +1065,34 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <h2>Harmonic Cathedral <small>V14 · FOUNDATION + EXTENSION</small></h2>
 <section id="eb9Section">
 <h3>Elastic harmonic architecture</h3>
-<p>A moving binaural cathedral of MIDI-tuned resonant bodies. The engine excites them; vehicle speed stretches their spatial geometry without changing musical tempo. Load MIDI, start the engine, press Play. Headphones recommended.</p>
-<label for="eb9File">MIDI composition</label><input type="file" id="eb9File" accept=".mid,.midi,.rmi,.kar,audio/midi,audio/x-midi">
+<p>The engine excites resonant bodies from a MIDI score or a recording analysed on this device. Load a source, start the engine, then press Play. Vehicle speed stretches the acoustic field.</p>
+<div id="afDrop"><label for="eb9File">Acoustic field source</label><input type="file" id="eb9File" accept=".mid,.midi,.rmi,.kar,.mp3,.wav,.flac,.ogg,.m4a,.apexfield,audio/*"><small> Drop audio, MIDI, or an exported field here.</small></div>
+<p id="afStatus" role="status"></p>
+<div id="afOverview" hidden style="position:relative">
+ <canvas id="afPlot" width="640" height="156" style="width:100%;display:block" aria-label="Recording spectral peaks, detected notes and RMS"></canvas>
+ <span id="afCursor" style="position:absolute;top:0;bottom:0;border-left:1px solid white;pointer-events:none"></span>
+ <small>0 to recording duration · 25–6000 Hz (log) · cyan peaks · amber notes · white RMS</small>
+</div>
+<button type="button" id="afCancel" disabled>Cancel analysis</button>
+<button type="button" id="afAgain" disabled>Reanalyse</button>
+<button type="button" id="afExport" disabled>Export field</button>
+<details><summary>Recording analysis and resonance</summary>
+<label>Mode <select id="afMode"><option value="notes">Musical</option><option value="spectral">Continuous spectrum</option><option value="hybrid" selected>Hybrid</option></select></label>
+<label>Analysis preset <select id="afProfile"><option value="orchestra">Orchestra</option><option value="solo">Solo instrument</option><option value="polyphonic">Polyphonic music</option><option value="voice">Voice / chant</option><option value="bayan">Bayan</option><option value="bells">Bells</option><option value="ambient">Ambient</option><option value="mechanical">Mechanical</option><option value="midi">MIDI compatibility</option></select></label>
+<label>Min Hz <input id="afMin" type="number" min="25" max="5999" value="45"></label>
+<label>Max Hz <input id="afMax" type="number" min="26" max="6000" value="6000"></label>
+<label>Musical influence <input id="afMusic" type="range" min="0" max="1" step=".01" value=".8"></label>
+<label>Note confidence cutoff <input id="afConfidence" type="range" min="0" max="1" step=".01" value=".12"></label>
+<label>Pitch deviation <input id="afDetune" type="range" min="0" max="1" step=".01" value="1"></label>
+<label>Spectral influence <input id="afSpectrum" type="range" min="0" max="1" step=".01" value=".55"></label>
+<label>Inharmonic reinforcement <input id="afInharmonic" type="range" min="0" max="1" step=".01" value=".7"></label>
+<label>Maximum spectral rods <input id="afVoices" type="number" min="0" max="8" value="6"></label>
+<label>Original recording monitor <input id="afOriginal" type="range" min="0" max="1" step=".01" value="0" disabled></label>
+<label>Progression <select id="afProgress"><option value="time">Time</option><option value="distance">Distance</option><option value="speed">Speed-dependent</option><option value="rpm">RPM-dependent</option><option value="hybrid">Distance + RPM</option></select></label>
+<label>Timeline seconds per metre <input id="afDistance" type="number" min="0" max="2" step=".01" value=".08"></label>
+<label>RPM at 1× <input id="afRPM" type="number" min="100" max="20000" value="3000"></label>
+<label>When stationary <select id="afStationary"><option value="selected">Use progression mode</option><option value="freeze">Freeze position</option><option value="slow">Continue slowly</option><option value="time">Continue in real time</option></select></label>
+</details>
 <p id="eb9FileInfo" role="status">No MIDI loaded · SMF 0/1 or RIFF MIDI</p>
 <label class="v4-range">Track <select id="eb9Track"><option value="all">All melodic tracks</option></select></label>
 <div class="eb9Transport"><button type="button" id="eb9Play">PLAY</button><button type="button" id="eb9Pause">PAUSE</button><button type="button" id="eb9Stop">RESET</button></div>
@@ -1085,7 +1111,7 @@ body{gap:16px;overflow:auto;align-items:center;touch-action:auto}
 <div class="v4-stats"><span>Field elongation<b id="eb10Stretch">1.00×</b></span><span>Spatial bodies<b id="eb10Bodies">0</b></span><span>Audio renderer<b id="eb10Backend">STANDBY</b></span></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="brand-sub">SPATIAL FIELD / LIVE</span><button type="button" id="eb10Expand" aria-expanded="false">EXPAND FIELD</button></div>
 <canvas id="eb10Field" width="720" height="460" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px;display:block" aria-label="Perspective field: car, active acoustic resonators, and upcoming score notes"></canvas>
-<p>Amber: excited bodies · cyan: upcoming score geometry · dashed lines: illustrative excitation paths. Rods represent spatial positions, not physical wave displacement. Score time is independent of speed.</p>
+<p>Amber: excited bodies · cyan: upcoming score geometry · dashed lines: illustrative excitation paths. Rods represent spatial positions, not physical wave displacement. Recording fields can follow vehicle telemetry. MIDI retains its original score timing.</p>
 <style>#eb10Field.expanded{position:fixed;inset:5vh 5vw;width:90vw;height:90vh;object-fit:contain;z-index:1000;box-shadow:0 0 0 10vw #05080bed;cursor:zoom-out}#eb10Expand{touch-action:manipulation}.v4-panel input[type=range]{touch-action:pan-y}.v4-panel input[type=number]{user-select:text;-webkit-user-select:text;touch-action:manipulation}</style>
 </div><div class="v4-stats"><span>Transport / DSP<b id="eb9Status" role="status">LOAD MIDI</b></span><span>Harmonic match (estimated)<b id="eb9Match">—</b></span><span>Active score notes<b id="eb9Notes">—</b></span><span>Firing reference<b id="eb9Fire">—</b></span></div>
 <canvas id="eb9Plot" width="520" height="130" style="width:100%;height:auto;background:#080c12;border:1px solid var(--line);border-radius:8px" aria-label="Theoretical engine harmonics and current MIDI target frequencies"></canvas>
@@ -5546,8 +5572,8 @@ function eb9Select(){
  EB9.selected=EB9.score?EB9.score.notes.filter(n=>EB9.track==='all'||n.tr===Number(EB9.track)):[];
  eb9Seek(EB9.pos);
 }
-function eb9Seek(t){
- eb10Reset(true);
+function eb9Seek(t,soft=false){
+ acousticStopMonitor();eb10Reset(!soft);
  EB9.pos=clamp(t,0,EB9.score?.duration||0);EB9.cursor=0;EB9.active=[];EB9.last=null;
  eb9At(EB9.pos);
 }
@@ -5623,7 +5649,7 @@ function eb9Update(ts){
   eb9Render(res.targets,now,eb9V('Decay'),eb9V('Boost'),eb9V('Mix'));
   }catch(e){EB9.error=e.message;EB9.playing=false;eb9Quiet(now,true);console.error(e);}
  }else if(EB9.initialized)eb9Quiet(now);
- $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD MIDI':!EB9.playing?'PAUSED / READY':!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!res.targets.length?'SCORE REST':'MUSICAL IMPRINT ACTIVE';
+ $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD FIELD SOURCE':!EB9.playing?'PAUSED / READY':!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!res.targets.length?'SCORE REST':'MUSICAL IMPRINT ACTIVE';
  $('eb9Fire').textContent=fire?fire.toFixed(1)+' Hz':'—';
  $('eb9Match').textContent=res.targets.length?Math.round(res.match*100)+'%':'—';
  $('eb9Notes').textContent=res.notes.length?res.notes.map(eb9Name).join(' · '):'—';
@@ -5631,18 +5657,220 @@ function eb9Update(ts){
  if(EB9.score)$('eb9Seek').value=EB9.pos;
  eb9Plot(fire,res.targets);
 }
+const acoustic={worker:null,token:0,buffer:null,file:null,source:null,monitor:null};
+const acousticStatus=text=>$('afStatus').textContent=text;
+const acousticNumber=id=>Number($(id).value);
+const acousticProfiles={solo:[55,3500,.35],orchestra:[45,5000,.55],polyphonic:[45,5000,.5],
+ voice:[65,4500,.45],bayan:[55,6000,.6],bells:[45,6000,.9],ambient:[45,4500,.75],
+ mechanical:[30,6000,.85],midi:[45,5000,0]};
+function acousticStopMonitor(){
+ if(!acoustic.source)return;
+ const source=acoustic.source, gain=acoustic.fade,now=AC.currentTime;
+ acoustic.source=null;
+ gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.007);
+ source.onended=()=>{source.disconnect();gain.disconnect()};source.stop(now+.04);
+}
+function acousticCancel(){
+ acoustic.token++;acoustic.abort?.();acoustic.abort=null;acoustic.worker?.terminate();acoustic.worker=null;$('afCancel').disabled=true;
+}
+function acousticCache(key,field){
+ return new Promise((resolve,reject)=>{
+  if(!globalThis.indexedDB){resolve(null);return}
+  const request=indexedDB.open('apex-acoustic-field-1',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('fields');
+  const fail=()=>reject(Error('Analysis cache unavailable'));
+  request.onerror=fail;
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('fields',field?'readwrite':'readonly'),store=tx.objectStore('fields');
+   const operation=field?store.put(field,key):store.get(key);
+   tx.oncomplete=()=>{db.close();resolve(operation.result)};
+   tx.onabort=()=>{db.close();fail()};
+  };
+ });
+}
+function acousticValidate(field){
+ if(field?.version!==1||!(field.duration>0&&field.duration<=600)||!(field.step>=.04&&field.step<=.06)||
+   !Array.isArray(field.notes)||field.notes.length>40000)throw Error('Invalid acoustic field');
+ const count=Math.ceil(field.duration/field.step-1e-8);
+ if(field.frames?.length!==count*16||field.metrics?.length!==count*4||
+    !field.frames.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i%2?4:6100))||
+    !field.metrics.every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid spectral data');
+ let last=0;
+ for(const n of field.notes){
+  if(!Number.isInteger(n.n)||n.n<0||n.n>127||!(n.start>=last&&n.end>n.start&&n.end<=field.duration+.001)||
+     !(n.hz>=25&&n.hz<=6000&&n.vel>=0&&n.vel<=127&&n.confidence>=0&&n.confidence<=1))throw Error('Invalid note data');
+  last=n.start;n.tr=n.ch=0;
+ }
+ field.frames=Float32Array.from(field.frames);field.metrics=Float32Array.from(field.metrics);
+ field.names=['Transcribed pitches'];return field;
+}
+function acousticInstall(field,name,buffer){
+ ++EB9.loadToken;++EB9.transportToken;EB9.playing=false;
+ acousticStopMonitor();if(AC)eb10Quiet(AC.currentTime,true);
+ acoustic.buffer=buffer;$('afOriginal').value='0';EB9.score=field;EB9.pos=0;EB9.error=null;EB9.filename=name;
+ $('eb9Track').replaceChildren(new Option('Transcribed pitches','all'));
+ $('eb9Seek').max=field.duration;$('eb9Seek').disabled=false;eb9Select();
+ acousticDraw(field);$('afExport').disabled=false;$('afOriginal').disabled=!buffer;
+ $('eb9FileInfo').textContent=name+' · '+eb9Clock(field.duration)+' · '+field.notes.length+' notes';
+}
+async function acousticImport(file,force=false){
+ if(!file)return;
+ acousticCancel();
+ if(/\.(mid|midi|rmi|kar)$/i.test(file.name)){return loadScore(file)}
+ const token=acoustic.token;$('afCancel').disabled=false;
+ acousticStatus('Reading '+file.name+'…');
+ try{
+  if(file.size>100*1024*1024)throw Error('File exceeds 100 MiB');
+  const bytes=await file.arrayBuffer();
+  if(token!==acoustic.token)return;
+  if(/\.apexfield$/i.test(file.name)){
+   const field=acousticValidate(JSON.parse(new TextDecoder().decode(bytes)));
+   acousticInstall(field,file.name,null);acoustic.file=null;$('afAgain').disabled=true;acousticStatus('Precomputed field loaded');return;
+  }
+  const settings={min:acousticNumber('afMin'),max:acousticNumber('afMax')};
+  if(!(settings.min>=25&&settings.max<=6000&&settings.max>settings.min))throw Error('Choose a valid frequency range');
+  const hash=globalThis.crypto?.subtle?await crypto.subtle.digest('SHA-256',bytes):null;
+  const key=hash?Array.from(new Uint8Array(hash)).join('.')+JSON.stringify(settings):null;
+  if(token!==acoustic.token)return;
+  const decoded=await new OfflineAudioContext(1,1,16000).decodeAudioData(bytes);
+  if(token!==acoustic.token)return;
+  if(!(decoded.duration>0&&decoded.duration<=600))throw Error('Recording must be at most 10 minutes');
+  let field=key&&!force?await acousticCache(key).catch(()=>null):null;
+  const cached=!!field;
+  if(token!==acoustic.token)return;
+  if(!field){
+   const pcm=new Float32Array(decoded.length);
+   for(let channel=0;channel<decoded.numberOfChannels;channel++){
+    const data=decoded.getChannelData(channel);
+    for(let i=0;i<pcm.length;i++)pcm[i]+=data[i]/decoded.numberOfChannels;
+   }
+   field=await new Promise((resolve,reject)=>{
+    const worker=new Worker('./apex-acoustic-worker.mjs',{type:'module'});acoustic.worker=worker;
+    // Termination also settles the owning import.
+    acoustic.abort=()=>reject(Error('Analysis cancelled'));
+    worker.onmessage=({data})=>{
+     if(data.error)reject(Error(data.error));
+     else if(data.field)resolve(data.field);
+     else acousticStatus('Analysing '+Math.round(data.progress*100)+'%');
+    };
+    worker.onerror=event=>reject(Error(event.message||'Analysis worker unavailable'));
+    worker.postMessage({pcm,rate:decoded.sampleRate,settings},[pcm.buffer]);
+   });
+   if(key)acousticCache(key,field).catch(()=>{});
+  }
+  if(token!==acoustic.token)return;
+  acousticInstall(field,file.name,decoded);acoustic.file=file;$('afAgain').disabled=false;
+  acousticStatus(cached?'Cached analysis loaded':'Analysis complete');
+ }catch(error){if(token===acoustic.token)acousticStatus('Import failed: '+error.message)}
+ finally{if(token===acoustic.token){acoustic.worker?.terminate();acoustic.worker=null;acoustic.abort=null;$('afCancel').disabled=true}}
+}
+function acousticDraw(field){
+ const canvas=$('afPlot'),g=canvas.getContext('2d'),{width,height}=canvas;
+ $('afOverview').hidden=false;
+ const y=hz=>height*(1-clamp(Math.log(hz/25)/Math.log(6000/25),0,1));
+ g.fillStyle='#080c12';g.fillRect(0,0,width,height);
+ const count=field.frames.length/16;
+ for(let x=0;x<width;x++){
+  const frame=Math.min(count-1,Math.floor(x/width*count));
+  for(let i=0;i<8;i++){
+   const index=frame*16+i*2,hz=field.frames[index],level=field.frames[index+1];
+   if(hz>0){g.fillStyle='rgba(60,205,240,'+clamp(level*5,.08,1)+')';g.fillRect(x,y(hz),1,2);}
+  }
+  g.fillStyle='#e7e7e7';g.fillRect(x,height-1-clamp(field.metrics[frame*4],0,1)*height,1,1);
+ }
+ g.fillStyle='#ffb85c';
+ for(const note of field.notes)g.fillRect(note.start/field.duration*width,y(note.hz),
+  Math.max(1,(note.end-note.start)/field.duration*width),1);
+}
+function acousticProgress(){
+ const speed=Math.abs(STATE.speed),rpm=Math.max(0,STATE.rpm);
+ const distance=speed*clamp(acousticNumber('afDistance'),0,2),speedRate=speed/(speed+8)*2;
+ const rpmRate=rpm/clamp(acousticNumber('afRPM'),100,20000);
+ let rate={time:1,distance,speed:speedRate,rpm:rpmRate,hybrid:(distance+rpmRate)/2}[$('afProgress').value];
+ if(speed<.1)rate={freeze:0,slow:.15,time:1,selected:rate}[$('afStationary').value];
+ return clamp(rate,0,4)*eb9V('Speed');
+}
+function acousticMonitor(now,rate,live){
+ const level=acousticNumber('afOriginal')*.35;
+ if(!live||!acoustic.buffer||!level||rate<.01){acousticStopMonitor();return}
+ if(!acoustic.monitor){acoustic.monitor=AC.createGain();acoustic.monitor.connect(MASTER);specRegister('acousticOriginal',acoustic.monitor);$('specSource').add(new Option('Recording monitor','acousticOriginal'));}
+ acoustic.monitor.gain.setTargetAtTime(level,now,.025);
+ if(!acoustic.source&&EB9.pos<acoustic.buffer.duration){
+  const source=AC.createBufferSource(),gain=AC.createGain();source.buffer=acoustic.buffer;source.connect(gain).connect(acoustic.monitor);
+  gain.gain.value=0;gain.gain.setTargetAtTime(1,now,.012);acoustic.fade=gain;
+  source.playbackRate.value=rate;source.start(now,EB9.pos);acoustic.source=source;
+ }
+ acoustic.source?.playbackRate.setTargetAtTime(rate,now,.035);
+}
+function acousticBodies(field,bodies,scale,fire){
+ const mode=$('afMode').value,music=acousticNumber('afMusic'),spectral=acousticNumber('afSpectrum');
+ const musical=mode==='spectral'||music===0?[]:bodies.filter(body=>body.confidence>=acousticNumber('afConfidence')).map(body=>({...body,amp:body.amp*music}));
+ if(mode==='notes'||spectral===0)return musical;
+ const t=EB9.pos/field.step,count=field.frames.length/16;
+ const frame=Math.min(count-1,Math.floor(t)),next=Math.min(frame+1,count-1),fraction=clamp(t-frame,0,1);
+ const peaks=[];
+ for(let i=0;i<8;i++){
+  const a=(frame*8+i)*2,b=(next*8+i)*2,from=field.frames[a],to=field.frames[b];
+  const continuous=from&&to&&Math.abs(Math.log2(to/from))<.075;
+  const f=continuous?lerp(from,to,fraction):from||to;
+  const amplitude=continuous?lerp(field.frames[a+1],field.frames[b+1],fraction):
+   from?field.frames[a+1]*(1-fraction):field.frames[b+1]*fraction;
+  if(!f||amplitude<.001)continue;
+  peaks.push({slot:i,f,a:amplitude});
+ }
+ if(mode==='hybrid')for(const body of musical){
+  const base=eb10Weights($('eb10Material').value,eb9V('Over'));
+  body.weights=base.map((w,i)=>{
+   const harmonic=body.f*(i+1),peak=peaks.find(p=>Math.abs(Math.log2(p.f/harmonic))<.035);
+   return w*lerp(1,peak?clamp(peak.a*5,.25,1):.25,spectral);
+  });
+ }
+ const limit=Math.min(clamp(Math.floor(acousticNumber('afVoices')),0,8),12-musical.length);
+ const residual=mode==='hybrid'&&musical.length?peaks.filter(p=>!musical.some(body=>{
+  const order=p.f/body.f;
+  return order>=.97&&Math.abs(order-Math.round(order))<.035*Math.round(order);
+ })):peaks;
+ const strength=spectral*(mode==='hybrid'&&musical.length?acousticNumber('afInharmonic'):1);
+ const norm=Math.max(1,Math.sqrt(peaks.reduce((sum,p)=>sum+p.a,0))*2);
+ const rods=residual.slice(0,limit).map(p=>{
+  const note=clamp(Math.round(69+12*Math.log2(p.f/440)),0,127),align=eb9Align(p.f,fire,eb9V('Tol'));
+  const weight=Math.sqrt(p.a)/norm,amp=weight*strength*(1-eb9V('Sync')+eb9V('Sync')*align);
+  return {id:-1-p.slot,note,f:p.f,align,weight,amp,weights:[1,0,0,0,0,0],x:(p.slot-3.5)*scale*.55,y:0,z:-2*scale,start:EB9.pos,end:EB9.pos};
+ });
+ return [...musical,...rods];
+}
+function acousticSetup(){
+ const input=$('eb9File'),drop=$('afDrop');
+ input.addEventListener('change',e=>{const file=e.target.files[0];input.value='';acousticImport(file)});
+ drop.addEventListener('dragover',e=>e.preventDefault());
+ drop.addEventListener('drop',e=>{e.preventDefault();acousticImport(e.dataTransfer.files[0])});
+ $('afCancel').onclick=()=>{acousticCancel();acousticStatus('Import cancelled')};
+ $('afAgain').onclick=()=>acousticImport(acoustic.file,true);
+ $('afProfile').onchange=()=>{
+  const [min,max,spectrum]=acousticProfiles[$('afProfile').value];
+  $('afMin').value=min;$('afMax').value=max;$('afSpectrum').value=spectrum;
+ };
+ $('afExport').onclick=()=>{
+  const field=EB9.score;if(!field?.frames)return;
+  const blob=new Blob([JSON.stringify({...field,filename:EB9.filename,frames:Array.from(field.frames),metrics:Array.from(field.metrics)})],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='recording.apexfield';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+}
+
 async function loadScore(file){
  if(!file)return;
+ acousticCancel();
  const token=++EB9.loadToken;++EB9.transportToken;EB9.playing=false;if(AC)eb9Quiet(AC.currentTime,true);$('eb9FileInfo').textContent='READING MIDI…';
  try{if(file.size>16*1024*1024)throw Error('MIDI file exceeds 16 MiB');const buf=await file.arrayBuffer();if(token!==EB9.loadToken)return;
-  const score=eb9Parse(buf);EB9.score=score;EB9.error=null;EB9.pos=0;
+  const score=eb9Parse(buf);acousticStopMonitor();acoustic.buffer=null;acoustic.file=null;$('afOverview').hidden=true;for(const id of ['afOriginal','afExport','afAgain'])$(id).disabled=true;acousticStatus('');EB9.score=score;EB9.error=null;EB9.pos=0;
   const sel=$('eb9Track');sel.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All melodic tracks';sel.append(all);
   for(const tr of new Set(score.notes.map(n=>n.tr))){const op=document.createElement('option');op.value=String(tr);op.textContent=score.names[tr];sel.append(op);}
   $('eb9Seek').max=score.duration;$('eb9Seek').disabled=false;eb9Select();
   EB9.filename=file.name;$('eb9FileInfo').textContent=file.name+' · '+score.notes.length+' notes · '+eb9Clock(score.duration)+' · SMF '+score.format+(score.smpte?' · SMPTE':'')+(score.channel10Fallback?' · CH 10 interpreted as pitches':'');
  }catch(err){if(token!==EB9.loadToken)return;EB9.error=String(err.message||err);$('eb9FileInfo').textContent='Cannot load '+file.name+': '+EB9.error+(EB9.score?' · Retained: '+EB9.filename:'');}
 }
-$('eb9File').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';loadScore(file);});
+acousticSetup();
 $('eb9Track').addEventListener('change',eb9Select);
 $('eb9Seek').addEventListener('input',()=>{eb9Seek(eb9V('Seek'));if(AC)eb9Quiet(AC.currentTime,true);});
 $('eb9Play').addEventListener('click',async()=>{if(!EB9.score||EB9.starting)return;EB9.starting=true;const token=++EB9.transportToken;try{await ensureAudio();if(token!==EB9.transportToken||!EB9.score)return;await eb10Init();if(token!==EB9.transportToken||!EB9.score)return;if(EB9.pos>=EB9.score.duration)eb9Seek(0);EB9.error=null;EB9.last=AC.currentTime;EB9.playing=true;}catch(e){EB9.error=e.message;}finally{EB9.starting=false;}});
@@ -5689,7 +5917,7 @@ function eb10Body(n,id,pos,stretch,scale,ahead,behind){
  // travels past the listener without making a long pedal inaudibly distant.
  const offset=pos>=n.start&&pos<=n.end?eb10Clamp(centre-pos,-.18,.18):pos<n.start?n.start-pos+Math.min(.18,(n.end-n.start)*.5):n.end-pos-Math.min(.18,(n.end-n.start)*.5);
  const z=-eb10Clamp(offset*9*stretch,-25,25)*scale;
- return {id,note:n.n,gate,x,y,z,vel:n.vel,tr:n.tr,ch:n.ch,start:n.start,end:n.end};
+ return {id,note:n.n,hz:n.hz,confidence:n.confidence,gate,x,y,z,vel:n.vel,tr:n.tr,ch:n.ch,start:n.start,end:n.end};
 }
 function eb10Frame(selected,pos,stretch,scale,ahead,behind,transpose,melody,fire,sync,tol){
  if(EB10.source!==selected||pos<EB10.previous){EB10.source=selected;EB10.cursor=0;EB10.window=[];}
@@ -5701,7 +5929,7 @@ function eb10Frame(selected,pos,stretch,scale,ahead,behind,transpose,melody,fire
  EB10.window=EB10.window.filter(a=>a.n.end>=pos-.4);
  let bodies=EB10.window.map(({n,id})=>eb10Body(n,id,pos,stretch,scale,ahead,behind)).filter(b=>b.gate>0);
  for(const b of bodies){
-  b.note+=transpose;b.f=eb9Hz(b.note);b.align=eb9Align(b.f,fire,tol);
+  b.note+=transpose;b.f=b.hz?eb9Hz(b.note)*Math.pow(b.hz/eb9Hz(b.note-transpose),acousticNumber('afDetune')):eb9Hz(b.note);b.align=eb9Align(b.f,fire,tol);
   b.weight=b.gate*Math.sqrt(b.vel/127);b.amp=b.weight*(1-sync+sync*b.align);
  }
  bodies=bodies.filter(b=>b.note>=0&&b.note<=127&&b.f>=25&&b.f<=6000);
@@ -5854,7 +6082,7 @@ function eb10Render(bodies,now,decay,boost,mix,scale,spatial,room,rich,material,
   s.pan.positionX.setTargetAtTime(x,now,.045);s.pan.positionY.setTargetAtTime(y,now,.045);s.pan.positionZ.setTargetAtTime(z,now,.045);
   const paths=eb10RoomPaths(b.x,b.y,b.z,scale);
   for(let k=0;k<4;k++){s.paths[k].delay.delayTime.setTargetAtTime(paths[k].delay,now,.09);s.paths[k].g.gain.setTargetAtTime(paths[k].gain,now,.06);}
-  msg.push({slot:i,id:b.id,f:b.f,amp:b.amp,decay,weights:rbWeights(weights,b.note,rich)});
+  msg.push({slot:i,id:b.id,f:b.f,amp:b.amp,decay,weights:b.weights??rbWeights(weights,b.note,rich)});
  }
  // Released bodies continue moving behind the car until they decay.
  for(const s of EB10.slots)if(!s.live&&s.last&&s.until>now){
@@ -5913,11 +6141,14 @@ expandField.addEventListener('click',()=>toggleField());fieldCanvas.addEventList
 function eb10Update(ts){
  const running=!!AC&&STATE.mode==='running'&&STATE.rpm>0,now=AC?.currentTime??0;
  const dt=EB9.last===null?0:Math.max(0,now-EB9.last);EB9.last=now;
+ const field=EB9.score?.frames?EB9.score:null,rate=field?acousticProgress():eb9V('Speed');
+ if(field)acousticMonitor(now,rate,EB9.playing&&running&&EB10.ready);
  if(EB9.playing&&running&&EB9.score&&EB10.ready){
-  EB9.pos+=dt*eb9V('Speed');
-  if(EB9.pos>=EB9.score.duration){if($('eb9Loop').checked)eb9Seek(EB9.pos%EB9.score.duration);else{EB9.pos=EB9.score.duration;EB9.playing=false;EB10.tailUntil=now+5.5;}}
+  EB9.pos+=dt*rate;
+  if(EB9.pos>=EB9.score.duration){if($('eb9Loop').checked)eb9Seek(EB9.pos%EB9.score.duration,!!field);else{EB9.pos=EB9.score.duration;EB9.playing=false;EB10.tailUntil=now+5.5;}}
  }
  if(ts-EB9.ui<20)return;EB9.ui=ts;
+ if(field)$('afCursor').style.left=100*EB9.pos/field.duration+'%';
  const fire=running?STATE.rpm*Number($('ebCyl').value)/120:0;
  const scale=eb9V('Scale'),spatial=eb9V('Spatial')*($('spOutput').value==='mono'?0:spValue('spImmersion')),room=eb9V('Room');
  EB10.stretch+=(( $('eb10Elastic').checked?eb10Stretch(STATE.speed):1)-EB10.stretch)*(1-Math.exp(-Math.min(.1,dt||.02)/.25));
@@ -5926,12 +6157,13 @@ function eb10Update(ts){
  if(live){
   try{
    bodies=eb10Frame(EB9.selected||[],EB9.pos,EB10.stretch,scale,eb9V('Ahead')/1000,eb9V('Behind')/1000,eb9V('Transpose'),$('eb9Melody').checked,fire,eb9V('Sync'),eb9V('Tol'));
+   if(field)bodies=acousticBodies(field,bodies,scale,fire);
    eb10Render(bodies,now,eb9V('Decay'),eb9V('Boost'),eb9V('Mix'),scale,spatial,room,eb9V('Over'),$('eb10Material').value,eb9V('Excite'));
   }catch(e){EB9.error=e.message;EB9.playing=false;eb10Quiet(now,true);console.error(e);}
  }else if(EB10.ready&&EB10.tailUntil>now&&$('eb9On').checked&&eb9V('Mix')>0){
   eb10Render([],now,eb9V('Decay'),eb9V('Boost'),eb9V('Mix'),scale,spatial,room,eb9V('Over'),$('eb10Material').value,eb9V('Excite'));
  }else if(EB10.ready)eb10Quiet(now);
- $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD MIDI':!EB9.playing?(EB10.tailUntil>now?'CATHEDRAL DECAY':'PAUSED / READY'):!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!bodies.length?'ACOUSTIC REST':'CATHEDRAL ACTIVE';
+ $('eb9Status').textContent=EB9.error?'ERROR · '+EB9.error:!EB9.score?'LOAD FIELD SOURCE':!EB9.playing?(EB10.tailUntil>now?'CATHEDRAL DECAY':'PAUSED / READY'):!running?'WAITING FOR ENGINE':!$('eb9On').checked?'BYPASS · SCORE ADVANCES':!bodies.length?'ACOUSTIC REST':'CATHEDRAL ACTIVE';
  $('eb9Fire').textContent=fire?fire.toFixed(1)+' Hz':'—';
  const norm=bodies.reduce((s,b)=>s+b.weight,0);$('eb9Match').textContent=norm?Math.round(100*bodies.reduce((s,b)=>s+b.align*b.weight,0)/norm)+'%':'—';
  $('eb9Notes').textContent=bodies.length?[...new Set(bodies.map(b=>b.note))].map(eb9Name).join(' · '):'—';
@@ -6756,7 +6988,7 @@ function apexWelcome(){
 }
 
 const HIST={states:[],pos:-1,restoring:false,timer:null};
-const skipSettings=new Set(['acousticTarget','eb9Seek','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
+const skipSettings=new Set(['acousticTarget','eb9Seek','afOriginal','presetFile','libraryFolder','coastFile','sourceFile','knobFile','highFile','ebFile','rbFolder','eb9File','specOn','specMode','specFFT']);
 function settingElements(){return [...document.querySelectorAll('input[id],select[id]')].filter(e=>!e.id.startsWith('spec')&&!e.closest('#auditPanel,#wire19Panel')&&e.id!=='r16PreviewFile'&&!skipSettings.has(e.id)&&!['file','hidden','button','submit'].includes(e.type));}
 function presetSnapshot(){
  const values={};for(const e of settingElements())values[e.id]=e.type==='checkbox'?e.checked:e.value;

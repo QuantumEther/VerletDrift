@@ -35,6 +35,8 @@ jobs:
         run: |
           node apex-patch-audit.cjs
           node apex-patch-interaction.cjs
+          node --test apex-acoustic-analysis.test.mjs
+          node apex-acoustic-import.test.cjs
           node apex-z1-editor.test.cjs
           node apex-z1-trace.test.cjs
           node apex-v24-editor.test.cjs

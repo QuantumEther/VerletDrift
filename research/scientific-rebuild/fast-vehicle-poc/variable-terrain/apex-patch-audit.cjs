@@ -21,6 +21,8 @@ async function fixture(page,{initialize=true,version=appVersion,extend,transform
     if(url.origin!=='http://localhost')return r.abort();
     if(url.pathname==='/')return r.fulfill({body:instrumented,contentType:'text/html'});
     if(url.pathname==='/apex-radio.js')return r.fulfill({body:radio,contentType:'application/javascript'});
+    if(['/apex-acoustic-worker.mjs','/apex-acoustic-analysis.mjs'].includes(url.pathname))
+      return r.fulfill({path:path.join(__dirname,url.pathname.slice(1)),contentType:'application/javascript'});
     return r.fulfill({status:404,body:''});
   });
   await page.goto('http://localhost/',{waitUntil:'domcontentloaded',timeout:20000});
