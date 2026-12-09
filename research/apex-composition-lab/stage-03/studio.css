@@ -1,0 +1,48 @@
+#wire19Panel{width:min(1360px,calc(100vw - 24px));max-height:92dvh}
+#wire19Panel .studio-tools{padding:8px 0;border-block:1px solid #304959;margin:6px 0;color:#dcebf4}
+#wire19Panel .studio-toolbar{display:flex;gap:6px 9px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#wire19Panel .studio-toolbar label{display:inline-flex;flex-direction:row;align-items:center;gap:5px}
+#wire19Panel .studio-toolbar input:not([type=checkbox]){color:#e7f0f7;background:#1d2b36;border:1px solid #4a6377;border-radius:4px;padding:4px;font:inherit}
+#wire19Panel #studioPatchName,#wire19Panel #studioStatus{color:#ffc194}
+#wire19Panel #studioGuide,#wire19Panel #studioStatus{font-size:12px;margin:5px 0}
+#wire19Panel #studioGuide,#wire19Panel .studio-guide{color:#aac8d3}
+#wire19Panel #studioLive{font-variant-numeric:tabular-nums;color:#a9e0ea}
+#wire19Panel #studioMeter{width:60px}
+#wire19Panel .studio-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#wire19Panel .studio-fields input,#wire19Panel .studio-fields select{min-width:0;width:100%;box-sizing:border-box}
+#wire19Panel .studio-fields input:not([type=number]){background:#1d2b36;color:inherit;border:1px solid #4a6377;border-radius:4px;padding:5px}
+#wire19Panel .wire19-route button{white-space:normal}
+#wire19Panel .studio-guide p{margin:5px 0;font-size:12px}
+#wire19Panel .studio-library{position:relative}
+#wire19Panel .studio-library:not([open])>*:not(summary){display:none}
+#wire19Panel .studio-library[open]{width:100%;padding:6px;border:1px solid #405465}
+#wire19Panel .studio-bank-list{display:flex;gap:6px;flex-wrap:wrap}
+#wire19Panel .studio-bank-list input{width:55px}
+#wire19Panel .wire-canvas-graph{gap:72px}
+#wire19Panel .wire-canvas-board{background:radial-gradient(#315368 1px,transparent 1px) 0 0 / 20px 20px}
+#wire19Panel .wire-canvas-card{position:relative;z-index:2}
+#wire19Panel .wire-canvas-card[data-kind=studio]{background:#152830;border-color:#436675}
+#wire19Panel .wire-canvas-card.studio-collapsed .studio-audition,
+#wire19Panel .wire-canvas-card.studio-collapsed .wire-card-baseline,
+#wire19Panel .wire-canvas-card.studio-collapsed .wire-operand,
+#wire19Panel .wire-canvas-card.studio-collapsed .wire-card-value{display:none}
+#wire19Panel .studio-card-heading{display:flex;min-height:19px;justify-content:space-between;gap:3px}
+#wire19Panel .studio-collapse{padding:0 5px;line-height:1.15}
+#wire19Panel .studio-audition{color:#ffca9e}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=control]{border-radius:12px}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=event]{border-color:#d69260;color:#ffcb9d;background:#37251b;border-radius:2px 9px}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=audio]{border-color:#b7a4df;color:#e0d6ff;background:#2a223d;border-radius:1px}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=event] .wire-direction,
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=audio] .wire-direction{font-size:0}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=event] .wire-direction::before{content:'◆';font-size:13px}
+#wire19Panel .wire-canvas-card .wire-socket[data-studio-type=audio] .wire-direction::before{content:'■';font-size:12px}
+#wire19Panel .wire-canvas-line{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#wire19Panel[data-dim=true] .wire-canvas-line.studio-dim:not(.studio-hover):not(.studio-triggered){opacity:.24}
+#wire19Panel .wire-canvas-line.studio-hover,#wire19Panel .wire-canvas-line.studio-triggered{stroke-width:4;opacity:1}
+#wire19Panel .wire-canvas-line.studio-triggered{stroke:#ffe7b6}
+@media (max-width:730px){#wire19Panel .studio-fields{grid-template-columns:1fr}#wire19Panel .studio-toolbar{gap:4px 6px}}
+#wire19Panel .wire-build{display:none}
+#wire19Panel .studio-route-list{display:grid;gap:4px;max-height:38vh;overflow:auto}
+#wire19Panel .studio-route-list button{text-align:left;border-inline-start:3px solid #75d9e7}
+#wire19Panel .studio-route-list button[data-studio-type=event]{border-inline-start-color:#ffb06e}
+#wire19Panel .studio-route-list button[data-studio-type=audio]{border-inline-start-color:#d2bbff}

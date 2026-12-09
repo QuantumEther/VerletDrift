@@ -6,6 +6,7 @@ The laboratory records reproducible experiments on APEX ElectroBayan's audio and
 | --- | --- | --- |
 | [Stage I](stage-01/README.md) | E00 fixture and live z1 startup verification. E01 observation of shared-cycle AudioWorklet RPM delivery. | The fixture passed G1. The 200 ms analytical stall exposed a held target and an acoustic consequence. The paired observer cost reached the stop condition. [Decision memorandum](stage-01/decision.md) · [Synchronized plots](stage-01/overview.png) · [File inventory](INVENTORY.tsv) |
 | [Stage II](stage-02/README.md) | E03 interactive event-based acoustic composition. | Editable event, modulation, sample and resonator patches in the isolated z1 cockpit. [Launch Stage II](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-02/) |
+| [Stage III](stage-03/README.md) | Unified control, event and audio patching. | One z1 canvas with obstacle-aware routing, sustained modulation, audio processing and local sample banks. [Launch Patch Studio](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-03/) |
 
 The Stage I viewer shows synchronized traces and plays the two captured audio taps. Open `stage-01/index.html` from a checkout or use the published viewer.
 
