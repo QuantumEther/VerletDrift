@@ -1,0 +1,13 @@
+# APEX Composition Laboratory
+
+The laboratory records reproducible experiments on APEX ElectroBayan's audio and composition behavior. Each stage pairs an engineering decision with the code, inputs and evidence needed to review it independently.
+
+| Stage | Experiments | Evidence and outcome |
+| --- | --- | --- |
+| [Stage I](stage-01/README.md) | E00 fixture and live z1 startup verification. E01 observation of shared-cycle AudioWorklet RPM delivery. | The fixture passed G1. The 200 ms analytical stall exposed a held target and an acoustic consequence. The paired observer cost reached the stop condition. [Decision memorandum](stage-01/decision.md) · [Synchronized plots](stage-01/overview.png) · [File inventory](INVENTORY.tsv) |
+
+The Stage I viewer shows synchronized traces and plays the two captured audio taps. Open `stage-01/index.html` from a checkout or use the published viewer.
+
+## Adding stages
+
+Use this parent directory on `feature/electrobayan-v15-dg-r4`. Give each later experiment stage its own numbered directory such as `stage-02/`. Record the pinned production reference, fixture provenance, scope, acceptance criteria, results and decision in that stage's README and evidence. Keep measurements and recordings individually accessible and publish only material suitable for a public repository.

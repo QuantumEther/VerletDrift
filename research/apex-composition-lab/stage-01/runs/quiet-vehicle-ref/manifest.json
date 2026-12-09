@@ -1,0 +1,466 @@
+{
+  "id": "quiet-vehicle-ref",
+  "mode": "REF",
+  "stratum": "vehicle",
+  "stall": 0,
+  "head": "01b6bd620c78da735ec48677fe248c6ba5d5f83a",
+  "source": {
+    "engine-sim-recorded-v9-electrobayan-z1-unified-library.html": "941de0b432c07abd46eccf63d16c84b6803d914ec09c7f3d227cc2f7d78005fd",
+    "apex-radio.js": "d75954c9ce936364cfad2d971a0813004921da2e286751008f3e2b18fad1e9de",
+    "apex-acoustic-worker.mjs": "69658d4e46ecc789ca254e06f17385fc9a7a5996867723e87eca52f211007852",
+    "apex-acoustic-analysis.mjs": "d7389c8a37b1c4cb1112c80f61215494d067ca3ed389649e7db4f1d27b43583d"
+  },
+  "response": "941de0b432c07abd46eccf63d16c84b6803d914ec09c7f3d227cc2f7d78005fd",
+  "settings": "45aa90ae630afe5d9518f13a277abc15327754d6791126eb68fd4679ffb6e163",
+  "prepared": "936574feb68298456c4bea211aad3483fc98bf031b0ff1eb10f8d54740bb7fd9",
+  "fixture": "c9e915b22897d17fe1ef9e14955031340410e6cdebc732a731fc41c9becfe259",
+  "recipe": "2e76afbc3c19c8afe833515a10c70170662d8aeffc5784a4d8e5708eaefcdf59",
+  "node": "v24.22.3",
+  "playwright": "1.58.2",
+  "browser": "156.0.8078.79",
+  "os": "6.18.64",
+  "cpu": "x64",
+  "before": {
+    "vehicle": {
+      "key": "vw",
+      "mode": "off",
+      "rpm": 0,
+      "needleRpm": 0,
+      "needleVel": 0,
+      "time": 0.43260000000000004,
+      "throttle": 0,
+      "gear": 0,
+      "speed": 0,
+      "shifting": false,
+      "overrun": false,
+      "limiter": false
+    },
+    "context": "running",
+    "sequencer": null,
+    "backend": "worklet",
+    "phaseEnabled": true,
+    "node": "AudioWorkletNode",
+    "count": 31,
+    "gate": 1,
+    "independent": 0,
+    "r4": false,
+    "liveRPM": null,
+    "rate": 44100,
+    "quantum": 128,
+    "phaseWasOn": false,
+    "status": "SHARED PHASE · AUDIOWORKLET · 31 LOOPS · ALIGN 100%",
+    "selected": "legacy",
+    "slots": [
+      "final",
+      "dispatcher_post_cockpit",
+      "legacy",
+      "engine",
+      "mix_Engine",
+      "mix_Primary",
+      "mix_Legacy",
+      "mix_Room",
+      "mix_Harmony",
+      "engine_pre_fx",
+      "fx_input",
+      "startup_engine_envelope",
+      "startup_bayan_envelope",
+      "startup_coupling_envelope",
+      "startup_cathedral_envelope",
+      "master_pre_limiter"
+    ],
+    "omitted": [],
+    "seqShots": 0,
+    "startupLog": [],
+    "load": [
+      [
+        "dg",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "rail",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "eb",
+        {
+          "state": "ready",
+          "detail": "1/9 roles ready"
+        }
+      ]
+    ]
+  },
+  "active": {
+    "vehicle": {
+      "key": "vw",
+      "mode": "running",
+      "rpm": 930,
+      "needleRpm": 929.9619379439222,
+      "needleVel": -0.53096927674223,
+      "time": 4.3824,
+      "throttle": 0,
+      "gear": 0,
+      "speed": 0,
+      "shifting": false,
+      "overrun": false,
+      "limiter": false
+    },
+    "context": "running",
+    "sequencer": {
+      "stage": "RUNNING / HANDOFF",
+      "elapsed_s": 3.735340136054422,
+      "planned_catch_s": 2.86,
+      "actual_catch_s": 2.864591836734694
+    },
+    "backend": "worklet",
+    "phaseEnabled": true,
+    "node": "AudioWorkletNode",
+    "count": 31,
+    "gate": 1,
+    "independent": 0,
+    "r4": false,
+    "liveRPM": 930,
+    "rate": 44100,
+    "quantum": 128,
+    "phaseWasOn": true,
+    "status": "SHARED PHASE · AUDIOWORKLET · 31 LOOPS · ALIGN 100%",
+    "selected": "legacy",
+    "slots": [
+      "final",
+      "dispatcher_post_cockpit",
+      "legacy",
+      "engine",
+      "mix_Engine",
+      "mix_Primary",
+      "mix_Legacy",
+      "mix_Room",
+      "mix_Harmony",
+      "engine_pre_fx",
+      "fx_input",
+      "startup_engine_envelope",
+      "startup_bayan_envelope",
+      "startup_coupling_envelope",
+      "startup_cathedral_envelope",
+      "master_pre_limiter"
+    ],
+    "omitted": [],
+    "seqShots": 0,
+    "startupLog": [
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "scheduled",
+        "id": "key",
+        "start": 0.7374036281179138,
+        "end": 2.7374036281179137,
+        "offset": 0,
+        "db": 0
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "scheduled",
+        "id": "crank",
+        "start": 2.7374036281179137,
+        "end": 3.9974036281179135,
+        "offset": 0,
+        "db": 0
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "begin",
+        "id": "startup",
+        "base": 0.7374036281179138,
+        "planned_catch": 3.5974036281179136,
+        "settings": {
+          "keyIn": 81.1,
+          "keyOut": 83.1,
+          "keyDb": 0,
+          "keyFade": 25,
+          "crankIn": 13.94,
+          "crankOut": 15.2,
+          "crankDb": 0,
+          "catchMs": 400,
+          "idleFade": 600,
+          "r16HumLead": 1.25,
+          "r16DoorGap": 0.4,
+          "r16HumRun": 0.36,
+          "r16StartDelay": 0.45,
+          "r16Door": true,
+          "r16StartHiss": true,
+          "seqKeyInFade": 8,
+          "seqKeyCurve": "smooth",
+          "seqCrankGap": 0,
+          "seqCrankInFade": 8,
+          "seqCrankOutFade": 350,
+          "seqCrankCurve": "power",
+          "seqIdleCurve": "smooth",
+          "seqIdleDb": 0,
+          "seqIdleHandoff": 600,
+          "seqBayanDelay": 180,
+          "seqBayanFade": 900,
+          "seqBayanCurve": "smooth",
+          "seqFieldDelay": 350,
+          "seqFieldFade": 1200,
+          "seqFieldCurve": "smooth",
+          "seqHumDb": 0,
+          "seqHumFade": 300,
+          "seqHumRelease": 600,
+          "seqDoorDb": 0,
+          "seqDoorIn": 0,
+          "seqDoorOut": 100,
+          "seqDoorFadeIn": 8,
+          "seqDoorFadeOut": 35,
+          "seqHissDb": 0,
+          "seqHissIn": 0,
+          "seqHissOut": 100,
+          "seqHissFadeIn": 8,
+          "seqHissFadeOut": 35,
+          "seqRailCurve": "smooth"
+        }
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "stage",
+        "id": "KEY / IGNITION"
+      },
+      {
+        "t": 2.742857142857143,
+        "scope": "startup",
+        "type": "stage",
+        "id": "CRANKING"
+      },
+      {
+        "t": 3.6019954648526076,
+        "scope": "startup",
+        "type": "catch",
+        "id": "combustion",
+        "planned": 3.5974036281179136,
+        "actual": 3.6019954648526076,
+        "lateness_ms": 4.591836734693988
+      }
+    ],
+    "load": [
+      [
+        "dg",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "rail",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "eb",
+        {
+          "state": "ready",
+          "detail": "1/9 roles ready"
+        }
+      ]
+    ]
+  },
+  "after": {
+    "vehicle": {
+      "key": "vw",
+      "mode": "off",
+      "rpm": 0,
+      "needleRpm": 0,
+      "needleVel": 0,
+      "time": 11.965499999999983,
+      "throttle": 0,
+      "gear": 0,
+      "speed": 1.3242835619085889,
+      "shifting": false,
+      "overrun": false,
+      "limiter": false,
+      "shiftKind": "up"
+    },
+    "context": "running",
+    "sequencer": null,
+    "backend": "worklet",
+    "phaseEnabled": true,
+    "node": "AudioWorkletNode",
+    "count": 31,
+    "gate": 1,
+    "independent": 0,
+    "r4": false,
+    "liveRPM": 930.0000000000451,
+    "rate": 44100,
+    "quantum": 128,
+    "phaseWasOn": true,
+    "status": "SHARED PHASE · AUDIOWORKLET · 31 LOOPS · ALIGN 100%",
+    "selected": "legacy",
+    "slots": [
+      "final",
+      "dispatcher_post_cockpit",
+      "legacy",
+      "engine",
+      "mix_Engine",
+      "mix_Primary",
+      "mix_Legacy",
+      "mix_Room",
+      "mix_Harmony",
+      "engine_pre_fx",
+      "fx_input",
+      "startup_engine_envelope",
+      "startup_bayan_envelope",
+      "startup_coupling_envelope",
+      "startup_cathedral_envelope",
+      "master_pre_limiter"
+    ],
+    "omitted": [],
+    "seqShots": 0,
+    "startupLog": [
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "scheduled",
+        "id": "key",
+        "start": 0.7374036281179138,
+        "end": 2.7374036281179137,
+        "offset": 0,
+        "db": 0
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "scheduled",
+        "id": "crank",
+        "start": 2.7374036281179137,
+        "end": 3.9974036281179135,
+        "offset": 0,
+        "db": 0
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "begin",
+        "id": "startup",
+        "base": 0.7374036281179138,
+        "planned_catch": 3.5974036281179136,
+        "settings": {
+          "keyIn": 81.1,
+          "keyOut": 83.1,
+          "keyDb": 0,
+          "keyFade": 25,
+          "crankIn": 13.94,
+          "crankOut": 15.2,
+          "crankDb": 0,
+          "catchMs": 400,
+          "idleFade": 600,
+          "r16HumLead": 1.25,
+          "r16DoorGap": 0.4,
+          "r16HumRun": 0.36,
+          "r16StartDelay": 0.45,
+          "r16Door": true,
+          "r16StartHiss": true,
+          "seqKeyInFade": 8,
+          "seqKeyCurve": "smooth",
+          "seqCrankGap": 0,
+          "seqCrankInFade": 8,
+          "seqCrankOutFade": 350,
+          "seqCrankCurve": "power",
+          "seqIdleCurve": "smooth",
+          "seqIdleDb": 0,
+          "seqIdleHandoff": 600,
+          "seqBayanDelay": 180,
+          "seqBayanFade": 900,
+          "seqBayanCurve": "smooth",
+          "seqFieldDelay": 350,
+          "seqFieldFade": 1200,
+          "seqFieldCurve": "smooth",
+          "seqHumDb": 0,
+          "seqHumFade": 300,
+          "seqHumRelease": 600,
+          "seqDoorDb": 0,
+          "seqDoorIn": 0,
+          "seqDoorOut": 100,
+          "seqDoorFadeIn": 8,
+          "seqDoorFadeOut": 35,
+          "seqHissDb": 0,
+          "seqHissIn": 0,
+          "seqHissOut": 100,
+          "seqHissFadeIn": 8,
+          "seqHissFadeOut": 35,
+          "seqRailCurve": "smooth"
+        }
+      },
+      {
+        "t": 0.7053061224489796,
+        "scope": "startup",
+        "type": "stage",
+        "id": "KEY / IGNITION"
+      },
+      {
+        "t": 2.742857142857143,
+        "scope": "startup",
+        "type": "stage",
+        "id": "CRANKING"
+      },
+      {
+        "t": 3.6019954648526076,
+        "scope": "startup",
+        "type": "catch",
+        "id": "combustion",
+        "planned": 3.5974036281179136,
+        "actual": 3.6019954648526076,
+        "lateness_ms": 4.591836734693988
+      },
+      {
+        "t": 5.16063492063492,
+        "scope": "startup",
+        "type": "complete",
+        "id": "startup"
+      }
+    ],
+    "load": [
+      [
+        "dg",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "rail",
+        {
+          "state": "missing",
+          "detail": "Not selected"
+        }
+      ],
+      [
+        "eb",
+        {
+          "state": "ready",
+          "detail": "1/9 roles ready"
+        }
+      ]
+    ]
+  },
+  "cleanup": {
+    "audio": "closed",
+    "seqTimer": false,
+    "shots": 0,
+    "browserClosed": true
+  },
+  "errors": [],
+  "missing": [
+    "favicon.ico",
+    "gear_shift_knob_sounds.wav",
+    "sped_up_x1.5.wav",
+    "sped_up_x2.wav",
+    "sped_up_x2.5.wav"
+  ]
+}
