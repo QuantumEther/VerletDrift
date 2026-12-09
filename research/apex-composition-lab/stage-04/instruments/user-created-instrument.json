@@ -1,0 +1,195 @@
+{
+  "version": 4,
+  "name": "User-Created Instrument",
+  "nodes": [
+    {
+      "id": "e3-keys",
+      "kind": "midi",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-sample",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 1.4,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "sound": "local",
+        "note": "follow",
+        "play": "once",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Workshop"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-lfo",
+      "kind": "lfo",
+      "params": {
+        "frequency": 0.7
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-shape",
+      "kind": "curve",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 700,
+        "high": 3700,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-filter",
+      "kind": "filter",
+      "params": {
+        "cutoff": 1800,
+        "q": 0.7,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 1
+      },
+      "muted": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-keys",
+      "target": "e3-sample",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sample",
+      "target": "e3-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-lfo",
+      "target": "e3-shape",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-shape",
+      "target": "e3-filter",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filter",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-sampler",
+      "name": "Sampler",
+      "description": "Root-mapped sample excitation and envelope.",
+      "members": [
+        "e3-sample"
+      ],
+      "inputs": [
+        {
+          "id": "e3-sample",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-sample"
+      ],
+      "parameters": [
+        {
+          "id": "e3-sample",
+          "key": "attack"
+        },
+        {
+          "id": "e3-sample",
+          "key": "decay"
+        }
+      ]
+    },
+    {
+      "id": "grp-instrument",
+      "name": "Keyed body",
+      "description": "Sample instrument with moving spectral brightness.",
+      "members": [
+        "grp-sampler",
+        "e3-lfo",
+        "e3-shape",
+        "e3-filter"
+      ],
+      "inputs": [
+        {
+          "id": "e3-sample",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-filter"
+      ],
+      "parameters": [
+        {
+          "id": "e3-sample",
+          "key": "attack"
+        },
+        {
+          "id": "e3-sample",
+          "key": "decay"
+        },
+        {
+          "id": "e3-shape",
+          "key": "high"
+        }
+      ]
+    }
+  ],
+  "banks": []
+}

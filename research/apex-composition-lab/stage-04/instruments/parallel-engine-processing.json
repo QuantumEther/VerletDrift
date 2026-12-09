@@ -1,0 +1,108 @@
+{
+  "version": 4,
+  "name": "Parallel Engine Processing",
+  "nodes": [
+    {
+      "id": "e3-engine",
+      "kind": "pre",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-tone",
+      "kind": "filter",
+      "params": {
+        "cutoff": 820,
+        "q": 0.7,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-echo",
+      "kind": "delay",
+      "params": {
+        "time": 0.14
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-return",
+      "kind": "gain",
+      "params": {
+        "gain": 0.23
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.68
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 1
+      },
+      "muted": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-engine",
+      "target": "e3-tone",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-engine",
+      "target": "e3-echo",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-echo",
+      "target": "e3-return",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-return",
+      "target": "e3-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-tone",
+      "target": "e3-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sum",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [],
+  "banks": []
+}

@@ -1,0 +1,312 @@
+{
+  "version": 4,
+  "name": "Living Mechanical Resonance",
+  "nodes": [
+    {
+      "id": "e3-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-gear",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-throttle",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-load",
+      "kind": "load",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-pitch",
+      "kind": "curve",
+      "params": {
+        "min": 800,
+        "max": 6500,
+        "low": -4,
+        "high": 12,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-cut",
+      "kind": "curve",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 330,
+        "high": 4300,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-res",
+      "kind": "curve",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 0.5,
+        "high": 5,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-amp",
+      "kind": "map",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 0.35,
+        "high": 1
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-plate",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 7,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-filter",
+      "kind": "filter",
+      "params": {
+        "cutoff": 1800,
+        "q": 0.7,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 1
+      },
+      "muted": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-hand",
+      "target": "e3-plate",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-gear",
+      "target": "e3-plate",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rpm",
+      "target": "e3-pitch",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-throttle",
+      "target": "e3-cut",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-load",
+      "target": "e3-res",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-load",
+      "target": "e3-amp",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-amp",
+      "target": "e3-plate",
+      "port": "amplitude",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-pitch",
+      "target": "e3-plate",
+      "port": "bend",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-plate",
+      "target": "e3-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-cut",
+      "target": "e3-filter",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-res",
+      "target": "e3-filter",
+      "port": "q",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filter",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-body",
+      "name": "Mechanical body",
+      "description": "Plate and filter driven by RPM, throttle and load.",
+      "members": [
+        "e3-pitch",
+        "e3-cut",
+        "e3-res",
+        "e3-amp",
+        "e3-plate",
+        "e3-filter"
+      ],
+      "inputs": [
+        {
+          "id": "e3-plate",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-pitch",
+          "port": "value"
+        },
+        {
+          "id": "e3-cut",
+          "port": "value"
+        },
+        {
+          "id": "e3-res",
+          "port": "value"
+        },
+        {
+          "id": "e3-amp",
+          "port": "value"
+        }
+      ],
+      "outputs": [
+        "e3-filter"
+      ],
+      "parameters": [
+        {
+          "id": "e3-plate",
+          "key": "decay"
+        },
+        {
+          "id": "e3-pitch",
+          "key": "high"
+        }
+      ]
+    }
+  ],
+  "banks": []
+}

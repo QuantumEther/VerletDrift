@@ -1,0 +1,106 @@
+{
+  "version": 4,
+  "name": "Nonlinear Acoustic Mapping",
+  "nodes": [
+    {
+      "id": "e3-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-engine",
+      "kind": "recorded",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-knee",
+      "kind": "curve",
+      "params": {
+        "min": 850,
+        "max": 6500,
+        "low": 180,
+        "high": 5050,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.48,
+            0.04
+          ],
+          [
+            0.7,
+            0.8
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-filter",
+      "kind": "filter",
+      "params": {
+        "cutoff": 1800,
+        "q": 1.6,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 1
+      },
+      "muted": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-rpm",
+      "target": "e3-knee",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-knee",
+      "target": "e3-filter",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-engine",
+      "target": "e3-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filter",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [],
+  "banks": []
+}
