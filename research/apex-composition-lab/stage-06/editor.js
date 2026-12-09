@@ -422,7 +422,10 @@
     panel.querySelector('header form').before(nav);$('wire19Title').textContent='Acoustic Construction Studio';
     bench.append(crumb,overview,labeled('Listen',mode),btn('Group selection',encapsulate),btn('Load group',()=>file.click()),file,
       btn('Undo',host.undo),btn('Redo',host.redo),btn('Release notes',()=>audio()?.release()));
-    tools.after(bench,organize);panel.addEventListener('close',()=>{suspend();});
+    tools.after(bench,organize);panel.addEventListener('close',()=>{
+      suspend();listen='original';mode.value=listen;
+      audio()?.listen(listen);panel.dispatchEvent(new Event('apex-listen-change'));
+    });
     $('wireInspector').addEventListener('toggle',()=>{if(!$('wireInspector').open&&!probe?.pinned)suspend();else if(panel.open)host.render();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(panel.open)host.render();});
     drawCrumbs();return {setMode,mapDraw,group,monitor,visibleCables:links=>geometry?links.filter(l=>geometry.routes.some(r=>r.id===l.id)):links,home(){location=null;drawCrumbs();},enter:go,location:()=>location,mode:()=>listen,changed,inspect,project,edit,tick,suspend,missing};

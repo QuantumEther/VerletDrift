@@ -20,7 +20,7 @@
     let gearEvent=null,redArmed=false,clutchArmed=false,lastAudio=-Infinity,lastUI=-Infinity;
     let phrase=score,timer=0,starting=false,noteCounter=0;
     const lastVoice=new Map();
-    const panel=host.panel, ui={};let desk,macroPreview=null;const events=new Map(),lastToll=new Map();
+    const panel=host.panel, ui={};let desk,macroPreview=null,quality;const events=new Map(),lastToll=new Map();
     const announce=message=>{ui.status.textContent=message;};
     const handle=action=>async e=>{try{await action(e);}catch(error){announce(error.message);}};
     const manual=(n,key)=>macroPreview?.id===n.id&&macroPreview.key===key?macroPreview.value:n.params[key];
@@ -51,7 +51,7 @@
     }
     function replace(prepared){
       const previous=graph;
-      graph=prepared;lastToll.clear();macroPreview=null;phrase=graph.data.score??score;desk?.changed();
+      graph=prepared;quality?.sync();lastToll.clear();macroPreview=null;phrase=graph.data.score??score;desk?.changed();
       for(const id of events.keys())if(!graph.links.some(l=>l.id===id))events.delete(id);
       for(const id of lastVoice.keys())if(!graph.nodes.has(id)||previous.nodes.get(id)?.kind!==graph.nodes.get(id).kind)lastVoice.delete(id);
       audio?.reconcile(graph);
@@ -91,6 +91,7 @@
       if(!opening)opening=host.audio().then(({context,mixer})=>{
         if(disposed)throw Error('Audio engine is closed');
         audio??=new window.ApexStudioAudio(context,mixer,host);
+        quality.attach(audio,mixer);
         audio.reconcile(graph);audio.listen(desk?.mode()??'original');updateAudio();
         ui.audio.textContent='Audio enabled';
         return audio;
@@ -109,6 +110,10 @@
     function strike(node,payload,source){
       const snap=host.snapshot();
       const p={...node.params};
+      if(node.kind==='sample'&&p.sound==='local'&&ui.generated?.checked&&hasGeneratedBank(p.bank)){
+        p.useFallback=true;p.sampleFile='';
+      }
+      if(!panel.open&&node.kind==='sample'&&quality?.owns(p.bank))return false;
       for(const key of types[node.kind].numeric)p[key]=param(node,key,snap);
       const result=!audio||audio.context.state!=='running'?'Enable audio to hear this event':
         node.muted?'Voice muted':
@@ -124,9 +129,9 @@
       return typeof result!=='string';
     }
     const shared=new window.ApexMusic.ScoreEvents(
-      event=>emit('midi',event),
-      id=>audio?.releaseShared(id),
-      ()=>{audio?.releaseShared();lastToll.clear();}
+      event=>{emit('midi',event);quality?.note(event);},
+      id=>{audio?.releaseShared(id);quality?.release(id);},
+      ()=>{audio?.releaseShared();audio?.stopPreview();quality?.reset();lastToll.clear();}
     );
     function emit(kind,payload={},origin){
       const seen=new Set(),interpretations=new Map(),now=performance.now();
@@ -409,6 +414,8 @@
       })});
       transport.append(button('Load MIDI score',()=>midiFile.click()),midiFile,button('Analyze recording',()=>recordingFile.click()),recordingFile,
         playScore,pause,stop,position,reading,labeled('Original recording',original),labeled('Patch instruments',synth),labeled('Cathedral Field',field));
+      ui.generated=element('input',undefined,{type:'checkbox'});
+      transport.append(labeled('Compare generated samples',ui.generated),button('Acoustic library',()=>quality?.open()));
       tools.append(transport);
       ui.paintMusic=()=>{
         const {score,name,playing,pos,rate,status}=host.music.snapshot(),levels=host.music.levels();
@@ -423,6 +430,24 @@
 
       host.bindHeld('e4Throttle',host.throttle);
       host.bindHeld('e4Clutch',host.clutch);
+    }
+
+    async function loadLocalBank(id,list,report=announce){
+      if(id==='Workshop')throw Error('Use a different name for a local bank');
+      if(!id||id.length>64)throw Error('Enter a bank name');
+      const prior=graph.data.banks.find(b=>b.name===id);
+      if(!prior&&graph.data.banks.length>=4)throw Error('Forget a saved bank to free a metadata slot');
+      const fileNames=new Set([...(prior?.entries.map(s=>s.file)??[]),...list.filter(f=>/\.(wav|aiff?|flac|mp3|ogg|m4a|aac|opus)$/i.test(f.name)).map(f=>f.name)]);
+      if(fileNames.size>48)throw Error('A bank supports 48 distinct sample names');
+      const engine=await enable();
+      report('Decoding '+id+' locally…');
+      const bank=await engine.loadBank(id,list,(i,n)=>report('Decoding '+id+' · '+i+' / '+n));
+      for(const item of bank){const match=prior?.entries.find(e=>e.file===item.file);if(match)item.root=match.root;}
+      mutate(d=>{const entries=bank.map(({file,root})=>({file,root}));
+        for(const old of prior?.entries??[])if(!entries.some(e=>e.file===old.file))entries.push(old);
+        d.banks=[...d.banks.filter(b=>b.name!==id),{name:id,entries}];});
+      ui.refreshBanks?.();quality?.refresh();
+      report(id+' · '+bank.length+' decoded recordings ready');
     }
 
     function library(){
@@ -440,7 +465,8 @@
         const missingFiles=saved?.entries.filter(e=>!bank?.some(s=>s.file===e.file))??[];
         if(missingFiles.length)entries.append(element('small','Relink '+missingFiles.map(e=>e.file).join(', ')+' under bank '+bankList.value));
         if(!bank)return;
-        const decoded=bank.reduce((n,s)=>n+s.buffer.length*s.buffer.numberOfChannels*4,0)/(1024*1024);
+          entries.append(element('small',bank.some(s=>audio.isRecording(s))?'Local recordings assigned':'Generated fallback bank'));
+      const decoded=bank.reduce((n,s)=>n+s.buffer.length*s.buffer.numberOfChannels*4,0)/(1024*1024);
         entries.append(element('small',bank.length+' samples · '+decoded.toFixed(1)+' MiB decoded'));
         const present=new Set(bank.map(s=>s.root)),missing=[];
         for(let i=Math.min(...present);i<=Math.max(...present);i++)if(!present.has(i))missing.push(i);
@@ -460,21 +486,8 @@
       const load=handle(async e=>{
         const list=[...e.target.files];e.target.value='';
         if(!list.length)return;
-        const id=name.value.trim();if(id==='Workshop')throw Error('Use a different name for a local bank');
-        if(!id)throw Error('Enter a bank name');
-        const prior=graph.data.banks.find(b=>b.name===id);
-        if(!prior&&graph.data.banks.length>=4)throw Error('Forget a saved bank to free a metadata slot');
-        const fileNames=new Set([...(prior?.entries.map(s=>s.file)??[]),...list.filter(f=>/\.(wav|aiff?|flac|mp3|ogg|m4a|aac|opus)$/i.test(f.name)).map(f=>f.name)]);
-        if(fileNames.size>48)throw Error('A bank supports 48 distinct sample names');
-        const engine=await enable();
-        announce('Decoding '+id+' locally…');
-        const bank=await engine.loadBank(id,list,(i,n)=>announce('Decoding '+id+' · '+i+' / '+n));
-        for(const item of bank){const match=prior?.entries.find(e=>e.file===item.file);if(match)item.root=match.root;}
-        mutate(d=>{const entries=bank.map(({file,root})=>({file,root}));
-          for(const old of prior?.entries??[])if(!entries.some(e=>e.file===old.file))entries.push(old);
-          d.banks=[...d.banks.filter(b=>b.name!==id),{name:id,entries}];});
-        ui.refreshBanks();
-        bankList.value=id;show();announce(id+' · '+bank.length+' samples available');
+        const id=name.value.trim();await loadLocalBank(id,list);
+        bankList.value=id;show();
       });
       files.onchange=folder.onchange=load;
       box.append(element('summary','Sample banks'),
@@ -497,6 +510,7 @@
     const workspace=window.ApexWorkspace.install({host,panel,ui,desk,graph:()=>graph,mutate,previewMacro,element,button,handle,labeled,
       load(instrument){halt();resetActivity();desk.home();write(instrument.patch);ui.guide.textContent=instrument.tip;host.fit();}});
     ui.syncWorkspace=workspace.changed;
+    quality=window.ApexQuality.install({host,panel,enable,loadBank:loadLocalBank,element,button,fileInput,labeled,graph:()=>graph,audio:()=>audio});
     replace(compile(window.ApexShowcase?.instruments[0]?.patch??demos[5].patch,host.stockExists));
     return {
       motionAudio:()=>audio,
@@ -513,7 +527,7 @@
         return {value,lo:Math.min(...endpoints),hi:Math.max(...endpoints),applied,muted:source?.muted,
           format:v=>v.toLocaleString('en',{maximumFractionDigits:3})+(unit?' '+unit:'')};
       },
-      data:()=>graph.data,open:()=>{host.native();host.fit();},group:id=>desk.group(id),location:()=>desk.location(),
+      data:()=>graph.data,open:()=>{quality?.endSolo();host.native();host.fit();quality?.sync();},group:id=>desk.group(id),location:()=>desk.location(),
       frames:()=>graph.data.frames??[],
       arrangeCableInspector(box){
         const moves=box.querySelector('.stage5-cable-ends');
@@ -640,11 +654,11 @@
         if(audio)shared.update(musical);
         gearEvent=null;
         if(audio&&ts-lastAudio>=32){lastAudio=ts;host.volume();updateAudio();}
-        if(ts-lastUI>=85){lastUI=ts;paint();}
+        if(ts-lastUI>=85){lastUI=ts;paint();quality?.paint(ts);}
       },
       resume(){audio?.listen(desk.mode());},
       dispose(persisted){
-        halt();desk.suspend();audio?.listen('original');audio?.silence();
+        halt();desk.suspend();quality?.dispose(persisted);audio?.listen('original');audio?.silence();
         if(!persisted){disposed=true;audio?.dispose();audio=null;}
       }
     };

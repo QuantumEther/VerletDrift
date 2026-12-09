@@ -16,9 +16,9 @@
     return clamp(12*(Number(m[3])+1)+base+(['#','s'].includes(m[2])?1:m[2]==='b'?-1:0),0,127);
   }
   class Audio {
-    constructor(context,mixer,host){
+    constructor(context,mixer,host,sharedBank){
       this.context=context;
-      this.host=host;
+      this.host=host;this.sharedBank=sharedBank;
       this.mode='original';this.solo=null;this.mixer=mixer;
       this.preview=context.createGain();this.preview.gain.value=.5;this.preview.connect(mixer);
       this.processors=new Map();
@@ -35,9 +35,12 @@
       this.wave=new Float32Array(512);
       this.bus=context.createGain();
       this.bus.gain.value=.85;
-      this.bus.connect(this.meter).connect(mixer);
+      const protector=context.createDynamicsCompressor();
+      protector.threshold.value=-10;protector.knee.value=8;protector.ratio.value=8;
+      protector.attack.value=.003;protector.release.value=.13;
+      this.bus.connect(protector).connect(this.meter).connect(mixer);this.protector=protector;
       this.last=new WeakMap();
-      this.banks.set('Workshop',[60,69].map(root=>{
+      if(!sharedBank)this.banks.set('Workshop',[60,69].map(root=>{
         const hz=440*2**((root-69)/12),rate=context.sampleRate;
         const buffer=context.createBuffer(1,Math.round(rate*1.7),rate),pcm=buffer.getChannelData(0);
         for(let i=0;i<pcm.length;i++){
@@ -50,13 +53,23 @@
     }
 
     bank(name){
+      if(this.sharedBank)return this.sharedBank.bank(name);
       if(this.banks.has(name))return this.banks.get(name);
       if(this.graph?.data.banks.some(saved=>saved.name===name))return undefined;
-      if(!this.generatedBanks.has(name)&&window.ApexShowcase?.builtInBanks.includes(name)){
-        this.generatedBanks.set(name,window.ApexShowcase.factoryBank(this.context,name));
+      if(name==='Atelier reeds'||name==='Original Bayan'){
+        const original=this.banks.get('Original Bayan')??this.host.originalBank?.();
+        if(original?.length)return original;
       }
+      return this.fallbackBank(name);
+    }
+    fallbackBank(name){
+      if(this.sharedBank)return this.sharedBank.fallbackBank(name);
+      if(name==='Workshop')return this.banks.get(name);
+      if(!this.generatedBanks.has(name)&&window.ApexShowcase?.builtInBanks.includes(name))
+        this.generatedBanks.set(name,window.ApexShowcase.factoryBank(this.context,name));
       return this.generatedBanks.get(name);
     }
+    isRecording(sample){return sample?.origin==='local'||sample?.origin==='original';}
 
     async loadBank(name,files,progress=()=>{}){
       if(name==='Workshop')throw Error('Use a different name for a local bank');
@@ -90,7 +103,7 @@
           if(this.disposed)throw Error('Audio is closed');
           total+=buffer.length*buffer.numberOfChannels*4;
           if(buffer.duration>60||buffer.numberOfChannels>2||total>320*1024*1024)throw Error('Bank exceeds the decoded memory limit or contains audio longer than 60 seconds (320 MiB decoded budget)');
-          entries.push({file:file.name,root:roots.get(file.name)??rootNote(file),buffer});
+          entries.push({file:file.name,root:roots.get(file.name)??rootNote(file),buffer,origin:'local'});
         }
         this.banks.set(name,entries);
         this.generatedBanks.delete(name);
@@ -100,10 +113,10 @@
 
     auditionSample(sample){
       this.stopPreview();
-      const src=this.context.createBufferSource(),level=this.context.createGain();level.gain.value=.2;
+      const src=this.context.createBufferSource(),level=this.context.createGain();level.gain.value=window.ApexQuality.calibration(sample.buffer).gain*.75;
       src.buffer=sample.buffer;src.connect(level).connect(this.preview);this.previewSource={src,level};
       src.onended=()=>{if(this.previewSource?.src===src)this.stopPreview();};
-      src.start();src.stop(this.context.currentTime+Math.min(3,src.buffer.duration));
+      src.start();src.stop(this.context.currentTime+Math.min(8,src.buffer.duration));
     }
     stopPreview(){
       if(!this.previewSource)return;
@@ -261,8 +274,8 @@
     listen(mode,editing=false){
       this.mode=mode;
       this.host.listen(this.solo||mode==='patch'?0:1);
-      this.host.music?.solo(Boolean(this.solo));
-      this.smooth(this.bus.gain,this.solo||mode==='dry'||this.musicMuted?0:.85,.015);
+      this.host.music?.solo(Boolean(this.solo||this.cockpitSolo));
+      this.smooth(this.bus.gain,this.solo||mode==='dry'||this.musicMuted||this.cockpitSolo?0:.9,.015);
       if(mode==='parallel')for(const [id,p] of this.processors){
         if(p.dry&&!this.graph.nodes.get(id)?.bypass)this.zero(p.dry.gain);
       }
@@ -356,12 +369,12 @@
       };
       if(node.kind==='sample'){
         const manifest=this.graph?.data.banks.find(b=>b.name===p.bank);
-        const candidates=p.sound==='local'?this.bank(p.bank)?.filter(s=>!manifest||manifest.entries.some(e=>e.file===s.file)):null;
+        const entries=p.useFallback?this.fallbackBank(p.bank):this.bank(p.bank);
+        const candidates=p.sound==='local'?entries?.filter(s=>p.useFallback||!manifest||manifest.entries.some(e=>e.file===s.file)):null;
         if(p.sound==='local'&&!candidates?.length)return 'Missing sample bank: '+p.bank;
         const wanted=following?note:60;
         const exact=p.sampleFile&&candidates?.find(s=>s.file===p.sampleFile);
         if(p.sampleFile&&candidates&&!exact)return 'Missing sample: '+p.sampleFile;
-        if(!this.allocate(voice,p))return 'Voice budget · strike skipped';
         const sample=exact||candidates?.reduce((a,b)=>Math.abs(a.root-wanted)<=Math.abs(b.root-wanted)?a:b);
         const source=ctx.createBufferSource();
         source.buffer=sample?.buffer??this.builtin(p.sound);
@@ -369,12 +382,19 @@
         source.playbackRate.value=ratio(clamp(p.pitch+(p.tuning==='native'?0:clamp(native,-p.transpose,p.transpose)),-48,48));
         const held=p.play==='hold';
         source.loop=held&&p.loop==='on';
-        if(sample)report.body=sample.file+' · root '+sample.root;
+        const sampleLevel=window.ApexQuality.calibration(source.buffer).gain*(.35+.65*strength)*.83;
+        if(!sampleLevel)return 'Silent sample: '+(sample?.file??p.sound);
+        if(!this.allocate(voice,p))return 'Voice budget · strike skipped';
+        if(sample){
+          const recording=this.isRecording(sample);
+          report.body=(recording?'Recording · ':'Generated fallback · ')+sample.file+(p.tuning==='native'?' · native pitch':' · MIDI root '+sample.root);
+          voice.sample={file:sample.file,bank:p.bank,root:sample.root,recording};
+        }
         // A following live pitch cable may change natural duration. The source
         // still ends by itself at the buffer boundary, without a phase reset.
         if(held){
           const env=ctx.createGain(),g=env.gain;
-          g.setValueAtTime(0,start);g.linearRampToValueAtTime(.1*strength,start+p.attack);
+          g.setValueAtTime(0,start);g.linearRampToValueAtTime(sampleLevel,start+p.attack);
           source.detune.value=p.bend*100;source.connect(env).connect(out);
           const part={source,envelope:env};voice.parts.add(part);voice.release=p.release;
           source.onended=()=>{source.disconnect();env.disconnect();voice.parts.delete(part);this.active.delete(voice);this.retiring.delete(voice);};
@@ -384,12 +404,17 @@
           }else source.stop(start+60);
         }else if(voice.tail){
           const envelope=ctx.createGain(),g=envelope.gain;
-          g.setValueAtTime(0,start);g.linearRampToValueAtTime(.1*strength,start+Math.min(.015,p.attack));
+          g.setValueAtTime(0,start);g.linearRampToValueAtTime(sampleLevel,start+Math.min(.015,p.attack));
           source.detune.value=p.bend*100;source.connect(envelope).connect(out);
           const part={source,envelope};voice.parts.add(part);
           source.onended=()=>{source.disconnect();envelope.disconnect();voice.parts.delete(part);this.active.delete(voice);this.retiring.delete(voice);};
           source.start(start);
-        }else add(source,.10*strength,p.decay,p.bend===0?source.buffer.duration/source.playbackRate.value:Infinity);
+          if((p.tailScale??1)<1){
+            const length=source.buffer.duration/source.playbackRate.value*(.2+.8*p.tailScale);
+            g.setTargetAtTime(0,start+length*.38,Math.max(.05,length*.14));
+            source.stop(start+length);
+          }
+        }else add(source,sampleLevel,p.decay,p.bend===0?source.buffer.duration/source.playbackRate.value:Infinity);
       }else{
         if(!this.allocate(voice,p))return 'Voice budget · strike skipped';
         const [fundamental,harmonics,levels,rings]=profiles[p.sound];
@@ -398,7 +423,7 @@
           if(hz>=ctx.sampleRate*.45)return;
           const part=ctx.createOscillator();
           part.frequency.value=hz;
-          add(part,.21*strength*levels[i]*(i<3?1:.6+.4*strength),p.decay*rings[i]);
+          add(part,.48*strength*levels[i]*(i<3?1:.6+.4*strength),p.decay*rings[i]);
         });
       }
       if(!voice.parts.size)return 'No playable voice at this pitch';
@@ -447,13 +472,17 @@
       this.unwatch();this.finishFade();this.host.listen(1);this.preview.disconnect();
       for(const entry of this.processors.values())this.removeProcessor(entry);
       for(const edge of this.edges.values())edge.branch.disconnect();
-      this.bus.disconnect();this.meter.disconnect();
+      this.bus.disconnect();this.protector.disconnect();this.meter.disconnect();
       this.edges.clear();this.spectral.profiles.clear();this.processors.clear();this.banks.clear();this.generatedBanks.clear();this.sounds.clear();
     }
-    peak(){
+    levels(){
       this.meter.getFloatTimeDomainData(this.wave);
-      return this.wave.reduce((maximum,x)=>Math.max(maximum,Math.abs(x)),0);
+      let peak=0,power=0;
+      for(const value of this.wave){peak=Math.max(peak,Math.abs(value));power+=value*value;}
+      return {peak,rms:Math.sqrt(power/this.wave.length)};
     }
+    peak(){return this.levels().peak;}
+
   }
   window.ApexStudioAudio=Audio;
 })();

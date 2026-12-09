@@ -54,13 +54,13 @@
     noteLow:field('Lowest MIDI note',0,0,127,1),noteHigh:field('Highest MIDI note',127,0,127,1),
     confidence:field('Minimum estimated confidence',.72,0,1),interval:field('Minimum interval · s',2.4,0,20),
     accent:field('Minimum toll velocity',.55,0,1),intervalSemitones:field('Bass interval · st',0,-12,12,1),
-    voices:field('Voice allocation',12,1,24,1),tilt:field('Band tilt',0,-1,1,.01,true)
+    tailScale:field('Tail retention',1,0,1),voices:field('Voice allocation',12,1,24,1),tilt:field('Band tilt',0,-1,1,.01,true)
   });
   Object.assign(types.midi,{label:'Musical input',settings:['track','channel','noteLow','noteHigh','confidence','interval','accent','intervalSemitones'],
     enums:{source:{any:'All musical sources',global:'Shared imported MIDI',recording:'Shared analyzed audio',phrase:'Patch phrase',manual:'Manual notes'},
       interpretation:{direct:'Direct notes',toll:'Sparse accents',bass:'Folded bass'}}});
   types.sample.enums.play.natural='Natural one-shot · full recording';
-  types.sample.settings.push('voices');
+  types.sample.settings.push('voices','tailScale');
   Object.assign(types,{
     analyzer:{...processor('Band energy analyzer'),group:'Spectral',out:'spectrum'},
     mask:{label:'Spectral tilt',group:'Spectral',profile:true,out:'spectrum',numeric:['tilt']},

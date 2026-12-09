@@ -83,12 +83,12 @@
     controls:[
       ['bass','amplitude','Weight','Level of the subharmonic bell.',0,1,.01],
       ['bronze','amplitude','Bronze','Level of the brighter strike.',0,.87,.01],
-      ['bronze','decay','Ring · s','Modal decay of the bronze body.',.35,10,.05],
+      ['bronze','tailScale','Ring','Natural tail retention for the recorded bell.',0,1,.01],
       ['tail','gain','Chamber','Level of the delayed room branch.',0,.82,.01]]
   },({add,trigger,sound,chain,group})=>{
     add('hand','manual');add('gear','gear');
     add('bass','resonator',{sound:'bell',pitch:-17,attack:.037,decay:8.2,intensity:.96,amplitude:.78});
-    add('bronze','resonator',{sound:'bell',pitch:-3,attack:.006,decay:6.7,intensity:.76,amplitude:.54});
+    add('bronze','sample',{sound:'local',bank:'TITAN Church Bells',play:'natural',tuning:'native',attack:.005,intensity:.84,amplitude:.77});
     add('rim','resonator',{sound:'plate',pitch:9,attack:.003,decay:1.3,intensity:.67,amplitude:.29});
     add('metal','mixer',{gain:.72});add('dry','panner',{pan:-.17});
     add('reflection','delay',{time:.115});add('room','verb');add('tail','gain',{gain:.42});add('side','panner',{pan:.36});
@@ -205,7 +205,7 @@
       ['tail','gain','Distance','Level of the delayed chamber response.',0,.82,.01]]
   },({add,trigger,sound,chain,group})=>{
     add('hand','manual');add('notes','midi');add('gear','gear');add('clutch','clutch');
-    add('toll','resonator',{sound:'bell',pitch:-14,decay:9.3,attack:.029,intensity:.91,amplitude:.82});
+    add('toll','sample',{sound:'local',bank:'TITAN Church Bells',play:'natural',tuning:'native',attack:.005,intensity:.87,amplitude:.76});
     add('glass','resonator',{sound:'glass',note:'follow',pitch:-12,decay:1.8,attack:.026,intensity:.76,amplitude:.61});
     add('plate','resonator',{sound:'plate',pitch:-5,decay:4.1,attack:.007,intensity:.7,amplitude:.46});
     add('cantor','panner',{pan:-.45});add('striker','panner',{pan:.36});add('space-in','mixer',{gain:.8});
@@ -216,7 +216,7 @@
     sound('toll','space-in',.83);sound('cantor','space-in',.57);sound('striker','space-in',.75);
     chain('space-in','shadow','room','tail','sum','out');
     group('voices','Processional voices','Manual, musical and vehicle events excite distinct resonant bodies.',
-      ['gear','clutch','toll','glass','plate','cantor','striker'],[['glass','decay'],['toll','decay']]);
+      ['gear','clutch','toll','glass','plate','cantor','striker'],[['glass','decay'],['toll','tailScale']]);
     group('echo-field','Chamber response','Each voice feeds an explicitly weighted delayed send.',
       ['space-in','shadow','room','tail'],[['shadow','time'],['tail','gain']]);
     group('instrument','Mechanical Requiem','Independent acoustic voices form a composition from human, MIDI and cockpit actions.',
@@ -226,7 +226,7 @@
   instrument({
     id:'atelier',name:'ElectroBayan Atelier',badge:'Local sample instrument',
     description:'An editable sampled-reed instrument with staged breath, body and presence.',
-    tip:'Audition the synthetic reed bank. To use your recordings, load a local bank, then change the Reed bank control. Hold throttle to open the tone. Playback leaves looping off.',
+    tip:'Play the reed instrument. Loading Original Bayan automatically supplies the reed voice. Hold throttle to open the tone. Playback leaves looping off.',
     controls:[
       ['primary','bank','Reed bank','Assign the same name as your loaded local sample bank. The default is a generated reed surrogate.'],
       ['primary','attack','Bellows attack · s','Attack ramp on the sampled reeds.',.005,.19,.001],

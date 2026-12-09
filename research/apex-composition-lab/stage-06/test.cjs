@@ -45,7 +45,7 @@ async function main(){
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{
       let cls;
-      Object.defineProperty(window,'ApexStudioAudio',{get:()=>cls,set(Base){cls=class extends Base{constructor(...args){super(...args);window.testAudio=this;}releaseShared(id){if(id!==undefined)(window.noteOffs??=[]).push(id);super.releaseShared(id);}};}});
+      Object.defineProperty(window,'ApexStudioAudio',{get:()=>cls,set(Base){cls=class extends Base{constructor(...args){super(...args);if(args.length<4)window.testAudio=this;}releaseShared(id){if(id!==undefined)(window.noteOffs??=[]).push(id);super.releaseShared(id);}};}});
       window.notes=[];
       document.addEventListener('apex-signal-event',e=>{if(['global','recording'].includes(e.detail.payload.source))window.notes.push(e.detail.payload);},true);
     });

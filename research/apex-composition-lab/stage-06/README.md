@@ -1,6 +1,14 @@
-# APEX · Spectral & Musical Studio
+# APEX VI.1 · Spectral & Musical Studio
 
 [Open Stage VI](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/)
+
+## Start with your recordings
+
+Open **Acoustic library** in the cockpit, or select either layer in the Instrument character panel. Choose the labeled folder or multi-file loader for **TITAN Church Bells**, **Bayan Titan C0–B♭1**, or **Original Bayan**. Select the extracted folder with its manifest. The library shows loading progress, decoded and eligible sample counts, filenames, MIDI roots, the last recording played and separate level meters. You can audition a file, select NATIVE or TITAN, solo a layer, or switch an individual layer to its generated comparison voice. The private recordings stay on the device.
+
+The cockpit layers listen to the same score as the Studio. Bell controls set responsiveness, spacing, tail retention and resonance. Bayan controls set low-register reinforcement, fifth support and harmonic presence. The cockpit and Gallery use the same decoded banks. Opening Studio clears cockpit solo and an isolated Studio audition owns monitoring. Closing Studio returns to the normal cockpit mix. Enabled cockpit layers take over new matching notes when the Studio is closed. Existing natural tails can finish.
+
+Loading a labeled sample collection automatically gives compatible Gallery presets their recorded voices. The **Original Bayan** pitched bank also supplies Atelier. Existing original long-take and recovered-folder loaders are available in the same panel and their prepared notes can supply Atelier. Other local banks can still be named and patched directly. Use **Compare generated samples** in Studio for a comparison on the next strike.
 
 Choose **Open Acoustic Studio → Hear this patch** for *The Last Sanctuary*. Its choir and low Bayan follow the notes, while the bells respond only to selected accents. For your own song, choose **Load MIDI score → Play score**. The cockpit's existing MIDI loader and the Studio loader both open the same transport.
 
@@ -26,9 +34,9 @@ The studio shows current active and releasing voices, separate from cumulative s
 
 ## Relink the private banks
 
-Both uploaded ZIP files exceeded the workspace's 32 MiB attachment transfer cap. The supplied recordings were unavailable for inspection or playback verification. The deployed laboratory contains only generated surrogates. Extract the WAVs on your device and choose **Patch & assets → Sample banks → Choose folder**.
+Both uploaded ZIP files exceeded the workspace's 32 MiB attachment transfer cap. The supplied recordings were unavailable for inspection or playback verification. The deployed laboratory contains only generated surrogates. Extract the WAVs on your device and use the labeled folder loaders in **Acoustic library**.
 
-- For bells, use **TITAN Church Bells** as the bank name to replace the surrogate, or create independent NATIVE and TITAN banks and choose one through the Bell bank macro. Set **Exact filename** on the sample node to select one design. The flagship uses **Native pitch** and **Natural one-shot**. Its measured reference partials are not treated as verified roots.
+- For bells, use **TITAN Church Bells** as the bank name to replace the surrogate, and choose NATIVE or TITAN in the cockpit. Set **Sample design** on the patch node to select a particular take. The flagship uses **Native pitch** and **Natural one-shot**. Its measured reference partials are not treated as verified roots.
 - For bass, use **Bayan Titan** as the bank name. The loader accepts filename spellings such as `03_Cs0.wav` and reads explicit MIDI roots from a JSON manifest with a `samples`, `files` or `entries` array of filename/root records. The exact supplied manifest schema is unverified. Check the bank's roots after loading and edit them where needed. The full C0–B♭1 set can be loaded locally. The patch uses note release with looping off.
 - Each local bank holds up to 48 files, 32 MiB per file and 60 seconds per mono/stereo sample. A 320 MiB shared decoded budget applies across the four local banks. This is sized for both described collections at a typical 48 kHz browser context. The loader decodes eagerly with progress, keeps one shared copy of each entry, and reports budget errors. Composition JSON stores bank names, filenames and roots. WAV payloads remain local. ZIP extraction, lazy decoding, cache eviction and perceptual bell pitch estimation are deferred.
 
@@ -47,8 +55,23 @@ From this directory with Playwright installed and Chromium available:
 ```sh
 node build.mjs --check
 node test.cjs
+node quality-test.cjs
 ```
 
 The Chromium regression first imported a format-1 file with two note tracks, a tempo track, sustain and nine simultaneous notes into Stage V. The Cathedral score advanced while the graph remained at zero voices. In Stage VI the same file reached 28 concurrent voices, including three organ ranks and the lowest-note bass. The test checked pause/resume, seek, explicit note-offs, clearing held voices and letting a natural bell tail continue after stop. It also analyzed a controlled two-pitch WAV, received graph events from that recording and decoded a 21-second stereo bank fixture with its manifest root. The live spectral scene produced a measured studio-bus peak near 0.039 full scale and moved the imprint filter gains in response to engine audio.
+
+VI.1 reproduced the quiet MIDI return with the same nine-note polyphonic score and the same master setting. Before the change, every sample envelope applied a fixed 0.1 gain before velocity, layer, mixer, output and master trims. In VI.1 the envelope uses measured active-window RMS and a peak-bounded gain for the particular buffer. The studio buses also have compression for headroom when simultaneous ranks sum. The paired test measures the return after the master-volume gain.
+
+| Listening-return case | Highest observed window RMS | Peak | Clipped samples |
+| --- | ---: | ---: | ---: |
+| Stage VI Imperial Foundations | 0.0057 | 0.017 | 0 |
+| Stage VI.1 Imperial Foundations | 0.094 | 0.305 | 0 |
+| Combined cockpit bell and bass fixtures | 0.058 | 0.167 | 0 |
+
+The matched organ result was about 24 dB higher in peak-window RMS. In the sampled combined-cockpit window, RMS ranged from about 0.046 to 0.058 with a bell peak near 291 Hz and a bass peak near 32 Hz in the isolated spectra. The individual bell and bass returns measured 0.081 and 0.061 peak-window RMS respectively after their output sliders. These are short Chromium measurements using controlled material. They do not establish signal quality for the private recordings or every possible score and layer setting.
+
+The cockpit workflow test loaded a 20.3-second bell fixture and a 14-second bass fixture, auditioned both, confirmed their filenames and roots at live voice allocation, isolated the bell with Solo, switched to a generated fallback and checked automatic Gallery pickup. It also loaded a local Original Bayan fixture and verified its availability to Atelier. The original two ZIPs were still over the workspace transfer limit in VI.1.
+
+![Cockpit library with test recordings assigned](cockpit-library.png)
 
 Set `APEX_SCREENSHOTS=1` to regenerate the screenshots. The test serves the repository under the GitHub Pages project prefix. Stage VI builds from the digest-pinned Stage V host at `d97539c4ef4401b12fdbdb22bee3d49a7e4248d8`.

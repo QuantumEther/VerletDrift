@@ -52,6 +52,7 @@
         "release": 0.3,
         "transpose": 24,
         "voices": 4,
+        "tailScale": 1,
         "sound": "local",
         "note": "follow",
         "play": "natural",
@@ -96,6 +97,7 @@
         "release": 0.43,
         "transpose": 3,
         "voices": 12,
+        "tailScale": 1,
         "sound": "local",
         "note": "follow",
         "play": "hold",
@@ -143,6 +145,53 @@
       "muted": false,
       "bypass": false,
       "title": "Glass choir"
+    },
+    {
+      "id": "e3-sanctuary-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine RPM"
+    },
+    {
+      "id": "e3-sanctuary-lift",
+      "kind": "curve",
+      "params": {
+        "min": 750,
+        "max": 5200,
+        "low": 1050,
+        "high": 6200,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Chamber brightness"
+    },
+    {
+      "id": "e3-sanctuary-stone",
+      "kind": "lowpass",
+      "params": {
+        "cutoff": 1800
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Stone aperture"
     },
     {
       "id": "e3-sanctuary-room",
@@ -225,6 +274,13 @@
     },
     {
       "source": "e3-sanctuary-choir",
+      "target": "e3-sanctuary-stone",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-stone",
       "target": "e3-sanctuary-room",
       "port": "audio",
       "muted": false,
@@ -241,6 +297,20 @@
       "source": "e3-sanctuary-wet",
       "target": "e3-sanctuary-sum",
       "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-rpm",
+      "target": "e3-sanctuary-lift",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sanctuary-lift",
+      "target": "e3-sanctuary-stone",
+      "port": "cutoff",
       "muted": false,
       "level": 1
     },
@@ -267,6 +337,9 @@
         "e3-sanctuary-reed",
         "e3-sanctuary-keys",
         "e3-sanctuary-choir",
+        "e3-sanctuary-rpm",
+        "e3-sanctuary-lift",
+        "e3-sanctuary-stone",
         "e3-sanctuary-room",
         "e3-sanctuary-wet",
         "e3-sanctuary-sum"

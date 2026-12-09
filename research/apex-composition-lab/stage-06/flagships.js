@@ -47,7 +47,7 @@
   }
   const sanctuary=make('sanctuary','TITAN Cathedral · The Last Sanctuary','Bells and titan bass',
     'Sparse tolls, pedal-depth reeds and a moving glass choir share an original minor score.',
-    'Hear the built-in score or load a MIDI song above and press Play score. Start the fixture to add gear strikes. Relink the two local banks under Patch & assets.',
+    'Hear the built-in score or load a MIDI song above and press Play score. Start the fixture to add gear strikes. Load the two labeled banks in Acoustic library to use your recordings.',
     ({add,join,chain,expose})=>{
     add('accent','midi','Structural bell accents',{interpretation:'toll',interval:2.1,accent:.83});
     add('shift','gear','Gear engagement');
@@ -56,9 +56,12 @@
     add('reed','sample','Bayan Titan foundation',{sound:'local',bank:bassBank,play:'hold',note:'follow',attack:.19,release:.43,amplitude:.82,transpose:3});
     add('keys','midi','Glass choir notes',{noteLow:59});
     add('choir','resonator','Glass choir',{sound:'glass',note:'follow',pitch:-4,decay:3.3,amplitude:.51});
+    add('rpm','rpm','Engine RPM');
+    add('lift','curve','Chamber brightness',{min:750,max:5200,low:1050,high:6200});
+    add('stone','lowpass','Stone aperture',{cutoff:1800});
     add('room','verb','Stone reflections');add('wet','gain','Chamber gain',{gain:.36});add('sum','mixer','Choir and stone',{gain:.76});
     join('accent','toll','trigger');join('shift','toll','trigger');join('low','reed','trigger');join('keys','choir','trigger');
-    join('toll','sum');join('reed','sum');join('choir','sum');chain('choir','room','wet','sum');join('sum','out');
+    join('toll','sum');join('reed','sum');join('choir','sum');chain('choir','stone','room','wet','sum');join('rpm','lift','value');join('lift','stone','cutoff');join('sum','out');
     expose('toll','bank','Bell bank','Use the generated bank or a local NATIVE/TITAN collection.');
     expose('reed','bank','Bayan bank','Relink a local Bayan Titan bank.');
     expose('toll','amplitude','Bell weight','Level of the full-length bell layer.');

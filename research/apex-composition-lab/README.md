@@ -9,7 +9,7 @@ The laboratory records reproducible experiments on APEX ElectroBayan's audio and
 | [Stage III](stage-03/README.md) | Unified control, event and audio patching. | One z1 canvas with obstacle-aware routing, sustained modulation, audio processing and local sample banks. [Launch Patch Studio](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-03/) |
 | [Stage IV](stage-04/README.md) | Acoustic Construction Studio. | Play and process verified engine taps, author nested instruments and audition individual branches. [Launch Stage IV](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-04/) |
 | [Stage V](stage-05/README.md) | Instrument Studio, measured cable motion and connection editing. | Play six editable instruments, inspect live direction and activity, and replace single-input cables atomically. [Launch Stage V](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-05/) |
-| [Stage VI](stage-06/README.md) | Shared score transport, local acoustic banks and typed spectral profiles. | Drive editable bells, low reeds and organ ranks from one imported score. [Launch Stage VI](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/) |
+| [Stage VI.1](stage-06/README.md) | Shared score transport, measured gain staging, cockpit acoustic banks and typed spectral profiles. | Load and solo recorded bell and Bayan layers from the cockpit, or use those banks in editable instruments. [Launch Stage VI.1](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/) |
 
 The Stage I viewer shows synchronized traces and plays the two captured audio taps. Open `stage-01/index.html` from a checkout or use the published viewer.
 
