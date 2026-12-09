@@ -1,0 +1,521 @@
+{
+  "version": 4,
+  "name": "Imperial Organ",
+  "nodes": [
+    {
+      "id": "e3-imperial-midi",
+      "kind": "midi",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Keyboard MIDI"
+    },
+    {
+      "id": "e3-imperial-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine RPM"
+    },
+    {
+      "id": "e3-imperial-bass",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.89,
+        "attack": 0.048,
+        "decay": 0.42,
+        "pitch": -12,
+        "amplitude": 0.67,
+        "bend": 0,
+        "release": 0.16,
+        "transpose": 30,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "16 ft rank"
+    },
+    {
+      "id": "e3-imperial-rank",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.82,
+        "attack": 0.019,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.73,
+        "bend": 0,
+        "release": 0.16,
+        "transpose": 30,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "8 ft rank"
+    },
+    {
+      "id": "e3-imperial-treble",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.65,
+        "attack": 0.033,
+        "decay": 0.42,
+        "pitch": 12,
+        "amplitude": 0.34,
+        "bend": 0,
+        "release": 0.12,
+        "transpose": 30,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Foundry pipes"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "4 ft rank"
+    },
+    {
+      "id": "e3-imperial-ranks",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.77
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pipe mix"
+    },
+    {
+      "id": "e3-imperial-shade",
+      "kind": "filter",
+      "params": {
+        "cutoff": 1600,
+        "q": 0.83,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Swell filter"
+    },
+    {
+      "id": "e3-imperial-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Nave"
+    },
+    {
+      "id": "e3-imperial-space-level",
+      "kind": "gain",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nave return"
+    },
+    {
+      "id": "e3-imperial-spread",
+      "kind": "panner",
+      "params": {
+        "pan": 0.28
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nave pan"
+    },
+    {
+      "id": "e3-imperial-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.78
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Organ mix"
+    },
+    {
+      "id": "e3-imperial-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.84
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-imperial-swell",
+      "kind": "curve",
+      "params": {
+        "min": 900,
+        "max": 6450,
+        "low": 1320,
+        "high": 6200,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.32,
+            0.14
+          ],
+          [
+            0.75,
+            0.72
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "RPM swell"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-imperial-midi",
+      "target": "e3-imperial-bass",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-midi",
+      "target": "e3-imperial-rank",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-midi",
+      "target": "e3-imperial-treble",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-bass",
+      "target": "e3-imperial-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-rank",
+      "target": "e3-imperial-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-treble",
+      "target": "e3-imperial-ranks",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-rpm",
+      "target": "e3-imperial-swell",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-swell",
+      "target": "e3-imperial-shade",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-ranks",
+      "target": "e3-imperial-shade",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-shade",
+      "target": "e3-imperial-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-shade",
+      "target": "e3-imperial-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-room",
+      "target": "e3-imperial-space-level",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-space-level",
+      "target": "e3-imperial-spread",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-spread",
+      "target": "e3-imperial-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-imperial-sum",
+      "target": "e3-imperial-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-imperial-ranks",
+      "name": "Pipe chest",
+      "description": "The same playable generated sample bank feeds three separately voiced octave layers.",
+      "members": [
+        "e3-imperial-bass",
+        "e3-imperial-rank",
+        "e3-imperial-treble",
+        "e3-imperial-ranks"
+      ],
+      "inputs": [
+        {
+          "id": "e3-imperial-bass",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-imperial-rank",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-imperial-treble",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-imperial-ranks"
+      ],
+      "parameters": [
+        {
+          "id": "e3-imperial-rank",
+          "key": "attack"
+        },
+        {
+          "id": "e3-imperial-rank",
+          "key": "release"
+        }
+      ]
+    },
+    {
+      "id": "grp-imperial-swell-gate",
+      "name": "Swell and space",
+      "description": "Engine RPM opens the shade. The wet nave can be auditioned independently.",
+      "members": [
+        "e3-imperial-swell",
+        "e3-imperial-shade",
+        "e3-imperial-room",
+        "e3-imperial-space-level",
+        "e3-imperial-spread",
+        "e3-imperial-sum"
+      ],
+      "inputs": [
+        {
+          "id": "e3-imperial-swell",
+          "port": "value"
+        },
+        {
+          "id": "e3-imperial-shade",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-imperial-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-imperial-shade",
+          "key": "q"
+        },
+        {
+          "id": "e3-imperial-swell",
+          "key": "high"
+        }
+      ]
+    },
+    {
+      "id": "grp-imperial-instrument",
+      "name": "Imperial Organ",
+      "description": "Three real pitch-tracked sample voices feed a physical swell curve.",
+      "members": [
+        "grp-imperial-ranks",
+        "grp-imperial-swell-gate"
+      ],
+      "inputs": [
+        {
+          "id": "e3-imperial-bass",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-imperial-rank",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-imperial-treble",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-imperial-swell",
+          "port": "value"
+        }
+      ],
+      "outputs": [
+        "e3-imperial-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-imperial-bass",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-imperial-treble",
+          "key": "amplitude"
+        },
+        {
+          "id": "e3-imperial-swell",
+          "key": "high"
+        },
+        {
+          "id": "e3-imperial-space-level",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "start": 0.06,
+      "end": 1.1400000000000001,
+      "n": 48,
+      "vel": 0.82
+    },
+    {
+      "start": 0.06,
+      "end": 1.1400000000000001,
+      "n": 55,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 0.06,
+      "end": 1.1400000000000001,
+      "n": 63,
+      "vel": 0.69
+    },
+    {
+      "start": 1.36,
+      "end": 2.42,
+      "n": 44,
+      "vel": 0.82
+    },
+    {
+      "start": 1.36,
+      "end": 2.42,
+      "n": 56,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 1.36,
+      "end": 2.42,
+      "n": 60,
+      "vel": 0.69
+    },
+    {
+      "start": 2.63,
+      "end": 3.7199999999999998,
+      "n": 41,
+      "vel": 0.82
+    },
+    {
+      "start": 2.63,
+      "end": 3.7199999999999998,
+      "n": 53,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 2.63,
+      "end": 3.7199999999999998,
+      "n": 68,
+      "vel": 0.69
+    },
+    {
+      "start": 3.94,
+      "end": 4.86,
+      "n": 43,
+      "vel": 0.82
+    },
+    {
+      "start": 3.94,
+      "end": 4.86,
+      "n": 55,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 3.94,
+      "end": 4.86,
+      "n": 59,
+      "vel": 0.69
+    },
+    {
+      "start": 5.12,
+      "end": 6.26,
+      "n": 48,
+      "vel": 0.82
+    },
+    {
+      "start": 5.12,
+      "end": 6.26,
+      "n": 55,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 5.12,
+      "end": 6.26,
+      "n": 63,
+      "vel": 0.69
+    }
+  ]
+}

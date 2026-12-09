@@ -1,0 +1,447 @@
+{
+  "version": 4,
+  "name": "Mechanical Leviathan",
+  "nodes": [
+    {
+      "id": "e3-leviathan-engine",
+      "kind": "pre",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine pre-FX"
+    },
+    {
+      "id": "e3-leviathan-throttle",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-leviathan-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Steel strike"
+    },
+    {
+      "id": "e3-leviathan-gear",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-leviathan-body-filter",
+      "kind": "filter",
+      "params": {
+        "cutoff": 530,
+        "q": 1.35,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Hull filter"
+    },
+    {
+      "id": "e3-leviathan-growl",
+      "kind": "saturate",
+      "params": {
+        "drive": 2.6
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Hull drive"
+    },
+    {
+      "id": "e3-leviathan-body",
+      "kind": "gain",
+      "params": {
+        "gain": 0.47
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Hull level"
+    },
+    {
+      "id": "e3-leviathan-throat",
+      "kind": "filter",
+      "params": {
+        "cutoff": 570,
+        "q": 2.3,
+        "mode": "bandpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Exhaust throat"
+    },
+    {
+      "id": "e3-leviathan-echo",
+      "kind": "delay",
+      "params": {
+        "time": 0.143
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Exhaust delay"
+    },
+    {
+      "id": "e3-leviathan-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Machine room"
+    },
+    {
+      "id": "e3-leviathan-tail",
+      "kind": "gain",
+      "params": {
+        "gain": 0.38
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Exhaust return"
+    },
+    {
+      "id": "e3-leviathan-side",
+      "kind": "panner",
+      "params": {
+        "pan": 0.4
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Exhaust pan"
+    },
+    {
+      "id": "e3-leviathan-steel",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.87,
+        "attack": 0.006,
+        "decay": 2.6,
+        "pitch": -9,
+        "amplitude": 0.61,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Steel impact"
+    },
+    {
+      "id": "e3-leviathan-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.65
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Leviathan mix"
+    },
+    {
+      "id": "e3-leviathan-safe",
+      "kind": "dynamics",
+      "params": {
+        "threshold": -15
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bus compressor"
+    },
+    {
+      "id": "e3-leviathan-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.82
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-leviathan-mouth",
+      "kind": "curve",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 260,
+        "high": 2450,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.38,
+            0.18
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Exhaust sweep"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-leviathan-throttle",
+      "target": "e3-leviathan-mouth",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-mouth",
+      "target": "e3-leviathan-throat",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-engine",
+      "target": "e3-leviathan-body-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-body-filter",
+      "target": "e3-leviathan-growl",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-growl",
+      "target": "e3-leviathan-body",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-body",
+      "target": "e3-leviathan-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-engine",
+      "target": "e3-leviathan-throat",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-throat",
+      "target": "e3-leviathan-echo",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-echo",
+      "target": "e3-leviathan-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-echo",
+      "target": "e3-leviathan-tail",
+      "port": "audio",
+      "muted": false,
+      "level": 0.78
+    },
+    {
+      "source": "e3-leviathan-room",
+      "target": "e3-leviathan-tail",
+      "port": "audio",
+      "muted": false,
+      "level": 0.72
+    },
+    {
+      "source": "e3-leviathan-tail",
+      "target": "e3-leviathan-side",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-side",
+      "target": "e3-leviathan-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-steel",
+      "target": "e3-leviathan-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-sum",
+      "target": "e3-leviathan-safe",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-safe",
+      "target": "e3-leviathan-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-hand",
+      "target": "e3-leviathan-steel",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-leviathan-gear",
+      "target": "e3-leviathan-steel",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-leviathan-hull",
+      "name": "Hull",
+      "description": "A low-pass and controlled drive shape the original engine carrier.",
+      "members": [
+        "e3-leviathan-body-filter",
+        "e3-leviathan-growl",
+        "e3-leviathan-body"
+      ],
+      "inputs": [
+        {
+          "id": "e3-leviathan-body-filter",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-leviathan-body"
+      ],
+      "parameters": [
+        {
+          "id": "e3-leviathan-body-filter",
+          "key": "cutoff"
+        },
+        {
+          "id": "e3-leviathan-growl",
+          "key": "drive"
+        }
+      ]
+    },
+    {
+      "id": "grp-leviathan-exhaust",
+      "name": "Exhaust",
+      "description": "Throttle sweeps the narrow band feeding the reflected branch.",
+      "members": [
+        "e3-leviathan-throat",
+        "e3-leviathan-mouth",
+        "e3-leviathan-echo",
+        "e3-leviathan-room",
+        "e3-leviathan-tail",
+        "e3-leviathan-side"
+      ],
+      "inputs": [
+        {
+          "id": "e3-leviathan-mouth",
+          "port": "value"
+        },
+        {
+          "id": "e3-leviathan-throat",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-leviathan-side"
+      ],
+      "parameters": [
+        {
+          "id": "e3-leviathan-mouth",
+          "key": "high"
+        },
+        {
+          "id": "e3-leviathan-echo",
+          "key": "time"
+        }
+      ]
+    },
+    {
+      "id": "grp-leviathan-instrument",
+      "name": "Mechanical Leviathan",
+      "description": "A parallel engine hull and exhaust with independent steel excitation.",
+      "members": [
+        "grp-leviathan-hull",
+        "grp-leviathan-exhaust",
+        "e3-leviathan-gear",
+        "e3-leviathan-steel",
+        "e3-leviathan-sum",
+        "e3-leviathan-safe"
+      ],
+      "inputs": [
+        {
+          "id": "e3-leviathan-mouth",
+          "port": "value"
+        },
+        {
+          "id": "e3-leviathan-body-filter",
+          "port": "audio"
+        },
+        {
+          "id": "e3-leviathan-throat",
+          "port": "audio"
+        },
+        {
+          "id": "e3-leviathan-steel",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-leviathan-safe"
+      ],
+      "parameters": [
+        {
+          "id": "e3-leviathan-body",
+          "key": "gain"
+        },
+        {
+          "id": "e3-leviathan-growl",
+          "key": "drive"
+        },
+        {
+          "id": "e3-leviathan-throat",
+          "key": "q"
+        },
+        {
+          "id": "e3-leviathan-tail",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": []
+}

@@ -1,0 +1,22 @@
+#wire19Panel .apex-flow{pointer-events:none;--flow-control:#80d8de;--flow-event:#ffb87d;--flow-audio:#ccb3fb}
+#wire19Panel .apex-flow [data-type=control]{color:var(--flow-control)}
+#wire19Panel .apex-flow [data-type=event]{color:var(--flow-event)}
+#wire19Panel .apex-flow [data-type=audio]{color:var(--flow-audio)}
+#wire19Panel .apex-flow-arrows{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.84}
+#wire19Panel .apex-flow [data-type=audio] .apex-flow-arrows{fill:currentColor;stroke:none}
+#wire19Panel .apex-flow [data-dim=true]{opacity:.45}
+#wire19Panel .apex-flow :is([data-signal-state=muted],[data-signal-state=silent],[data-signal-state=unmeasured],[data-signal-state=zero]) .apex-flow-arrows{opacity:.47}
+#wire19Panel .apex-flow [data-focused=true] .apex-flow-arrows{opacity:1}
+#wire19Panel .apex-flow [data-signal-state=outside],#wire19Panel .apex-flow [data-signal-state=over]{color:#ff9b7e}
+#wire19Panel .apex-flow-signal{fill:currentColor;stroke:none;opacity:var(--signal-level,.6)}
+#wire19Panel .apex-flow [data-sign="-1"] .apex-flow-signal{fill:#132024;stroke:currentColor;stroke-width:1.6;opacity:1}
+#wire19Panel .apex-flow-event{fill:#ffe6ac}
+#wire19Panel .apex-flow-observe{fill:#142022;stroke:#e9eee9;stroke-width:1.5;stroke-dasharray:1.5 1}
+#wire19Panel .wire-canvas-card.apex-event-accepted{outline:2px solid #ffbd7b;outline-offset:2px}
+#wire19Panel .apex-motion-settings{position:relative;margin:0}
+#wire19Panel .apex-motion-settings>summary{cursor:pointer;color:#c4d3d7;white-space:nowrap}
+#wire19Panel .apex-motion-options{position:absolute;z-index:9;inset-inline-end:0;top:calc(100% + 4px);display:grid;gap:7px;width:248px;padding:10px;background:#1a2b32;border:1px solid #607377;box-shadow:0 8px 16px #0008}
+#wire19Panel .apex-motion-options label{display:flex;align-items:center;gap:6px}
+#wire19Panel .apex-motion-options small,#wire19Panel [data-motion-inspector]{font-size:12px;color:#c3d8db;font-variant-numeric:tabular-nums}
+#wire19Panel [data-motion-inspector]{display:block;margin:5px 0}
+#wire19Panel .apex-motion-options select{width:100%;max-width:none;min-width:0}

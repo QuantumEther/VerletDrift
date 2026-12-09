@@ -1,0 +1,574 @@
+{
+  "version": 4,
+  "name": "Prometheus Drive",
+  "nodes": [
+    {
+      "id": "e3-prometheus-engine",
+      "kind": "recorded",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Recorded engine"
+    },
+    {
+      "id": "e3-prometheus-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine RPM"
+    },
+    {
+      "id": "e3-prometheus-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Ignition"
+    },
+    {
+      "id": "e3-prometheus-clutch",
+      "kind": "clutch",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Clutch pulse"
+    },
+    {
+      "id": "e3-prometheus-red",
+      "kind": "redline",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Redline accent"
+    },
+    {
+      "id": "e3-prometheus-core",
+      "kind": "filter",
+      "params": {
+        "cutoff": 560,
+        "q": 1.7,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Thrust filter"
+    },
+    {
+      "id": "e3-prometheus-engine-level",
+      "kind": "gain",
+      "params": {
+        "gain": 0.51
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Thrust level"
+    },
+    {
+      "id": "e3-prometheus-alloy",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.69,
+        "attack": 0.08,
+        "decay": 3.5,
+        "pitch": 4,
+        "amplitude": 0.61,
+        "bend": 0,
+        "sound": "glass",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Ion resonance"
+    },
+    {
+      "id": "e3-prometheus-sub",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.74,
+        "attack": 0.036,
+        "decay": 4.8,
+        "pitch": -12,
+        "amplitude": 0.67,
+        "bend": 0,
+        "sound": "bell",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pulse body"
+    },
+    {
+      "id": "e3-prometheus-merge",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.66
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Thrust mix"
+    },
+    {
+      "id": "e3-prometheus-echo",
+      "kind": "delay",
+      "params": {
+        "time": 0.28
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Wake delay"
+    },
+    {
+      "id": "e3-prometheus-bright",
+      "kind": "filter",
+      "params": {
+        "cutoff": 940,
+        "q": 1.1,
+        "mode": "bandpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Wake filter"
+    },
+    {
+      "id": "e3-prometheus-return",
+      "kind": "gain",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Wake level"
+    },
+    {
+      "id": "e3-prometheus-spread",
+      "kind": "panner",
+      "params": {
+        "pan": 0.61
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Wake pan"
+    },
+    {
+      "id": "e3-prometheus-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.69
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Drive mix"
+    },
+    {
+      "id": "e3-prometheus-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.82
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-prometheus-lift",
+      "kind": "curve",
+      "params": {
+        "min": 930,
+        "max": 6100,
+        "low": -4,
+        "high": 12,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.29,
+            0.16
+          ],
+          [
+            0.63,
+            0.7
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pitch climb"
+    },
+    {
+      "id": "e3-prometheus-thrust-curve",
+      "kind": "curve",
+      "params": {
+        "min": 930,
+        "max": 6100,
+        "low": 290,
+        "high": 2900,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.44,
+            0.06
+          ],
+          [
+            0.72,
+            0.66
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Thrust sweep"
+    },
+    {
+      "id": "e3-prometheus-follow",
+      "kind": "curve",
+      "params": {
+        "min": 930,
+        "max": 6100,
+        "low": 410,
+        "high": 1620,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0.24
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Wake sweep"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-prometheus-rpm",
+      "target": "e3-prometheus-lift",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-lift",
+      "target": "e3-prometheus-alloy",
+      "port": "bend",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-rpm",
+      "target": "e3-prometheus-thrust-curve",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-thrust-curve",
+      "target": "e3-prometheus-core",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-rpm",
+      "target": "e3-prometheus-follow",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-follow",
+      "target": "e3-prometheus-bright",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-hand",
+      "target": "e3-prometheus-sub",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-clutch",
+      "target": "e3-prometheus-sub",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-hand",
+      "target": "e3-prometheus-alloy",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-red",
+      "target": "e3-prometheus-alloy",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-engine",
+      "target": "e3-prometheus-core",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-core",
+      "target": "e3-prometheus-engine-level",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-engine-level",
+      "target": "e3-prometheus-merge",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-alloy",
+      "target": "e3-prometheus-merge",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-sub",
+      "target": "e3-prometheus-merge",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-merge",
+      "target": "e3-prometheus-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-merge",
+      "target": "e3-prometheus-echo",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-echo",
+      "target": "e3-prometheus-bright",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-bright",
+      "target": "e3-prometheus-return",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-return",
+      "target": "e3-prometheus-spread",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-spread",
+      "target": "e3-prometheus-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-prometheus-sum",
+      "target": "e3-prometheus-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-prometheus-propulsion",
+      "name": "Propulsion",
+      "description": "Measured RPM bends an already-ringing alloy layer and opens the acoustic carrier.",
+      "members": [
+        "e3-prometheus-clutch",
+        "e3-prometheus-red",
+        "e3-prometheus-core",
+        "e3-prometheus-engine-level",
+        "e3-prometheus-alloy",
+        "e3-prometheus-sub",
+        "e3-prometheus-merge",
+        "e3-prometheus-lift",
+        "e3-prometheus-thrust-curve"
+      ],
+      "inputs": [
+        {
+          "id": "e3-prometheus-lift",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-thrust-curve",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-sub",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-prometheus-alloy",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-prometheus-core",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-prometheus-merge"
+      ],
+      "parameters": [
+        {
+          "id": "e3-prometheus-lift",
+          "key": "high"
+        },
+        {
+          "id": "e3-prometheus-core",
+          "key": "q"
+        }
+      ]
+    },
+    {
+      "id": "grp-prometheus-trail",
+      "name": "Trailing wake",
+      "description": "A delayed, independently filtered stereo return follows the same RPM signal.",
+      "members": [
+        "e3-prometheus-echo",
+        "e3-prometheus-bright",
+        "e3-prometheus-follow",
+        "e3-prometheus-return",
+        "e3-prometheus-spread"
+      ],
+      "inputs": [
+        {
+          "id": "e3-prometheus-follow",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-echo",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-prometheus-spread"
+      ],
+      "parameters": [
+        {
+          "id": "e3-prometheus-echo",
+          "key": "time"
+        },
+        {
+          "id": "e3-prometheus-return",
+          "key": "gain"
+        }
+      ]
+    },
+    {
+      "id": "grp-prometheus-instrument",
+      "name": "Prometheus Drive",
+      "description": "Recorded mechanical energy and a resonant synthetic layer accelerate together.",
+      "members": [
+        "grp-prometheus-propulsion",
+        "grp-prometheus-trail",
+        "e3-prometheus-sum"
+      ],
+      "inputs": [
+        {
+          "id": "e3-prometheus-lift",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-thrust-curve",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-follow",
+          "port": "value"
+        },
+        {
+          "id": "e3-prometheus-sub",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-prometheus-alloy",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-prometheus-core",
+          "port": "audio"
+        }
+      ],
+      "outputs": [
+        "e3-prometheus-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-prometheus-engine-level",
+          "key": "gain"
+        },
+        {
+          "id": "e3-prometheus-lift",
+          "key": "high"
+        },
+        {
+          "id": "e3-prometheus-alloy",
+          "key": "decay"
+        },
+        {
+          "id": "e3-prometheus-return",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": []
+}

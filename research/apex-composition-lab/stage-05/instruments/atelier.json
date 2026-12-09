@@ -1,0 +1,412 @@
+{
+  "version": 4,
+  "name": "ElectroBayan Atelier",
+  "nodes": [
+    {
+      "id": "e3-atelier-notes",
+      "kind": "midi",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Phrase MIDI"
+    },
+    {
+      "id": "e3-atelier-throttle",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-atelier-primary",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.95,
+        "attack": 0.022,
+        "decay": 0.42,
+        "pitch": 0,
+        "amplitude": 0.88,
+        "bend": 0,
+        "release": 0.19,
+        "transpose": 24,
+        "sound": "local",
+        "note": "follow",
+        "play": "hold",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Atelier reeds"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Sampled reeds"
+    },
+    {
+      "id": "e3-atelier-key",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.26,
+        "attack": 0.004,
+        "decay": 0.14,
+        "pitch": 3,
+        "amplitude": 0.32,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "sound": "felt",
+        "note": "fixed",
+        "play": "once",
+        "loop": "off",
+        "tuning": "nearest",
+        "bank": "Local"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Key action noise"
+    },
+    {
+      "id": "e3-atelier-sum-in",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.82
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Reed mix"
+    },
+    {
+      "id": "e3-atelier-formant",
+      "kind": "filter",
+      "params": {
+        "cutoff": 2400,
+        "q": 0.85,
+        "mode": "lowpass"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bellows filter"
+    },
+    {
+      "id": "e3-atelier-limiter",
+      "kind": "dynamics",
+      "params": {
+        "threshold": -17
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Reed compressor"
+    },
+    {
+      "id": "e3-atelier-room",
+      "kind": "verb",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Reed room"
+    },
+    {
+      "id": "e3-atelier-tail",
+      "kind": "gain",
+      "params": {
+        "gain": 0.29
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Room send"
+    },
+    {
+      "id": "e3-atelier-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.85
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Atelier mix"
+    },
+    {
+      "id": "e3-atelier-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.95
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-atelier-bellows",
+      "kind": "curve",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 1440,
+        "high": 5400,
+        "interpolation": "smooth",
+        "outside": "clamp",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.3,
+            0.11
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle brightness"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-atelier-notes",
+      "target": "e3-atelier-primary",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-notes",
+      "target": "e3-atelier-key",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-primary",
+      "target": "e3-atelier-sum-in",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-key",
+      "target": "e3-atelier-sum-in",
+      "port": "audio",
+      "muted": false,
+      "level": 0.63
+    },
+    {
+      "source": "e3-atelier-throttle",
+      "target": "e3-atelier-bellows",
+      "port": "value",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-bellows",
+      "target": "e3-atelier-formant",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-sum-in",
+      "target": "e3-atelier-formant",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-formant",
+      "target": "e3-atelier-limiter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-limiter",
+      "target": "e3-atelier-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-limiter",
+      "target": "e3-atelier-room",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-room",
+      "target": "e3-atelier-tail",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-tail",
+      "target": "e3-atelier-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-atelier-sum",
+      "target": "e3-atelier-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-atelier-reeds",
+      "name": "Reed rack",
+      "description": "Transposed nearest-root samples follow note gates. Swap this bank for your own local folder.",
+      "members": [
+        "e3-atelier-primary",
+        "e3-atelier-key",
+        "e3-atelier-sum-in"
+      ],
+      "inputs": [
+        {
+          "id": "e3-atelier-primary",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-atelier-key",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-atelier-sum-in"
+      ],
+      "parameters": [
+        {
+          "id": "e3-atelier-primary",
+          "key": "bank"
+        },
+        {
+          "id": "e3-atelier-primary",
+          "key": "attack"
+        },
+        {
+          "id": "e3-atelier-primary",
+          "key": "release"
+        }
+      ]
+    },
+    {
+      "id": "grp-atelier-instrument",
+      "name": "ElectroBayan Atelier",
+      "description": "A sampled polyphonic reed instrument with an editable mapping from throttle to timbre.",
+      "members": [
+        "grp-atelier-reeds",
+        "e3-atelier-bellows",
+        "e3-atelier-formant",
+        "e3-atelier-limiter",
+        "e3-atelier-room",
+        "e3-atelier-tail",
+        "e3-atelier-sum"
+      ],
+      "inputs": [
+        {
+          "id": "e3-atelier-primary",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-atelier-key",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-atelier-bellows",
+          "port": "value"
+        }
+      ],
+      "outputs": [
+        "e3-atelier-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-atelier-primary",
+          "key": "bank"
+        },
+        {
+          "id": "e3-atelier-primary",
+          "key": "attack"
+        },
+        {
+          "id": "e3-atelier-primary",
+          "key": "release"
+        },
+        {
+          "id": "e3-atelier-bellows",
+          "key": "high"
+        },
+        {
+          "id": "e3-atelier-tail",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "start": 0.1,
+      "end": 0.74,
+      "n": 55,
+      "vel": 0.82
+    },
+    {
+      "start": 0.1,
+      "end": 0.74,
+      "n": 63,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 0.8,
+      "end": 1.22,
+      "n": 65,
+      "vel": 0.82
+    },
+    {
+      "start": 1.27,
+      "end": 1.81,
+      "n": 67,
+      "vel": 0.82
+    },
+    {
+      "start": 1.89,
+      "end": 2.27,
+      "n": 68,
+      "vel": 0.82
+    },
+    {
+      "start": 2.35,
+      "end": 2.84,
+      "n": 67,
+      "vel": 0.82
+    },
+    {
+      "start": 2.35,
+      "end": 2.84,
+      "n": 60,
+      "vel": 0.7549999999999999
+    },
+    {
+      "start": 2.96,
+      "end": 3.81,
+      "n": 55,
+      "vel": 0.82
+    },
+    {
+      "start": 2.96,
+      "end": 3.81,
+      "n": 63,
+      "vel": 0.7549999999999999
+    }
+  ]
+}
