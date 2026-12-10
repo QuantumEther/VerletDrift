@@ -22,9 +22,10 @@
       this.mode='original';this.solo=null;this.mixer=mixer;
       this.preview=context.createGain();this.preview.gain.value=.5;this.preview.connect(mixer);
       this.processors=new Map();
-      this.active=new Set();this.bodyVoices=0;
+      this.active=new Set();this.bodyVoices=0;this.bodyCounts={bodySample:0,transient:0,bodyTail:0,bodyModal:0,motor:0};
+      this.budget=window.ApexPerformance.budget;
       this.retiring=new Set();
-      this.stats={stolen:0,rejected:0,releasing:()=>[...this.active].filter(v=>v.releasing||v.releaseAt<=context.currentTime).length+this.retiring.size};
+      this.stats={stolen:0,rejected:0,partial:0,incompatible:0,mechanicalDeferred:0,reasons:{},releasing:()=>[...this.active].filter(v=>v.releasing||v.releaseAt<=context.currentTime).length+this.retiring.size};
       this.spectral=new window.ApexBandProfiles(context);
       this.banks=new Map();
       this.generatedBanks=new Map();
@@ -97,17 +98,22 @@
             if(typeof file==='string'&&Number.isInteger(note)&&note>=0&&note<=127)roots.set(file.split(/[\/]/).at(-1),note);
           }
         }
+        const preparation=[];
         for(const file of chosen){
           progress(entries.length-retained.length+1,chosen.length);
           const buffer=await this.context.decodeAudioData(await file.arrayBuffer());
           if(this.disposed)throw Error('Audio is closed');
           total+=buffer.length*buffer.numberOfChannels*4;
-          if(buffer.duration>60||buffer.numberOfChannels>2||total>320*1024*1024)throw Error('Bank exceeds the decoded memory limit or contains audio longer than 60 seconds (320 MiB decoded budget)');
+          if(buffer.duration>60||buffer.numberOfChannels>2||total>this.budget.decodedMiB*1024*1024)throw Error('Bank exceeds the decoded memory limit or contains audio longer than 60 seconds (configured PCM budget)');
           if(this.host.fft&&Object.values(window.ApexBodies.bodies).some(body=>body.includes(name))){
-            window.ApexBodies.profile(buffer,this.host.fft);window.ApexQuality.calibration(buffer);
+            if(preparation.length===window.ApexModalAnalysis.concurrency){await Promise.all(preparation);preparation.length=0;}
+            preparation.push(window.ApexModalAnalysis.prepare(buffer,this.host.fft));
+            window.ApexQuality.calibration(buffer);
           }
           entries.push({file:file.name,verifiedRoot:roots.has(file.name)||KEY.test(file.name),root:roots.get(file.name)??rootNote(file),buffer,origin:'local'});
         }
+        await Promise.all(preparation);
+        if(this.disposed)throw Error('Audio is closed');
         this.banks.set(name,entries);
         this.generatedBanks.delete(name);
         return entries;
@@ -356,7 +362,7 @@
       const following=p.note==='follow'&&Number.isFinite(note);
       const spread=following?note-60:0;
       const strength=p.intensity*clamp(velocity,0,1);
-      const voice={id:node.id,note,eventId,tail:p.play==='natural',sequenced:Number.isFinite(gateTime),started:start,parts:new Set()};
+      const voice={id:node.id,note,eventId,pool:node.kind==='resonator'?'resonator':p.play==='natural'?'tail':'sample',tail:p.play==='natural',sequenced:Number.isFinite(gateTime),started:start,parts:new Set()};
       const report={body:p.sound};
       const add=(source,level,release,natural=Infinity)=>{
         const length=Math.min(p.attack+release,natural);
@@ -441,16 +447,47 @@
       return report;
     }
 
+    reject(reason,partial=false){
+      this.stats.reasons[reason]=(this.stats.reasons[reason]??0)+1;
+      this.stats[partial?'partial':'rejected']++;
+    }
     allocate(voice,p){
-      const all=[...this.active],own=all.filter(v=>v.id===voice.id),tails=all.filter(v=>v.tail);
-      const eligible=own.length>=Math.floor(p.voices??12)?own:voice.tail&&tails.length>=14?tails:all.length>=48?
-        (voice.tail?tails:all):null;
-      if(!eligible)return true;
-      if(voice.tail||!eligible.length||this.retiring.size>=8){this.stats.rejected++;return false;}
-      const rank=v=>v.releasing||v.releaseAt<=this.context.currentTime?0:v.tail?1:2;
-      const victim=eligible.sort((a,b)=>rank(a)-rank(b)||a.started-b.started)[0];
+      let byNode=0,byPool=0,ownVictim,poolVictim;
+      const now=this.context.currentTime;
+      const rank=v=>v.releasing||v.releaseAt<=now?0:1;
+      const older=(a,b)=>!b||rank(a)<rank(b)||rank(a)===rank(b)&&a.started<b.started;
+      for(const active of this.active){
+        if(active.pool!==voice.pool)continue;
+        byPool++;
+        if(older(active,poolVictim))poolVictim=active;
+        if(active.id!==voice.id)continue;
+        byNode++;
+        if(older(active,ownVictim))ownVictim=active;
+      }
+      const local=byNode>=Math.floor(p.voices??this.budget.resonator);
+      if(!local&&byPool<this.budget[voice.pool])return true;
+      const victim=local?ownVictim:poolVictim;
+      if(voice.tail||!victim||this.retiring.size>=8){
+        this.reject(voice.pool+(local?' node cap':' shared cap'));return false;
+      }
       this.active.delete(victim);this.retiring.add(victim);this.stats.stolen++;this.fadeVoice(victim,.025);
       return true;
+    }
+    performanceSnapshot(){
+      const general={sample:0,tail:0,resonator:0};
+      let modal=0,persistent=0,releasing=this.stats.releasing();
+      for(const v of this.active){general[v.pool]++;if(v.pool==='resonator')modal+=v.parts.size;}
+      for(const p of this.processors.values())if(p.body){
+        persistent+=p.body.modes.size;modal+=p.body.counts.bodyModal;
+        for(const v of p.body.sources)if(v.releasing)releasing++;
+      }
+      const buffers=new Set([...this.banks.values(),...this.generatedBanks.values()].flatMap(bank=>bank.map(s=>s.buffer)));
+      for(const p of this.processors.values())if(p.body){
+        for(const sample of p.body.bank??[])buffers.add(sample.buffer);
+        for(const v of p.body.sources)if(v.src.buffer)buffers.add(v.src.buffer);
+      }
+      let bytes=0;for(const b of buffers)bytes+=b.length*b.numberOfChannels*4;
+      return {general,body:this.bodyCounts,modal,persistent,releasing,bytes};
     }
     fadeVoice(v,seconds){
       const now=this.context.currentTime;

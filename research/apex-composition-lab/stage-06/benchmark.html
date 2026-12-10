@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX · Hardware benchmark</title>
+<link rel="stylesheet" href="performance.css?v=6.3">
+<main>
+  <a href="./">← Acoustic Studio</a>
+  <h1>Hardware benchmark</h1>
+  <p>Run in a foreground tab on the audio output you normally use. Each synthetic source shares fixture buffers. The output is muted through a render probe. Run the Studio’s Night procession separately for your real sample banks.</p>
+  <form>
+    <label>Workload <select id="workload">
+      <option value="mono">Mono sample loops</option><option value="stereo">Stereo sample loops</option>
+      <option value="sustain">Sustained sample envelopes</option><option value="modal">Independent modal oscillators</option>
+      <option value="persistent">Persistent modal banks</option><option value="filter">Filtered stereo voices</option>
+      <option value="spatial">Stereo-panned voices</option><option value="spectral">Analyser and spectral readback</option>
+      <option value="mixed">Mixed acoustic graph</option>
+    </select></label>
+    <label>Sources <select id="sources">
+      <option value="sweep">Sweep 96–2,048</option><option>96</option><option>128</option><option>256</option>
+      <option>512</option><option>1024</option><option>2048</option>
+    </select></label>
+    <label>Sample rate <select id="rate">
+      <option value="">Device default</option><option>44100</option><option>48000</option><option>96000</option>
+    </select></label>
+    <label>Seconds per step <input type="number" id="seconds" min="4" max="60" value="8" required></label>
+    <button id="run">Run benchmark</button><button id="stop" type="button" disabled>Stop</button>
+    <button id="save" type="button" disabled>Export results</button>
+  </form>
+  <p id="status" role="status">Ready.</p>
+  <p>Frame times measure foreground animation cadence. The probe measures rendered frames against elapsed wall time and counts digital silence inside the graph. Browser and device buffering can hide dropouts from both measurements. Offline render speed measures processing throughput without device deadlines.</p>
+  <pre id="results"></pre>
+</main>
+<script defer src="benchmark.js?v=6.3"></script>
+</html>

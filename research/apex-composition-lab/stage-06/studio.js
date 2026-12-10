@@ -517,6 +517,7 @@
       load(instrument){halt();resetActivity();desk.home();write(instrument.patch);ui.guide.textContent=instrument.tip;host.fit();}});
     ui.syncWorkspace=workspace.changed;
     quality=window.ApexQuality.install({host,panel,enable,loadBank:loadLocalBank,element,button,fileInput,labeled,graph:()=>graph,audio:()=>audio,mutate,activate:async item=>{halt();resetActivity();desk.home();write(item.patch);await enable();await desk.setMode(item.mode);if(host.music.snapshot().score)host.music.play();else play();}});
+    const perf=window.ApexPerformance.install({panel,element,button,labeled,audio:()=>audio});
     replace(compile(window.ApexShowcase?.instruments[0]?.patch??demos[5].patch,host.stockExists));
     return {
       motionAudio:()=>audio,
@@ -662,7 +663,8 @@
         if(musical.playing&&!audio&&!opening)enable().catch(e=>announce(e.message));
         if(audio)shared.update(musical);
         gearEvent=null;
-        if(audio&&ts-lastAudio>=32){lastAudio=ts;host.volume();updateAudio();}
+        if(audio&&ts-lastAudio>=32){lastAudio=ts;const start=perf.observed()?performance.now():0;host.volume();updateAudio();if(start)perf.update(performance.now()-start);}
+        perf.frame(ts);
         if(ts-lastUI>=85){lastUI=ts;paint();quality?.paint(ts);}
       },
       resume(){audio?.listen(desk.mode());},

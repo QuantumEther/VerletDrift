@@ -44,32 +44,7 @@
     {gain:1,mechanical:1,direct:1,sympathy:1,pan:0,brightness:1,harmony:1,ring:1}]));
   const apiDefaults={...shared['Unified Bayan']};
   const members=Object.fromEntries(Object.keys(bodies).map(id=>[id,{gain:1,mute:false,solo:false}]));
-  const profiles=new WeakMap();
-  function profile(buffer,fft){
-    if(profiles.has(buffer))return profiles.get(buffer);
-    const size=8192,step=buffer.sampleRate/size;
-    const sum=new Float64Array(size/2);
-    for(let ch=0;ch<buffer.numberOfChannels;ch++)for(const t of [.055,.18,.45]){
-      const pcm=buffer.getChannelData(ch);
-      const start=Math.min(Math.round(t*buffer.sampleRate),Math.max(0,pcm.length-size));
-      const re=new Float64Array(size),im=new Float64Array(size);
-      for(let i=0;i<size;i++)re[i]=(pcm[start+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/(size-1)));
-      fft(re,im);
-      for(let i=1;i<sum.length;i++)sum[i]+=Math.hypot(re[i],im[i]);
-    }
-    const peaks=[];
-    for(let k=2;k*step<Math.min(9500,buffer.sampleRate*.45);k++){
-      if(sum[k]>sum[k-1]&&sum[k]>=sum[k+1]&&sum[k]>.0001){
-        const shift=.5*(sum[k-1]-sum[k+1])/(sum[k-1]-2*sum[k]+sum[k+1]);
-        peaks.push({hz:(k+shift)*step,weight:sum[k]});
-      }
-    }
-    peaks.sort((a,b)=>b.weight-a.weight);
-    const found=peaks.slice(0,5).filter(p=>p.weight>=peaks[0].weight*.045);
-    const total=found.reduce((s,p)=>s+p.weight,0);
-    for(const p of found)p.weight/=total;
-    profiles.set(buffer,found);return found;
-  }
+  function profile(buffer,fft){return window.ApexModalAnalysis.get(buffer,fft);}
   function fallback(engine,id){
     const ctx=engine.context,key='body-'+id;
     if(engine.generatedBanks.has(key))return engine.generatedBanks.get(key);
@@ -148,7 +123,7 @@
   }
   class Body {
     constructor(engine,entry,n){
-      const c=engine.context;this.engine=engine;this.entry=entry;this.sources=new Set();this.id=n.id;
+      const c=engine.context;this.engine=engine;this.entry=entry;this.sources=new Set();this.counts={bodySample:0,transient:0,bodyTail:0,bodyModal:0,motor:0};this.modes=new Map();this.matchCache=new Map();this.id=n.id;
       this.mix=c.createGain();this.tone=c.createBiquadFilter();this.pan=c.createStereoPanner();this.meter=c.createAnalyser();this.meter.fftSize=256;
       this.wave=new Float32Array(256);this.mix.connect(this.tone).connect(this.pan).connect(this.meter).connect(entry.node);
       this.filters=Array.from({length:5},()=>{
@@ -165,10 +140,17 @@
       this.blocked=Boolean(muted||!group.gain||!member.gain);
       engine.smooth(this.mix.gain,muted?0:group.gain*member.gain);
       engine.smooth(this.pan.pan,clamp(p.pan+group.pan,-1,1));engine.smooth(this.tone.frequency,clamp(p.cutoff*group.brightness,40,16000));
-      if(t<this.next&&this.role===id)return;
+      for(const [hz,mode] of this.modes)if(mode.until<=t)this.removeMode(hz,mode);
+      if(t<this.next&&this.role===id&&this.matchFile===n.params.sampleFile)return;
       this.next=t+.12;this.role=id;
       const bank=resources(engine,id),sample=n.params.sampleFile?bank.find(s=>s.file===n.params.sampleFile):bank[0];
       if(!sample){this.sample=null;this.partials=[];this.silence();for(const f of this.filters)engine.smooth(f.volume.gain,0);this.lastNote='Missing recording · '+n.params.sampleFile;return;}
+      if(this.matchBank!==bank||this.matchWidth!==p.bandwidth||this.matchFile!==n.params.sampleFile||bank.some((entry,i)=>entry.root!==this.matchRoots[i])){
+        // Rail selections are filtered views. Compare their buffer identities before invalidating.
+        if(this.matchWidth!==p.bandwidth||this.matchFile!==n.params.sampleFile||bank.length!==this.matchBank?.length||
+          bank.some((entry,i)=>entry.buffer!==this.matchBank[i].buffer||entry.root!==this.matchRoots[i]))this.matchCache.clear();
+        this.matchBank=bank;this.matchRoots=bank.map(entry=>entry.root);this.matchWidth=p.bandwidth;this.matchFile=n.params.sampleFile;
+      }
       this.sample=sample;this.bank=bank;
       this.partials=profile(sample.buffer,engine.host.fft);
       for(const [i,{filter,volume}] of this.filters.entries()){
@@ -191,28 +173,33 @@
         const source=n.params.sampleFile?sample:bank.reduce((a,b)=>rank(a)<=rank(b)?a:b);
         const loop=sustainBuffer(c,source,id);
         if((!this.motor||this.motor.sample.buffer!==source.buffer)&&(loop||this.lastOneShot!==source.buffer)){
-          const replacing=this.motor;if(replacing)this.end(replacing,.09);
-          this.motor=this.play(source,.01,1,Infinity,Boolean(loop),.1,0,loop);
-          if(!loop&&this.motor)this.lastOneShot=source.buffer;
+          const replacing=this.motor;
+          if(t>=(this.motorRetry??0)){
+            this.motorRetry=t+1;
+            const v=this.play(source,.01,1,Infinity,Boolean(loop),.1,0,loop,'motor');
+            if(v){this.motor=v;this.motorRetry=0;if(replacing)this.end(replacing,.09);if(!loop)this.lastOneShot=source.buffer;}
+            else this.engine.stats.mechanicalDeferred++;
+          }
         }
-        if(this.motor)engine.smooth(this.motor.env.gain,power*.46*window.ApexQuality.calibration(source.buffer).gain,.08);
+        if(this.motor)engine.smooth(this.motor.env.gain,power*.46*window.ApexQuality.calibration(this.motor.sample.buffer).gain,.08);
       }else{this.lastOneShot=null;if(this.motor){this.end(this.motor,.09);this.motor=null;}}
     }
     end(v,seconds){
+      v.releasing=true;
       const t=this.engine.context.currentTime;v.env.gain.cancelAndHoldAtTime(t);v.env.gain.setTargetAtTime(.00001,t,seconds/4);
       try{v.src.stop(t+seconds);}catch{}
     }
-    play(sample,gain,rate,duration,loop=false,attack=.012,frequency=0,loopBuffer=null){
+    play(sample,gain,rate,duration,loop=false,attack=.012,frequency=0,loopBuffer=null,pool='bodySample'){
       const engine=this.engine,c=engine.context,t=c.currentTime;
       if(gain<.00005)return;
-      if(this.sources.size>=12||engine.bodyVoices>=96){engine.stats.rejected++;return;}
+      if(this.counts[pool]>=engine.budget.bodyNode||engine.bodyCounts[pool]>=engine.budget[pool])return;
       const src=frequency?c.createOscillator():c.createBufferSource(),env=c.createGain();
       if(frequency)src.frequency.value=frequency;else{src.buffer=loopBuffer??sample.buffer;src.playbackRate.value=rate;src.loop=loop;}
       env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(gain,t+attack);
       if(Number.isFinite(duration))env.gain.exponentialRampToValueAtTime(.00001,t+attack+duration);
       src.connect(env).connect(this.mix);
-      const v={sample,src,env};this.sources.add(v);engine.bodyVoices++;
-      src.onended=()=>{if(this.motor===v)this.motor=null;this.sources.delete(v);engine.bodyVoices--;src.disconnect();env.disconnect();};
+      const v={sample,src,env};this.sources.add(v);engine.bodyVoices++;this.counts[pool]++;engine.bodyCounts[pool]++;
+      src.onended=()=>{if(this.motor===v)this.motor=null;this.sources.delete(v);engine.bodyVoices--;this.counts[pool]--;engine.bodyCounts[pool]--;src.disconnect();env.disconnect();};
       src.start(t);if(Number.isFinite(duration))src.stop(t+attack+duration+.01);return v;
     }
     strike(velocity,note,kind,duration,eventId){
@@ -221,30 +208,77 @@
       const bank=this.bank,locked=this.engine.graph.nodes.get(this.id)?.params.sampleFile;
       const fixed=id==='bells'||bodies[id][0]==='Rail Mechanism';
       if(kind==='resume'&&fixed)return 'No restrike on resume';
-      const matchMode=(f)=>{const h=Math.round(f/hz);return h>=1&&h<=12?Math.exp(-.5*(1200*Math.log2(f/(hz*h))/p.bandwidth)**2)/Math.sqrt(h):0;};
-      const compatibility=s=>profile(s.buffer,this.engine.host.fft).reduce((sum,m)=>sum+m.weight*matchMode(m.hz),0);
-      const sample=locked?this.sample:id==='bells'&&musical?bank.reduce((a,b)=>compatibility(a)>=compatibility(b)?a:b):fixed?this.sample:bank.reduce((a,b)=>Math.abs(a.root-note)<=Math.abs(b.root-note)?a:b);
+      const musicalModes=musical&&kind!=='manual'&&kind!=='resume'&&p.sympathy*g.sympathy>0;
+      let match=musical&&Number.isInteger(note)?this.matchCache.get(note):null;
+      if(!match){
+        const matchMode=f=>{
+          const h=Math.round(f/hz);
+          return h>=1&&h<=12?Math.exp(-.5*(1200*Math.log2(f/(hz*h))/p.bandwidth)**2)/Math.sqrt(h):0;
+        };
+        const compatibility=s=>profile(s.buffer,this.engine.host.fft).reduce((sum,m)=>sum+m.weight*matchMode(m.hz),0);
+        const sample=locked?this.sample:id==='bells'&&musical?bank.reduce((a,b)=>compatibility(a)>=compatibility(b)?a:b):fixed||!musical?this.sample:bank.reduce((a,b)=>Math.abs(a.root-note)<=Math.abs(b.root-note)?a:b);
+        const matched=musical?profile(sample.buffer,this.engine.host.fft).map(m=>({hz:m.hz,strength:m.weight*matchMode(m.hz)}))
+          .filter(m=>m.strength>.018).sort((a,b)=>b.strength-a.strength).slice(0,id==='bells'?4:2):[];
+        match={sample,matched};
+        if(musical&&Number.isInteger(note))this.matchCache.set(note,match);
+      }
+      const {sample,matched}=match;
+      const failures=new Set();
       let count=0;
       const direct=kind==='manual'?p.strikeLevel:musical?p.direct*g.direct:p.mechanical*g.mechanical;
       if(direct>.001){
         const natural=!musical||(fixed&&!(p.tuning==='mapped'&&sample.verifiedRoot)),rate=natural?1:2**(clamp(note-sample.root,-12,12)/12);
-        const voice=this.play(sample,velocity*p.intensity*direct*window.ApexQuality.calibration(sample.buffer).gain,rate,Infinity);
+        const gain=velocity*p.intensity*direct*window.ApexQuality.calibration(sample.buffer).gain;
+        const pool=id==='bells'?'bodyTail':natural?'transient':'bodySample';
+        const voice=this.play(sample,gain,rate,Infinity,false,.012,0,null,pool);
+        if(!voice&&gain>=.00005)failures.add(pool);
         if(voice){count++;this.hits.direct++;if(!natural){voice.note=note;voice.sequenced=Number.isFinite(duration);voice.eventId=eventId;if(duration)this.endAt(voice,duration);}}
       }
-      if(musical&&kind!=='manual'&&kind!=='resume'&&p.sympathy*g.sympathy>0){
-        const matched=profile(sample.buffer,this.engine.host.fft).map(m=>({hz:m.hz,strength:m.weight*matchMode(m.hz)}))
-          .filter(m=>m.strength>.018).sort((a,b)=>b.strength-a.strength);
-        for(const m of matched.slice(0,id==='bells'?4:2)){
-          if(this.play(sample,.32*velocity*p.intensity*m.strength*p.sympathy*g.sympathy,1,p.damping,false,.045,m.hz)){count++;this.hits.modal++;}
+      if(musicalModes){
+        for(const m of matched){
+          const gain=.32*velocity*p.intensity*m.strength*p.sympathy*g.sympathy;
+          if(gain<.00005)continue;
+          const played=this.engine.budget.persistent?this.excite(m.hz,gain,p.damping):
+            this.play(sample,gain,1,p.damping,false,.045,m.hz,null,'bodyModal');
+          if(played){count++;this.hits.modal++;}else failures.add('bodyModal');
         }
       }
+      if(failures.size)this.engine.reject([...failures].join(' + '),Boolean(count));
+      else if(!count&&musicalModes&&!matched.length)this.engine.stats.incompatible++;
       this.lastNote=(musical?'MIDI '+note:kind||'Mechanical')+' · '+sample.file+' · '+count+' activations';
       if(count)this.lastPlayed=this.lastNote;
-      return count?{body:this.lastNote}:'No compatible excitation';
+      return count?{body:this.lastNote+(failures.size?' · some sources capped':'')}:failures.size?'Voice budget · '+[...failures].join(', '):musicalModes&&!matched.length?'No compatible excitation':'Excitation disabled or below threshold';
+    }
+    excite(hz,gain,decay){
+      const engine=this.engine,c=engine.context,t=c.currentTime;
+      let mode=this.modes.get(hz);
+      if(!mode){
+        if(this.modes.size>=engine.budget.bodyNode||engine.bodyCounts.bodyModal>=engine.budget.bodyModal)return false;
+        const src=c.createOscillator(),env=c.createGain();
+        src.frequency.value=hz;env.gain.value=0;src.connect(env).connect(this.mix);src.start(t);
+        mode={src,env,start:t,from:0,peak:0,until:t,decay};
+        this.modes.set(hz,mode);engine.bodyCounts.bodyModal++;
+      }
+      const age=t-mode.start;
+      const previous=age<.045?mode.from+(mode.peak-mode.from)*age/.045:
+        mode.peak*Math.pow(.00001/Math.max(mode.peak,.00001),(age-.045)/mode.decay);
+      const peak=Math.min(.55,(age<.045?Math.max(previous,mode.peak):previous)+gain);
+      mode.env.gain.cancelAndHoldAtTime(t);
+      mode.env.gain.linearRampToValueAtTime(peak,t+.045);
+      mode.env.gain.exponentialRampToValueAtTime(.00001,t+.045+decay);
+      mode.env.gain.linearRampToValueAtTime(0,t+.05+decay);
+      Object.assign(mode,{start:t,from:previous,peak,decay,until:t+.05+decay});
+      mode.src.onended=()=>this.removeMode(hz,mode,false);
+      mode.src.stop(mode.until);
+      return true;
+    }
+    removeMode(hz,mode,stop=true){
+      if(this.modes.get(hz)!==mode)return;
+      mode.src.onended=null;if(stop)mode.src.stop();mode.src.disconnect();mode.env.disconnect();this.modes.delete(hz);this.engine.bodyCounts.bodyModal--;
     }
     endAt(v,duration){const t=this.engine.context.currentTime+Math.max(.035,duration);v.env.gain.setTargetAtTime(.00001,t,.055);v.src.stop(t+.32);}
     release(id){for(const v of this.sources)if(v.eventId!==undefined&&(id===undefined||id===v.eventId)){this.end(v,.24);delete v.eventId;}}
-    silence(){for(const v of this.sources){v.src.onended();v.src.onended=null;try{v.src.stop();}catch{}}this.motor=null;}
+    silence(){for(const v of this.sources){v.src.onended();v.src.onended=null;try{v.src.stop();}catch{}}this.motor=null;for(const [hz,mode] of this.modes)this.removeMode(hz,mode);}
     dispose(){this.silence();for(const {filter,volume} of this.filters){filter.disconnect();volume.disconnect();}for(const part of [this.mix,this.tone,this.pan,this.meter])part.disconnect();}
   }
   window.ApexBodies={apiDefaults,Body,bodies,shared,members,resources,railRole,modes,profile};

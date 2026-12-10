@@ -1,6 +1,16 @@
-# APEX VI.2 · Acoustic mechanisms
+# APEX VI.3 · Acoustic mechanisms and performance
 
 [Open Stage VI](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/)
+
+## Performance and hardware testing
+
+Open **Performance** in the Studio. Balanced is the initial budget. Conservative and Extended are starting points for tuning. Individual limits and the decoded PCM budget persist in this browser. The existing per-node voice controls for sample nodes also apply. Increases allow more audio work and memory use, so use the benchmark and a familiar score to find a setting for your output device.
+
+The Performance panel shows separate pool occupancy, releasing sources, independent and persistent modes, decoded PCM referenced by the Studio, worker activity, frame p95, and p95 for the graph’s timed audio-control pass. Rejected events count blocked intents, partial events count requests that started some sources, and deferred mechanical starts have a separate counter. Genuine harmonic incompatibility has its own diagnostic. The PCM estimate counts unique buffers visible to the Studio and excludes browser internals and unreferenced production buffers.
+
+**Open hardware benchmark** starts an isolated, muted test. Choose a workload, a device-supported sample rate and one source count or the 96–2,048 sweep. Run foreground on the same output device for each comparison. Export JSON from both machines. For a real patch, compare the same imported score and banks in **Night procession**, then vary one budget or enable **Experimental persistent musical modes** and replay from the start at matched master level. Phase and envelope can differ when repeated notes reuse a persistent mode. The independent renderer remains the default.
+
+[VI.3 computational audit and measurements](PERFORMANCE.md)
 
 ## Play the ecosystem
 

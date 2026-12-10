@@ -1346,24 +1346,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
 <script src="apex-radio.js?v=z1-trace"></script>
-<script src="../../../apex-composition-lab/stage-06/model.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/audio.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/routing.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/instruments.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/workspace.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/motion.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/music.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/spectral.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/flagships.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/mechanisms.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/ecosystem.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/quality.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/studio.js?v=6.2"></script>
-<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.2"></script>
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/editor.css?v=6.2">
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/workspace.css?v=6.2">
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/quality.css?v=6.2">
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/motion.css?v=6.2">
+<script src="../../../apex-composition-lab/stage-06/model.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/audio.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/routing.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/instruments.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/workspace.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/motion.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/music.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/spectral.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/flagships.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/modal-core.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/modal-analysis.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/performance.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/mechanisms.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/ecosystem.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/quality.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/studio.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/editor.css?v=6.3">
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/workspace.css?v=6.3">
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/quality.css?v=6.3">
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/performance.css?v=6.3">
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-06/motion.css?v=6.3">
 <script>
 
 (function(){

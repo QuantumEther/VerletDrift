@@ -1,0 +1,38 @@
+# APEX VI.3 performance audit
+
+Reference `4285f65152da568af63a48f16747dd03be9b96c5`. VI.3 uses the existing Stage VI Pages route and graph format. The production engine and earlier laboratory stages remain pinned as before.
+
+## Where the work happens
+
+| Path | Audit and change |
+| --- | --- |
+| Voice allocation | VI.2 had 12 sources per body, 96 shared body sources, 48 shared general voices, 14 general tails and 8 simultaneous general fade-outs. Sample nodes also had individual voice caps. Multiple matched modes and continuous retries could count multiple rejections for one musical event or attempted mechanical start. VI.3 keeps independent configurable pools. Live pool counters avoid rebuilding arrays for mechanism allocations. General allocation scans once for a same-pool victim and prefers releasing voices. Natural bell tails cannot displace sustained samples. A blocked mechanical start backs off for one second and reports a separate counter. |
+| Score, routing and UI | The main thread handles score cursor dispatch, MIDI routing, telemetry, Web Audio parameter updates and visual layout. Repeated note-to-body matching now caches per instance and invalidates when the selected file, bank, root mapping or bandwidth changes. The performance view samples while open. Editor cable geometry and motion retain their own existing caches and throttling. Graph edits stay on the main thread because the graph is small and the editor needs atomic validation and AudioNode updates. The timed graph metric covers the periodic audio-control pass, while foreground frame cadence reflects all work on that tab. |
+| Audio rendering | Native Web Audio renders samples, oscillators, filters, gain automation, panning, compressors and convolution. Existing worklets provide shared engine phase, Bayan DSP and Cathedral Field DSP. The new prototype reuses one native oscillator and envelope per active measured frequency in a body. PCM excitation still uses the existing tuned bandpass bank. Repeated event excitation can keep phase and accumulate energy up to a cap. Each mode schedules cleanup after decay. Direct strikes, sample choice, recording buffers, panning and native DSP use the existing paths. |
+| Sample preparation | The existing worker analyzes imported recordings for note events. VI.3 adds up to three workers for local recording modal analysis. It transfers only the same three 8,192-sample windows per channel, leaves decoded PCM in place, and bounds pending jobs by worker slots. Each job reuses two FFT scratch arrays and a Hann table. Results are cached by buffer identity. Built-in and older prepared resources can use the synchronous path. Native decoding and first-time peak/RMS calibration are separate from the FFT. Long-recording calibration, loop preparation and browser resource scheduling can still occupy the main thread. |
+| Limits and memory | Balanced starts at 64 general sample voices, 24 general natural tails, 24 general resonators, 128 sustained body samples, 32 body bell tails, 32 body transients, 128 modal sources and 32 continuous mechanical sources. Each body can use up to 24 per category. The general release reserve remains eight. The score adapter retains its existing active-note and per-frame dispatch guards. The local decoded PCM limit starts at 320 MiB and can be set independently. Decoded banks are shared by mechanism instances, while eligible mechanical sustain sections can allocate a short derived loop. FFT preparation transfers temporary window copies and does not create a second recording bank. |
+
+Native audio-thread capacity and scheduling are browser decisions. Additional worklets do not establish a browser API contract for using additional render cores. Workers help keep non-real-time analysis off the UI thread. SharedArrayBuffer generally requires cross-origin isolation, while the worker uses transferable windows with ordinary Pages hosting. A WASM SIMD port could help larger sustained analysis workloads. The cached small FFTs and worker startup costs do not presently justify that port. WebGPU setup, dispatch and readback would add another asynchronous boundary to short spectra and audio-rate control. The cloud harness ran Chromium with GPU disabled and cannot measure RTX or M4 acceleration. No GPU dependency was introduced. Browser-reported device sample rate and export metadata let the same benchmark run on both target computers.
+
+## Controlled Chromium results
+
+Run `node performance-test.cjs`, `node test.cjs` and `node quality-test.cjs` from this directory with Playwright and Chromium installed. The first script serves pinned VI.2 assets and the current build against the same offline PCM fixture, then opens the real-time benchmark page. Numbers below are representative cloud runs and can vary with scheduling and JIT warmup.
+
+| Comparison | VI.2 | VI.3 |
+| --- | --- | --- |
+| Warm matching, 1,500 events over a 24-take bell bank, median of five passes | 4.8 ms | 0.5 ms |
+| Single bell excitation, 48 kHz | RMS 0.01510, peak 0.11079, first threshold crossing at frame 452 | Same RMS, peak and onset. Sampled waveform null exactly zero over the first second. |
+| 240 simultaneous matched requests, two possible modes each | 12 independent oscillators and 468 blocked oscillator attempts | Balanced default starts 24 independent oscillators, with 228 blocked **events**. The different counting units matter. |
+| Same burst with persistent modes enabled | — | 480 successful mode excitations on two oscillators, zero blocked events. RMS 0.0772 versus 0.1347 in Balanced independent mode. The concentrated envelope and phase differ audibly in principle. This mode is opt-in. |
+| Modal analysis, eight stereo buffers | Synchronous FFT pass took 17.7 ms | Worker output matched exactly. Cold worker completion took 312 ms wall time including startup and scheduling. The reason to keep workers is main-thread isolation, not lower end-to-end latency in this small batch. |
+
+Existing Chromium audio checks exercised imported MIDI and analyzed PCM, polyphony and transport, selected local sample names, natural bell tails, real engine spectral imprint, matched and detuned sympathetic audio, and resource cleanup. The unchanged default modal excitation matched the reference fixture at the same level without gain normalization. Distinct attacks and decay on the actual private instruments still require listening on the owner’s recordings. The overloaded artificial burst is a resource comparison and its loudness is not an acoustic-equivalence test.
+
+| Cloud real-time probe at 44.1 kHz, four-second run | Actual source nodes | Rendered frames / wall time | Offline throughput |
+| --- | ---: | ---: | ---: |
+| Stereo sample loops | 96 | 1.00 | 27.5× |
+| Independent modal oscillators | 512 | 1.00 | 4.7× |
+| 512 persistent workload inputs mapped four per mode | 128 | 0.99 | 20.9× |
+| Mixed synthetic graph | 2,048 | 0.53 | 0.42× |
+
+The mixed case fell behind wall time even though animation p95 remained near 16.7 ms. Smooth animation alone is a poor audio capacity indicator. The probe observes a muted graph and reports progress and internally silent blocks. It has no access to output-device underruns, audio callback deadlines, thermal limits or browser CPU headroom. Buffering and timing jitter can hide short glitches, so a near-1.0 ratio is a screening result. Offline throughput omits device deadlines and spectral readback. Persistent and independent benchmark rows have different actual source counts by design. Any results on the Intel/RTX and Apple M4 machines will come from local runs, their selected output device and their browser.
