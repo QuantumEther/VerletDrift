@@ -1,8 +1,45 @@
-# APEX VI.1 · Spectral & Musical Studio
+# APEX VI.2 · Acoustic mechanisms
 
 [Open Stage VI](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/)
 
-## Start with your recordings
+## Play the ecosystem
+
+Open **Acoustic mechanisms** in the cockpit, choose **Resonant Ecosystem**, then **Play mechanism instrument**. The Bayan plays the imported score or the supplied progression. Its audio cable excites the bell. Open the bell section and watch its level while the direct and modal note-start counters stay at zero. In Patch Studio, solo the cable from the bell into the Cathedral reflections to hear the responding body alone. Mute the cable into the bell and let the existing resonance die away. Use **Gallery → Play** to try another interpretation of the same score.
+
+| Editable instrument | Listening gesture |
+| --- | --- |
+| [ElectroBayan Titan · Three manuals](instruments/triad.json) | Hold a low chord and change engine load. Solo the TITAN pedal, then the left and right hands, and listen to how the registers overlap. |
+| [Metropolitan Colossus](instruments/metro.json) | Start the fixture, engage a gear, accelerate and lift. Hum follows speed and load, traction follows positive acceleration and torque, and overrun follows deceleration and a closed throttle. |
+| [Titan Cathedral · Resonant towers](instruments/towers.json) | Let a chord ring. Compare the bell’s response to note information and to actual reed audio by muting their separate input cables. |
+| [Mechanical Leviathan · Traction hull](instruments/hull.json) | Hold throttle and isolate the engine-to-metal cable. Follow the separate hum-to-left-hand path as the motor gains speed. |
+| [Requiem of Machines · Night procession](instruments/procession.json) | Import a MIDI piece, then isolate reeds, rail and bells in turn. The folded pedal, pneumatic accents and selective ringing each articulate the score differently. |
+| [Resonant Ecosystem](instruments/transfer.json) | Listen for sympathetic transfer with all event cables to the bell removed. Change the bell recording to change which frequencies get through. |
+
+### Recordings and controls
+
+Expand **Unified Bayan**, **Rail Mechanism** or **TITAN Church Bells** in Acoustic library. A mechanism section controls intensity, mechanical coupling, direct musical response, harmonic tolerance, decay, brightness and stereo position. These controls travel with the exported composition. Each body has local audition, a peak meter, RMS, its current resource or last played take, and session monitor trim, mute and within-mechanism solo. These meters observe each body before its patch output mix. Open the computational group to edit its individual body settings and cables. The add-node catalog can insert a complete mechanism into another patch.
+
+- **Bayan.** Load TITAN pitched samples, the original left-hand long take through the prepared loader, and the recovered right-hand folder. Separate pitched left and right banks also work. The graph reuses the stock prepared buffers and each loaded bank across instances. Its body nodes add their own graph-controlled performance. The original production Bayan engine is still available. Mechanical sustain uses prepared loops, explicitly named loop material, or a short crossfaded segment from a sufficiently level reed or hum recording. Direct audition always plays the original buffer.
+- **Rail.** The stock R16 registry identifies primary/clean/alternate hum, ET2M 125/175/225/275 Hz acceleration and deceleration orders, bogie rolling impulses, steadier tonal loops, door and gear impacts, suspension/joint candidates and pneumatic releases. Already prepared rail buffers are available automatically. Load extracted metro folders successively into **Rail recordings**. Named squeal, grinding, ringing and mechanical acceleration recordings also have dedicated bodies. Unknown filenames are listed for assignment through the intended body’s file chooser. A filename or existing registry label is provenance, not an independent acoustic identification of the three private collections.
+- **Bells.** Each local take is an individual option in the body inspector. Automatic musical selection compares note harmonics with peaks measured from the actual takes. Choose an exact filename to keep a particular bell or variant on a branch. Duplicate a body to excite several specified bells simultaneously. Native pitch is the default. The optional mapped mode requires a filename note, a MIDI root in the manifest or an explicitly assigned root. Reference-partial frequencies carry no root-note assignment.
+- **Missing resources.** Recording and generated fallback status are visible per constituent. The generated material supports immediate audition. Reopen local files to restore their PCM after a browser reload. The laboratory publishes code and patch definitions only for these mechanisms.
+
+### Excitation and signal flow
+
+A body’s event input distinguishes manual strikes, mechanical events and musical notes. A musical note can start a recording and independently excite compatible measured modes. The latter scales a short modal attack by note velocity, harmonic distance and mode weight. The acoustic input instead passes incoming PCM through a weighted bank of tuned bandpass filters. It works with engine, reed or rail audio even with the transport stopped. Feedback cables are rejected by the existing graph validator. The Cathedral late-reflections processor reuses the production impulse generator on an isolated return. The complete native Cathedral field remains accessible through its original controls.
+
+The modal model sums spectra across channels and three short Hann windows, retaining up to five local peaks. Bandwidth controls musical compatibility and damping controls ring time. This is a compact approximation with user-set damping. The complete strike recording supplies direct playback and is never used as a measured impulse response. The studio caps body sources at 12 per constituent instance and 96 across its mechanism graph. Transport note-off releases pitched held samples while sympathetic tails decay independently.
+
+### Local acceptance check
+
+1. Open a mechanism scene, choose your extracted banks, and audition an identifiable file in each constituent. Confirm **Recorded**, its filename and the expected spectral peaks. An unrecognized rail filename can be assigned explicitly.
+2. Import a familiar MIDI file or analyze a recording. In **Night procession**, compare the three mechanisms at the same master level. Check file names, direct/modal starts and individual RMS while the music plays. Compare again with mechanical coupling at zero, then restore it and drive the same passage.
+3. In **Resonant Ecosystem**, isolate the bell output. Compare two sustained pitches and then mute the Bayan-to-bell cable. Watch the meter decay. Choose a different bell filename and repeat.
+4. Export the composition, reopen it and relink the private files locally. Audition the same sections again.
+
+Chromium verification uses controlled WAV files and an imported multi-track MIDI score. It checks automatic TITAN, left, right and rail resource selection, compatible and off-frequency excitation through a real audio cable, ringing after the source stops, imported recorded-audio note events, a rolling-engine rail voice and cleanup on patch replacement. A 293.66 Hz fixture yielded measured modes near 294, 587 and 881 Hz. Across the controlled bell input cable the matched tone measured 0.066 RMS, the off-frequency tone 0.00011 RMS, and the matched tail 0.055 RMS at 160 ms after cutoff. The imported procession reached 0.074 peak-window RMS and 0.224 peak at the master return, with zero clipped samples in the measured windows. These figures describe test fixtures. User listening with the actual private collections remains outstanding. Both supplied ZIPs exceeded the cloud transfer limit, and the three original metro collections were unavailable here.
+
+## VI.1 playback and compatibility
 
 Open **Acoustic library** in the cockpit, or select either layer in the Instrument character panel. Choose the labeled folder or multi-file loader for **TITAN Church Bells**, **Bayan Titan C0–B♭1**, or **Original Bayan**. Select the extracted folder with its manifest. The library shows loading progress, decoded and eligible sample counts, filenames, MIDI roots, the last recording played and separate level meters. You can audition a file, select NATIVE or TITAN, solo a layer, or switch an individual layer to its generated comparison voice. The private recordings stay on the device.
 
@@ -10,7 +47,7 @@ The cockpit layers listen to the same score as the Studio. Bell controls set res
 
 Loading a labeled sample collection automatically gives compatible Gallery presets their recorded voices. The **Original Bayan** pitched bank also supplies Atelier. Existing original long-take and recovered-folder loaders are available in the same panel and their prepared notes can supply Atelier. Other local banks can still be named and patched directly. Use **Compare generated samples** in Studio for a comparison on the next strike.
 
-Choose **Open Acoustic Studio → Hear this patch** for *The Last Sanctuary*. Its choir and low Bayan follow the notes, while the bells respond only to selected accents. For your own song, choose **Load MIDI score → Play score**. The cockpit's existing MIDI loader and the Studio loader both open the same transport.
+Choose *The Last Sanctuary* in the Gallery and press **Play**. Its choir and low Bayan follow the notes, while the bells respond only to selected accents. For your own song, choose **Load MIDI score → Play score**. The cockpit's existing MIDI loader and the Studio loader both open the same transport.
 
 | Flagship | What to try |
 | --- | --- |
@@ -38,7 +75,7 @@ Both uploaded ZIP files exceeded the workspace's 32 MiB attachment transfer cap.
 
 - For bells, use **TITAN Church Bells** as the bank name to replace the surrogate, and choose NATIVE or TITAN in the cockpit. Set **Sample design** on the patch node to select a particular take. The flagship uses **Native pitch** and **Natural one-shot**. Its measured reference partials are not treated as verified roots.
 - For bass, use **Bayan Titan** as the bank name. The loader accepts filename spellings such as `03_Cs0.wav` and reads explicit MIDI roots from a JSON manifest with a `samples`, `files` or `entries` array of filename/root records. The exact supplied manifest schema is unverified. Check the bank's roots after loading and edit them where needed. The full C0–B♭1 set can be loaded locally. The patch uses note release with looping off.
-- Each local bank holds up to 48 files, 32 MiB per file and 60 seconds per mono/stereo sample. A 320 MiB shared decoded budget applies across the four local banks. This is sized for both described collections at a typical 48 kHz browser context. The loader decodes eagerly with progress, keeps one shared copy of each entry, and reports budget errors. Composition JSON stores bank names, filenames and roots. WAV payloads remain local. ZIP extraction, lazy decoding, cache eviction and perceptual bell pitch estimation are deferred.
+- Each local bank holds up to 48 files, 32 MiB per file and 60 seconds per mono/stereo sample. A 320 MiB shared decoded budget applies across up to twelve local banks. This is sized for both described collections at a typical 48 kHz browser context. The loader decodes eagerly with progress, keeps one shared copy of each entry, and reports budget errors. Composition JSON stores bank names, filenames and roots. WAV payloads remain local. ZIP extraction, lazy decoding, cache eviction and perceptual bell pitch estimation are deferred.
 
 ## Spectral construction
 

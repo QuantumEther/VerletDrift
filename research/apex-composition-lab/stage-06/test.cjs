@@ -117,6 +117,10 @@ async function main(){
     await page.locator('#sharedPlay').click();
     await page.waitForFunction(()=>notes.some(n=>n.source==='recording'&&n.confidence>=.72));
     await page.locator('#sharedStop').click();
+    await openPatch('Three manuals');
+    await page.locator('#sharedPlay').click();
+    await page.waitForFunction(()=>[...testAudio.processors.values()].some(p=>p.body?.role==='right'&&p.body.hits.direct>0));
+    await page.locator('#sharedStop').click();
     const bank=await page.evaluate(async sample=>{
       const snd=new File([Uint8Array.from(atob(sample),c=>c.charCodeAt(0))],'03_Cs0.wav',{type:'audio/wav'});
       const manifest=new File(['{"samples":[{"filename":"03_Cs0.wav","midi_note":34}]}'],'manifest.json');

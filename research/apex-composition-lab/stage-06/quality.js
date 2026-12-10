@@ -26,7 +26,7 @@
     if(/^titan[\s_.-]|[\s_.-]titan(?:[\s_.-]|$)/i.test(file))return 'titan';
   }
 
-  function install({host,panel,enable,loadBank,element,button,fileInput,labeled,graph,audio}){
+  function install({host,panel,enable,loadBank,element,button,fileInput,labeled,graph,audio,mutate,activate}){
     const layers={
       bells:{label:names.bells,volume:.71,response:.72,density:2.4,decay:1,resonance:.7,variant:'all',lastTime:-Infinity},
       bass:{label:'Bayan Titan C0–B♭1',volume:.72,reinforce:.85,harmony:0,register:12,presence:.55}
@@ -38,7 +38,7 @@
     const heading=element('header');
     heading.append(element('h3','Acoustic library'),dismiss);
     const status=element('p','Load a folder or multiple samples. Recordings are decoded locally.',{id:'v61-status',role:'status'});
-    const source=element('p','Load a score to drive the two layers.',{id:'v61-source'});
+    const source=element('p','Load a MIDI score or analyze a recording to play the current instrument.',{id:'v61-source'});
     function error(action){return async e=>{try{await action(e);}catch(err){status.textContent=err.message;}};}
     function action(name,fn){return button(name,error(fn));}
     const layerFields=element('div',undefined,{className:'v61-layers'});
@@ -64,7 +64,7 @@
         const list=[...e.target.files];e.target.value='';if(!list.length)return;
         const id=typeof name==='function'?name():name;
         await loadBank(id,list,message=>{status.textContent=message;});
-        for(const [kind,l] of Object.entries(layers))if(bankName(kind)===id){l.on.checked=true;l.last='Ready for the next matching note';}
+        for(const [kind,l] of Object.entries(layers))if(bankName(kind)===id){if(compatibility.open)l.on.checked=true;l.last='Ready for the next matching note';}
         refresh();
       });
       files.onchange=folder.onchange=load;
@@ -128,10 +128,86 @@
     const custom=element('input',undefined,{type:'text',value:'Local',maxLength:64,ariaLabel:'Custom sample bank name'});
     other.append(labeled('Other bank name',custom));
     upload(other,'custom bank',()=>custom.value.trim());
-    box.append(other);
+    const compatibility=element('details');
+    compatibility.append(element('summary','VI.1 independent layer auditions'),layerFields,other);
+    box.append(compatibility);
+    const api=window.ApexBodies;
+    const scene=element('select',undefined,{ariaLabel:'Mechanism instrument'});
+    const scenes=window.ApexShowcase.instruments.filter(i=>i.patch.nodes.some(n=>n.kind==='body'));
+    for(const item of scenes)scene.add(new Option(item.name,item.id));
+    const external=action('Play mechanism instrument',async()=>{
+      await activate(scenes.find(i=>i.id===scene.value));
+      status.textContent='Playing '+graph().data.name+' · edit the same instrument in Patch Studio';
+    });
+    compatibility.before(scene,external);
+    const rows=[],sliders=[];let railStatus;
+    for(const [name,defaults] of Object.entries(api.shared)){
+      const group=element('details',undefined,{className:'v62-group'});
+      group.append(element('summary',name));
+      for(const [key,label] of Object.entries({gain:'Intensity',mechanical:'Mechanical coupling',direct:'Direct musical playback',sympathy:'Sympathetic response',harmony:'Harmonic bandwidth',ring:'Resonant sustain',brightness:'Spectral brightness',pan:'Stereo position'})){
+        const input=element('input',undefined,{type:'range',min:key==='pan'?-1:0,max:key==='brightness'?2:1,step:.01,value:defaults[key]});
+        input.onchange=()=>mutate(data=>{data.mechanisms??={};(data.mechanisms[name]??={})[key]=input.valueAsNumber;});
+        sliders.push({input,key,name});group.append(labeled(label,input));
+      }
+      if(name==='Rail Mechanism'){
+        upload(group,'metro collections','Rail recordings');railStatus=element('p');group.append(railStatus);
+        group.append(element('p','Load the three folders in succession. Recognized filenames are assigned by phenomenon. For other filenames use Choose files under the intended body.'));
+      }
+      for(const [id,[family,bank,title]] of Object.entries(api.bodies)){
+        if(family!==name)continue;
+        const card=element('details'),member=api.members[id],summary=element('summary',title),info=element('p'),meter=element('meter',undefined,{min:0,max:.32,value:0});
+        card.append(summary,info,meter);
+        const level=element('input',undefined,{type:'range',min:0,max:1,step:.01,value:1,oninput:e=>{member.gain=e.target.valueAsNumber;}});
+        card.append(labeled('Monitor trim',level));
+        for(const key of ['mute','solo'])card.append(labeled(key==='mute'?'Mute':'Solo in mechanism',element('input',undefined,{type:'checkbox',onchange:e=>{member[key]=e.target.checked;}})));
+        const select=element('select',undefined,{ariaLabel:title+' recording'});
+        card.append(select,action('Audition selected recording',async()=>{
+          const e=await enable(),list=api.resources(e,id);const sample=list.find(s=>s.file===select.value)||list[0];
+          if(sample)e.auditionSample(sample);
+        }));
+        if(id==='left'||id==='right')card.append(action('Load prepared '+title,()=>host.legacyLibrary(id==='left'?'foundation':'right')));
+        const target=name==='Rail Mechanism'?title:bank;
+        if(id==='bells'||id==='titan'){
+          const input=box.querySelector('input[data-bank="'+bank+'"][webkitdirectory]');
+          card.append(action('Load '+title+' folder',()=>input.click()),action('Choose files',()=>box.querySelector('input[data-bank="'+bank+'"]:not([webkitdirectory])').click()));
+        }else upload(card,title,target);
+        group.append(card);rows.push({group,card,id,info,meter,select});
+      }
+      compatibility.before(group);
+    }
+    const mechanismJump=button('Acoustic mechanisms',()=>show());
+    const oldLights=element('div');oldLights.append(...mini.childNodes);compatibility.append(oldLights);
+    mini.append(mechanismJump,element('span','Bayan · Rail · Bells'));
+    for(const name of Object.keys(api.shared)){
+      const statusLight=element('output','');
+      mini.append(button(name,()=>{show();const card=rows.find(row=>api.bodies[row.id][0]===name).group;card.open=true;card.scrollIntoView({block:'nearest'});}),statusLight);
+      statusLight.dataset.mechanism=name;
+    }
+    function paintMechanisms(){
+      if(!box.open)return;
+      const engine=audio();
+      if(engine&&railStatus?.parentElement.open){
+        const all=engine.banks.get('Rail recordings')??[],unknown=all.filter(s=>!api.railRole(s.file));
+        railStatus.textContent=all.length+' imported rail files · '+(unknown.length?'Needs constituent assignment: '+unknown.map(s=>s.file).join(', '):'No unassigned filenames');
+      }
+      for(const {input,key,name} of sliders)if(document.activeElement!==input)input.value=graph().data.mechanisms?.[name]?.[key]??api.apiDefaults[key];
+      for(const {group,card,id,info,meter,select} of rows){
+        if(!group.open||!card.open)continue;
+        if(!engine){info.textContent='Choose recordings or play an instrument to enable audio.';continue;}
+        const bank=api.resources(engine,id),files=bank.map(s=>s.file),signature=JSON.stringify(files);
+        if(select.dataset.files!==signature){const prev=select.value;select.replaceChildren(...files.map(f=>new Option(f,f)));if(files.includes(prev))select.value=prev;select.dataset.files=signature;}
+        const active=[...engine.processors.values()].flatMap(p=>p.body?.role===id?[p.body]:[]);
+        let peak=0,power=0,count=0;
+        for(const b of active){b.meter.getFloatTimeDomainData(b.wave);for(const v of b.wave){peak=Math.max(peak,Math.abs(v));power+=v*v;count++;}}
+        meter.value=peak;
+        const body=active[0],text=(engine.isRecording(bank[0])?'Recorded':'Generated fallback · local recordings missing')+' · '+bank.length+' takes · '+(body?(body.lastPlayed||body.lastNote||body.motor?.sample.file||body.sample?.file||'Ready')+' · '+body.sources.size+' voices · '+body.hits.direct+' direct / '+body.hits.modal+' modal starts · '+(power?Math.max(-100,10*Math.log10(power/count)).toFixed(1)+' dBFS RMS':'silent')+' before patch mix · '+(body.partials??[]).map(p=>Math.round(p.hz)+' Hz').join(', '):'Outside current patch');
+        if(info.textContent!==text)info.textContent=text;
+      }
+    }
     document.body.append(box);
     host.libraryMount.prepend(mini);
     function show(card){
+      if(card)compatibility.open=true;
       if(!box.open)box.show();
       card?.scrollIntoView({block:'nearest'});
       (card??box).querySelector('button')?.focus({preventScroll:true});
@@ -180,6 +256,7 @@
       refresh();
     }
     function shadowed(kind){
+      if([...graph().nodes.values()].some(n=>n.kind==='body'&&api.bodies[n.params.body][1]===bankName(kind)))return true;
       if(!panel.open)return false;
       const engine=audio();
       if(!engine)return false;
@@ -234,8 +311,14 @@
     }
     function paint(ts){
       if(document.hidden||ts-painted<140)return;painted=ts;
+      paintMechanisms();
+      for(const lamp of mini.querySelectorAll('[data-mechanism]')){
+        const bodies=[...(audio()?.processors.values()??[])].filter(p=>p.body&&api.bodies[p.body.p.body][0]===lamp.dataset.mechanism);
+        const playing=bodies.reduce((sum,p)=>sum+p.body.sources.size,0);
+        lamp.value=bodies.length?(playing?playing+' voices':'Ready'):'Outside patch';
+      }
       const transport=host.music.snapshot();
-      source.textContent=transport.score?(transport.name??'Score')+' · '+transport.pos.toFixed(1)+' / '+transport.score.duration.toFixed(1)+' s · '+(transport.playing?'Playing':'Ready'):'Load a score to drive the two layers.';
+      source.textContent=transport.score?(transport.name??'Score')+' · '+transport.pos.toFixed(1)+' / '+transport.score.duration.toFixed(1)+' s · '+(transport.playing?'Playing':'Ready'):'Load a MIDI score or analyze a recording to play the current instrument.';
       if(other.open&&audio()){
         const bank=audio().bank(names.original);
         originalInfo.textContent=bank?.length?bank.length+' Original Bayan notes available to compatible patches':

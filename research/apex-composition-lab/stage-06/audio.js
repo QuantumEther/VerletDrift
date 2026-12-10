@@ -22,7 +22,7 @@
       this.mode='original';this.solo=null;this.mixer=mixer;
       this.preview=context.createGain();this.preview.gain.value=.5;this.preview.connect(mixer);
       this.processors=new Map();
-      this.active=new Set();
+      this.active=new Set();this.bodyVoices=0;
       this.retiring=new Set();
       this.stats={stolen:0,rejected:0,releasing:()=>[...this.active].filter(v=>v.releasing||v.releaseAt<=context.currentTime).length+this.retiring.size};
       this.spectral=new window.ApexBandProfiles(context);
@@ -78,7 +78,7 @@
       const chosen=[...files].filter(f=>/\.(wav|aiff?|flac|mp3|ogg|m4a|aac|opus)$/i.test(f.name));
       if(!chosen.length||chosen.length>48||chosen.some(f=>f.size>32*1024*1024)||
         chosen.reduce((s,f)=>s+f.size,0)>384*1024*1024)throw Error('Choose 1–48 audio files, up to 32 MiB each and 384 MiB total');
-      if(this.banks.size>=5&&!this.banks.has(name))throw Error('The four bank slots are in use');
+      if(this.banks.size>=13&&!this.banks.has(name))throw Error('The twelve bank slots are in use');
       const incoming=new Set(chosen.map(f=>f.name));
       if(incoming.size!==chosen.length)throw Error('Each sample in a bank needs a distinct file name');
       const retained=(this.banks.get(name)??[]).filter(s=>!incoming.has(s.file));
@@ -103,7 +103,10 @@
           if(this.disposed)throw Error('Audio is closed');
           total+=buffer.length*buffer.numberOfChannels*4;
           if(buffer.duration>60||buffer.numberOfChannels>2||total>320*1024*1024)throw Error('Bank exceeds the decoded memory limit or contains audio longer than 60 seconds (320 MiB decoded budget)');
-          entries.push({file:file.name,root:roots.get(file.name)??rootNote(file),buffer,origin:'local'});
+          if(this.host.fft&&Object.values(window.ApexBodies.bodies).some(body=>body.includes(name))){
+            window.ApexBodies.profile(buffer,this.host.fft);window.ApexQuality.calibration(buffer);
+          }
+          entries.push({file:file.name,verifiedRoot:roots.has(file.name)||KEY.test(file.name),root:roots.get(file.name)??rootNote(file),buffer,origin:'local'});
         }
         this.banks.set(name,entries);
         this.generatedBanks.delete(name);
@@ -153,6 +156,9 @@
         case 'delay':fx=c.createDelay(1.5);break;
         case 'dynamics':fx=c.createDynamicsCompressor();fx.ratio.value=4;break;
         case 'saturate':fx=c.createWaveShaper();break;
+        case 'cathedralRoom':{
+          fx=c.createConvolver();this.cathedralIR??=this.host.cathedralIR();fx.buffer=this.cathedralIR;break;
+        }
         case 'verb':{
           fx=c.createConvolver();
           if(!this.impulse){
@@ -175,13 +181,15 @@
         entry.fx=fx;entry.wet=c.createGain();entry.dry=c.createGain();
         input.connect(fx).connect(entry.wet).connect(output);input.connect(entry.dry).connect(output);
         entry.dry.gain.value=0;entry.parts.push(fx,entry.wet,entry.dry);
-      }else if(kind==='analyzer')this.spectral.analyzer(input,entry);
+      }else if(kind==='body')entry.body=new window.ApexBodies.Body(this,entry,n);
+      else if(kind==='analyzer')this.spectral.analyzer(input,entry);
       else if(kind==='imprint')this.spectral.imprint(input,output,entry);
       else input.connect(output);
       if(kind==='output'){input.gain.value=0;output.connect(this.bus);}
       return entry;
     }
     removeProcessor(entry){
+      entry.body?.dispose();
       if(entry.tap)entry.tap.disconnect(entry.input);
       for(const part of entry.parts)part.disconnect();
     }
@@ -225,7 +233,7 @@
       this.listen(this.mode,true);
       for(const b of graph.data.banks){
         for(const item of this.banks.get(b.name)??[]){
-          const meta=b.entries.find(x=>x.file===item.file);if(meta)item.root=meta.root;
+          const meta=b.entries.find(x=>x.file===item.file);if(meta){item.root=meta.root;if(meta.verifiedRoot)item.verifiedRoot=true;}
         }
       }
       const wanted=new Map(graph.links.filter(e=>e.type==='audio').map(e=>[e.id,e]));
@@ -266,7 +274,7 @@
         const n=graph.nodes.get(id);
         let flags=types[n.kind].group==='Engine taps'?1:0;
         for(const e of graph.links)if(e.target===id&&e.type==='audio')flags|=mask(e.source);
-        if(!n.bypass&&flags&&['delay','verb'].includes(n.kind))flags=2;
+        if(!n.bypass&&flags&&['delay','verb','cathedralRoom','body'].includes(n.kind))flags=2;
         cache.set(id,flags);return flags;
       };
       return new Map([...graph.nodes.values()].filter(n=>n.kind==='output').map(n=>[n.id,mask(n.id)]));
@@ -313,6 +321,7 @@
       this.spectral.update(graph,this.processors,read,this.smooth.bind(this));
       for(const [id,entry] of this.processors){
         const {node,kind}=entry,n=graph.nodes.get(id);
+        entry.body?.update(n,read);
         const p=entry.fx;
         const level=types[kind].event?read(n,'amplitude'):['gain','mixer','output'].includes(kind)?read(n,'gain'):1;
         this.smooth(node.gain,n.muted?0:level);
@@ -336,8 +345,9 @@
       }
     }
 
-    strike(node,p,velocity,note,gateTime,eventId){
+    strike(node,p,velocity,note,gateTime,eventId,cause){
       if(node.muted)return 'Voice muted';
+      if(node.kind==='body')return this.processors.get(node.id).body.strike(velocity,note,cause,gateTime,eventId);
       if(!p.intensity)return 'Excitation is zero';
 
       const ctx=this.context, start=ctx.currentTime+.004;
@@ -451,10 +461,13 @@
       v.releasing=true;
     }
     releaseShared(id){
+      for(const entry of this.processors.values())entry.body?.release(id);
       for(const v of this.active)if(v.release&&!v.releasing&&v.eventId!==undefined&&(id===undefined||v.eventId===id))
         this.fadeVoice(v,v.release);
     }
     release(note,sequencedOnly=false){
+      for(const entry of this.processors.values())for(const v of entry.body?.sources??[])
+        if(v.note!==undefined&&(!sequencedOnly||v.sequenced)&&(note===undefined||note===v.note))entry.body.end(v,.24);
       for(const v of this.active)if(v.release&&!v.releasing&&(!sequencedOnly||v.sequenced)&&(note===undefined||note===v.note))
         this.fadeVoice(v,v.release);
     }
@@ -466,7 +479,7 @@
       }
       this.active.delete(voice);this.retiring.delete(voice);
     }
-    silence(){for(const v of [...this.active,...this.retiring])this.stopVoice(v);}
+    silence(){for(const entry of this.processors.values())entry.body?.silence();for(const v of [...this.active,...this.retiring])this.stopVoice(v);}
     dispose(){
       this.disposed=true;this.silence();this.stopPreview();
       this.unwatch();this.finishFade();this.host.listen(1);this.preview.disconnect();

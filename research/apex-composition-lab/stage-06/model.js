@@ -159,8 +159,8 @@
     if([...nodes.values()].filter(n=>['analyzer','imprint'].includes(n.kind)).length>8)throw Error('Use at most eight spectral analyzers and imprints per patch');
     const groups=validateGroups(raw.groups??[],nodes,links);
     const banks=raw.banks??[];
-    if(!Array.isArray(banks)||banks.length>4||banks.some(b=>!short(b.name,64)||!Array.isArray(b.entries)||b.entries.length>48||
-      b.entries.some(e=>!short(e.file,255)||!Number.isInteger(e.root)||e.root<0||e.root>127))||new Set(banks.map(b=>b.name)).size!==banks.length)throw Error('Invalid bank metadata');
+    if(!Array.isArray(banks)||banks.length>12||banks.some(b=>!short(b.name,64)||!Array.isArray(b.entries)||b.entries.length>48||
+      b.entries.some(e=>!short(e.file,255)||(e.verifiedRoot!==undefined&&typeof e.verifiedRoot!=='boolean')||!Number.isInteger(e.root)||e.root<0||e.root>127))||new Set(banks.map(b=>b.name)).size!==banks.length)throw Error('Invalid bank metadata');
     if(raw.frames!==undefined&&(!Array.isArray(raw.frames)||raw.frames.length>16))throw Error('Frame limit is 16');
     const frameIds=new Set();
     const frames=(raw.frames??[]).map(f=>{
@@ -178,7 +178,17 @@
       if(!Array.isArray(pts)||pts.length>8||pts.some(p=>!position(p)))throw Error('Invalid reroute points');
       return {source,target,port,muted,level,...(pts.length?{points:pts}: {})};
     });
-    return {nodes,links,modulation,routes,audioOutputs,data:{version:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(score?{score}:{})}};
+    const mechanisms={};
+    for(const [name,settings] of Object.entries(raw.mechanisms??{})){
+      if(!Object.hasOwn(window.ApexBodies?.shared??{},name)||!object(settings))throw Error('Unknown acoustic mechanism');
+      const values={...window.ApexBodies.apiDefaults};
+      for(const [key,v] of Object.entries(settings)){
+        if(!own(values,key)||!Number.isFinite(v)||v<(key==='pan'?-1:0)||v>(key==='brightness'?2:1))throw Error('Invalid mechanism control');
+        values[key]=v;
+      }
+      mechanisms[name]=values;
+    }
+    return {nodes,links,modulation,routes,audioOutputs,data:{version:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(Object.keys(mechanisms).length?{mechanisms}:{}),...(score?{score}:{})}};
   }
   const short=(s,len)=>typeof s==='string'&&s.trim().length>0&&s.length<=len;
   const position=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=20000);

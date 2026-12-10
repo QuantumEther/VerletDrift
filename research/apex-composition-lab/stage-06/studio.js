@@ -61,11 +61,16 @@
     function write(data){
       const saved=structuredClone(data);saved.banks??=[];
       if(audio)for(const n of saved.nodes??[]){
-        const name=n.params?.bank,entries=audio.banks.get(name);
-        if(n.kind==='sample'&&n.params.sound==='local'&&name!=='Workshop'&&entries&&!saved.banks.some(b=>b.name===name))
-          saved.banks.push({name,entries:entries.map(({file,root})=>({file,root}))});
+        const keys=n.kind==='body'?[window.ApexBodies.bodies[n.params.body][1],window.ApexBodies.bodies[n.params.body][2],...(n.params.body==='left'?['Original Bayan']:[])]:
+          n.kind==='sample'&&n.params.sound==='local'?[n.params.bank]:[];
+        for(const name of keys){
+          const entries=audio.banks.get(name);
+          if(name!=='Workshop'&&entries&&!saved.banks.some(b=>b.name===name))
+            saved.banks.push({name,entries:entries.map(({file,root,verifiedRoot})=>({file,root,...(verifiedRoot?{verifiedRoot:true}:{})}))});
+        }
       }
       const prepared=compile(saved,host.stockExists);
+      if(graph.data.name!==prepared.data.name)audio?.silence();
       host.history();replace(prepared);host.render();host.history();
     }
     function mutate(change){
@@ -118,10 +123,10 @@
       const result=!audio||audio.context.state!=='running'?'Enable audio to hear this event':
         node.muted?'Voice muted':
         !reachesOutput(node.id)?'Connect Audio out to an active Patch output':
-        audio.strike(node,p,payload.velocity??1,payload.note,payload.duration,payload.id);
+        audio.strike(node,p,payload.velocity??1,payload.note,payload.duration,payload.id,payload.resumed?'resume':source===types.manual.label||!source?'manual':source);
       const label=source?' / '+source:'';
       const note=payload.note!==undefined?' · MIDI '+payload.note:payload.gear?' · gear '+payload.gear:'';
-      const message=typeof result==='string'?result:result.body+' · excitation '+p.intensity.toFixed(2)+' · pitch '+p.pitch.toFixed(1)+' st · attack '+p.attack.toFixed(3)+' s · decay '+p.decay.toFixed(2)+' s';
+      const message=typeof result==='string'?result:node.kind==='body'?result.body:result.body+' · excitation '+p.intensity.toFixed(2)+' · pitch '+p.pitch.toFixed(1)+' st · attack '+p.attack.toFixed(3)+' s · decay '+p.decay.toFixed(2)+' s';
       const entry='Last event · '+(label?source:'Audition')+note+' → '+types[node.kind].label+' · '+message;
       lastVoice.set(node.id,entry);
       announce(entry);
@@ -142,7 +147,7 @@
         const transformed=interpretations.get(source.id);
         if(!transformed)continue;
         const target=graph.nodes.get(route.target);
-        if(transformed.resumed&&(target.kind!=='sample'||target.params.play!=='hold'))continue;
+        if(transformed.resumed&&(target.kind!=='body'&&(target.kind!=='sample'||target.params.play!=='hold')))continue;
         const dispatched={id:route.id,kind,count:(events.get(route.id)?.count??0)+1,payload:transformed,time:now,accepted:false};
         const identity=route.target+':'+(transformed.note??'');
         if(!seen.has(identity)){
@@ -180,6 +185,7 @@
     function field(n,key){
       const p=n.params, spec=fields[key];
       const enumValues=types[n.kind].enums?.[key];
+      const choicesBank=key==='sampleFile'&&audio?(n.kind==='body'?window.ApexBodies.resources(audio,p.body):audio.bank(p.bank)):null;
       let input,label;
       if(spec){
         label=spec.label;
@@ -190,10 +196,10 @@
         input=choices();
         for(const [value,text] of Object.entries(enumValues))option(input,value,text);
         input.value=p[key];
-      }else if(key==='sampleFile'&&audio?.bank(p.bank)?.length){
+      }else if(key==='sampleFile'&&choicesBank?.length){
         label='Sample design';input=choices();
-        option(input,'','Nearest assigned root');
-        for(const sample of audio.bank(p.bank))option(input,sample.file,sample.file);
+        option(input,'',n.kind==='body'?'Automatic · register or modal match':'Nearest assigned root');
+        for(const sample of choicesBank)option(input,sample.file,sample.file);
         if(p.sampleFile&&![...input.options].some(o=>o.value===p.sampleFile))option(input,p.sampleFile,p.sampleFile+' · missing');
         input.value=p.sampleFile;
       }else{
@@ -292,7 +298,7 @@
       if(!panel.open||document.hidden)return;
       desk?.tick();ui.paintMusic?.();
       const snap=host.snapshot();
-      ui.live.textContent=Math.round(snap.rpm)+' RPM · '+(snap.gear||'N')+' · '+(audio?.active.size??0)+' voices · '+(audio?.stats.releasing()??0)+' releasing · '+(audio?.stats.stolen??0)+' stolen · '+(audio?.stats.rejected??0)+' rejected';
+      ui.live.textContent=Math.round(snap.rpm)+' RPM · '+(snap.gear||'N')+' · '+((audio?.active.size??0)+(audio?.bodyVoices??0))+' voices · '+(audio?.stats.releasing()??0)+' releasing · '+(audio?.stats.stolen??0)+' stolen · '+(audio?.stats.rejected??0)+' rejected';
       ui.meter.value=audio?.peak()??0;
       ui.drive.textContent=starting?'Loading fixture…':snap.mode==='off'?'Start fixture engine':'Stop engine';
       ui.extra.checked=snap.extended;
@@ -436,14 +442,14 @@
       if(id==='Workshop')throw Error('Use a different name for a local bank');
       if(!id||id.length>64)throw Error('Enter a bank name');
       const prior=graph.data.banks.find(b=>b.name===id);
-      if(!prior&&graph.data.banks.length>=4)throw Error('Forget a saved bank to free a metadata slot');
+      if(!prior&&graph.data.banks.length>=12)throw Error('Forget a saved bank to free a metadata slot');
       const fileNames=new Set([...(prior?.entries.map(s=>s.file)??[]),...list.filter(f=>/\.(wav|aiff?|flac|mp3|ogg|m4a|aac|opus)$/i.test(f.name)).map(f=>f.name)]);
       if(fileNames.size>48)throw Error('A bank supports 48 distinct sample names');
       const engine=await enable();
       report('Decoding '+id+' locally…');
       const bank=await engine.loadBank(id,list,(i,n)=>report('Decoding '+id+' · '+i+' / '+n));
-      for(const item of bank){const match=prior?.entries.find(e=>e.file===item.file);if(match)item.root=match.root;}
-      mutate(d=>{const entries=bank.map(({file,root})=>({file,root}));
+      for(const item of bank){const match=prior?.entries.find(e=>e.file===item.file);if(match){item.root=match.root;if(match.verifiedRoot)item.verifiedRoot=true;}}
+      mutate(d=>{const entries=bank.map(({file,root,verifiedRoot})=>({file,root,...(verifiedRoot?{verifiedRoot:true}:{})}));
         for(const old of prior?.entries??[])if(!entries.some(e=>e.file===old.file))entries.push(old);
         d.banks=[...d.banks.filter(b=>b.name!==id),{name:id,entries}];});
       ui.refreshBanks?.();quality?.refresh();
@@ -473,7 +479,7 @@
         entries.append(element('small',missing.length?'Nearest root covers unmapped MIDI notes '+missing.join(', '):'No gaps between assigned roots'));
         for(const s of bank){
           const root=element('input',undefined,{type:'number',min:0,max:127,step:1,value:s.root,disabled:isGenerated(bankList.value),
-            onchange:()=>{s.root=Number.isInteger(root.valueAsNumber)?clamp(root.valueAsNumber,0,127):s.root;root.value=s.root;mutate(d=>{const e=d.banks.find(b=>b.name===bankList.value)?.entries.find(e=>e.file===s.file);if(e)e.root=s.root;});}});
+            onchange:()=>{s.verifiedRoot=true;s.root=Number.isInteger(root.valueAsNumber)?clamp(root.valueAsNumber,0,127):s.root;root.value=s.root;mutate(d=>{const e=d.banks.find(b=>b.name===bankList.value)?.entries.find(e=>e.file===s.file);if(e){e.root=s.root;e.verifiedRoot=true;}});}});
           entries.append(labeled(s.file+' · MIDI root',root),button('Audition '+s.file,handle(async()=>{await enable();audio.auditionSample(s);})));
         }
       }
@@ -510,7 +516,7 @@
     const workspace=window.ApexWorkspace.install({host,panel,ui,desk,graph:()=>graph,mutate,previewMacro,element,button,handle,labeled,
       load(instrument){halt();resetActivity();desk.home();write(instrument.patch);ui.guide.textContent=instrument.tip;host.fit();}});
     ui.syncWorkspace=workspace.changed;
-    quality=window.ApexQuality.install({host,panel,enable,loadBank:loadLocalBank,element,button,fileInput,labeled,graph:()=>graph,audio:()=>audio});
+    quality=window.ApexQuality.install({host,panel,enable,loadBank:loadLocalBank,element,button,fileInput,labeled,graph:()=>graph,audio:()=>audio,mutate,activate:async item=>{halt();resetActivity();desk.home();write(item.patch);await enable();await desk.setMode(item.mode);if(host.music.snapshot().score)host.music.play();else play();}});
     replace(compile(window.ApexShowcase?.instruments[0]?.patch??demos[5].patch,host.stockExists));
     return {
       motionAudio:()=>audio,
@@ -552,8 +558,11 @@
       label:id=>desk.group(id)?.name??(graph.nodes.has(id)?graph.nodes.get(id).title??types[graph.nodes.get(id).kind].label:null),
       output:id=>graph.nodes.has(id)?types[graph.nodes.get(id).kind].out:'control',
       isCustom:(a,b)=>graph.nodes.has(a)||graph.nodes.has(b),
-      catalog:()=>Object.entries(types).map(([id,t])=>({id,label:t.label,type:'Studio '+t.group})),
+      catalog:()=>Object.entries(types).map(([id,t])=>({id,label:t.label,type:'Studio '+t.group})).concat(window.ApexBodies.catalog),
       add(kind){
+        if(window.ApexBodies.catalog.some(row=>row.id===kind)){
+          let result;mutate(data=>{result=window.ApexBodies.insert(data,kind,desk.location());});return result;
+        }
         let i=1;
         while(graph.nodes.has('e3-'+kind+i))i++;
         const id='e3-'+kind+i;

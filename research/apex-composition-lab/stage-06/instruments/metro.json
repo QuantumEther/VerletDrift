@@ -1,0 +1,1152 @@
+{
+  "version": 4,
+  "name": "Metropolitan Colossus",
+  "nodes": [
+    {
+      "id": "e3-metro-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.8
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-metro-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.86
+      },
+      "muted": false,
+      "bypass": false
+    },
+    {
+      "id": "e3-rail1-sum",
+      "kind": "mixer",
+      "params": {
+        "gain": 0.76
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rail Mechanism sum"
+    },
+    {
+      "id": "e3-rail1-hum",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0.15,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "hum",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Electrical hum"
+    },
+    {
+      "id": "e3-rail1-hum-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 55,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Electrical hum"
+    },
+    {
+      "id": "e3-rail1-traction",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0.15,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "traction",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Traction acceleration"
+    },
+    {
+      "id": "e3-rail1-traction-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Traction acceleration"
+    },
+    {
+      "id": "e3-rail1-overrun",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "overrun",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Traction overrun"
+    },
+    {
+      "id": "e3-rail1-overrun-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Traction overrun"
+    },
+    {
+      "id": "e3-rail1-bogie",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0.15,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "bogie",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Mechanical acceleration"
+    },
+    {
+      "id": "e3-rail1-bogie-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Mechanical acceleration"
+    },
+    {
+      "id": "e3-rail1-rolling",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0.15,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "rolling",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rolling structure"
+    },
+    {
+      "id": "e3-rail1-rolling-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 59,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Rolling structure"
+    },
+    {
+      "id": "e3-rail1-metal",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.92,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 4.7,
+        "pan": 0,
+        "tuning": "native",
+        "body": "metal",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Metallic chatter and impacts"
+    },
+    {
+      "id": "e3-rail1-metal-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 48,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Metallic chatter and impacts"
+    },
+    {
+      "id": "e3-rail1-metal-event",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-rail1-suspension",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.92,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 4.7,
+        "pan": 0,
+        "tuning": "native",
+        "body": "suspension",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Bogie and suspension impacts"
+    },
+    {
+      "id": "e3-rail1-suspension-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Bogie and suspension impacts"
+    },
+    {
+      "id": "e3-rail1-suspension-event",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-rail1-friction",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.92,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 4.7,
+        "pan": 0,
+        "tuning": "native",
+        "body": "friction",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rail squeal"
+    },
+    {
+      "id": "e3-rail1-friction-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Rail squeal"
+    },
+    {
+      "id": "e3-rail1-friction-event",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-rail1-grind",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.92,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 4.7,
+        "pan": 0,
+        "tuning": "native",
+        "body": "grind",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Gear grinding"
+    },
+    {
+      "id": "e3-rail1-grind-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Gear grinding"
+    },
+    {
+      "id": "e3-rail1-grind-event",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-rail1-ringing",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0,
+        "sympathy": 0.92,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 4.7,
+        "pan": 0,
+        "tuning": "native",
+        "body": "ringing",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Metallic rail ringing"
+    },
+    {
+      "id": "e3-rail1-ringing-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.4,
+        "accent": 0.55,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "direct"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Metallic rail ringing"
+    },
+    {
+      "id": "e3-rail1-ringing-event",
+      "kind": "gear",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Gear impact"
+    },
+    {
+      "id": "e3-rail1-air",
+      "kind": "body",
+      "params": {
+        "amplitude": 0.56,
+        "strikeLevel": 0.85,
+        "response": 1,
+        "mechanical": 0.68,
+        "direct": 0.21,
+        "sympathy": 0.48,
+        "cutoff": 7600,
+        "intensity": 0.55,
+        "bandwidth": 45,
+        "damping": 1.35,
+        "pan": 0,
+        "tuning": "native",
+        "body": "air",
+        "sampleFile": ""
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pneumatic release"
+    },
+    {
+      "id": "e3-rail1-air-notes",
+      "kind": "midi",
+      "params": {
+        "track": -1,
+        "channel": 0,
+        "noteLow": 0,
+        "noteHigh": 127,
+        "confidence": 0.72,
+        "interval": 2.8,
+        "accent": 0.64,
+        "intervalSemitones": 0,
+        "source": "any",
+        "interpretation": "toll"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Score · Pneumatic release"
+    },
+    {
+      "id": "e3-rail1-air-event",
+      "kind": "clutch",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Clutch release"
+    },
+    {
+      "id": "e3-metro-engine",
+      "kind": "pre",
+      "params": {},
+      "muted": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-metro-sum",
+      "target": "e3-metro-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-hum-notes",
+      "target": "e3-rail1-hum",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-hum",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-traction-notes",
+      "target": "e3-rail1-traction",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-traction",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-overrun-notes",
+      "target": "e3-rail1-overrun",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-overrun",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-bogie-notes",
+      "target": "e3-rail1-bogie",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-bogie",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-rolling-notes",
+      "target": "e3-rail1-rolling",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-rolling",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-metal-notes",
+      "target": "e3-rail1-metal",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-metal",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-metal-event",
+      "target": "e3-rail1-metal",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-suspension-notes",
+      "target": "e3-rail1-suspension",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-suspension",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-suspension-event",
+      "target": "e3-rail1-suspension",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-friction-notes",
+      "target": "e3-rail1-friction",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-friction",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-friction-event",
+      "target": "e3-rail1-friction",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-grind-notes",
+      "target": "e3-rail1-grind",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-grind",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-grind-event",
+      "target": "e3-rail1-grind",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-ringing-notes",
+      "target": "e3-rail1-ringing",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-ringing",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-ringing-event",
+      "target": "e3-rail1-ringing",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-air-notes",
+      "target": "e3-rail1-air",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-air",
+      "target": "e3-rail1-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-air-event",
+      "target": "e3-rail1-air",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-rail1-sum",
+      "target": "e3-metro-sum",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-metro-engine",
+      "target": "e3-rail1-metal",
+      "port": "audio",
+      "muted": false,
+      "level": 0.58
+    }
+  ],
+  "positions": {},
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-rail1",
+      "name": "Rail Mechanism",
+      "description": "Open to edit constituent playback, physical coupling and modal response.",
+      "members": [
+        "e3-rail1-sum",
+        "e3-rail1-hum",
+        "e3-rail1-hum-notes",
+        "e3-rail1-traction",
+        "e3-rail1-traction-notes",
+        "e3-rail1-overrun",
+        "e3-rail1-overrun-notes",
+        "e3-rail1-bogie",
+        "e3-rail1-bogie-notes",
+        "e3-rail1-rolling",
+        "e3-rail1-rolling-notes",
+        "e3-rail1-metal",
+        "e3-rail1-metal-notes",
+        "e3-rail1-metal-event",
+        "e3-rail1-suspension",
+        "e3-rail1-suspension-notes",
+        "e3-rail1-suspension-event",
+        "e3-rail1-friction",
+        "e3-rail1-friction-notes",
+        "e3-rail1-friction-event",
+        "e3-rail1-grind",
+        "e3-rail1-grind-notes",
+        "e3-rail1-grind-event",
+        "e3-rail1-ringing",
+        "e3-rail1-ringing-notes",
+        "e3-rail1-ringing-event",
+        "e3-rail1-air",
+        "e3-rail1-air-notes",
+        "e3-rail1-air-event"
+      ],
+      "inputs": [
+        {
+          "id": "e3-rail1-hum",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-hum",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-traction",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-traction",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-overrun",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-overrun",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-bogie",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-bogie",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-rolling",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-rolling",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-metal",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-metal",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-suspension",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-suspension",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-friction",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-friction",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-grind",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-grind",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-ringing",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-ringing",
+          "port": "trigger"
+        },
+        {
+          "id": "e3-rail1-air",
+          "port": "audio"
+        },
+        {
+          "id": "e3-rail1-air",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-rail1-hum",
+        "e3-rail1-traction",
+        "e3-rail1-overrun",
+        "e3-rail1-bogie",
+        "e3-rail1-rolling",
+        "e3-rail1-metal",
+        "e3-rail1-suspension",
+        "e3-rail1-friction",
+        "e3-rail1-grind",
+        "e3-rail1-ringing",
+        "e3-rail1-air",
+        "e3-rail1-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-rail1-hum",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-hum",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-traction",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-traction",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-overrun",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-overrun",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-bogie",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-bogie",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-rolling",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-rolling",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-metal",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-metal",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-suspension",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-suspension",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-friction",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-friction",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-grind",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-grind",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-ringing",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-ringing",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-air",
+          "key": "sympathy"
+        },
+        {
+          "id": "e3-rail1-air",
+          "key": "mechanical"
+        },
+        {
+          "id": "e3-rail1-sum",
+          "key": "gain"
+        }
+      ]
+    },
+    {
+      "id": "grp-metro",
+      "name": "Metropolitan Colossus",
+      "description": "An electrical drone carries traction and overrun textures. Gear changes strike metal while the score colours its ringing.",
+      "members": [
+        "e3-metro-sum",
+        "grp-rail1",
+        "e3-metro-engine"
+      ],
+      "inputs": [],
+      "outputs": [
+        "e3-metro-sum"
+      ],
+      "parameters": [
+        {
+          "id": "e3-rail1-sum",
+          "key": "gain"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": [],
+  "score": [
+    {
+      "n": 48,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 0,
+      "end": 1.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 1.35,
+      "end": 2.2,
+      "vel": 0.59
+    },
+    {
+      "n": 44,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.9
+    },
+    {
+      "n": 56,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 60,
+      "start": 2.5,
+      "end": 4.23,
+      "vel": 0.67
+    },
+    {
+      "n": 72,
+      "start": 3.85,
+      "end": 4.7,
+      "vel": 0.59
+    },
+    {
+      "n": 41,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.9
+    },
+    {
+      "n": 53,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 68,
+      "start": 5,
+      "end": 6.73,
+      "vel": 0.67
+    },
+    {
+      "n": 80,
+      "start": 6.35,
+      "end": 7.2,
+      "vel": 0.59
+    },
+    {
+      "n": 43,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 59,
+      "start": 7.5,
+      "end": 9.23,
+      "vel": 0.67
+    },
+    {
+      "n": 71,
+      "start": 8.85,
+      "end": 9.7,
+      "vel": 0.59
+    },
+    {
+      "n": 48,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.9
+    },
+    {
+      "n": 55,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 63,
+      "start": 10,
+      "end": 11.73,
+      "vel": 0.67
+    },
+    {
+      "n": 75,
+      "start": 11.35,
+      "end": 12.2,
+      "vel": 0.59
+    }
+  ]
+}

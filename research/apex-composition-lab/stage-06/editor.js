@@ -411,7 +411,7 @@
       menu.style.left=Math.min(innerWidth-175,e.clientX)+'px';menu.style.top=Math.min(innerHeight-100,e.clientY)+'px';
     });
     panel.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.hidden=true;});
-    tools.querySelector('.studio-guide').append(element('p','For engine patches start the fixture. Original keeps tapped engine outputs silent. Patch only isolates your graph. Cockpit + wet returns admits engine paths only through an active wet delay or reverb. Solo a cable for an independent audition.'),
+    tools.querySelector('.studio-guide').append(element('p','For engine patches start the fixture. Original keeps tapped engine outputs silent. Patch only isolates your graph. Cockpit + wet returns admits engine paths through a wet delay, reverb or tuned acoustic body. Solo a cable for an independent audition.'),
       element('p','Shift-click card titles to select a group, then Group selection. Select the group to name it, expose sockets or controls, create an instance or export it. Enter opens its contents. Use the breadcrumb to return. Double-click a studio cable to place a reroute point.'),
       element('p','Select a curve to drag its points. Double-click adds a point, right-click removes one. In Acoustic Laboratory, select a cable and enable its monitor. Stop inspection to release it.'));
     const close=()=>panel.close();
@@ -423,7 +423,7 @@
     bench.append(crumb,overview,labeled('Listen',mode),btn('Group selection',encapsulate),btn('Load group',()=>file.click()),file,
       btn('Undo',host.undo),btn('Redo',host.redo),btn('Release notes',()=>audio()?.release()));
     tools.after(bench,organize);panel.addEventListener('close',()=>{
-      suspend();listen='original';mode.value=listen;
+      suspend();if(!data().nodes.some(n=>n.kind==='body'))listen='original';mode.value=listen;
       audio()?.listen(listen);panel.dispatchEvent(new Event('apex-listen-change'));
     });
     $('wireInspector').addEventListener('toggle',()=>{if(!$('wireInspector').open&&!probe?.pinned)suspend();else if(panel.open)host.render();});
