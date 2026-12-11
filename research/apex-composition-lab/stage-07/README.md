@@ -1,5 +1,7 @@
 # APEX Stage 07 · Quantity inspector
 
+**Current release:** [Milestone 2 connection guide, examples and next milestone](MILESTONE-2.md). The remainder documents Milestone 1 at commit 065acb5afcc8519155d755a423042f5362985055.
+
 [Open Stage 07](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-07/) · [Open the independent Stage 06 reference](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/)
 
 In **Patch Studio**, select a cable and expand **Quantity diagnostics** in the inspector. It gives the quantities and units at both ends, source and destination readings, current runtime rules, and any explicit operation or range limit. Control values describe parameter targets before downstream DSP smoothing. A latched parameter shows a next-trigger preview. Audio, event and spectrum connections retain their native monitors.

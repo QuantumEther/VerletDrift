@@ -5,8 +5,7 @@
     acceleration:'L T^-2',length:'L',mass:'M',power:'M L^2 T^-3',torque:'M L^2 T^-2',
     inertia:'M L^2',lengthRate:'L T^-1',massRate:'M T^-1',powerRate:'M L^2 T^-4'
   });
-  // Scale is advisory metadata expressed relative to a reference representation.
-  // Nothing in the graph runtime converts values using this registry.
+  // Fixed scale relative to each quantity family’s reference representation.
   const unitRows={
     s:['time',1,'linear','Duration'],ms:['time',.001,'linear','Duration'],
     min:['time',60,'linear','Duration'],h:['time',3600,'linear','Duration'],
@@ -36,10 +35,10 @@
     remap:'Intentional remapping',magnitude:'Magnitude extraction candidate',unknown:'Quantity unverified',
     saturation:'Range saturation',legacy:'Legacy numeric mapping'});
   const guidance={
-    convertible:'A future unit adapter could convert this value without changing the quantity.',
+    convertible:'A compatible unit adapter preserves the quantity.',
     semantic:'Use an explicit map if you intend one quantity to drive the other.',
     dimension:'Use an explicit map only if the relation is intentional.',
-    magnitude:'A future MagnitudeIn operator could extract a number using a fixed reference unit.',
+    magnitude:'Use MagnitudeIn to extract a number using an explicit reference unit.',
     unknown:'Confirm what the endpoint represents before adding any conversion.',
     saturation:'Check the incoming range and map it explicitly if you need to preserve variation.',
     legacy:'Keep the saved numeric mapping when importing this patch.'
@@ -78,6 +77,109 @@
     const scale=compatibility==='convertible'?source.scale/destination.scale:null;
     return {primary:tags[0],compatibility,tags,potential,saturated,scale,recommendation:guidance[recommendation]??null};
   }
-  const api={dimensions,units,labels,port,classify};
+  const scalarSources={
+    rpmRaw:['rpm'],rpm:['ratio','Normalized engine speed'],
+    speedPhysical:['m/s'],speed:['ratio','Normalized vehicle speed'],
+    throttle:['ratio','Throttle opening'],engineLoad:['ratio','Engine load'],
+    clutch:['ratio','Clutch engagement'],upshift:['ratio','Forward upshift state']
+  };
+  const studioSources={rpm:['rpm'],speed:['km/h'],load:scalarSources.engineLoad,
+    throttle:scalarSources.throttle,torque:['N·m'],lfo:['ratio','LFO position']};
+  const stockParameters={
+    hp:['Hz','Filter cutoff'],lp:['Hz','Filter cutoff'],boomHz:['Hz','Filter center frequency'],
+    vol:['ratio','Amplitude gain'],envPan:['ratio','Stereo position'],
+    envDistance:['m','Distance'],labourAttack:['s'],labourRelease:['s']
+  };
+  const studioParameters={
+    attack:['s'],decay:['s'],damping:['s'],time:['s'],pitch:['semitones'],bend:['semitones'],
+    cutoff:['Hz','Filter cutoff'],gain:['ratio','Amplitude gain'],amplitude:['ratio','Amplitude gain'],
+    pan:['ratio','Stereo position'],threshold:['dB','Compression threshold'],q:['Q'],
+    mix:['ratio','Wet balance'],intensity:['ratio','Excitation intensity'],drive:['factor','Saturation drive'],
+    tilt:['ratio','Spectral tilt'],strikeLevel:['ratio','Manual strike intensity'],
+    response:['scalar','Drive curve exponent'],mechanical:['ratio','Mechanical coupling'],
+    direct:['ratio','Direct note playback'],sympathy:['ratio','Sympathetic coupling'],
+    bandwidth:['cents','Pitch interval']
+  };
+  const rateUnits={'rate:rpm':'rpm/s','rate:krpm':'krpm/s','rate:rev/s':'rev/s²','rate:Hz':'Hz/s','rate:m/s':'m/s²'};
+  const nonScalar={
+    audio:{quantity:'PCM audio',rate:'Audio sample clock',temporal:'Continuous stream'},
+    event:{quantity:'Acoustic trigger event',rate:'Event dispatch',temporal:'Discrete messages'},
+    spectrum:{quantity:'Octave-band energy profile',rate:'Profile refresh',temporal:'Sampled band energies'}
+  };
+  const dimensionlessRoles=Object.freeze(['Proportion','Amplitude gain','Throttle opening','Engine load',
+    'Normalized engine speed','Normalized vehicle speed','Clutch engagement','Wet balance']);
+  function declaredQuantity(unit,quantity){
+    if(quantity===undefined||quantity===null||quantity==='')return undefined;
+    if(!['ratio','percent'].includes(unit)||!dimensionlessRoles.includes(quantity))
+      throw Error('Choose a verified fraction or percentage quantity');
+    return quantity;
+  }
+  function stockPort(id,key,n,unit,control){
+    const mapping=stockParameters[id]??scalarSources[id];
+    // Keep heuristically labelled stock controls unverified.
+    const actual=unit??(key?n?.inputUnit:n?.unit);
+    const verifiedUnit=mapping?.[0]??(n?rateUnits[actual]??actual:null);
+    const configured=key?n?.inputQuantity:n?.quantity;
+    const range=control?[control.limits.low,control.limits.high]:
+      n?.kind==='map'?(key?[n.fromLow,n.fromHigh]:[n.toLow,n.toHigh]):null;
+    return port({unit:verifiedUnit,quantity:mapping?.[1]??configured,displayUnit:verifiedUnit==='ratio'?'percent':verifiedUnit,
+      range,rate:scalarSources[id]?'Host telemetry':'WIRE19 frame',
+      temporal:n?.kind==='rate'?'Stateful derivative':n?.kind==='smooth'?'Stateful smoothing':null,
+      magnitude:n?.kind==='map'&&key==='in'&&actual==='scalar'});
+  }
+  function studioPort(model,n,key){
+    if(!n)return port();
+    const type=model.types[n.kind],input=key?model.ports(n.kind).find(p=>p.key===key):null;
+    const signalClass=input?.unit??type.out??'control';
+    if(signalClass!=='control')return port({signalClass,...nonScalar[signalClass]});
+    const isMap=n.kind==='map'||n.kind==='curve';
+    const [unit,quantity]=(key?studioParameters[key]:studioSources[n.kind])??[];
+    const field=key&&model.fields[key];
+    const range=isMap?
+      key?[n.params.min,n.params.max]:n.kind==='curve'&&n.params.outside==='extend'?null:[n.params.low,n.params.high]:
+      field?[field.min,field.max]:n.kind==='lfo'?[0,1]:null;
+    return port({unit:isMap&&key==='value'?'scalar':unit,quantity,range,
+      rate:key&&!field?.live&&type.event?'At event dispatch':'Control read',
+      temporal:key&&type.event&&!field?.live?'Latched when triggered':key&&field?.live?'Live parameter read':n.kind==='lfo'?'Audio-clock position':null,
+      magnitude:isMap&&key==='value'});
+  }
+  function referenceUnits(source,destination){
+    if(classify(source,destination).compatibility!=='magnitude'||source.scale===null)return [];
+    return Object.keys(units).filter(unit=>{
+      const entry=units[unit];
+      return entry.dimension===source.dimension&&entry.quantity===source.quantity&&entry.scale!==null;
+    });
+  }
+  // The serialized record captures intent. Coefficients are derived again
+  // at compile time from the verified endpoints and this versioned contract.
+  function author(source,destination,referenceUnit){
+    if(source.signalClass!==destination.signalClass)throw Error('Choose compatible signal classes');
+    if(source.signalClass!=='control')return undefined;
+    if(referenceUnit!==undefined){
+      if(!referenceUnits(source,destination).includes(referenceUnit))
+        throw Error('MagnitudeIn needs a verified source, a compatible reference unit and a numeric Map input');
+      return {version:1,kind:'magnitude',from:source.unit,referenceUnit,quantity:source.quantity};
+    }
+    const {compatibility}=classify(source,destination);
+    if(compatibility==='convertible')
+      return {version:1,kind:'unit',from:source.unit,to:destination.unit,quantity:source.quantity};
+    if(['semantic','dimension'].includes(compatibility)&&source.quantity&&destination.quantity)
+      throw Error('Choose an explicit Map Range or MagnitudeIn operation for these quantities');
+    return {version:1,kind:compatibility==='exact'?'exact':'raw'};
+  }
+  function prepare(saved,source,destination){
+    if(saved===undefined)return {};
+    if(!saved||saved.version!==1||source.signalClass!=='control'||destination.signalClass!=='control')
+      throw Error('Unsupported scalar binding');
+    const expected=author(source,destination,saved.kind==='magnitude'?saved.referenceUnit:undefined);
+    if(!expected||Object.keys(saved).length!==Object.keys(expected).length||
+       Object.keys(expected).some(key=>!Object.hasOwn(saved,key)||saved[key]!==expected[key]))
+      throw Error('Saved quantity binding does not match the endpoints');
+    const scale=saved.kind==='unit'?source.scale/destination.scale:
+      saved.kind==='magnitude'?source.scale/units[saved.referenceUnit].scale:undefined;
+    return {binding:expected,scale};
+  }
+  const apply=(value,scale)=>Number.isFinite(value)&&scale!==undefined?value*scale:value;
+  const api={dimensions,units,labels,port,classify,stockPort,studioPort,declaredQuantity,dimensionlessRoles,referenceUnits,author,prepare,apply};
   root.ApexQuantities=api;
 })(globalThis);

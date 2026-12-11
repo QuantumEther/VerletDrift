@@ -1,0 +1,139 @@
+{
+  "wired": {
+    "native": {
+      "version": 1,
+      "kind": "unit",
+      "from": "s",
+      "to": "ms",
+      "quantity": "Duration"
+    },
+    "percent": {
+      "version": 1,
+      "kind": "unit",
+      "from": "ratio",
+      "to": "percent",
+      "quantity": "Amplitude gain"
+    },
+    "adapted": {
+      "version": 1,
+      "kind": "unit",
+      "from": "ms",
+      "to": "s",
+      "quantity": "Duration"
+    },
+    "latched": {
+      "version": 1,
+      "kind": "unit",
+      "from": "ms",
+      "to": "s",
+      "quantity": "Duration"
+    },
+    "values": [
+      250,
+      35,
+      0.25,
+      0.25,
+      1
+    ],
+    "rejected": "Choose an explicit Map Range or MagnitudeIn operation for these quantities",
+    "roundTrip": true,
+    "undone": true,
+    "redone": true,
+    "tampered": "Saved quantity binding does not match the endpoints",
+    "versions": [
+      3,
+      5
+    ],
+    "legacyUnbound": true,
+    "noRuntimeFields": true
+  },
+  "extracted": {
+    "wire": 0.3,
+    "oldMap": 0.3,
+    "studio": [
+      0.3,
+      0.3
+    ],
+    "ref": "rpm/s",
+    "roundTrip": true
+  },
+  "event": {
+    "attack": 0.25,
+    "accepted": true
+  },
+  "comparison": {
+    "manual": 0.25,
+    "adapted": 0.25,
+    "maxDelta": 0,
+    "peak": 0.16951538622379303,
+    "RMS": 0.013429859536325233,
+    "onsetFrame": 12473,
+    "frames": 36000,
+    "rate": 48000
+  },
+  "transformed": {
+    "reversed": "0.6",
+    "extended": "1.2",
+    "duplicates": 2,
+    "copied": true
+  },
+  "performance": [
+    {
+      "open": false,
+      "frames": 42,
+      "p95Ms": 50
+    },
+    {
+      "open": true,
+      "frames": 43,
+      "p95Ms": 33.4
+    },
+    {
+      "open": false,
+      "frames": 40,
+      "p95Ms": 33.4
+    },
+    {
+      "open": true,
+      "frames": 36,
+      "p95Ms": 50
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "legacyParity": [
+    {
+      "stage": 6,
+      "closedReads": 0,
+      "pcmSha256": "8011451cd4a0a3e1a9d4e134c02739696600272be3cb7dcd99a2343bfce246e3",
+      "warmFramePassBatchMs": 11.2,
+      "allFramePassBatchesMs": [
+        23,
+        20.4,
+        19.9,
+        11.2,
+        16.7,
+        24.1,
+        4.5,
+        4.8,
+        5.1
+      ]
+    },
+    {
+      "stage": 7,
+      "closedReads": 0,
+      "pcmSha256": "8011451cd4a0a3e1a9d4e134c02739696600272be3cb7dcd99a2343bfce246e3",
+      "warmFramePassBatchMs": 11.9,
+      "allFramePassBatchesMs": [
+        11.9,
+        9,
+        10.6,
+        13.8,
+        11.9,
+        12.6,
+        19.2,
+        5.6,
+        4.9
+      ]
+    }
+  ]
+}

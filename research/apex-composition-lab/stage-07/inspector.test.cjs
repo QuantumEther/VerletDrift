@@ -81,10 +81,10 @@ async function main(){
         const section=page.locator('details.quantity-diagnostics');
         const field=key=>section.locator('[data-field="'+key+'"]');
         await section.locator(':scope > summary').click();
-        await section.getByText('Incompatible dimensions',{exact:true}).waitFor();
+        assert.match(await field('Classification').textContent(),/Incompatible dimensions/);
         assert.match(await field('Source').textContent(),/Rotational speed · rpm/);
         assert.match(await field('Destination').textContent(),/Amplitude gain/);
-        assert.match(await field('Runtime rule').textContent(),/Studio accepts scalar inputs/);
+        assert.match(await field('Runtime rule').textContent(),/Saved raw connection/);
         assert.match(await field('Existing operations').textContent(),/level 0 is ignored/);
         assert.match(await field('Source value').textContent(),/1,200 rpm/);
         assert.match(await field('Effective destination').textContent(),/^Parameter target · 1 fraction$/);
@@ -104,7 +104,7 @@ async function main(){
         if(!await section.evaluate(el=>el.open))await section.locator(':scope > summary').click();
         const compare=section.getByText('Compare another input',{exact:true});
         await compare.click();
-        const select=section.locator('select');
+        const select=section.getByLabel('Destination port');
         await select.locator('option').first().waitFor({state:'attached'});
         // Switch to the millisecond mapper explicitly even if multiple maps share labels.
         const candidates=await select.locator('option').evaluateAll(items=>items.filter(o=>o.textContent.includes('Map Range')).map(o=>o.value));
@@ -112,7 +112,7 @@ async function main(){
         for(const value of candidates){
           await select.selectOption(value);
           const result=await section.getByRole('status').textContent();
-          if(result.includes('Convertible representation')&&result.includes('Input needs ms'))converted=true;
+          if(result.includes('Convertible representation')&&result.includes('automatic unit adapter'))converted=true;
         }
         assert(converted);
         await page.evaluate(()=>inspectorProbe.select(inspectorProbe.studio.links()[0]));

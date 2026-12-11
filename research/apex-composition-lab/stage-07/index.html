@@ -1346,7 +1346,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
 <script src="apex-radio.js?v=z1-trace"></script>
-<script src="../../../apex-composition-lab/stage-06/model.js?v=6.3"></script>
+<script src="../../../apex-composition-lab/stage-07/model.js?v=7.2"></script>
 <script src="../../../apex-composition-lab/stage-06/audio.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/routing.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/instruments.js?v=6.3"></script>
@@ -1361,11 +1361,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script src="../../../apex-composition-lab/stage-06/mechanisms.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/ecosystem.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/quality.js?v=6.3"></script>
-<script src="../../../apex-composition-lab/stage-06/studio.js?v=6.3"></script>
-<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>
-<script src="../../../apex-composition-lab/stage-07/quantities.js?v=7.1"></script>
-<script src="../../../apex-composition-lab/stage-07/quantity-inspector.js?v=7.1"></script>
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/quantity-inspector.css?v=7.1">
+<script src="../../../apex-composition-lab/stage-07/studio.js?v=7.2"></script>
+<script src="../../../apex-composition-lab/stage-07/editor.js?v=7.2"></script>
+<script src="../../../apex-composition-lab/stage-07/quantities.js?v=7.2"></script>
+<script src="../../../apex-composition-lab/stage-07/quantity-inspector.js?v=7.2"></script>
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/quantity-inspector.css?v=7.2">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/editor.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/workspace.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/quality.css?v=6.3">
@@ -3403,6 +3403,10 @@ const wireUnits={
  semitones:['st',-48,48,1],degrees:['°',-360,360,1],factor:['×',-100,100,.01],
  hp:['hp',0,1000,1],kg:['kg',0,3000,1],inertia:['kg·m²',0,100,.01],'m/s':['m/s',0,100,.1],percent:['%',-100,100,1],scalar:['',-1000,1000,.01]
 };
+Object.assign(wireUnits,{
+ min:['min',0,120,.01],h:['h',0,24,.001],'rev/s':['rev/s',0,400,.1],
+ 'km/h':['km/h',0,400,.1],rad:['rad',-2*Math.PI,2*Math.PI,.01]
+});
 const wireRateInputs=Object.keys(wireUnits);
 for(const key of wireRateInputs){
  const [label,min,max,step]=wireUnits[key],limit=(max-min)*100;
@@ -3506,16 +3510,39 @@ function wireNodeConfig(raw){
   if(!WIRE19.controls.get(n.control)?.target||!wireRules.has(n.rule))throw Error('Invalid saved offset');
   Object.assign(n,wireTiming(raw.attack??0,raw.release??0));
  }
+ if(kind==='constant'||kind==='map'){
+  const quantity=window.ApexQuantities.declaredQuantity(n.unit,raw.quantity);
+  if(quantity)n.quantity=quantity;
+  if(kind==='map'){
+   const inputQuantity=window.ApexQuantities.declaredQuantity(n.inputUnit,raw.inputQuantity);
+   if(inputQuantity)n.inputQuantity=inputQuantity;
+  }
+ }
  return n;
 }
 const wireOldUnits={gearFall:'rpm',radDrive:'scalar',radHorn:'scalar',radCabinTrim:'scalar',
  radNumber:'rpm',specShadow:'scalar',specMid:'scalar',specHigh:'scalar',eb7Register:'scalar',specTilt:'dB'};
+function wireQuantity(id,key,nodes=WIRE19.nodes){
+ const unit=key?wirePorts(id,nodes).find(p=>p.key===key)?.unit:wireUnit(id,nodes);
+ return window.ApexQuantities.stockPort(id,key,nodes.get(id),unit,WIRE19.controls.get(id));
+}
+function wireStockScope(nodes=WIRE19.nodes){
+ const exists=id=>nodes.has(id)||WIRE19.controls.has(id)||wireSignals.has(id);
+ exists.quantity=id=>wireQuantity(id,undefined,nodes);
+ return exists;
+}
+function authoredWire(source,target,port,referenceUnit){
+ const binding=window.ApexQuantities.author(wireQuantity(source),wireQuantity(target,port),referenceUnit);
+ return {source,target,port,binding};
+}
 function wireExportGraph(){
- return {version:2,nodes:[...WIRE19.nodes.values()].map(n=>wireNodeConfig(n)),
-  links:WIRE19.routes.map(({id,...link})=>({...link}))};
+ const nodes=[...WIRE19.nodes.values()].map(n=>wireNodeConfig(n));
+ const typed=WIRE19.routes.some(r=>r.binding)||nodes.some(n=>n.quantity||n.inputQuantity);
+ return {version:typed?3:2,nodes,
+  links:WIRE19.routes.map(({id,scale,...link})=>({...link}))};
 }
 function wirePrepareGraph(saved){
- if(!saved||![1,2].includes(saved.version)||!Array.isArray(saved.nodes)||saved.nodes.length>160||
+ if(!saved||![1,2,3].includes(saved.version)||!Array.isArray(saved.nodes)||saved.nodes.length>160||
    !Array.isArray(saved.links)||saved.links.length>240)throw Error('Invalid patch graph');
  const nodes=new Map(),incoming=new Map(),outgoing=new Map(),indegree=new Map(),keys=new Set(),occupied=new Set();
  for(const raw of saved.nodes){
@@ -3535,8 +3562,12 @@ function wirePrepareGraph(saved){
   // Retain numeric transfer only for an existing edge valid under the old units.
   const legacyUnit=unit!==socket.unit&&(saved.version===1||row.legacyUnit===true)&&
    (wireOldUnits[source]??unit)===(wireOldUnits[target]??socket.unit);
-  if(unit!==socket.unit&&!legacyUnit)throw Error('Output sends '+wireUnitName(unit)+'. Input needs '+wireUnitName(socket.unit)+'.');
-  const cable={source,target,port,muted,...(legacyUnit?{legacyUnit:true}:{})},id=wireRouteId(cable),input=target+':'+port;
+  if(row.binding!==undefined&&row.legacyUnit)throw Error('Choose either a saved raw cable or a quantity binding');
+  const prepared=row.binding===undefined?{}:window.ApexQuantities.prepare(row.binding,
+   wireQuantity(source,undefined,nodes),wireQuantity(target,port,nodes));
+  if(unit!==socket.unit&&prepared.scale===undefined&&!legacyUnit)
+   throw Error('Output sends '+wireUnitName(unit)+'. Input needs '+wireUnitName(socket.unit)+'.');
+  const cable={source,target,port,muted,...(legacyUnit?{legacyUnit:true}:{}),...prepared},id=wireRouteId(cable),input=target+':'+port;
   if(keys.has(id))throw Error('That cable is already connected');
   if(!socket.many&&occupied.has(input))throw Error('This input already has a cable. Remove it first or use a math node.');
   keys.add(id);occupied.add(input);
@@ -3637,8 +3668,9 @@ function wireMapValue(n,value){
 function wireEvaluateNode(node,links,dt,values=WIRE19.values){
  const inputs=new Map(),terms=[];
  for(const link of links){
-  const value=values.get(link.source);
-  if(link.muted||value===undefined)continue;
+  const raw=values.get(link.source);
+  if(link.muted||raw===undefined)continue;
+  const value=link.scale===undefined?raw:raw*link.scale;
   if(link.port==='terms')terms.push(value);else inputs.set(link.port,value);
  }
  const a=inputs.get('a')??node.a,b=inputs.get('b')??node.b,signal=inputs.get('in');
@@ -3704,7 +3736,8 @@ function wireEvaluate(dt,elapsed=dt){
    if(value!==undefined&&!node.muted)values.set(id,value);
    continue;
   }
-  const link=links[0],live=link&&!link.muted?values.get(link.source):undefined;
+  const link=links[0],sourceValue=link&&!link.muted?values.get(link.source):undefined;
+  const live=sourceValue===undefined||link.scale===undefined?sourceValue:sourceValue*link.scale;
   const raw=live??wireManual(id);
   const legacy=link&&nodes.get(link.source)?.kind==='legacy'?nodes.get(link.source):null;
   readings.set(id,{raw,active:live!==undefined&&(!legacy||legacy.terms.length>0),receiving:live!==undefined});
@@ -4064,7 +4097,7 @@ function wireNodeInspector(id){
  if(n.kind==='divide'||n.kind==='constant'||n.kind==='units'){
   fields.append(wireSelectField('Units',Object.keys(wireUnits).map(u=>[u,wireUnitName(u)]),n.unit,unit=>{
    const config=n.kind==='units'?{unit,low:0,high:unit==='Hz'?1000:1}:
-    n.kind==='constant'?{unit,value:0}:{unit,a:0,b:unit==='rpm'?10000:1};
+    n.kind==='constant'?{unit,value:0,quantity:undefined}:{unit,a:0,b:unit==='rpm'?10000:1};
    return wirePatchNode(id,config);
   }));
  }
@@ -4077,10 +4110,26 @@ function wireNodeInspector(id){
  }
  if(n.kind==='map'){
   const editor=wireElement('form','wire-map-form'),entries=wireElement('div','wire-map-fields');
+  const units=Object.keys(wireUnits).map(u=>[u,wireUnitName(u)]);
+  const limits=unit=>{const [,lo,hi]=wireUnitSpec(unit);return [Math.max(0,lo),Math.min(1,hi)];};
+  fields.append(wireSelectField('Input unit',units,n.inputUnit,inputUnit=>{
+   const [fromLow,fromHigh]=limits(inputUnit);
+   return wirePatchNode(id,{inputUnit,fromLow,fromHigh,inputQuantity:undefined});
+  }),wireSelectField('Output unit',units,n.unit,unit=>{
+   const [toLow,toHigh]=limits(unit);
+   return wirePatchNode(id,{unit,toLow,toHigh,quantity:undefined});
+  }));
   const read=wireMapFields(entries,n),apply=wireButton('Apply range');
   apply.type='submit';
   editor.append(entries,apply);editor.onsubmit=e=>{e.preventDefault();wirePatchNode(id,read())};
   fields.append(editor);
+ }
+ if(n.kind==='constant'||n.kind==='map'){
+  const roles=[['','Unverified'],...window.ApexQuantities.dimensionlessRoles.map(role=>[role,role])];
+  if(['ratio','percent'].includes(n.unit))
+   fields.append(wireSelectField('Output quantity',roles,n.quantity??'',quantity=>wirePatchNode(id,{quantity})));
+  if(n.kind==='map'&&['ratio','percent'].includes(n.inputUnit))
+   fields.append(wireSelectField('Input quantity',roles,n.inputQuantity??'',inputQuantity=>wirePatchNode(id,{inputQuantity})));
  }
  if(n.kind==='constant'||n.kind==='shape'){
   const key=n.kind==='constant'?'value':'depth',unit=wireUnit(id),[,low,high,step]=wireUnitSpec(unit);
@@ -4197,7 +4246,7 @@ function wireCanvasSetup(ui){
   const [,unitMin,unitMax]=wireUnitSpec(unit),control=WIRE19.controls.get(r.target),node=WIRE19.nodes.get(r.target);
   const lo=control?.limits.low??(node?.kind==='map'?node.fromLow:unitMin);
   const hi=control?.limits.high??(node?.kind==='map'?node.fromHigh:unitMax);
-  const value=WIRE19.values.get(r.source);
+  const raw=WIRE19.values.get(r.source),value=r.scale===undefined?raw:window.ApexQuantities.apply(raw,r.scale);
   return {value,lo,hi,muted:WIRE19.nodes.get(r.source)?.muted,
    applied:control&&Number.isFinite(value)?wireRead(r.target):undefined,format:v=>wireValue(v,unit)};
  }
@@ -4300,12 +4349,15 @@ function wireCanvasSetup(ui){
   if(operands.length<2)return wireStatus('Select destinations first and Shift-click the source last.');
   let graph=wireExportGraph(),added=0;
   for(const target of operands.slice(0,-1)){
-   const port=wirePorts(target).find(p=>p.unit===wireUnit(source)&&!graph.links.some(l=>l.target===target&&l.port===p.key));
-   if(!port)continue;
-   const next={...graph,links:[...graph.links,{source,target,port:port.key}]};
-   try{wirePrepareGraph(next);graph=next;added++}catch{/* A cyclic branch is skipped. */}
+   for(const port of wirePorts(target)){
+    if(graph.links.some(l=>l.target===target&&l.port===port.key))continue;
+    try{
+     const next={...graph,links:[...graph.links,authoredWire(source,target,port.key)]};
+     wirePrepareGraph(next);graph=next;added++;break;
+    }catch{/* Invalid, incompatible and cyclic branches are skipped. */}
+   }
   }
-  if(!added||wireChange(graph))wireStatus('Connected '+added+' · Skipped '+(operands.length-1-added)+' · Uses free inputs of the same unit.');
+  if(!added||wireChange(graph))wireStatus('Connected '+added+' · Skipped '+(operands.length-1-added)+' · Uses compatible free inputs.');
  }
  $('wireBulkConnect').onclick=()=>command(bulkConnect);
  $('wireDetach').onclick=()=>command(detachOutputs);
@@ -4419,6 +4471,7 @@ function wireCanvasSetup(ui){
   if(!a||!b)return wireStatus('Select a math node with cables in both A and B.');
   [a.source,b.source]=[b.source,a.source];
   [a.muted,b.muted]=[b.muted,a.muted];
+  [a.binding,b.binding]=[b.binding,a.binding];
   delete a.legacyUnit;delete b.legacyUnit;
   if(wireChange(graph))wireStatus('Swapped A and B on '+wireLabel(id)+'.');
  }
@@ -4427,7 +4480,7 @@ function wireCanvasSetup(ui){
   if(operands.some(id=>wireUnit(id)!=='ratio'))return wireStatus('This operation needs percentage signals. Use Map Range to convert other units explicitly.');
   const graph=wireExportGraph(),id=wireNewNodeId(graph,kind);
   graph.nodes.push({id,kind,unit:'ratio'});
-  graph.links.push(...operands.map((source,i)=>({source,target:id,port:kind==='sum'?'terms':'ab'[i]})));
+  graph.links.push(...operands.map((source,i)=>({source,target:id,port:kind==='sum'?'terms':'ab'[i],binding:{version:1,kind:'raw'}})));
   if(wireChange(graph)){select(id);wireStatus('Created '+wireLabel(id)+'.');}
  }
  const mergeKeys={NumpadMultiply:'multiply',NumpadAdd:'sum',NumpadSubtract:'subtract',NumpadDivide:'divide'};
@@ -4474,18 +4527,29 @@ function wireCanvasSetup(ui){
   }
   next.links=next.links.filter(l=>l!==previous&&(socket.many||l.target!==target||l.port!==port));
   const targetNode=next.nodes.find(node=>node.id===target);
-  if(!range&&targetNode?.kind==='rate'&&!next.links.some(link=>link.target===target&&link.port===port)){
+  const compatibleRate=window.ApexQuantities.classify(wireQuantity(source),wireQuantity(target,port)).compatibility==='convertible';
+  if(!range&&!compatibleRate&&targetNode?.kind==='rate'&&!next.links.some(link=>link.target===target&&link.port===port)){
    targetNode.inputUnit=wireUnit(source);
   }
   if(range){
    const id=wireNewNodeId(next,'map');
-   next.nodes.push({...range,id,kind:'map'});
-   next.links.push({source,target:id,port:'in'},{source:id,target,port});
+   const from=wireQuantity(source),to=wireQuantity(target,port),q=window.ApexQuantities;
+   const declaration=(unit,quantity)=>['ratio','percent'].includes(unit)&&q.dimensionlessRoles.includes(quantity)?quantity:undefined;
+   const map={...range,id,kind:'map',inputQuantity:declaration(range.inputUnit,from.quantity),
+    quantity:declaration(range.unit,to.quantity)};
+   next.nodes.push(map);
+   next.links.push({source,target:id,port:'in',binding:q.author(from,q.stockPort(id,'in',map,range.inputUnit))},
+    {source:id,target,port,binding:q.author(q.stockPort(id,undefined,map,range.unit),to)});
   }else if(target==='radSpeed'&&wireUnit(source)==='ratio'){
    const id=wireNewNodeId(next,'units'),{low,high}=WIRE19.controls.get(target).limits;
    next.nodes.push({id,kind:'units',unit:'factor',low,high});
    next.links.push({source,target:id,port:'in'},{source:id,target,port});
-  }else next.links.push({source,target,port,...(previous?{muted:previous.muted}:{})});
+  }else{
+   const binding=targetNode?.kind==='rate'&&targetNode.inputUnit!==wirePorts(target)[0].unit?
+    window.ApexQuantities.author(wireQuantity(source),window.ApexQuantities.stockPort(target,port,targetNode,targetNode.inputUnit)):
+    authoredWire(source,target,port,previous?.binding?.referenceUnit).binding;
+   next.links.push({source,target,port,binding,...(previous?{muted:previous.muted}:{})});
+  }
   return next;
  }
  function disconnectCable(route){
@@ -4578,21 +4642,24 @@ function wireCanvasSetup(ui){
   const toHigh=clamp(toLow+(high-low)*.4*(toLow+(high-low)*.4<=high?1:-1),low,high);
   return {inputUnit,unit,fromLow,fromHigh,toLow,toHigh};
  }
- const unitConversions=[{ms:.001,s:1},{rpm:1,krpm:1000},{ratio:1,percent:.01}];
- function conversion(source,target,key){
-  const from=wireUnit(source),to=wirePorts(target).find(p=>p.key===key)?.unit;
-  if(!to||from===to||target==='radSpeed'&&from==='ratio')return null;
-  const units=unitConversions.find(table=>Object.hasOwn(table,from)&&Object.hasOwn(table,to));
-  if(!units)return null;
-  const [,low,high]=wireUnitSpec(from),[,min,max]=wireUnitSpec(to),factor=units[from]/units[to];
-  const fromLow=Math.max(low,min/factor),fromHigh=Math.min(high,max/factor);
-  return {inputUnit:from,unit:to,fromLow,fromHigh,toLow:fromLow*factor,toHigh:fromHigh*factor};
+ function explicitConversionRange(source,target,key){
+  const {scale}=window.ApexQuantities.classify(wireQuantity(source),wireQuantity(target,key));
+  if(scale===null)return null;
+  const inputUnit=wireUnit(source),unit=wirePorts(target).find(p=>p.key===key).unit;
+  const [,low,high]=wireUnitSpec(inputUnit),[,min,max]=wireUnitSpec(unit);
+  const fromLow=Math.max(low,min/scale),fromHigh=Math.min(high,max/scale);
+  return fromLow<fromHigh?{inputUnit,unit,fromLow,fromHigh,toLow:fromLow*scale,toHigh:fromHigh*scale}:null;
  }
  function mapping(source,id,key){
   if(studio?.isCustom(source,id))return false;
+  if(ui.mapNext.checked)return true;
+  if(window.ApexQuantities.classify(wireQuantity(source),wireQuantity(id,key)).compatibility==='convertible')return false;
   const unit=wirePorts(id).find(p=>p.key===key)?.unit;
   if(!ui.mapNext.checked&&(WIRE19.nodes.get(id)?.kind==='rate'||socketLinks(id,key).some(l=>!l.type)))return false;
-  return unit&&(ui.mapNext.checked||unit!==wireUnit(source)&&!(id==='radSpeed'&&wireUnit(source)==='ratio'));
+  const from=wireQuantity(source),to=wireQuantity(id,key);
+  const match=window.ApexQuantities.classify(from,to).compatibility;
+  return unit&&(unit!==wireUnit(source)&&!(id==='radSpeed'&&wireUnit(source)==='ratio')||
+   from.quantity&&to.quantity&&['semantic','dimension'].includes(match));
  }
  const candidates=new Map();
  function connectionError(id,key){
@@ -4634,10 +4701,11 @@ function wireCanvasSetup(ui){
   if(existing){selectRoute(existing);return}
   const source=armed;
   const mapped=mapping(source,id,key);
-  const exact=mapped&&conversion(source,id,key);
+  const exact=mapped&&explicitConversionRange(source,id,key);
   const range=mapped&&(exact??suggestedRange(source,id,key));
   const apply=values=>{
-   if(!values&&WIRE19.nodes.get(id)?.kind==='rate'&&wireUnit(source)!==wirePorts(id)[0].unit){
+   if(!values&&WIRE19.nodes.get(id)?.kind==='rate'&&wireUnit(source)!==wirePorts(id)[0].unit&&
+     window.ApexQuantities.classify(wireQuantity(source),wireQuantity(id,key)).compatibility!=='convertible'){
     const outputs=WIRE19.routes.filter(link=>link.source===id).filter(link=>
      wirePorts(link.target).find(port=>port.key===link.port)?.unit!=='rate:'+wireUnit(source));
     if(outputs.length){
@@ -5095,11 +5163,15 @@ function wireCanvasSetup(ui){
   if(studio?.insert(id,route))return;
   const node=WIRE19.nodes.get(id);
   if(!node||id===route.source||id===route.target)return wireStatus('Drop an operator on a cable between other nodes.');
-  const options=wirePorts(id).filter(p=>p.unit===wireUnit(route.source)&&!(WIRE19.incoming.get(id)??[]).some(r=>r.port===p.key));
+  if(route.scale!==undefined)return wireStatus('Remove the adapter before inserting an operator on this cable.');
+  const options=wirePorts(id).filter(p=>!(WIRE19.incoming.get(id)??[]).some(r=>r.port===p.key));
   if(!options.length){wireStatus('No free input accepts this cable.');return}
   const next=wireExportGraph();
   next.links=next.links.filter(l=>wireRouteId(l)!==route.id);
-  next.links.push({source:route.source,target:id,port:options[0].key},{source:id,target:route.target,port:route.port,muted:route.muted});
+  try{
+   next.links.push(authoredWire(route.source,id,options[0].key),
+    {...authoredWire(id,route.target,route.port),muted:route.muted});
+  }catch(error){wireStatus(error.message);return;}
   if(wireChange(next)){
    select(id);focusCanvas();
    wireStatus('Inserted '+wireLabel(id)+' using '+options[0].name+'.');
@@ -7382,7 +7454,7 @@ function presetBuiltins(){const status=document.createElement('small');status.id
 function presetApply(p){clearTimeout(HIST.timer);HIST.timer=null;
  if(!p||p.schema_version!==1||!['electrobayan-v13','electrobayan-v14','electrobayan-v17'].includes(p.version)||!p.settings||typeof p.settings!=='object'||!p.vehicle||!validCar(p.vehicle.active)||!validateRatios(p.vehicle.ratios))throw Error('Invalid APEX preset');
  const patch=p.wireGraph===undefined?wirePrepareLegacy(p.wires,p.wireInputs):wirePrepareGraph(p.wireGraph);
- const composition=studio?.prepare(p.studioPatch,id=>patch.nodes.has(id)||WIRE19.controls.has(id)||wireSignals.has(id));
+ const composition=studio?.prepare(p.studioPatch,wireStockScope(patch.nodes));
  const v=p.vehicle,configChanged=JSON.stringify(v.active)!==JSON.stringify(car)||v.ratios.some((x,i)=>Math.abs(RATIOS[GEAR_KEYS[i]])!==x);
  if(configChanged&&!canConfigure())throw Error('Stop in neutral before restoring powertrain settings');
  if(v.pendingCar&&!validCar(v.pendingCar)||v.pendingRatios&&!validateRatios(v.pendingRatios))throw Error('Invalid pending vehicle settings');
@@ -7424,7 +7496,7 @@ function histMove(delta){
   const graphOnly=['settings','analysis','vehicle'].every(key=>JSON.stringify(next[key])===JSON.stringify(live[key]));
   if(graphOnly){
    const patch=wirePrepareGraph(next.wireGraph);
-   if(studio)studio.restore(studio.prepare(next.studioPatch,id=>patch.nodes.has(id)||WIRE19.controls.has(id)||wireSignals.has(id)));
+   if(studio)studio.restore(studio.prepare(next.studioPatch,wireStockScope(patch.nodes)));
    WIRE19.panel.mixerVisible=pins;
    wireApply(patch,false);
   }else{
@@ -8839,7 +8911,8 @@ studio=window.ApexStudio.install({
   render:wireRender,history:histCommit,preset:presetSnapshot, importPreset:presetImport,
   inspectCable:route=>WIRE19.panel.canvas.inspectCable(route),hasStockRoutes:()=>Boolean(WIRE19.routes.length),
   fit:()=>requestAnimationFrame(()=>$('wireFit').click()),
-  stockExists:(id,nodes=WIRE19.nodes)=>nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),
+  stockExists:Object.assign(id=>WIRE19.nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),
+   {quantity:id=>wireQuantity(id)}),stockScope:wireStockScope,
   stockValue:id=>wireSignals.get(id)?.read()??WIRE19.values.get(id)??(WIRE19.controls.has(id)?wireManual(id):undefined),
   native:wireOpen,invalidate:()=>WIRE19.panel.canvas.invalidate(),stockUnit:id=>wireUnit(id),selection:()=>WIRE19.panel.canvas.selection(), select:id=>WIRE19.panel.canvas.inspectNode(id),undo:()=>histMove(-1),redo:()=>histMove(1),stockLabel:wireLabel,
   taps:()=>({recorded:LOOP_BUS,pre:FX_INPUT,post:EB7.b.Engine}),
@@ -8894,11 +8967,25 @@ addEventListener('pagehide',event=>studio.dispose(event.persisted));addEventList
 quantityInspector=window.ApexQuantityInspector.install({
  panel:WIRE19.panel.dialog,inspector:WIRE19.panel.inspector,list:WIRE19.panel.list,
  model:window.ApexStudioModel,studio,stock:WIRE19,signals:wireSignals,
- stockPorts:wirePorts,stockUnit:wireUnit,stockRead:wireRead,stockLabel:wireLabel,
+ stockPorts:wirePorts,stockRead:wireRead,stockLabel:wireLabel,describeStock:wireQuantity,
  checkStock:(source,target,port)=>{
+  try{
+   const patch=wireExportGraph();
+   patch.links=patch.links.filter(l=>l.target!==target||l.port!==port||wirePorts(target).find(p=>p.key===port)?.many);
+   patch.links.push(authoredWire(source,target,port));wirePrepareGraph(patch);return '';
+  }catch(error){return error.message;}
+ },
+ connectMagnitude:(source,target,port,referenceUnit)=>{
+  if(studio.nodes().has(target)){
+   const previous=studio.links().find(l=>l.target===target&&l.port===port);
+   const route=studio.connect(source,target,port,previous?.id,referenceUnit);
+   WIRE19.panel.canvas.inspectCable(route);return;
+  }
   const patch=wireExportGraph();
-  patch.links.push({source,target,port});
-  try{wirePrepareGraph(patch);return '';}catch(error){return error.message;}
+  patch.links=patch.links.filter(l=>l.target!==target||l.port!==port);
+  patch.links.push(authoredWire(source,target,port,referenceUnit));
+  if(!wireChange(patch))throw Error(WIRE19.panel.status.textContent);
+  WIRE19.panel.canvas.inspectCable(WIRE19.routes.find(l=>l.source===source&&l.target===target&&l.port===port));
  }
 });
 histCommit();apexSessionSetup();apexWelcome();
