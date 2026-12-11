@@ -109,8 +109,8 @@ window.ApexGraphOverview.install({
  }
 });
 histCommit();apexSessionSetup();apexWelcome();`.trimStart());
-const registry='<script src="'+assets+'quantities.js?v=7.3"></script>';
-edit(registry,'');
+edit('<script src="'+assets+'quantities.js?v=7.3"></script>','');
+const registry='<script src="'+assets+'quantities.js?v=7.5"></script>';
 const modelTag='<script src="../../../apex-composition-lab/stage-06/model.js?v=6.3"></script>';
 edit(modelTag,registry+'\n'+modelTag);
 html=addWireBindings(html,replace);

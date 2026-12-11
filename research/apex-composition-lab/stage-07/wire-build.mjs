@@ -178,6 +178,82 @@ const wireOldUnits=`.slice(1));
   const roles=`);
   change("   const d=studioGesture?.card?curve(a,b):router.through(",
     "   const d=studioGesture?.card||!boxes.has(visible.source)||!boxes.has(visible.target)?curve(a,b):router.through(");
+  change("const wireUnitSpec=unit", `Object.assign(wireUnits,{
+ 'ratio/s':['ratio/s',-200,200,.01],'pp/s':['pp/s',-20000,20000,1]
+});
+const wireUnitSpec=unit`);
+  change(" ['rate',{name:'Rate of Change',formula:'Change per second'}],",
+    ` ['rate',{name:'Rate of Change',formula:'Change per second'}],
+ ['typedRate',{name:'Typed Rate of Change',formula:'Signed change per elapsed second'}],`);
+  change("'rate','magnitude'].includes", "'rate','magnitude','typedRate'].includes");
+  change("  case 'rate':\n  case 'map':return","  case 'typedRate':\n  case 'rate':\n  case 'map':return");
+  change(" if(kind==='magnitude'){",` if(kind==='typedRate'){
+  const q=window.ApexQuantities;
+  n.operatorVersion=raw.operatorVersion===undefined?q.derivativeVersion:raw.operatorVersion;
+  n.profile=raw.profile===undefined?'throttle-ratio':raw.profile;
+  if(n.operatorVersion!==q.derivativeVersion||!Object.hasOwn(q.derivativeProfiles,n.profile))
+   throw Error('Unsupported typed derivative version or input quantity');
+  const profile=q.derivativeProfiles[n.profile];
+  n.inputUnit=profile.input;
+  n.unit=q.stockReference(profile.output);
+ }else if(kind==='magnitude'){`);
+  change("||n.kind==='magnitude');","||['magnitude','typedRate'].includes(n.kind));");
+  change("row.binding===undefined&&nodes.get(target)?.kind!=='magnitude'",
+    "row.binding===undefined&&!['magnitude','typedRate'].includes(nodes.get(target)?.kind)");
+  change("  case 'magnitude':\n   node.output=", `  case 'typedRate':
+   if(node.sampleMode!==STATE.mode){
+    node.sampleMode=STATE.mode;
+    node.previous=node.output=node.sampleElapsed=node.sampleStatus=undefined;
+   }
+   return window.ApexQuantities.sampleDerivative(node,node.muted?undefined:signal,dt);
+  case 'magnitude':
+   node.output=`);
+  change("node.kind==='rate'?elapsed:dt","node.kind==='rate'||node.kind==='typedRate'?elapsed:dt");
+  // Ordinary recompiles preserve history only if every upstream configuration and route is unchanged.
+  change("function wireApply(prepared,retain=true){", `function wireSameUpstream(prepared,id,seen){
+ if(seen.has(id))return true;
+ seen.add(id);
+ const before=WIRE19.nodes.get(id),after=prepared.nodes.get(id);
+ if(Boolean(before)!==Boolean(after))return false;
+ if(before&&JSON.stringify(wireNodeConfig(before))!==JSON.stringify(wireNodeConfig(after)))return false;
+ const oldLinks=WIRE19.incoming.get(id)??[],links=prepared.incoming.get(id)??[];
+ return JSON.stringify(oldLinks)===JSON.stringify(links)&&
+  links.every(link=>wireSameUpstream(prepared,link.source,seen));
+}
+function wireApply(prepared,retain=true){`);
+  change("   node.output=old.output;node.envelope=old.envelope;", `   if(node.kind==='typedRate'){
+    if(wireSameUpstream(prepared,node.id,new Set())){
+     for(const key of ['previous','output','sampleElapsed','sampleStatus','sampleMode'])node[key]=old[key];
+    }
+    continue;
+   }
+   node.output=old.output;node.envelope=old.envelope;`);
+  change("  if(WIRE19.nodes.get(id)?.kind==='magnitude')return false;",
+    "  if(['magnitude','typedRate'].includes(WIRE19.nodes.get(id)?.kind))return false;");
+  change(" if(n.kind==='magnitude'){\n  const references=", ` if(n.kind==='typedRate'){
+  const q=window.ApexQuantities;
+  const profiles=Object.entries(q.derivativeProfiles).map(([key,spec])=>[key,spec.label]);
+  fields.append(wireSelectField('Derivative input',profiles,n.profile,profile=>{
+   const graph=wireExportGraph();
+   const edited=graph.nodes.find(node=>node.id===id);
+   edited.profile=profile;
+   const inlet=graph.links.find(link=>link.target===id&&link.port==='in');
+   try{
+    if(inlet)inlet.binding=q.author(wireQuantity(inlet.source),q.derivativePort(profile,'in'));
+    return wireChange(graph);
+   }catch(error){wireStatus(error.message+' · Disconnect the inlet before switching quantity.');return false;}
+  }));
+  const output=q.derivativePort(n.profile);
+  fields.append(wireElement('small','','Output · '+output.quantity+' · '+output.unit+
+   ' · '+output.dimension+' · signed · rebase above '+q.derivativeGap*1000+' ms'));
+ }
+ if(n.kind==='magnitude'){
+  const references=`);
+  change("  const text=[...operands,'Output · '+output].join(' · ');",`  if(node.kind==='typedRate'){
+   const timing=node.sampleElapsed===undefined?'':(' · '+(node.sampleElapsed*1000).toFixed(1)+' ms');
+   operands.push((node.muted?'Muted':node.sampleStatus??'Waiting for first timed sample')+timing);
+  }
+  const text=[...operands,'Output · '+output].join(' · ');`);
   const oldStock="  stockExists:(id,nodes=WIRE19.nodes)=>nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),";
   change(oldStock,`  stockExists:Object.assign(id=>WIRE19.nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),
    {quantity:id=>wireQuantity(id)}),stockScope:wireStockScope,`);

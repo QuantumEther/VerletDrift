@@ -16,6 +16,8 @@
     'rev/s²':['frequencyRate',1,'linear','Rotational acceleration'],'Hz/s':['frequencyRate',1,'linear'],
     'm/s':['speed',1,'linear','Linear speed'],'km/h':['speed',1/3.6,'linear','Linear speed'],
     'm/s²':['acceleration',1,'linear','Linear acceleration'],
+    'ratio/s':['frequency',1,'fraction rate','Throttle opening rate'],
+    'pp/s':['frequency',.01,'percentage-point rate','Throttle opening rate'],
     m:['length',1,'linear','Distance'],kg:['mass',1,'linear','Mass'],
     hp:['power',null,'horsepower'],inertia:['inertia',1,'linear','Moment of inertia'],
     'N·m':['torque',1,'linear','Torque'],
@@ -105,6 +107,51 @@
     bandwidth:['cents','Pitch interval']
   };
   const rateUnits={'rate:rpm':'rpm/s','rate:krpm':'krpm/s','rate:rev/s':'rev/s²','rate:Hz':'Hz/s','rate:m/s':'m/s²'};
+  // Each profile declares a verified inlet and the registered representation of q / second.
+  // The same evaluator serves every profile, including future non-throttle quantities.
+  const derivativeProfiles=Object.freeze({
+    'throttle-ratio':Object.freeze({label:'Throttle opening · ratio',input:'ratio',quantity:'Throttle opening',output:'ratio/s'}),
+    'throttle-percent':Object.freeze({label:'Throttle opening · percent',input:'percent',quantity:'Throttle opening',output:'pp/s'}),
+    rpm:Object.freeze({label:'Rotational speed · RPM',input:'rpm',quantity:'Rotational speed',output:'rpm/s'})
+  });
+  const derivativeVersion=1,derivativeGap=.25;
+  function perSecond(dimension){
+    const factors=dimension==='1'?[]:dimension.split(' ');
+    const time=factors.find(factor=>factor==='T'||factor.startsWith('T^'));
+    const exponent=(time==='T'?1:time?Number(time.slice(2)):0)-1;
+    const remaining=factors.filter(factor=>factor!==time);
+    if(exponent)remaining.push(exponent===1?'T':'T^'+exponent);
+    return remaining.join(' ')||'1';
+  }
+  function derivativePort(profile,key){
+    const spec=derivativeProfiles[profile];
+    const metadata=port({unit:key?spec.input:spec.output,quantity:key?spec.quantity:undefined,
+      rate:'WIRE19 frame',temporal:'Signed backward difference · elapsed seconds'});
+    if(key)return {...metadata,requiresQuantity:true,operator:'Typed Rate of Change'};
+    const dimension=perSecond(units[spec.input].dimension);
+    if(dimension!==metadata.dimension||units[spec.input].scale!==metadata.scale)
+      throw Error('Invalid derivative representation: '+spec.output);
+    return {...metadata,dimension};
+  }
+  function sampleDerivative(state,value,elapsed){
+    if(!Number.isFinite(value)){
+      state.previous=undefined;
+      state.output=undefined;
+      state.sampleElapsed=undefined;
+      state.sampleStatus='Waiting for signal';
+    }else if(!Number.isFinite(elapsed)||elapsed<=0){
+      // Graph refreshes pass zero. Keep the last real sample and never consume the inlet.
+    }else{
+      const gap=elapsed>derivativeGap;
+      const priming=state.previous===undefined||gap;
+      const result=priming?0:(value-state.previous)/elapsed;
+      state.output=Number.isFinite(result)?result:undefined;
+      state.sampleElapsed=elapsed;
+      state.sampleStatus=gap?'Rebased after frame gap':priming?'Primed':state.output===undefined?'Result out of range':'Sampling';
+      state.previous=value;
+    }
+    return state.output;
+  }
   const magnitudeReferences=Object.freeze(Object.keys(units).filter(unit=>units[unit].quantity&&units[unit].scale!==null));
   const magnitudeDefault='rpm/s';
   const referenceLabel=unit=>unit==='degrees'?'Degrees':unit;
@@ -128,6 +175,7 @@
     return quantity;
   }
   function stockPort(id,key,n,unit,control){
+    if(n?.kind==='typedRate')return derivativePort(n.profile,key);
     if(n?.kind==='magnitude')return magnitudePort(n.referenceUnit,key);
     const mapping=stockParameters[id]??scalarSources[id];
     // Keep heuristically labelled stock controls unverified.
@@ -177,7 +225,8 @@
     }
     const {compatibility}=classify(source,destination);
     if(destination.requiresQuantity&&!['exact','convertible'].includes(compatibility))
-      throw Error('MagnitudeIn needs a verified input matching its reference quantity');
+      throw Error(destination.operator?destination.operator+' needs a verified input matching its configured quantity':
+        'MagnitudeIn needs a verified input matching its reference quantity');
     if(compatibility==='convertible')
       return {version:1,kind:'unit',from:source.unit,to:destination.unit,quantity:source.quantity};
     if(['semantic','dimension'].includes(compatibility)&&source.quantity&&destination.quantity)
@@ -186,7 +235,7 @@
   }
   function prepare(saved,source,destination){
     if(saved===undefined){
-      if(destination.requiresQuantity)throw Error('Connect the MagnitudeIn input using a verified quantity binding');
+      if(destination.requiresQuantity)throw Error('Connect the '+(destination.operator??'MagnitudeIn')+' input using a verified quantity binding');
       return {};
     }
     if(!saved||saved.version!==1||source.signalClass!=='control'||destination.signalClass!=='control')
@@ -203,6 +252,6 @@
     return {binding:expected,scale};
   }
   const apply=(value,scale)=>Number.isFinite(value)&&scale!==undefined?value*scale:value;
-  const api={magnitudeOptions,magnitudeDefault,stockReference,dimensions,units,labels,port,classify,stockPort,studioPort,declaredQuantity,dimensionlessRoles,referenceUnits,author,prepare,apply};
+  const api={perSecond,derivativeProfiles,derivativeVersion,derivativeGap,derivativePort,sampleDerivative,magnitudeOptions,magnitudeDefault,stockReference,dimensions,units,labels,port,classify,stockPort,studioPort,declaredQuantity,dimensionlessRoles,referenceUnits,author,prepare,apply};
   root.ApexQuantities=api;
 })(globalThis);
