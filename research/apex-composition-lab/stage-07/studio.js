@@ -561,6 +561,7 @@
           format:v=>v.toLocaleString('en',{maximumFractionDigits:3})+(unit?' '+unit:'')};
       },
       data:()=>graph.data,open:()=>{quality?.endSolo();host.native();host.fit();quality?.sync();},group:id=>desk.group(id),location:()=>desk.location(),
+      revealGroup:id=>{if(desk.location()!==id)desk.enter(id);},
       frames:()=>graph.data.frames??[],
       arrangeCableInspector(box){
         const moves=box.querySelector('.stage5-cable-ends');

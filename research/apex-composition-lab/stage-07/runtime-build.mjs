@@ -76,6 +76,8 @@ export function studioRuntime(source,edit){
     "value=key==='value'?edgeValue(edge,snapshot):param(n,key,snapshot);");
   replace('return {value,lo:Math.min(...endpoints),hi:Math.max(...endpoints),applied,muted:source?.muted,',
     'return {raw:value,value:route.scale===undefined?value:window.ApexQuantities.apply(value,route.scale),lo:Math.min(...endpoints),hi:Math.max(...endpoints),applied,muted:source?.muted,');
+  replace('      frames:()=>graph.data.frames??[],',
+    '      revealGroup:id=>{if(desk.location()!==id)desk.enter(id);},\n      frames:()=>graph.data.frames??[],');
   return source;
 }
 

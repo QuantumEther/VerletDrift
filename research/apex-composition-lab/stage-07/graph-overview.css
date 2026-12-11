@@ -1,0 +1,21 @@
+.apex-graph-overview {
+  width: min(840px, calc(100% - 24px)); max-height: 85vh; box-sizing: border-box;
+  background: #192628; color: #dce9e4; border: 1px solid #536764;
+  font: 14px/1.5 system-ui, sans-serif; padding: 18px;
+}
+.apex-graph-overview::backdrop { background: #0a1317ba; }
+.apex-graph-overview header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.apex-graph-overview h2 { margin: 0; font-size: 19px; color: #f3cfad; }
+.apex-overview-filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; margin: 16px 0;
+}
+.apex-overview-filters label { display: grid; gap: 4px; color: #b5c9c2; min-width: 0; }
+.apex-graph-overview :is(button, input, select) {
+  background: #243637; color: inherit; border: 1px solid #5f7773; border-radius: 4px;
+  padding: 6px 9px; font: inherit; min-width: 0;
+}
+.apex-graph-overview :is(button, input, select):focus-visible { outline: 2px solid #ffc99c; outline-offset: 2px; }
+.apex-overview-routes { display: grid; list-style: none; gap: 5px; padding: 0; }
+.apex-overview-routes button { width: 100%; text-align: left; cursor: pointer; }
+.apex-overview-routes button:hover { background: #324846; }
+.apex-overview-routes button span { display: block; color: #b6ccc4; font-size: 12px; overflow-wrap: anywhere; }

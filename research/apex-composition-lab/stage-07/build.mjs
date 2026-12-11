@@ -19,7 +19,9 @@ edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stag
 edit('<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>',
   '<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>\n'+
   ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v=7.3"></script>').join('\n')+
-  '\n<link rel="stylesheet" href="'+assets+'quantity-inspector.css?v=7.3">');
+  '\n<link rel="stylesheet" href="'+assets+'quantity-inspector.css?v=7.3">\n'+
+  '<script src="'+assets+'graph-overview.js?v=7.4"></script>\n'+
+  '<link rel="stylesheet" href="'+assets+'graph-overview.css?v=7.4">');
 html=html.replaceAll('APEX_STAGE_VI_','APEX_STAGE_VII_').replaceAll('apex-stage-vi-acoustic-field','apex-stage-vii-acoustic-field');
 edit('let studio,scoreRevision=0;','let studio,quantityInspector,scoreRevision=0;');
 edit(' wireDependencies(custom?null:id,custom?null:selected,ui);wireReadouts();',
@@ -49,6 +51,20 @@ quantityInspector=window.ApexQuantityInspector.install({
   WIRE19.panel.canvas.inspectCable(WIRE19.routes.find(l=>l.source===source&&l.target===target&&l.port===port));
  }
 });
+window.ApexGraphOverview.install({
+ panel:WIRE19.panel.dialog,
+ snapshot:()=>({stockNodes:WIRE19.nodes,controls:WIRE19.controls,signals:wireSignals,
+  studioNodes:studio.nodes(),groups:studio.data().groups,stockLinks:WIRE19.routes,studioLinks:studio.links(),
+  label:wireLabel,ports:wirePorts}),
+ reveal:entry=>{
+  const route=studioRoutes().find(r=>r.id===entry.id&&Boolean(r.type)===(entry.owner==='studio'));
+  if(!route){wireStatus('Cable changed. Reopen Graph overview for the current patch.');return;}
+  const path=entry.target.path.length?entry.target.path:entry.source.path;
+  const group=path.at(-1)?.id;
+  studio.revealGroup(group&&studio.group(group)?group:null);
+  WIRE19.panel.canvas.inspectCable(route);
+ }
+});
 histCommit();apexSessionSetup();apexWelcome();`.trimStart());
 const registry='<script src="'+assets+'quantities.js?v=7.3"></script>';
 edit(registry,'');
@@ -57,7 +73,7 @@ edit(modelTag,registry+'\n'+modelTag);
 html=addWireBindings(html,replace);
 for(const name of ['model','studio','editor']){
   const original='../../../apex-composition-lab/stage-06/'+name+'.js?v=6.3';
-  edit(original,assets+name+'.js?v=7.3');
+  edit(original,assets+name+'.js?v=7.4');
 }
 function write(name,value){
   if(process.argv.includes('--check'))assert.equal(readFileSync(path(name),'utf8'),value,'Stage 07 '+name+' is out of date');
