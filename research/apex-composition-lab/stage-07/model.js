@@ -66,12 +66,15 @@
     mask:{label:'Spectral tilt',group:'Spectral',profile:true,out:'spectrum',numeric:['tilt']},
     imprint:{...processor('Spectral imprint',['mix']),profile:true,group:'Spectral'}
   });
+  const quantity=window.ApexQuantities;
+  types.magnitude={label:'MagnitudeIn · Studio',group:'Control',out:scalar,numeric:['value'],
+    enums:{referenceUnit:quantity.magnitudeOptions},params:{referenceUnit:quantity.magnitudeDefault}};
   const own=(x,k)=>Object.hasOwn(x,k);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const idRule=/^e3-[A-Za-z0-9_-]{1,48}$/;
   const ports=kind=>{
-    const t=types[kind], result=(t.numeric??[]).map(key=>({key,name:fields[key]?.label??'Value',unit:scalar}));
+    const t=types[kind], result=(t.numeric??[]).map(key=>({key,name:fields[key]?.label??(kind==='magnitude'?'Quantity input':'Value'),unit:scalar}));
     if(t.profile)result.unshift({key:'profile',name:'Band-energy profile',unit:'spectrum'});
     if(t.second)result.unshift({key:'wet',name:'B input',unit:'audio',many:true});
     if(t.event)result.unshift({key:'trigger',name:'Trigger',unit:'event',many:true});
@@ -139,7 +142,7 @@
       const level=row.level??1;
       if(!Number.isFinite(level)||level<0||level>1)throw Error('Branch gain must be between 0 and 1');
 
-      const prepared=row.binding===undefined?{}:window.ApexQuantities.prepare(row.binding,
+      const prepared=row.binding===undefined&&b.kind!=='magnitude'?{}:window.ApexQuantities.prepare(row.binding,
         nodes.has(source)?window.ApexQuantities.studioPort(window.ApexStudioModel,nodes.get(source)):
           stockExists.quantity?.(source)??window.ApexQuantities.port(),
         window.ApexQuantities.studioPort(window.ApexStudioModel,b,port));
@@ -193,7 +196,7 @@
       }
       mechanisms[name]=values;
     }
-    return {nodes,links,modulation,routes,audioOutputs,data:{version:saved.some(e=>e.binding)?5:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(Object.keys(mechanisms).length?{mechanisms}:{}),...(score?{score}:{})}};
+    return {nodes,links,modulation,routes,audioOutputs,data:{version:saved.some(e=>e.binding)||[...nodes.values()].some(n=>n.kind==="magnitude")?5:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(Object.keys(mechanisms).length?{mechanisms}:{}),...(score?{score}:{})}};
   }
   const short=(s,len)=>typeof s==='string'&&s.trim().length>0&&s.length<=len;
   const position=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=20000);

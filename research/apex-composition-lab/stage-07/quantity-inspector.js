@@ -28,6 +28,10 @@
       spec.unit?'Unverified quantity · '+describeUnit(spec.unit):'Quantity and unit unverified';
     function operation(n,isStudio){
       if(!n)return null;
+      if(n.kind==='magnitude'){
+        const unit=isStudio?n.params.referenceUnit:n.referenceUnit;
+        return 'MagnitudeIn('+unit+') · plain numeric output · waits for a verified input';
+      }
       if(n.kind==='map'||n.kind==='curve'){
         if(isStudio){
           const {min,max,low,high,outside}=n.params;
@@ -57,7 +61,7 @@
             saturated=!muted&&Number.isFinite(converted)&&target.params.outside!=='extend'&&Boolean(destination.range)&&
               (converted<Math.min(...destination.range)||converted>Math.max(...destination.range));
           }
-          return {raw,converted,applied,saturated,muted,mapOutput:edge.port==='value'};
+          return {raw,converted,applied,saturated,muted,mapOutput:edge.port==='value'&&target?.kind!=='magnitude',nodeOutput:target?.kind==='magnitude'};
         }
         const raw=stock.values.get(edge.source),converted=apply(raw,edge.scale);
         const mapOutput=target?.kind==='map';
@@ -65,7 +69,7 @@
         const sink=stock.readings.get(edge.target);
         const saturated=!muted&&(mapOutput?Number.isFinite(converted)&&(converted<target.fromLow||converted>target.fromHigh):
           Boolean(sink?.receiving)&&sink.raw!==applied);
-        return {raw,applied,saturated,muted,mapOutput,nodeOutput:Boolean(target)};
+        return {raw,converted,applied,saturated,muted,mapOutput,nodeOutput:Boolean(target)};
       }
       return {muted,raw:source.signalClass==='audio'?'Audio stream':source.signalClass==='event'?'On dispatch':'On profile refresh',
         applied:source.signalClass==='audio'?'Branch gain '+number(edge.level):undefined};
@@ -109,7 +113,7 @@
           edge.legacyUnit?'WIRE19 preserves the saved raw numeric transfer':
           legacy?'Saved raw connection · existing runtime behavior':
           binding?.kind==='exact'?'New exact connection · direct scalar transfer':
-          binding?.kind==='raw'?'Unverified quantity · existing runtime rules':
+          binding?.kind==='raw'?'Raw numeric transfer · existing runtime rules':
           edge.type==='audio'?'Studio applies branch gain to native audio':
           edge.type==='event'?'Studio forwards the event payload using existing routing':
           edge.type==='spectrum'?'Studio forwards the band profile using existing routing':
@@ -122,7 +126,7 @@
           ...(transformed?{'Converted value':state.muted?'Cable inactive':valueLabel(state.converted,destination)}:{}),
           'Effective destination':(state.mapOutput?'Map output · ':state.nodeOutput?'Node output · ':
             destination.temporal?.startsWith('Latched')?'Next-trigger preview · ':source.signalClass==='control'?'Parameter target · ':'')+
-            (state.mapOutput&&typeof state.applied==='number'?number(state.applied)+' '+describeUnit(endpoint(edge.target).unit):valueLabel(state.applied,destination)),
+            (state.mapOutput&&typeof state.applied==='number'?number(state.applied)+' '+describeUnit(endpoint(edge.target).unit):valueLabel(state.applied,state.nodeOutput?endpoint(edge.target):destination)),
           'Runtime rule':runtime,'Existing operations':operations||'Direct cable',
           Classification:result.tags.filter(k=>k!=='saturation').map(k=>labels[k]).join(' · '),
           Range:(range?range+' · ':'')+(result.saturated?'Clamped now':

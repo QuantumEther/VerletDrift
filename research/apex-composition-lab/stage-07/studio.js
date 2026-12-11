@@ -43,6 +43,10 @@
       const n=graph.nodes.get(source);
       if(!n)return host.stockValue(source);
       if(n.muted)return undefined;
+      if(n.kind==='magnitude'){
+        const value=edgeValue(graph.modulation.get(n.id+':value'),snap);
+        return Number.isFinite(value)?value:undefined;
+      }
       if(n.kind==='lfo')return .5-.5*Math.cos(2*Math.PI*(audio?.context.currentTime??0)*manual(n,'frequency'));
       if(!['map','curve'].includes(n.kind))return snap[n.kind];
       const p=macroPreview?.id===n.id?{...n.params,[macroPreview.key]:macroPreview.value}:n.params;
@@ -203,7 +207,7 @@
         if((types[n.kind].numeric??[]).includes(key))label+=' · '+(spec.live?'Live':'At strike');
         input=element('input',undefined,{type:'number',min:spec.min,max:spec.max,step:'any',value:p[key]});
       }else if(enumValues){
-        label=({source:'Input source',interpretation:'Musical role',sound:'Instrument',note:'MIDI pitch',mode:'Filter mode',play:'Playback',loop:'Looping',tuning:'Tuning',interpolation:'Interpolation',outside:'Outside range'})[key]??key;
+        label=({referenceUnit:'Reference unit',source:'Input source',interpretation:'Musical role',sound:'Instrument',note:'MIDI pitch',mode:'Filter mode',play:'Playback',loop:'Looping',tuning:'Tuning',interpolation:'Interpolation',outside:'Outside range'})[key]??key;
         input=choices();
         for(const [value,text] of Object.entries(enumValues))option(input,value,text);
         input.value=p[key];
@@ -218,7 +222,18 @@
       }
       input.onchange=handle(()=>{
         const value=spec?input.valueAsNumber:input.value.trim();
-        try{mutate(data=>{data.nodes.find(x=>x.id===n.id).params[key]=value;});}
+        try{mutate(data=>{
+          const edited=data.nodes.find(x=>x.id===n.id);
+          edited.params[key]=value;
+          if(n.kind==='magnitude'&&key==='referenceUnit'){
+            const inlet=data.links.find(edge=>edge.target===n.id&&edge.port==='value');
+            if(inlet){
+              const source=graph.nodes.get(inlet.source),model=window.ApexStudioModel;
+              const from=source?window.ApexQuantities.studioPort(model,source):host.stockExists.quantity(inlet.source);
+              inlet.binding=window.ApexQuantities.author(from,window.ApexQuantities.studioPort(model,edited,'value'));
+            }
+          }
+        });}
         catch(error){input.value=graph.nodes.get(n.id).params[key];throw error;}
       });
       return labeled(label,input);
@@ -285,7 +300,7 @@
       if(t.out==='spectrum')return audio?.spectral.profiles.has(id)?'8 measured bands':'Waiting for profile';
       if(t.out==='control'){
         const value=numeric(id,host.snapshot());
-        return Number.isFinite(value)?value.toLocaleString('en',{maximumFractionDigits:2})+(t.unit?' '+t.unit:''):'Muted';
+        return Number.isFinite(value)?value.toLocaleString('en',{maximumFractionDigits:2})+(t.unit?' '+t.unit:''):n.kind==='magnitude'&&!n.muted?'Waiting for verified input':'Muted';
       }
       if(n.kind==='midi')return types.midi.enums.source[n.params.source]+' · '+types.midi.enums.interpretation[n.params.interpretation];
       if(t.event){
@@ -537,10 +552,10 @@
         if(!target||route.type!=='control')return null;
         const source=graph.nodes.get(route.source),state=host.snapshot(),value=numeric(route.source,state);
         const spec=fields[route.port],isMap=route.port==='value',unit=
-          isMap?(types[source?.kind]?.unit??(source?'':host.stockUnit(route.source))):
+          isMap?(target.kind==='magnitude'?target.params.referenceUnit:types[source?.kind]?.unit??(source?'':host.stockUnit(route.source))):
           ({pitch:'st',bend:'st',cutoff:'Hz',drive:'×',time:'s',attack:'s',decay:'s',pan:'ratio',gain:'ratio',
             amplitude:'ratio',intensity:'ratio',mix:'ratio',threshold:'dB',q:'Q'})[route.port];
-        const endpoints=isMap?[target.params.min,target.params.max]:[spec?.min??-1,spec?.max??1];
+        const endpoints=isMap&&target.kind!=='magnitude'?[target.params.min,target.params.max]:[spec?.min??-1,spec?.max??1];
         const applied=!isMap&&Number.isFinite(value)?param(target,route.port,state):undefined;
         return {raw:value,value:route.scale===undefined?value:window.ApexQuantities.apply(value,route.scale),lo:Math.min(...endpoints),hi:Math.max(...endpoints),applied,muted:source?.muted,
           format:v=>v.toLocaleString('en',{maximumFractionDigits:3})+(unit?' '+unit:'')};

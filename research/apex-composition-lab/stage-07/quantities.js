@@ -88,7 +88,11 @@
   const stockParameters={
     hp:['Hz','Filter cutoff'],lp:['Hz','Filter cutoff'],boomHz:['Hz','Filter center frequency'],
     vol:['ratio','Amplitude gain'],envPan:['ratio','Stereo position'],
-    envDistance:['m','Distance'],labourAttack:['s'],labourRelease:['s']
+    envDistance:['m','Distance'],labourAttack:['s'],labourRelease:['s'],
+    labourThreshold:['rpm'],boomQ:['Q'],ebDetune:['cents'],eb2Resolve:['ms'],
+    wet:['ratio','Wet balance'],envAmount:['ratio','Reflection strength'],
+    coastLevel:['ratio','Road texture blend'],
+    specShadow:['percent','Shadow response'],specMid:['percent','Midtone response'],specHigh:['percent','Highlight response']
   };
   const studioParameters={
     attack:['s'],decay:['s'],damping:['s'],time:['s'],pitch:['semitones'],bend:['semitones'],
@@ -101,6 +105,15 @@
     bandwidth:['cents','Pitch interval']
   };
   const rateUnits={'rate:rpm':'rpm/s','rate:krpm':'krpm/s','rate:rev/s':'rev/s²','rate:Hz':'Hz/s','rate:m/s':'m/s²'};
+  const magnitudeReferences=Object.freeze(Object.keys(units).filter(unit=>units[unit].quantity&&units[unit].scale!==null));
+  const magnitudeDefault='rpm/s';
+  const referenceLabel=unit=>unit==='degrees'?'Degrees':unit;
+  const magnitudeOptions=Object.freeze(Object.fromEntries(magnitudeReferences.map(u=>[u,referenceLabel(u)])));
+  const stockReference=unit=>Object.keys(rateUnits).find(key=>rateUnits[key]===unit)??unit;
+  function magnitudePort(reference,key){
+    return key?{...port({unit:reference,rate:'Control read'}),requiresQuantity:true}:
+      port({unit:'scalar',quantity:'Extracted magnitude',rate:'Control read',temporal:'Stateless · no output without an active input'});
+  }
   const nonScalar={
     audio:{quantity:'PCM audio',rate:'Audio sample clock',temporal:'Continuous stream'},
     event:{quantity:'Acoustic trigger event',rate:'Event dispatch',temporal:'Discrete messages'},
@@ -115,6 +128,7 @@
     return quantity;
   }
   function stockPort(id,key,n,unit,control){
+    if(n?.kind==='magnitude')return magnitudePort(n.referenceUnit,key);
     const mapping=stockParameters[id]??scalarSources[id];
     // Keep heuristically labelled stock controls unverified.
     const actual=unit??(key?n?.inputUnit:n?.unit);
@@ -129,6 +143,7 @@
   }
   function studioPort(model,n,key){
     if(!n)return port();
+    if(n.kind==='magnitude')return magnitudePort(n.params.referenceUnit,key);
     const type=model.types[n.kind],input=key?model.ports(n.kind).find(p=>p.key===key):null;
     const signalClass=input?.unit??type.out??'control';
     if(signalClass!=='control')return port({signalClass,...nonScalar[signalClass]});
@@ -161,6 +176,8 @@
       return {version:1,kind:'magnitude',from:source.unit,referenceUnit,quantity:source.quantity};
     }
     const {compatibility}=classify(source,destination);
+    if(destination.requiresQuantity&&!['exact','convertible'].includes(compatibility))
+      throw Error('MagnitudeIn needs a verified input matching its reference quantity');
     if(compatibility==='convertible')
       return {version:1,kind:'unit',from:source.unit,to:destination.unit,quantity:source.quantity};
     if(['semantic','dimension'].includes(compatibility)&&source.quantity&&destination.quantity)
@@ -168,9 +185,15 @@
     return {version:1,kind:compatibility==='exact'?'exact':'raw'};
   }
   function prepare(saved,source,destination){
-    if(saved===undefined)return {};
+    if(saved===undefined){
+      if(destination.requiresQuantity)throw Error('Connect the MagnitudeIn input using a verified quantity binding');
+      return {};
+    }
     if(!saved||saved.version!==1||source.signalClass!=='control'||destination.signalClass!=='control')
       throw Error('Unsupported scalar binding');
+    // A historical raw binding records numeric intent even after metadata expands.
+    if(saved.kind==='raw'&&!destination.requiresQuantity&&Object.keys(saved).length===2)
+      return {binding:{version:1,kind:'raw'}};
     const expected=author(source,destination,saved.kind==='magnitude'?saved.referenceUnit:undefined);
     if(!expected||Object.keys(saved).length!==Object.keys(expected).length||
        Object.keys(expected).some(key=>!Object.hasOwn(saved,key)||saved[key]!==expected[key]))
@@ -180,6 +203,6 @@
     return {binding:expected,scale};
   }
   const apply=(value,scale)=>Number.isFinite(value)&&scale!==undefined?value*scale:value;
-  const api={dimensions,units,labels,port,classify,stockPort,studioPort,declaredQuantity,dimensionlessRoles,referenceUnits,author,prepare,apply};
+  const api={magnitudeOptions,magnitudeDefault,stockReference,dimensions,units,labels,port,classify,stockPort,studioPort,declaredQuantity,dimensionlessRoles,referenceUnits,author,prepare,apply};
   root.ApexQuantities=api;
 })(globalThis);

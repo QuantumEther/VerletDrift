@@ -1346,7 +1346,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div><div class="specCurveWrap"><canvas id="specCurve" width="320" height="120" aria-label="Spectral intensity curve"></canvas><span>Display mapping only · does not modify audio. Source, FFT or smoothing changes start a fresh capture.</span></div></details></section>
 <section id="v12Workspace"><nav id="v12Tabs" aria-label="Advanced workspaces"><button type="button" data-tab="none" aria-selected="true">COCKPIT</button><button type="button" data-tab="vehicle" aria-selected="false">VEHICLE &amp; ACOUSTICS</button><button type="button" data-tab="sound" aria-selected="false">SOUND LAB / ADVANCED</button><button type="button" data-tab="spatial" aria-selected="false">SPATIAL ACOUSTICS</button></nav><div id="v12WorkContent"></div><section id="spatialPanel" class="v4-panel" hidden><h2>Spatial acoustics <small>V13</small></h2><p>Modelled spatial scene: original recordings remain the source. Headphones use browser HRTF for the localized component; speakers use equal-power panning. Bass remains predominantly direct. The Cathedral retains its own existing spatial renderer.</p><label class="v4-range">Output mode<select id="spOutput"><option value="headphones">Headphones · HRTF</option><option value="speakers">Speakers · stereo</option><option value="mono">Mono compatibility</option></select></label><label class="v4-range">Acoustic depth<output id="spDepthOut">45%</output><input type="range" id="spDepth" min="0" max="1" step="0.01" value="0.45"></label><label class="v4-range">Diffusion / envelopment<output id="spDiffuseOut">65%</output><input type="range" id="spDiffuse" min="0" max="1" step="0.01" value="0.65"></label><label class="v4-range">Early reflections<output id="spReflectionsOut">30%</output><input type="range" id="spReflections" min="0" max="1" step="0.01" value="0.3"></label><section class="v4-section"><h3>Engine / revs</h3><label class="v4-range">Width<output id="spWidth_engineOut">68%</output><input type="range" id="spWidth_engine" min="0" max="1" step="0.01" value="0.68"></label><label class="v4-range">Position L / R<output id="spPan_engineOut">-8</output><input type="range" id="spPan_engine" min="-1" max="1" step=".01" value="-0.08"></label><label class="v4-range">Distance<output id="spDist_engineOut">28%</output><input type="range" id="spDist_engine" min="0" max="1" step="0.01" value="0.28"></label></section><section class="v4-section"><h3>Cabin / rolling</h3><label class="v4-range">Width<output id="spWidth_roadOut">95%</output><input type="range" id="spWidth_road" min="0" max="1" step="0.01" value="0.95"></label><label class="v4-range">Position L / R<output id="spPan_roadOut">0</output><input type="range" id="spPan_road" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_roadOut">80%</output><input type="range" id="spDist_road" min="0" max="1" step="0.01" value="0.8"></label></section><section class="v4-section"><h3>Bayan manuals</h3><label class="v4-range">Width<output id="spWidth_bayanOut">72%</output><input type="range" id="spWidth_bayan" min="0" max="1" step="0.01" value="0.72"></label><label class="v4-range">Position L / R<output id="spPan_bayanOut">10</output><input type="range" id="spPan_bayan" min="-1" max="1" step=".01" value="0.1"></label><label class="v4-range">Distance<output id="spDist_bayanOut">50%</output><input type="range" id="spDist_bayan" min="0" max="1" step="0.01" value="0.5"></label></section><section class="v4-section"><h3>Reed coupling</h3><label class="v4-range">Width<output id="spWidth_couplingOut">55%</output><input type="range" id="spWidth_coupling" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_couplingOut">0</output><input type="range" id="spPan_coupling" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_couplingOut">40%</output><input type="range" id="spDist_coupling" min="0" max="1" step="0.01" value="0.4"></label></section><section class="v4-section"><h3>Gear mechanics</h3><label class="v4-range">Width<output id="spWidth_mechanicsOut">35%</output><input type="range" id="spWidth_mechanics" min="0" max="1" step="0.01" value="0.35"></label><label class="v4-range">Position L / R<output id="spPan_mechanicsOut">35</output><input type="range" id="spPan_mechanics" min="-1" max="1" step=".01" value="0.35"></label><label class="v4-range">Distance<output id="spDist_mechanicsOut">24%</output><input type="range" id="spDist_mechanics" min="0" max="1" step="0.01" value="0.24"></label></section><section class="v4-section"><h3>Legacy voices</h3><label class="v4-range">Width<output id="spWidth_legacyOut">55%</output><input type="range" id="spWidth_legacy" min="0" max="1" step="0.01" value="0.55"></label><label class="v4-range">Position L / R<output id="spPan_legacyOut">0</output><input type="range" id="spPan_legacy" min="-1" max="1" step=".01" value="0"></label><label class="v4-range">Distance<output id="spDist_legacyOut">45%</output><input type="range" id="spDist_legacy" min="0" max="1" step="0.01" value="0.45"></label></section></section></section>
 <script src="apex-radio.js?v=z1-trace"></script>
-<script src="../../../apex-composition-lab/stage-07/model.js?v=7.2"></script>
+<script src="../../../apex-composition-lab/stage-07/quantities.js?v=7.3"></script>
+<script src="../../../apex-composition-lab/stage-07/model.js?v=7.3"></script>
 <script src="../../../apex-composition-lab/stage-06/audio.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/routing.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/instruments.js?v=6.3"></script>
@@ -1361,11 +1362,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script src="../../../apex-composition-lab/stage-06/mechanisms.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/ecosystem.js?v=6.3"></script>
 <script src="../../../apex-composition-lab/stage-06/quality.js?v=6.3"></script>
-<script src="../../../apex-composition-lab/stage-07/studio.js?v=7.2"></script>
-<script src="../../../apex-composition-lab/stage-07/editor.js?v=7.2"></script>
-<script src="../../../apex-composition-lab/stage-07/quantities.js?v=7.2"></script>
-<script src="../../../apex-composition-lab/stage-07/quantity-inspector.js?v=7.2"></script>
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/quantity-inspector.css?v=7.2">
+<script src="../../../apex-composition-lab/stage-07/studio.js?v=7.3"></script>
+<script src="../../../apex-composition-lab/stage-07/editor.js?v=7.3"></script>
+
+<script src="../../../apex-composition-lab/stage-07/quantity-inspector.js?v=7.3"></script>
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/quantity-inspector.css?v=7.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/editor.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/workspace.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/quality.css?v=6.3">
@@ -3364,6 +3365,7 @@ const wireSignals=new Map([
  ['upshift',{name:'Forward upshift in progress',read:()=>Number(STATE.mode==='running'&&shift?.old>0&&shift.to>shift.old)}]
 ]);
 const wireKinds=new Map([
+ ['magnitude',{name:'MagnitudeIn · WIRE19',formula:'Number in the selected reference unit'}],
  ['subtract',{name:'Subtract',formula:'A − B'}],
  ['multiply',{name:'Multiply',formula:'A × B'}],
  ['multiplyAdd',{name:'Multiply Add',formula:'A × B + C'}],
@@ -3416,7 +3418,7 @@ const wireUnitSpec=unit=>wireUnits[unit]??wireUnits.scalar;
 const wireUnitName=unit=>unit==='ratio'?'percentage (0–1 signal)':unit==='percent'?'percentage (0–100 value)':wireUnitSpec(unit)[0]||'scalar';
 const wireRouteId=({source,target,port})=>source+'>'+target+':'+port;
 const wireUnit=(id,nodes=WIRE19.nodes)=>wireSignals.get(id)?.unit??
- (['constant','units','map','rate'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
+ (['constant','units','map','rate','magnitude'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:WIRE19.controls.get(id)?.unit??'ratio');
 const wireFormat=new Intl.NumberFormat('en',{maximumFractionDigits:3,signDisplay:'negative'});
 const wireDisplayScale=unit=>unit==='ratio'||unit==='rate:ratio'?100:1;
 function wireValue(value,unit='ratio'){
@@ -3428,6 +3430,7 @@ function wirePorts(id,nodes=WIRE19.nodes){
  const n=nodes.get(id),ratio='ratio';
  if(!n)return WIRE19.controls.get(id)?.target?[{key:'in',name:'IN',unit:wireUnit(id,nodes)}]:[];
  switch(n.kind){
+  case 'magnitude':return [{key:'in',name:'Quantity input',unit:window.ApexQuantities.stockReference(n.referenceUnit)}];
   case 'subtract':return [{key:'a',name:'A · Minuend',unit:ratio},{key:'b',name:'B · Subtrahend',unit:ratio}];
   case 'multiply':
   case 'multiplyAdd':{
@@ -3469,7 +3472,12 @@ function wireNodeConfig(raw){
   if(!wireFinite(value,min,max))throw Error('Math node value is out of range');
   return value;
  };
- if(kind==='divide'||kind==='constant'||kind==='units'){
+ if(kind==='magnitude'){
+  const q=window.ApexQuantities;
+  n.referenceUnit=raw.referenceUnit??q.magnitudeDefault;
+  if(!Object.hasOwn(q.magnitudeOptions,n.referenceUnit))throw Error('Choose a verified MagnitudeIn reference unit');
+  n.unit='scalar';
+ }else if(kind==='divide'||kind==='constant'||kind==='units'){
   n.unit=raw.unit??(kind==='divide'?'rpm':'ratio');
   if(!Object.hasOwn(wireUnits,n.unit))throw Error('Invalid unit');
   const rpm=n.unit==='rpm';
@@ -3537,7 +3545,7 @@ function authoredWire(source,target,port,referenceUnit){
 }
 function wireExportGraph(){
  const nodes=[...WIRE19.nodes.values()].map(n=>wireNodeConfig(n));
- const typed=WIRE19.routes.some(r=>r.binding)||nodes.some(n=>n.quantity||n.inputQuantity);
+ const typed=WIRE19.routes.some(r=>r.binding)||nodes.some(n=>n.quantity||n.inputQuantity||n.kind==='magnitude');
  return {version:typed?3:2,nodes,
   links:WIRE19.routes.map(({id,scale,...link})=>({...link}))};
 }
@@ -3563,7 +3571,7 @@ function wirePrepareGraph(saved){
   const legacyUnit=unit!==socket.unit&&(saved.version===1||row.legacyUnit===true)&&
    (wireOldUnits[source]??unit)===(wireOldUnits[target]??socket.unit);
   if(row.binding!==undefined&&row.legacyUnit)throw Error('Choose either a saved raw cable or a quantity binding');
-  const prepared=row.binding===undefined?{}:window.ApexQuantities.prepare(row.binding,
+  const prepared=row.binding===undefined&&nodes.get(target)?.kind!=='magnitude'?{}:window.ApexQuantities.prepare(row.binding,
    wireQuantity(source,undefined,nodes),wireQuantity(target,port,nodes));
   if(unit!==socket.unit&&prepared.scale===undefined&&!legacyUnit)
    throw Error('Output sends '+wireUnitName(unit)+'. Input needs '+wireUnitName(socket.unit)+'.');
@@ -3677,6 +3685,9 @@ function wireEvaluateNode(node,links,dt,values=WIRE19.values){
  node.inputs=inputs;node.terms=terms;
  let result;
  switch(node.kind){
+  case 'magnitude':
+   node.output=Number.isFinite(signal)?signal:undefined;
+   return node.output;
   case 'constant':result=node.value;break;
   case 'rate':{
    if(signal===undefined){
@@ -4123,6 +4134,23 @@ function wireNodeInspector(id){
   apply.type='submit';
   editor.append(entries,apply);editor.onsubmit=e=>{e.preventDefault();wirePatchNode(id,read())};
   fields.append(editor);
+ }
+ if(n.kind==='magnitude'){
+  const references=Object.entries(window.ApexQuantities.magnitudeOptions);
+  fields.append(wireSelectField('Reference unit',references,n.referenceUnit,
+   referenceUnit=>{
+    const patch=wireExportGraph();
+    const edited=patch.nodes.find(node=>node.id===id);
+    edited.referenceUnit=referenceUnit;
+    const inlet=patch.links.find(edge=>edge.target===id&&edge.port==='in');
+    try{
+     if(inlet){
+      const q=window.ApexQuantities;
+      inlet.binding=q.author(wireQuantity(inlet.source),q.stockPort(id,'in',edited));
+     }
+     return wireChange(patch);
+    }catch(error){wireStatus(error.message);return false;}
+   }));
  }
  if(n.kind==='constant'||n.kind==='map'){
   const roles=[['','Unverified'],...window.ApexQuantities.dimensionlessRoles.map(role=>[role,role])];
@@ -4652,6 +4680,7 @@ function wireCanvasSetup(ui){
  }
  function mapping(source,id,key){
   if(studio?.isCustom(source,id))return false;
+  if(WIRE19.nodes.get(id)?.kind==='magnitude')return false;
   if(ui.mapNext.checked)return true;
   if(window.ApexQuantities.classify(wireQuantity(source),wireQuantity(id,key)).compatibility==='convertible')return false;
   const unit=wirePorts(id).find(p=>p.key===key)?.unit;
@@ -5043,7 +5072,7 @@ function wireCanvasSetup(ui){
    const type=r.type??'control';
    const visible={...r,source:projection?.owner(r.source)??r.source,target:projection?.owner(r.target,r.port)??r.target};
    const points=studio?.points(r)??[];
-   const d=studioGesture?.card?curve(a,b):router.through(pos(a),pos({x:b.x-1,y:b.y}),visible,count===0?0:Math.ceil(count/2)*(count%2?1:-1),points);
+   const d=studioGesture?.card||!boxes.has(visible.source)||!boxes.has(visible.target)?curve(a,b):router.through(pos(a),pos({x:b.x-1,y:b.y}),visible,count===0?0:Math.ceil(count/2)*(count%2?1:-1),points);
    const scope=ui.scope;
    if(ui.routeId===r.id)for(const [x,y] of points){
      const dot=document.createElementNS(svg,'circle');

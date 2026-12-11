@@ -63,7 +63,7 @@
     function packageGroup(id){
       const set=leaves([id]),d=data();
       const links=d.links.filter(l=>set.has(l.source)&&set.has(l.target));
-      return {...empty(),version:links.some(l=>l.binding)?5:4,name:group(id).name,
+      return {...empty(),version:links.some(l=>l.binding)||d.nodes.some(n=>set.has(n.id)&&n.kind==='magnitude')?5:4,name:group(id).name,
         nodes:d.nodes.filter(n=>set.has(n.id)),groups:d.groups.filter(g=>set.has(g.id)),links,
         positions:Object.fromEntries(Object.entries(d.positions).filter(([k])=>set.has(k))),
         banks:d.banks.filter(b=>d.nodes.some(n=>set.has(n.id)&&n.kind==='sample'&&n.params.bank===b.name))};

@@ -134,6 +134,50 @@ const wireOldUnits=`.slice(1));
   const read=wireMapFields(entries,n),apply=wireButton('Apply range');`);
   change("  const value=WIRE19.values.get(r.source);\n  return {value,lo,hi,muted:WIRE19.nodes.get(r.source)?.muted,",
     "  const raw=WIRE19.values.get(r.source),value=r.scale===undefined?raw:window.ApexQuantities.apply(raw,r.scale);\n  return {value,lo,hi,muted:WIRE19.nodes.get(r.source)?.muted,");
+  change(" ['subtract',{name:'Subtract',formula:'A − B'}],",` ['magnitude',{name:'MagnitudeIn · WIRE19',formula:'Number in the selected reference unit'}],
+ ['subtract',{name:'Subtract',formula:'A − B'}],`);
+  change(" (['constant','units','map','rate'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:",
+    " (['constant','units','map','rate','magnitude'].includes(nodes.get(id)?.kind)?nodes.get(id).unit:");
+  change(" switch(n.kind){\n  case 'subtract':return",` switch(n.kind){
+  case 'magnitude':return [{key:'in',name:'Quantity input',unit:window.ApexQuantities.stockReference(n.referenceUnit)}];
+  case 'subtract':return`);
+  change(" if(kind==='divide'||kind==='constant'||kind==='units'){",` if(kind==='magnitude'){
+  const q=window.ApexQuantities;
+  n.referenceUnit=raw.referenceUnit??q.magnitudeDefault;
+  if(!Object.hasOwn(q.magnitudeOptions,n.referenceUnit))throw Error('Choose a verified MagnitudeIn reference unit');
+  n.unit='scalar';
+ }else if(kind==='divide'||kind==='constant'||kind==='units'){`);
+  change("const typed=WIRE19.routes.some(r=>r.binding)||nodes.some(n=>n.quantity||n.inputQuantity);",
+    "const typed=WIRE19.routes.some(r=>r.binding)||nodes.some(n=>n.quantity||n.inputQuantity||n.kind==='magnitude');");
+  change("  const prepared=row.binding===undefined?{}:window.ApexQuantities.prepare(row.binding,",
+    "  const prepared=row.binding===undefined&&nodes.get(target)?.kind!=='magnitude'?{}:window.ApexQuantities.prepare(row.binding,");
+  change("  case 'constant':result=node.value;break;",`  case 'magnitude':
+   node.output=Number.isFinite(signal)?signal:undefined;
+   return node.output;
+  case 'constant':result=node.value;break;`);
+  change("  if(ui.mapNext.checked)return true;",
+    "  if(WIRE19.nodes.get(id)?.kind==='magnitude')return false;\n  if(ui.mapNext.checked)return true;");
+  change(" if(n.kind==='constant'||n.kind==='map'){\n  const roles=",` if(n.kind==='magnitude'){
+  const references=Object.entries(window.ApexQuantities.magnitudeOptions);
+  fields.append(wireSelectField('Reference unit',references,n.referenceUnit,
+   referenceUnit=>{
+    const patch=wireExportGraph();
+    const edited=patch.nodes.find(node=>node.id===id);
+    edited.referenceUnit=referenceUnit;
+    const inlet=patch.links.find(edge=>edge.target===id&&edge.port==='in');
+    try{
+     if(inlet){
+      const q=window.ApexQuantities;
+      inlet.binding=q.author(wireQuantity(inlet.source),q.stockPort(id,'in',edited));
+     }
+     return wireChange(patch);
+    }catch(error){wireStatus(error.message);return false;}
+   }));
+ }
+ if(n.kind==='constant'||n.kind==='map'){
+  const roles=`);
+  change("   const d=studioGesture?.card?curve(a,b):router.through(",
+    "   const d=studioGesture?.card||!boxes.has(visible.source)||!boxes.has(visible.target)?curve(a,b):router.through(");
   const oldStock="  stockExists:(id,nodes=WIRE19.nodes)=>nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),";
   change(oldStock,`  stockExists:Object.assign(id=>WIRE19.nodes.has(id)||wireSignals.has(id)||WIRE19.controls.has(id),
    {quantity:id=>wireQuantity(id)}),stockScope:wireStockScope,`);

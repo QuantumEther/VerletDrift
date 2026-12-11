@@ -18,8 +18,8 @@ const assets='../../../apex-composition-lab/stage-07/';
 edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stage 07 Quantity Inspector</title>');
 edit('<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>',
   '<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>\n'+
-  ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v=7.2"></script>').join('\n')+
-  '\n<link rel="stylesheet" href="'+assets+'quantity-inspector.css?v=7.2">');
+  ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v=7.3"></script>').join('\n')+
+  '\n<link rel="stylesheet" href="'+assets+'quantity-inspector.css?v=7.3">');
 html=html.replaceAll('APEX_STAGE_VI_','APEX_STAGE_VII_').replaceAll('apex-stage-vi-acoustic-field','apex-stage-vii-acoustic-field');
 edit('let studio,scoreRevision=0;','let studio,quantityInspector,scoreRevision=0;');
 edit(' wireDependencies(custom?null:id,custom?null:selected,ui);wireReadouts();',
@@ -50,10 +50,14 @@ quantityInspector=window.ApexQuantityInspector.install({
  }
 });
 histCommit();apexSessionSetup();apexWelcome();`.trimStart());
+const registry='<script src="'+assets+'quantities.js?v=7.3"></script>';
+edit(registry,'');
+const modelTag='<script src="../../../apex-composition-lab/stage-06/model.js?v=6.3"></script>';
+edit(modelTag,registry+'\n'+modelTag);
 html=addWireBindings(html,replace);
 for(const name of ['model','studio','editor']){
   const original='../../../apex-composition-lab/stage-06/'+name+'.js?v=6.3';
-  edit(original,assets+name+'.js?v=7.2');
+  edit(original,assets+name+'.js?v=7.3');
 }
 function write(name,value){
   if(process.argv.includes('--check'))assert.equal(readFileSync(path(name),'utf8'),value,'Stage 07 '+name+' is out of date');
