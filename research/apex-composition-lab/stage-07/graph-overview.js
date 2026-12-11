@@ -56,7 +56,7 @@
     return matches;
   }
 
-  function install({panel,snapshot,reveal}){
+  function install({panel,snapshot,choices,connect,reveal}){
     const element=(tag,text)=>{
       const node=document.createElement(tag);
       if(text!==undefined)node.textContent=text;
@@ -69,9 +69,9 @@
     const close=element('button','Close');
     const header=element('header');header.append(title,close);
     const settings=element('div');settings.className='apex-overview-filters';
-    const field=(name,control)=>{
+    const field=(name,control,container=settings)=>{
       const label=element('label',name);
-      label.append(control);settings.append(label);
+      label.append(control);container.append(label);
     };
     const search=element('input');search.type='search';search.placeholder='Node, socket or group';
     const scope=element('select');
@@ -82,7 +82,16 @@
     field('Search',search);field('Show',scope);field('Trace upstream to',target);
     const count=element('p');count.setAttribute('role','status');
     const results=element('ul');results.className='apex-overview-routes';
-    dialog.append(header,settings,count,results);
+    const trial=element('details');
+    trial.className='apex-overview-trial';
+    trial.append(element('summary','Connect ports'));
+    const controls=element('div');controls.className='apex-overview-filters';
+    const from=element('select'),to=element('select');
+    field('Source output',from,controls);field('Destination input',to,controls);
+    const feedback=element('p');feedback.setAttribute('role','status');
+    const apply=element('button','Connect');apply.disabled=true;
+    trial.append(controls,feedback,apply);
+    dialog.append(header,trial,settings,count,results);
     document.body.append(dialog);
     const opener=element('button','Graph overview');
     panel.querySelector('.wire-navigation').append(opener);
@@ -126,14 +135,64 @@
         row.append(action);results.append(row);
       }
     }
-    opener.onclick=()=>{
+    function refreshRoutes(){
       graph=project(snapshot());
-      search.value='';scope.value='all';
+      const last=target.value;
       target.replaceChildren(new Option('Any destination',''));
       const destinations=new Set(graph.routes.map(route=>route.target.key));
       for(const end of graph.nodes.filter(node=>destinations.has(node.key)).sort((a,b)=>a.label.localeCompare(b.label)))
         target.add(new Option(end.label+' · '+context(end),end.key));
-      render();dialog.showModal();search.focus();
+      if(destinations.has(last))target.value=last;
+      render();
+    }
+    function addOptions(select,rows){
+      const groups=new Map();
+      for(const row of rows){
+        if(!groups.has(row.group)){
+          const group=element('optgroup');group.label=row.group;
+          groups.set(row.group,group);select.append(group);
+        }
+        groups.get(row.group).append(new Option(row.label,row.value));
+      }
+    }
+    const selected=()=>[from.value,...to.value.split('|')];
+    function preview(){
+      apply.disabled=true;
+      const [source,destination,port]=selected();
+      if(!source||!destination){feedback.textContent='Choose an output and an input.';return;}
+      try{
+        const result=connect(source,destination,port);
+        if(result.existing){feedback.textContent='These ports are already connected.';return;}
+        apply.disabled=false;
+        feedback.textContent=[result.replace?'Replaces the cable on this input.':'Ready to connect.',
+          result.conversion?'Unit adapter '+result.conversion+'.':null].filter(Boolean).join(' ');
+      }catch(error){feedback.textContent=error.message;}
+    }
+    trial.addEventListener('toggle',()=>{
+      if(!trial.open||from.options.length)return;
+      const paths=new Map(graph.nodes.map(node=>[node.id,node.path.map(group=>group.name)]));
+      const endpoints=choices().map(end=>({...end,label:[...(paths.get(end.id)??[]),end.label].join(' / ')}))
+        .sort((a,b)=>a.label.localeCompare(b.label));
+      from.add(new Option('Choose an output',''));
+      to.add(new Option('Choose an input',''));
+      addOptions(from,endpoints.filter(end=>end.output).map(end=>({...end,value:end.id})));
+      addOptions(to,endpoints.flatMap(end=>end.ports.map(port=>({
+        group:end.group,value:end.id+'|'+port.key,label:end.label+' · '+port.name
+      }))));
+      preview();
+    });
+    from.onchange=to.onchange=preview;
+    apply.onclick=()=>{
+      try{
+        const result=connect(...selected(),true);
+        refreshRoutes();preview();
+        feedback.textContent=result.existing?'These ports are already connected.':'Cable connected.';
+      }catch(error){apply.disabled=true;feedback.textContent=error.message;}
+    };
+    opener.onclick=()=>{
+      search.value='';scope.value='all';target.value='';
+      trial.open=false;from.replaceChildren();to.replaceChildren();
+      refreshRoutes();dialog.showModal();search.focus();
     };
     close.onclick=()=>dialog.close();
     dialog.addEventListener('close',()=>{

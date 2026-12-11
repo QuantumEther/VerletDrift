@@ -1367,8 +1367,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script src="../../../apex-composition-lab/stage-07/quantity-inspector.js?v=7.3"></script>
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-07/quantity-inspector.css?v=7.3">
-<script src="../../../apex-composition-lab/stage-07/graph-overview.js?v=7.4"></script>
-<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/graph-overview.css?v=7.4">
+<script src="../../../apex-composition-lab/stage-07/graph-overview.js?v=7.5"></script>
+<link rel="stylesheet" href="../../../apex-composition-lab/stage-07/graph-overview.css?v=7.5">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/editor.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/workspace.css?v=6.3">
 <link rel="stylesheet" href="../../../apex-composition-lab/stage-06/quality.css?v=6.3">
@@ -8995,15 +8995,24 @@ studio=window.ApexStudio.install({
   assist:on=>{$('assist').checked=on;$('assist').dispatchEvent(new Event('input',{bubbles:true}));}
 });
 addEventListener('pagehide',event=>studio.dispose(event.persisted));addEventListener('pageshow',event=>{if(event.persisted)studio.resume();});
+function stockCableDraft(source,target,port,referenceUnit){
+ const patch=wireExportGraph();
+ const socket=wirePorts(target).find(p=>p.key===port);
+ if(!socket)throw Error('Choose a valid input socket');
+ if(referenceUnit===undefined&&patch.links.some(l=>l.source===source&&l.target===target&&l.port===port))return null;
+ patch.links=patch.links.filter(l=>l.target!==target||l.port!==port||socket.many);
+ patch.links.push(authoredWire(source,target,port,referenceUnit));
+ return patch;
+}
 quantityInspector=window.ApexQuantityInspector.install({
  panel:WIRE19.panel.dialog,inspector:WIRE19.panel.inspector,list:WIRE19.panel.list,
  model:window.ApexStudioModel,studio,stock:WIRE19,signals:wireSignals,
  stockPorts:wirePorts,stockRead:wireRead,stockLabel:wireLabel,describeStock:wireQuantity,
  checkStock:(source,target,port)=>{
   try{
-   const patch=wireExportGraph();
-   patch.links=patch.links.filter(l=>l.target!==target||l.port!==port||wirePorts(target).find(p=>p.key===port)?.many);
-   patch.links.push(authoredWire(source,target,port));wirePrepareGraph(patch);return '';
+   const patch=stockCableDraft(source,target,port);
+   if(patch)wirePrepareGraph(patch);
+   return '';
   }catch(error){return error.message;}
  },
  connectMagnitude:(source,target,port,referenceUnit)=>{
@@ -9012,9 +9021,7 @@ quantityInspector=window.ApexQuantityInspector.install({
    const route=studio.connect(source,target,port,previous?.id,referenceUnit);
    WIRE19.panel.canvas.inspectCable(route);return;
   }
-  const patch=wireExportGraph();
-  patch.links=patch.links.filter(l=>l.target!==target||l.port!==port);
-  patch.links.push(authoredWire(source,target,port,referenceUnit));
+  const patch=stockCableDraft(source,target,port,referenceUnit);
   if(!wireChange(patch))throw Error(WIRE19.panel.status.textContent);
   WIRE19.panel.canvas.inspectCable(WIRE19.routes.find(l=>l.source===source&&l.target===target&&l.port===port));
  }
@@ -9024,6 +9031,42 @@ window.ApexGraphOverview.install({
  snapshot:()=>({stockNodes:WIRE19.nodes,controls:WIRE19.controls,signals:wireSignals,
   studioNodes:studio.nodes(),groups:studio.data().groups,stockLinks:WIRE19.routes,studioLinks:studio.links(),
   label:wireLabel,ports:wirePorts}),
+ choices:()=>{
+  const ids=[...WIRE19.nodes.keys(),...wireSignals.keys(),...WIRE19.controls.keys(),...studio.nodes().keys()];
+  return ids.map(id=>({id,label:wireLabel(id),
+   group:studio.nodes().has(id)?'Studio':WIRE19.nodes.has(id)?'WIRE19':wireSignals.has(id)?'Vehicle signals':'Cockpit',
+   output:studio.nodes().has(id)?studio.output(id):'control',
+   ports:wirePorts(id)}));
+ },
+ connect:(source,target,port,apply=false)=>{
+  const custom=studio.nodes().has(target);
+  if(!custom&&studio.nodes().has(source))throw Error('Studio outputs cannot drive WIRE19 directly');
+  const routes=custom?studio.links():WIRE19.routes;
+  if(routes.some(l=>l.source===source&&l.target===target&&l.port===port))
+   return {existing:true};
+  const socket=wirePorts(target).find(p=>p.key===port);
+  if(!socket)throw Error('Choose a valid input socket');
+  const replace=!socket.many&&routes.some(l=>l.target===target&&l.port===port);
+  if(custom){
+   if(apply)studio.connect(source,target,port);
+   else {
+    const error=studio.portError(source,target,port);
+    if(error)throw Error(error);
+   }
+  }else{
+   const patch=stockCableDraft(source,target,port);
+   if(apply){
+    if(!wireChange(patch))throw Error(WIRE19.panel.status.textContent);
+   }else wirePrepareGraph(patch);
+  }
+  const describe=(id,key)=>{
+   const node=studio.nodes().get(id);
+   return node?window.ApexQuantities.studioPort(window.ApexStudioModel,node,key):wireQuantity(id,key);
+  };
+  const from=describe(source),to=describe(target,port);
+  const conversion=window.ApexQuantities.classify(from,to).compatibility==='convertible'?from.unit+' → '+to.unit:null;
+  return {replace,conversion};
+ },
  reveal:entry=>{
   const route=studioRoutes().find(r=>r.id===entry.id&&Boolean(r.type)===(entry.owner==='studio'));
   if(!route){wireStatus('Cable changed. Reopen Graph overview for the current patch.');return;}

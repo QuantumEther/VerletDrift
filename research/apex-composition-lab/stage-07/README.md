@@ -1,6 +1,6 @@
 # APEX Stage 07 · Quantity inspector
 
-**Current release:** [Phase 4 graph overview](PHASE-4.md). [Milestone 3 reusable MagnitudeIn and metadata](MILESTONE-3.md). [Milestone 2 connection guide and examples](MILESTONE-2.md). The remainder documents Milestone 1 at commit 065acb5afcc8519155d755a423042f5362985055.
+**Current release:** [Phase 4 graph overview](PHASE-4.md) and [authoring trial](AUTHORING-TRIAL.md). [Milestone 3 reusable MagnitudeIn and metadata](MILESTONE-3.md). [Milestone 2 connection guide and examples](MILESTONE-2.md). The remainder documents Milestone 1 at commit 065acb5afcc8519155d755a423042f5362985055.
 
 [Open Stage 07](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-07/) · [Open the independent Stage 06 reference](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-06/)
 
