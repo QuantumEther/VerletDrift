@@ -1,0 +1,26 @@
+#wire19Panel .quantity-diagnostics {
+  margin: 8px 0;
+  padding: 7px 9px;
+  border: 1px solid #526563;
+  border-radius: 5px;
+  background: #192729;
+  color: #d4e5df;
+}
+#wire19Panel .quantity-diagnostics summary {
+  cursor: pointer;
+  color: #e6d1b8;
+  line-height: 1.45;
+}
+#wire19Panel .quantity-diagnostics dl {
+  display: grid;
+  grid-template-columns: minmax(80px, .7fr) minmax(0, 1.3fr);
+  gap: 4px 9px;
+  margin: 9px 0;
+  font-size: 12px;
+}
+#wire19Panel .quantity-diagnostics dt { color: #a4c2bb; }
+#wire19Panel .quantity-diagnostics dd { margin: 0; overflow-wrap: anywhere; }
+#wire19Panel .quantity-diagnostics p { margin: 6px 0; font-size: 12px; line-height: 1.45; }
+#wire19Panel .quantity-compare label { display: grid; gap: 4px; margin-top: 8px; }
+#wire19Panel .quantity-compare select { width: 100%; }
+#wire19Panel .quantity-diagnostics [data-state="limited"] { color: #f2be90; }

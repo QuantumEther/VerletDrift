@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict');
+const scope={};
+require('node:vm').runInNewContext(require('node:fs').readFileSync(require('node:path').join(__dirname,'quantities.js'),'utf8'),scope);
+const {port,classify,units}=scope.ApexQuantities;
+const p=(unit,quantity,range)=>port({unit,quantity,range});
+const check=(source,destination,expected,options)=>{
+  const result=classify(source,destination,options);
+  assert.equal(result.primary,expected);
+  return result;
+};
+check(p('s'),p('s'),'exact');
+for(const [a,b] of [['s','ms'],['min','s'],['h','min'],['rpm','rev/s'],['degrees','rad'],['m/s','km/h'],['cents','semitones']]){
+  check(p(a),p(b),'convertible');check(p(b),p(a),'convertible');
+}
+assert.equal(units.ms.scale,.001);
+assert.equal(units.h.scale,3600);
+assert.equal(units.degrees.scale,Math.PI/180);
+assert.equal(units.rpm.scale,1/60);
+check(p('ratio','Throttle opening'),p('percent','Throttle opening'),'convertible');
+check(p('ratio','Throttle opening'),p('percent','Engine load'),'semantic');
+check(p('rpm'),p('Hz','Filter cutoff'),'semantic');
+check(p('rpm'),p('Hz'),'unknown');
+check(p('rpm'),p('s'),'dimension');
+check(p('rpm/s'),port({unit:'scalar',magnitude:true}),'magnitude');
+check(p('rpm/s'),p('scalar'),'dimension');
+check(p('rpm'),p('s'),'remap',{remap:true});
+check(p('ratio'),p('percent'),'unknown');
+check(p('unregistered'),p('ms'),'unknown');
+assert.equal(check(p('rpm'),p('s'),'legacy',{legacy:true}).tags.join(','),'legacy,dimension');
+assert(check(p('rpm'),p('ratio','Amplitude gain',[0,1]),'dimension',{sourceValue:1200}).potential);
+assert(check(p('ratio','Amplitude gain'),p('ratio','Amplitude gain',[0,1]),'exact',{saturated:true}).tags.includes('saturation'));
+const event=port({signalClass:'event',quantity:'Acoustic trigger event',temporal:'Discrete messages'});
+check(event,event,'exact');
+check(event,p('s'),'class');
+assert.equal(event.dataType,'event payload');
+const display=port({unit:'ratio',quantity:'Throttle opening',displayUnit:'percent',range:[0,1],rate:'frame'});
+assert.equal(display.unit,'ratio');assert.equal(display.displayUnit,'percent');
+check(display,p('ratio','Throttle opening'),'exact');
+console.log('PASS shared quantity metadata, conversions, unresolved semantics, legacy, clamping and signal classes');
