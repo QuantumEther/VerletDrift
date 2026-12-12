@@ -1025,9 +1025,9 @@
     <div class="overlay-kicker">APEX DYNO · ACOUSTIC ENGINE CELL</div>
     <h2 id="welcomeTitle">Prepare your cockpit.</h2><button type="button" id="libraryOverlay" class="libPrimary">OPEN SOUND LIBRARY</button><p id="libraryOverlayStatus" role="status">Choose your complete recordings folder.</p>
     <p>One folder · engine, road, both Bayan manuals and score. Local processing.</p>
-    <button id="startBtn" class="start-btn" type="button">
+    <button id="startBtn" class="start-btn" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg>
-      <span>LOAD / START ENGINE</span>
+      <span>OPEN SOUND LIBRARY</span>
     </button>
     <div class="welcome-actions">
       <button id="exploreApex" type="button">Explore without samples</button>
@@ -1624,7 +1624,7 @@ async function decodeShifted(bytes,expected=null){
    return makeLoop(rpm*spec.factor/2,t/spec.factor+spec.offset,short,src,rate,short?.10/spec.factor:.38/spec.factor);
   });
  }
- Object.assign(banks,next);shiftedReady.add(spec.factor);syncPhaseBanks();updateHighStatus();
+ Object.assign(banks,next);shiftedReady.add(spec.factor);syncPhaseBanks();updateHighStatus();return spec.factor;
 }
 async function tryHigh(){
  if(highTask||location.protocol==='file:')return;
@@ -6858,17 +6858,18 @@ function libRow(role,state,label){
 async function libPlan(files){
  const list=Array.from(files),paths=new Map(),names=new Map();for(const f of list){const p=f.webkitRelativePath||f.name;if(paths.has(p))throw Error('Duplicate path: '+p);paths.set(p,f);const n=f.name.toLowerCase();if(!names.has(n))names.set(n,[]);names.get(n).push(f);}
  const ms=names.get('library.json')||[];if(ms.length>1)throw Error('Select one library root');const manifest=ms[0],root=manifest?(manifest.webkitRelativePath||manifest.name).replace(/library\.json$/,''):'';
- let a={};if(manifest){const j=JSON.parse(await manifest.text());if(j.schema_version!==1||!j.assets||typeof j.assets!=='object')throw Error('Unsupported library schema');a=j.assets;}
- const get=(p,...ns)=>{if(p!=null){if(typeof p!=='string'||p.startsWith('/')||p.split('/').includes('..')||p.includes('\\'))throw Error('Invalid manifest path');const f=paths.get(root+p);if(!f)throw Error('Missing path: '+p);return f;}for(const n of ns){const f=names.get(n.toLowerCase())||[];if(f.length>1)throw Error('Ambiguous '+n+'; use library.json');if(f.length)return f[0];}return null;};
+ let a={};if(manifest){const j=await readSoundManifest(manifest);if(j?.schema_version!==1||!j.assets||typeof j.assets!=='object'||Array.isArray(j.assets))throw Error(v17Path(manifest)+': unsupported library schema');a=j.assets;}
+ const missing={};
+ const get=(p,...ns)=>{if(p!=null){if(typeof p!=='string'||p.startsWith('/')||p.split('/').includes('..')||p.includes('\\'))throw Error('Invalid manifest path');const f=paths.get(root+p);if(!f){missing[ns[0]]='Missing path: '+p;return null;}return f;}for(const n of ns){const f=names.get(n.toLowerCase())||[];if(f.length>1)throw Error('Ambiguous '+n+'; use library.json');if(f.length)return f[0];}return null;};
  let midi=get(a.midi,'default.mid');if(!midi){const scores=list.filter(f=>/\.(mid|midi|rmi|kar)$/i.test(f.name));if(scores.length===1)midi=scores[0];}
  const right=get(a.right,'instrument.json'),rf=right?(right.webkitRelativePath||right.name).replace(/instrument\.json$/,''):null;
- return {engine:get(a.engine,'base.wav','Audacity_RPMs_01_original.wav'),'x1.5':get(a.extended?.['1.5'],'rpm-x1p5.wav','sped_up_x1.5.wav'),'x2':get(a.extended?.['2'],'rpm-x2p0.wav','sped_up_x2.wav'),'x2.5':get(a.extended?.['2.5'],'rpm-x2p5.wav','sped_up_x2.5.wav'),shift:get(a.shift,'shift.wav','gear_shift_knob_sounds.wav'),left:get(a.left,'source.mp3','bayan_test_48khz_256kbps.mp3'),right,rf:right?list.filter(f=>(f.webkitRelativePath||f.name).startsWith(rf)):[],coasting:get(a.coasting,'coasting-loop.wav','coasting_engine(1).mp3','coasting_engine.mp3'),midi};
+ return {missing,engine:get(a.engine,'base.wav','Audacity_RPMs_01_original.wav'),'x1.5':get(a.extended?.['1.5'],'rpm-x1p5.wav','sped_up_x1.5.wav'),'x2':get(a.extended?.['2'],'rpm-x2p0.wav','sped_up_x2.wav'),'x2.5':get(a.extended?.['2.5'],'rpm-x2p5.wav','sped_up_x2.5.wav'),shift:get(a.shift,'shift.wav','gear_shift_knob_sounds.wav'),left:get(a.left,'source.mp3','bayan_test_48khz_256kbps.mp3'),right,rf:right?list.filter(f=>(f.webkitRelativePath||f.name).startsWith(rf)):[],coasting:get(a.coasting,'coasting-loop.wav','coasting_engine(1).mp3','coasting_engine.mp3'),midi};
 }
 async function libLoad(files){
  if(LIB.busy||starting||loadTask||highTask)return;if(STATE.mode!=='off'){$('libraryStatus').textContent='Stop engine before loading a library';return;}
  LIB.busy=true;for(const id of ['libraryOpen','libraryOverlay','startBtn','powerBtn'])$(id).disabled=true;
- try{const p=await libPlan(files);let good=0,failed=0;for(const role of LIB.roles)libRow(role,p[role]?'pending':'missing',p[role]?'Waiting':'Not selected');if(!p.engine&&!raw)throw Error('Base engine recording is required');await ensureAudio();
- for(const role of LIB.roles){const f=p[role];if(!f)continue;libRow(role,'pending','Decoding…');try{
+ try{const p=await libPlan(files);let good=0,failed=0;for(const role of LIB.roles)libRow(role,p[role]?'pending':'missing',p[role]?v17Path(p[role]):p.missing[assetNames[role]]||(LIB.loaded[role]?'Retained '+LIB.loaded[role]:'Not selected'));if(!p.engine&&!raw)throw Error('Base engine recording is required');await ensureAudio();
+ for(const role of LIB.roles){const f=p[role];if(!f)continue;libRow(role,'pending','Decoding '+v17Path(f)+'…');try{
   if(role==='engine')await loadFile(f);
   else if(role.startsWith('x'))await decodeShifted(await f.arrayBuffer(),SHIFTED_SOURCES.find(x=>x.factor===Number(role.slice(1))));
   else if(role==='shift')await decodeKnob(await f.arrayBuffer());
@@ -6876,8 +6877,8 @@ async function libLoad(files){
   else if(role==='right'){if(!await rbLoad(p.rf))throw Error($('rbStatus').textContent);$('rbOn').checked=true;$('ebEnabled').checked=true;}
   else if(role==='coasting')await coastLoad(f);
   else if(role==='midi'){await loadScore(f);if(EB9.error)throw Error(EB9.error);}
-  LIB.loaded[role]=f.webkitRelativePath||f.name;libRow(role,'ready','Ready');good++;
- }catch(e){libRow(role,'error',e.message);failed++;}}
+  LIB.loaded[role]=f.webkitRelativePath||f.name;libRow(role,'ready',v17Path(f));good++;
+ }catch(e){if(role==='engine'&&!raw)delete LIB.loaded.engine;libRow(role,'error',v17Path(f)+': '+e.message);failed++;}}
  $('libraryStatus').textContent=good+' loaded · '+failed+' failed · absent optional files leave existing assets unchanged';$('libraryOverlayStatus').textContent=$('libraryStatus').textContent;if(raw)$('overlayNote').textContent='Engine ready. Select START to drive.';
  }catch(e){$('libraryStatus').textContent='Library: '+e.message;$('libraryOverlayStatus').textContent=$('libraryStatus').textContent;}
  finally{LIB.busy=false;for(const id of ['libraryOpen','libraryOverlay','startBtn','powerBtn'])$(id).disabled=false;histCommit();}
@@ -7613,7 +7614,7 @@ function v13Setup(){
   if(button&&!button.closest('#historyBar,#wire19Panel,.wire-map-dialog'))histSchedule();
  });
  $('undoBtn').addEventListener('click',()=>histMove(-1));$('redoBtn').addEventListener('click',()=>histMove(1));$('presetSave').addEventListener('click',presetSave);$('presetOpen').addEventListener('click',()=>$('presetFile').click());
- $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');presetImport(JSON.parse(await f.text()),f.name);}catch(err){$('historyStatus').textContent=err.message;}});
+ $('presetFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1024*1024)throw Error('Preset exceeds 1 MiB');presetImport(JSON.parse(await f.text()),f.name);soundPresetResult('Loaded '+f.name);}catch(err){$('historyStatus').textContent=err.message;soundPresetResult(f.name+': '+err.message);}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();histMove(e.shiftKey?1:-1);}});
 }
 
@@ -8061,6 +8062,187 @@ function r16Setup(){
 /* V17 unified loader: one directory selection, manifest-root routing, ordered
    subsystem decodes and explicit diagnostics. Audio engines are unchanged. */
 const V17={busy:false,selected:0,phase:'Idle',results:new Map(),timer:null,files:null};
+/* Stage 07 loading UI. Audio decoding and engine startup stay in their existing loaders. */
+const assetNames={engine:'base.wav','x1.5':'rpm-x1p5.wav',x2:'rpm-x2p0.wav','x2.5':'rpm-x2p5.wav',
+ shift:'shift.wav',left:'source.mp3',right:'instrument.json',coasting:'coasting-loop.wav',midi:'default.mid'};
+let soundPanel,individualBusy=false,soundReturnFocus,soundRefreshTimer;
+const soundActions=new Map();
+async function readSoundManifest(file){
+ try{return JSON.parse(await file.text());}
+ catch(error){throw Error(v17Path(file)+': '+error.message);}
+}
+function soundPresetResult(message){
+ const status=$('soundPresetStatus');
+ if(status){status.textContent=message;status.hidden=false;}
+}
+function soundButton(label,action){
+ const button=document.createElement('button');button.type='button';button.textContent=label;
+ button.addEventListener('click',action);return button;
+}
+function engineLibraryBlock(){
+ if(!raw)return 'Base engine WAV required. Choose the original 92.107-second recording.';
+ const {keyOut,crankOut}=seqRead();
+ if(!mono||Math.max(keyOut,crankOut)>mono.length/fs)return 'Startup trims extend past the loaded recording.';
+ return '';
+}
+function refreshSoundLibrary(){
+ if(!soundPanel?.open)return;
+ const blocked=individualBusy?'Loading selected asset…':v17Block();
+ const engine=engineLibraryBlock();
+ $('soundReadiness').textContent=blocked||engine||'Engine ready to start. Other recordings are optional.';
+ $('soundStart').disabled=!!(blocked||engine);
+ $('soundFolder').disabled=!!blocked;
+ $('soundBundled').disabled=!!blocked||!!raw;
+ $('soundPreset').disabled=!!blocked;
+ for(const action of soundActions.values())action.disabled=!!blocked;
+}
+function openSoundLibrary(){
+ if(soundPanel.open)return true;
+ soundReturnFocus=document.activeElement;
+ soundPanel.showModal();
+ soundRefreshTimer=setInterval(refreshSoundLibrary,150);
+ refreshSoundLibrary();
+ $('soundFolder').focus();
+ return true;
+}
+function beginSoundScan(){
+ for(const key of ['eb','dg','rail'])v17Asset(key,'missing','Not recognized in this selection');
+ for(const role of LIB.roles)libRow(role,LIB.loaded[role]?'ready':'missing',LIB.loaded[role]?'Retained '+LIB.loaded[role]:'Not selected');
+}
+function identifySoundGroups(parts){
+ for(const [key,files] of [['eb',parts.eb],['dg',parts.dg],['rail',parts.rail]]){
+  if(files.length)v17Asset(key,'pending','Recognized · '+files.length+' files');
+ }
+}
+function installSoundLibrary(){
+ soundPanel=document.createElement('dialog');soundPanel.id='soundLibrary';soundPanel.setAttribute('aria-labelledby','soundLibraryTitle');
+ soundPanel.innerHTML=`<header><h2 id="soundLibraryTitle">Sound Library</h2><button id="soundClose" type="button">Close</button></header>
+ <p>Select the extracted master folder. APEX validates and decodes the recordings on this device.</p>
+ <div class="sound-library-actions"><button id="soundFolder" type="button">Choose master folder</button><button id="soundPreset" type="button">Load preset</button></div>
+ <p id="soundPresetStatus" role="status" hidden></p><section id="soundGroups" aria-label="Recognized libraries"></section>
+ <h3>Individual assets</h3><section id="soundAssets"></section>
+ <footer><p id="soundReadiness" role="status"></p><div class="sound-library-actions"><button id="soundStart" type="button">Start engine</button><button id="soundBundled" type="button">Try bundled engine WAV</button></div></footer>`;
+ document.body.append(soundPanel);
+ const style=document.createElement('style');
+ style.textContent=`
+ #soundLibrary{width:min(740px,calc(100% - 28px));max-height:90dvh;overflow:auto;box-sizing:border-box;background:#111821;color:#e4ebf4;border:1px solid #344559;border-radius:16px;padding:22px;font:14px system-ui;touch-action:auto}
+ #soundLibrary::backdrop{background:#080c12bd}
+ #soundLibrary header,.sound-library-actions,#soundLibrary [data-role],#soundLibrary .assetRow,.soundAssetExtra{display:flex;gap:12px;align-items:center}
+ #soundLibrary header{justify-content:space-between}#soundLibrary h2{margin:0;font-size:24px}
+ #soundLibrary h3{color:#ffac70;margin:18px 0 6px;font-size:14px}
+ #soundLibrary p{margin:10px 0;color:#a8b8c9}
+ #soundLibrary button{color:#edf4fc;background:#1a2633;border:1px solid #40556c;border-radius:7px;padding:7px 11px;cursor:pointer}
+ #soundLibrary button:disabled{opacity:.45;cursor:default}#soundLibrary button:focus-visible{outline:2px solid #78cfef;outline-offset:3px}
+ #soundLibrary #soundStart,#soundLibrary #soundFolder{background:#9a3e10;border-color:#f58241}
+ #soundLibrary .assetRow,#soundLibrary [data-role],.soundAssetExtra{display:grid;grid-template-columns:minmax(105px,1fr) minmax(130px,2fr) auto;padding:6px 0;border-bottom:1px solid #293644}
+ #soundLibrary [data-state]{overflow-wrap:anywhere}#soundLibrary [data-state]::before{display:block;font-size:11px;font-weight:700}
+ #soundLibrary [data-state=ready]::before{content:'Ready'}#soundLibrary [data-state=pending]::before{content:'Loading'}
+ #soundLibrary [data-state=missing]::before{content:'Missing'}#soundLibrary [data-state=error]::before,#soundLibrary [data-state=warning]::before{content:'Needs attention'}#soundLibrary [data-state=ready]{color:#83e0b5}#soundLibrary [data-state=pending]{color:#83c9e7}
+ #soundLibrary [data-state=error],#soundLibrary [data-state=warning]{color:#ffb681}
+ #soundLibrary footer{position:sticky;bottom:-22px;background:#111821;border-top:1px solid #40556c;padding:10px 0}
+ #soundLibrary #v17Errors{white-space:pre-wrap;overflow-wrap:anywhere}
+ #soundLibrary #v17Details{border:0;padding:0}#soundLibrary #v17Details summary{display:none}
+ #overlay #startBtn[hidden]{display:none}
+ `;
+ document.head.append(style);
+ $('soundGroups').append($('v17Details'));
+ for(const [key,label] of [['dg','DG R4'],['rail','Rail R2']]){
+  const button=soundButton('Choose folder',()=>v17Open());
+  button.setAttribute('aria-label','Choose '+label+' folder');
+  $('v17_'+key).parentElement.append(button);
+  soundActions.set(key,button);
+ }
+ $('soundAssets').append($('libList'));
+ $('apexLibraryDetails').hidden=true;
+ $('libraryOpen').textContent=$('libraryOverlay').textContent='Sound Library';
+ for(const id of ['libraryOverlayStatus','overlayNote'])$(id).hidden=true;
+ $('loadOther').closest('details').hidden=true;
+ for(const id of ['loadHigh','loadKnob'])$(id).hidden=true;
+ $('coastFile').closest('details').hidden=true;
+ $('ebFile').hidden=true;
+ $('rbFolder').hidden=true;
+ document.querySelector('label[for="rbFolder"]').hidden=true;
+ // Preserve field drop and analysis settings. Move its picker to the shared panel.
+ $('eb9File').hidden=true;
+ const fieldDrop=$('afDrop');
+ fieldDrop.querySelector('label').removeAttribute('for');
+ fieldDrop.append(soundButton('Sound Library',openSoundLibrary));
+ $('soundClose').onclick=()=>soundPanel.close();
+ soundPanel.addEventListener('close',()=>{clearInterval(soundRefreshTimer);soundReturnFocus?.focus();});
+ $('soundFolder').onclick=()=>v17Open();
+ $('soundPreset').onclick=()=>$('presetFile').click();
+ $('soundStart').onclick=async()=>{
+  if(v17Block()||individualBusy||engineLibraryBlock())return;
+  await startEngine();
+  if(STATE.mode!=='off'||SEQ.active)soundPanel.close();
+  else {v17Message($('overlayNote').textContent);refreshSoundLibrary();}
+ };
+ async function operation(row,files,load){
+  const blocked=v17Block();
+  if(blocked){v17Message(blocked);return;}
+  const names=files.map(v17Path).join(', ');
+  individualBusy=true;
+  const update=(state,message)=>LIB.roles.includes(row)?libRow(row,state,message):v17Asset(row,state,message);
+  update('pending','Decoding '+names+'…');refreshSoundLibrary();
+  try{await load();update('ready',names);}
+  catch(error){if(row==='engine'&&!raw)delete LIB.loaded.engine;update('error',names+': '+error.message);}
+  finally{individualBusy=false;refreshSoundLibrary();}
+ }
+ $('soundBundled').onclick=()=>operation('engine',[{name:'Audacity_RPMs_01_original.wav'}],async()=>{
+  if(!await loadDefault())throw Error('Bundled WAV unavailable or invalid. Choose your original engine WAV.');
+  LIB.loaded.engine='Audacity_RPMs_01_original.wav';
+ });
+ function picker(row,inputId,label,loader,parent){
+  const input=typeof inputId==='string'?$(inputId):inputId;
+  input.hidden=true;soundPanel.append(input);
+  input.addEventListener('change',event=>{
+   event.stopImmediatePropagation();
+   const files=Array.from(input.files);input.value='';
+   if(files.length)operation(row,files,async()=>{
+    await loader(files);
+    if(LIB.roles.includes(row))LIB.loaded[row]=v17Path(files[0]);
+   });
+  },true);
+  const button=soundButton(label,()=>input.click());
+  button.setAttribute('aria-label',label+' '+(LIB.labels[LIB.roles.indexOf(row)]||'extended RPM recordings'));
+  soundActions.set(row,button);parent.append(button);
+ }
+ function attach(role,inputId,loader,label='Replace'){
+  const row=$('libList').querySelector('[data-role="'+role+'"]');
+  // libRow writes to lastChild, so keep the status element last in the DOM.
+  const status=row.lastChild;
+  picker(role,inputId,label,loader,row);row.append(status);
+  status.style.gridColumn='2';status.style.gridRow='1';soundActions.get(role).style.gridColumn='3';
+ }
+ attach('engine','sourceFile',files=>loadFile(files[0]));
+ attach('shift','knobFile',async files=>decodeKnob(await files[0].arrayBuffer()));
+ attach('left','ebFile',async files=>{if(!await ebLoad(files[0]))throw Error($('ebStatus').textContent);});
+ attach('right','rbFolder',async files=>{if(!await rbLoad(files))throw Error($('rbStatus').textContent);},'Choose folder');
+ attach('coasting','coastFile',files=>coastLoad(files[0]));
+ attach('midi','eb9File',async files=>{
+  await acousticImport(files[0]);
+  if(EB9.error||EB9.filename!==files[0].name)throw Error(EB9.error||$('afStatus').textContent);
+ },'Choose source');
+ for(const role of ['x1.5','x2','x2.5']){
+  const input=document.createElement('input');input.type='file';input.accept=$('highFile').accept;
+  const spec=SHIFTED_SOURCES.find(item=>item.factor===Number(role.slice(1)));
+  attach(role,input,async files=>decodeShifted(await files[0].arrayBuffer(),spec));
+ }
+ const extended=document.createElement('div');extended.className='soundAssetExtra';extended.textContent='Extended RPM recordings';
+ $('soundAssets').append(extended);
+ picker('extended','highFile','Choose WAVs',async files=>{
+  const failures=[];
+  for(const file of files)try{
+   const factor=await decodeShifted(await file.arrayBuffer());
+   LIB.loaded['x'+factor]=file.name;libRow('x'+factor,'ready',file.name);
+  }catch(error){failures.push(file.name+': '+error.message);}
+  if(failures.length)throw Error(failures.join(' · '));
+ },extended);
+ const extendedStatus=document.createElement('span');extendedStatus.id='v17_extended';extended.insertBefore(extendedStatus,extended.lastChild);
+ $('r16OpenBank').textContent='Sound Library';
+ $('r16File').hidden=true;
+}
+
 function v17Path(f){return (f.webkitRelativePath||f.name).replace(/\\/g,'/')}
 function v17Root(f){const p=v17Path(f);return p.slice(0,p.lastIndexOf('/')+1)}
 function v17Partition(input){
@@ -8085,12 +8267,13 @@ function v17Asset(key,state,detail){
  if(state!=='missing')$('apexLibraryDetails').open=true;
  V17.results.set(key,{state,detail});
  const r=$('v17_'+key);if(r){r.dataset.state=state;r.textContent=detail;r.title=detail}
+ refreshSoundLibrary();
 }
 function v17Message(message){
  V17.phase=message;$('v17Summary').textContent=message;$('libraryStatus').textContent=message;$('libraryOverlayStatus').textContent=message;
 }
 function v17Block(){
- if(V17.busy||LIB.busy||R16.loading||starting||loadTask||highTask)return 'A library operation is already running.';
+ if(individualBusy||V17.busy||LIB.busy||R16.loading||starting||loadTask||highTask)return 'A library operation is already running.';
  if(STATE.mode!=='off'||R16.prelude||R16.stage==='tail')return 'Stop the engine and let the shutdown hum finish before loading.';
  return '';
 }
@@ -8107,26 +8290,28 @@ function v17Open(){
  $('libraryFolder').click();return true;
 }
 async function v17Load(input){
- const blocked=v17Block();if(blocked){v17Message(blocked);return}
+ const blocked=v17Block();if(blocked){v17Message(blocked);refreshSoundLibrary();return}
  V17.busy=true;V17.selected=input.length;V17.files=Array.from(input,f=>({name:f.name,path:v17Path(f),size:f.size,lastModified:f.lastModified}));
  const ids=['libraryOpen','libraryOverlay','startBtn','powerBtn','r16OpenBank'];
  const lock=()=>ids.forEach(id=>{if($(id))$(id).disabled=true});
  lock();$('v17Details').open=true;
  let ticker;
  try{
+  V17.results.clear(); $('v17Errors').textContent=''; beginSoundScan();
   v17Message('Scanning '+input.length+' files…');
   const p=v17Partition(input);
+  identifySoundGroups(p);
   if(!p.eb.length&&!p.dg.length&&!p.rail.length)throw Error('No supported assets found. Extract the ZIP and select APEX_Sound_Library.');
   // Preflight all recognized groups before decoding. A manifest-relative path
   // is never guessed, and malformed groups fail independently.
   const issues=[];
   let ebPlan=null,dgPlan=null;
-  if(p.eb.length)try{ebPlan=await libPlan(p.eb);if(!ebPlan.engine&&!raw)throw Error('Original engine recording missing')}catch(e){issues.push('ElectroBayan: '+e.message);v17Asset('eb','error',e.message)}
+  if(p.eb.length)try{ebPlan=await libPlan(p.eb);if(!ebPlan.engine&&!raw){const detail=ebPlan.missing['base.wav']||'Missing base.wav or Audacity_RPMs_01_original.wav';libRow('engine','error',detail);ebPlan=null;throw Error(detail)}}catch(e){issues.push('ElectroBayan: '+e.message);v17Asset('eb','error',e.message)}
   if(p.bank)try{
-    const m=JSON.parse(await p.bank.text()),g=p.byPath.get(p.bankRoot+'stationary/manifest.json');
+    const m=await readSoundManifest(p.bank),g=p.byPath.get(p.bankRoot+'stationary/manifest.json');
     if(!g)throw Error('Missing stationary/manifest.json (R4 Full required)');
-    const gm=JSON.parse(await g.text());
-    if(!Array.isArray(m.anchors)||m.anchors.length<20||gm.schema!==1||gm.cycles!==38||gm.source_sha256!==m.source_sha256||!Array.isArray(gm.tables)||gm.tables.length<2)throw Error('Invalid or incompatible R4 manifests');
+    const gm=await readSoundManifest(g);
+    if(!Array.isArray(m.anchors)||m.anchors.length<20||gm.schema!==1||gm.cycles!==38||gm.source_sha256!==m.source_sha256||!Array.isArray(gm.tables)||gm.tables.length<2)throw Error(p.bank.name+' and stationary/manifest.json are invalid or incompatible');
     const required=m.anchors.flatMap(a=>[a.coherent,a.reference,...['h3','h4'].flatMap(mode=>['coherent','reference'].map(kind=>'hybrid/'+mode+'/'+kind+'/'+a.id+'.wav'))]).concat(gm.tables.map(t=>t.path));
     const missing=required.filter(f=>!p.byPath.has(p.bankRoot+f));
     if(missing.length)throw Error(missing.length+' missing R4 files; first: '+missing[0]);
@@ -8148,7 +8333,8 @@ async function v17Load(input){
     await libLoad(p.eb);lock();
     const errors=Array.from($('libList').querySelectorAll('[data-role]')).filter(x=>x.lastChild.dataset.state==='error').map(x=>x.firstChild.textContent+': '+x.lastChild.textContent);
     const count=LIB.roles.filter(k=>!!LIB.loaded[k]).length;
-    if(errors.length||!raw){const m=errors.join('; ')||'Base engine did not load';issues.push('ElectroBayan: '+m);v17Asset('eb','error',m)}else v17Asset('eb','ready',count+'/'+LIB.roles.length+' roles ready');
+    const omissions=Object.values(ebPlan.missing);issues.push(...omissions.map(m=>'ElectroBayan: '+m));
+    if(errors.length||!raw){const m=errors.join('; ')||'Base engine did not load';issues.push('ElectroBayan: '+m);v17Asset('eb','error',m)}else v17Asset('eb',omissions.length?'warning':'ready',count+'/'+LIB.roles.length+' roles ready');
   }
   if(dgPlan){
     v17Message('Loading DG R4…');v17Asset('dg','pending','Preparing '+dgPlan.count+' anchors');
@@ -8166,7 +8352,7 @@ async function v17Load(input){
       const result=await r16Load(p.rail);
       if(!result?.ready)throw Error(result?.error||R16.error||'Rail loader did not finish');
       const msg=result.count+'/'+Object.keys(R16_FILES).length+' WAVs decoded';
-      if(result.missing.length||result.failed.length){const detail=msg+'; '+[...result.missing,...result.failed].join(', ');issues.push('Rail: '+detail);v17Asset('rail','warning',detail)}
+      if(result.missing.length||result.failed.length){const detail=msg+'; '+[...result.missing.map(key=>R16_FILES[key]??key),...result.failed].join(', ');issues.push('Rail: '+detail);v17Asset('rail','warning',detail)}
       else v17Asset('rail','ready',msg);
     }catch(e){issues.push('Rail: '+e.message);v17Asset('rail','error',e.message)}
   }
@@ -8175,7 +8361,7 @@ async function v17Load(input){
   v17Message(ready+'/3 systems ready · '+(issues.length?issues.length+' issue(s); inspect details':'Load complete')+(raw?' · Start engine when ready':' · Original engine needed to start'));
   if(raw)$('overlayNote').textContent='Library processed. Select START to drive.';
  }catch(e){$('v17Errors').textContent=e.message;v17Message('Library load failed: '+e.message)}
- finally{if(ticker)clearInterval(ticker);V17.busy=false;ids.forEach(id=>{if($(id))$(id).disabled=false});$('libraryFolder').value='';}
+ finally{if(ticker)clearInterval(ticker);V17.busy=false;ids.forEach(id=>{if($(id))$(id).disabled=false});$('libraryFolder').value='';refreshSoundLibrary();}
 }
 function v17Setup(){
  const style=document.createElement('style');style.textContent='#v17Details{margin:10px 0;padding:9px;border:1px solid #344253;border-radius:7px;font-size:12px;min-width:0}#v17Details summary{color:#ffb26b;cursor:pointer}#v17Details .assetRow{display:flex;justify-content:space-between;gap:8px;margin:8px 0;align-items:start}#v17Details .assetRow span:last-child{max-width:66%;overflow-wrap:anywhere;text-align:right;color:#a6b5c7}#v17Details [data-state=ready]{color:#43f5a0!important}#v17Details [data-state=error]{color:#ff7080!important}#v17Details [data-state=pending],#v17Details [data-state=warning]{color:#ffc45e!important}#v17Errors{white-space:pre-wrap;overflow-wrap:anywhere;color:#ff8990;font:11px system-ui}#v15Dock select{width:auto;min-width:0;max-width:100%}#v15Dock label{width:auto}#v15Dock{min-width:0}';document.head.append(style);
@@ -8185,8 +8371,8 @@ function v17Setup(){
  const dock=$('v15Dock');dock.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:7px;width:100%;padding:8px 0;border-top:1px solid #30404e;touch-action:auto;font:12px system-ui';dock.firstElementChild.textContent='Acoustic systems';$('v12Header').append(dock);
  $('r16OpenBank').textContent='Open master library';$('r16Open').textContent='Rail acoustics';
  try{const c=V15.frame?.contentDocument;const b=c?.getElementById('open');if(b)b.textContent='Open master library'}catch{}
- window.APEX_V17={open:v17Open,load:v17Load};
- const previousStart=startEngine;startEngine=async function(){if(V17.busy){v17Message('Wait for library decoding to finish.');return}return previousStart()};
+ window.APEX_V17={open:openSoundLibrary,load:v17Load}; installSoundLibrary();
+ const previousStart=startEngine;startEngine=async function(){if(V17.busy||individualBusy){v17Message('Wait for library decoding to finish.');return}return previousStart()};
  const previousTick=v15Tick;v15Tick=function(ts){previousTick(ts);if(v15Using())$('specPower').textContent='10,000';else $('specPower').textContent=(4000*Math.max(1,...shiftedReady)).toLocaleString('en-US')};
 }
 
@@ -9017,7 +9203,7 @@ studio=window.ApexStudio.install({
   listen:level=>{studioListen=level;productionListen?.gain.setTargetAtTime(cockpitIsolated?0:level,AC.currentTime,.016);},
   cockpitSolo:on=>{cockpitIsolated=on;productionListen?.gain.setTargetAtTime(on?0:studioListen,AC.currentTime,.016);},
   libraryMount:$('v12Right'),libraryEntry:$('libraryOpen'),
-  legacyLibrary:kind=>$({foundation:'ebFile',right:'rbFolder',unified:'libraryOpen'}[kind]).click(),
+  legacyLibrary:()=>openSoundLibrary(),
   fft:eb3FFT,cathedralIR:()=>eb10IR(AC.sampleRate),
   bodyBank:id=>{
     if(id==='left')return EB.bank.map(s=>({root:Math.round(69+12*Math.log2(s.f/440)),buffer:s.buffer,file:s.n,origin:'original',loop:true}));

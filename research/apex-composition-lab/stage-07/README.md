@@ -63,3 +63,22 @@ node regressions.cjs
 2. Prototype a versioned, explicit adapter record on the authoring side. Audit WIRE19's existing Map Range suggestions before introducing a second authoring surface. Compare saved maps against adapter outputs at endpoints, outside ranges, and with reversed or missing inputs. Keep runtime ownership and preserve saved legacy values.
 3. Consider an explicit `MagnitudeIn(referenceUnit)` operation after the adapter contract passes serialization and display-unit independence tests. Record the reference unit. Reject semantic reinterpretation unless modeled as an authored operation.
 4. Require browser parity across historical patches, numerical and waveform baselines, event ordering, note-off, saved round trips and performance. Treat new format support, automatic conversions and synthesis changes as separate approval decisions.
+
+## Sound Library
+
+Open **Sound Library** from the welcome screen or the Cockpit. Select the
+extracted master folder once. The panel shows which components APEX
+recognized, reports decoding progress, and identifies missing or invalid
+files. Individual replacements use the original decoders. The DG R4 and
+Rail R2 rows also accept their existing component folders.
+
+**Start engine** becomes available when the original engine is loaded,
+its startup trims fit the recording, and loading has finished. Optional
+omissions are reported in place. Presets remain a separate import because
+they carry settings, while recordings are selected separately.
+
+Run `node build.mjs --check`, then `node sound-library.test.cjs` from this
+directory. Set `APEX_CAPTURES` to write browser screenshots. The test uses
+synthetic PCM for the original engine, coasting and Rail R2 and a malformed
+DG R4 manifest. Authentic DG banks, Bayan manuals and shifted RPM recordings
+require the corresponding user library.

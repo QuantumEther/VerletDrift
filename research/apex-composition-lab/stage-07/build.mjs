@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {studioModel,studioRuntime,studioEditor} from './runtime-build.mjs';
 import {addWireBindings} from './wire-build.mjs';
+import {soundLibraryBuild} from './sound-library-build.mjs';
 
 const path=name=>new URL(name,import.meta.url);
 let html=readFileSync(path('../stage-06/index.html'),'utf8');
@@ -122,6 +123,7 @@ function write(name,value){
   if(process.argv.includes('--check'))assert.equal(readFileSync(path(name),'utf8'),value,'Stage 07 '+name+' is out of date');
   else writeFileSync(path(name),value);
 }
+html=soundLibraryBuild(html,replace);
 const generatedModel=studioModel(readFileSync(path('../stage-06/model.js'),'utf8'),replace);
 const generatedStudio=studioRuntime(readFileSync(path('../stage-06/studio.js'),'utf8'),replace);
 const generatedEditor=studioEditor(readFileSync(path('../stage-06/editor.js'),'utf8'),replace);
