@@ -1,0 +1,424 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX D · Research</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="review.css"><body>
+ <header><a class="brand" href="index.html">APEX <code>D</code></a><a href="app.html">Instrument</a><a href="explorer.html">Feature explorer</a><a href="compare.html">Compare</a><a href="report.html">Research</a></header><main class="report"><aside><a href="report.html#README">Decision & validation</a><a href="report.html#audit">Functional audit</a><a href="report.html#architecture">Session architecture</a><a href="report.html#ownership">Parameter ownership</a><a href="report.html#assets">Library and recovery</a><a href="report.html#studio">Graph trials</a><a href="report.html#monitoring">Measurement and scheduling</a><a href="report.html#independent">Independent challenge</a><a href="components.html">Components</a></aside><article><section id="README"><h1 id="apex-d--full-complexity-interface-study">APEX D · Full-complexity interface study</h1>
+<p>Extract the ZIP and open <strong>index.html</strong>. If your browser restricts local scripts, serve the extracted folder with <code>python3 -m http.server 3941 --bind 127.0.0.1</code> and open <a href="http://127.0.0.1:3941/">http://127.0.0.1:3941/</a>. The prototype needs no recordings or runtime installation. External source links and the earlier studies need a connection.</p>
+<p>Open <strong>app.html</strong>, start the engine, enable sound at low volume and hold W. Press 2, change the Primary Bayan level and drag the listener. Mark a moment, then try <strong>Analysis</strong>. Under <strong>Gallery</strong> select another instrument, audition it and end preview before opening a draft. Try <strong>Find / Review</strong> with “right-hand reed amplitude”, “extended-RPM”, “independent resonance” and “effective destination”. The feature explorer records scope per operation. To preserve your work stay within the application tabs. Switching fixtures with confirmation discards session edits.</p>
+<h2 id="decision">Decision</h2>
+<p><strong>Proceed to an operator trial only.</strong> A complete name-to-destination index is feasible. A coherent, fully operational replacement remains unproven. The strongest result is simultaneous driving, gain adjustment, inspection and spectral history at desktop sizes. The weakest is the boundary between playing and detailed authoring. Opening Studio releases current pedal demand, Fit reduces a 45-node patch to 28% at 1280, and a compact inspector cannot replace the original graph editors. Mixer also risks becoming a catalog of controls without enough task guidance.</p>
+<h2 id="acceptance-and-risks">Acceptance and risks</h2>
+<ul>
+<li><strong>Demonstrated in the study</strong> — All 1,019 indexed records have dispositions and destinations. Cockpit avoids vertical page scrolling at tested sizes and retains a readable plot. Gallery, Studio, Mixer and Library use the same session and control conventions. Parameter changes and preview recovery were sampled across views. Large graph inspection, library recovery and monitoring are interactive. An independent adversarial review was completed.</li>
+<li><strong>Partial</strong> — Criteria 3–5 and 8–10 remain open for full parity. Startup and control discovery sampled several runtime states, without exercising every bank, legacy file, event source, hidden menu or hardware configuration. Detailed operations can be represented only by a review record. Graph creation and rewiring, comprehensive shortcut support, exact recording contribution, spatial map editing, actual playback of recorded banks, real MIDI and diagnostic capture are examples of gaps. Even implemented parameter controls may only update a draft. No historical project round trip was attempted. Six R4 control dispositions remain unresolved.</li>
+<li><strong>Transfer risk</strong> — Criteria 12 and 13 are supported by selected browser journeys. Arbitrary simultaneous writes, complete discoverability and sustained usability are unproven. No inference about acoustic quality, hardware timing, uninterrupted audio or production CPU load follows from these tests.</li>
+</ul>
+<h2 id="validation">Validation</h2>
+<p>Chromium ran 134 assertions at 1280 × 800, 1440 × 960, 1920 × 1080, 2560 × 1600, 1100 × 680 and 1024 × 640. The last uses 1.25 device scale as a layout proxy for 125% zoom on a 1280 display. Native browser zoom and OS font scaling remain untested. The four required Cockpit plots measured 796 × 270, 901 × 368, 1218 × 441 and 1844 × 758 CSS pixels. Geometry checks sample center hit testing in the performance surfaces, width overflow and button clipping. They cannot detect all obscured content or assess readability. Screenshot comparisons use equal viewport sizes and related tasks. Production was loaded with a generated fixture in Phase I. The same graph, recordings and elapsed audio were not replayed.</p>
+<p>The integrated trials cover throttle, clutch, shifting, reverse protection, modal release, editing focus, collapse, XY edits, undo/redo, two-way control sharing, preview, activation and return, graph size and draft persistence. At 1440 they include four finder probes and failed replacement recovery. Dedicated suites add library readiness, Studio fit and tracing, 106 Gallery entries, 488 Mixer control instances, the searchable register and synthetic raster activity. See linked raw results. Variants reuse definitions and do not count as additional factory instruments.</p>
+<h2 id="incremental-plan">Incremental plan</h2>
+<ol type="1">
+<li>Ask the operator to find a right-hand body, identify three gains, follow a driven cable, restore a missing bank and return to driving. Compare against production with the same task and no coaching. Record errors, time away from the dial, unintended sound changes and lost selections.</li>
+<li>Validate the six R4 ownership questions and audit the highest-use visual-only rows against current assets. Decide whether driving keys need a deliberate latched performance mode outside Cockpit. Retest long names, alternate presets and modifier shortcuts.</li>
+<li>Only after review, trial a read-only projection of real runtime state in isolation. Compare effective values, event ordering, voice continuity, trace clocks and PCM. Require confirmed equivalence before connecting shared writes or undo.</li>
+<li>Gate any subsequent rollout by owner and workspace, preserve the original editor as a fallback and require fresh approval before retirement or production work.</li>
+</ol>
+<h2 id="reproduce">Reproduce</h2>
+<p>With Node 22+, Playwright 1.58.2 and Chromium installed, run the following from the served study folder in another terminal. Set CHROMIUM_PATH for a nonstandard executable. The last command builds the report pages locally with Python and Pandoc.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">STUDY_URL</span><span class="op">=</span>http://127.0.0.1:3941/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">D_URL</span><span class="op">=</span><span class="va">$STUDY_URL</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> validate.cjs</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> library-check.cjs</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> studio-check.cjs</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> gallery-check.cjs</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> explorer-check.cjs</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> monitor-probe.cjs <span class="st">&quot;</span><span class="va">${STUDY_URL}</span><span class="st">app.html&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> publish.py</span></code></pre></div>
+<p>Optional source extraction requires the full reference repository including the previous research package. Serve the repository root on port 3990. From this study directory set APEX_URL to <a href="http://127.0.0.1:3990/research/apex-composition-lab/stage-07/">http://127.0.0.1:3990/research/apex-composition-lab/stage-07/</a> and export it. Run observe.cjs, extract-gallery.cjs and extract-studio.cjs with Node, then run inventory.py with Python. These commands regenerate derived files and use a temporary survey under /tmp. They are unnecessary for normal review.</p>
+</section><section id="audit"><h1 id="stage-07-functional-audit">Stage 07 functional audit</h1>
+<p><a href="explorer.html">Search the inventory</a> · <a href="matrix.csv">CSV</a> · <a href="https://github.com/QuantumEther/VerletDrift/tree/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-07">Source baseline</a></p>
+<h2 id="how-much-did-the-small-studies-omit">How much did the small studies omit?</h2>
+<p>The earlier 124 rows were workflow families. This census follows all 124 down to <strong>1,019 operation and parameter records</strong>. Those records include specialist controls, identified preset fields, node-kind assignments, embedded and hidden interface elements. They do not represent 1,019 independent user-facing commands. A single physical parameter can have several presentations. A reusable action such as muting a constituent has one record across all constituent instances. Distinct stored coordinates and voice gains retain their separate identities. A field such as gain is indexed separately for node kinds with different owning stages or defaults. The earlier workflow rows are searchable via the family filter and excluded from totals.</p>
+<p><strong>At least 11 distinct workflows</strong> lacked explicit treatment in the earlier register. Search “omitted workflow” for removing intersecting frames, aligning left, vertical distribution, bookmarking and recalling a view, cutting crossing cables, lazy connection, choosing sockets by gesture, inserting onto an existing wire, editing a reroute and deleting a reroute. The narrower estimate avoids counting newly itemized settings as entirely new operations. The 84 embedded DG records in particular describe a subsystem previously named as one entry. No Stage 07 source change since the preceding survey at bffbe3e62a6d84659c66e8edb4e24cf2c9a79e9c explains this difference.</p>
+<h2 id="evidence-and-limits">Evidence and limits</h2>
+<p>Chromium at 1440 × 960 traversed startup, a partial folder with generated engine WAV and missing coasting asset, engine start, throttle and gear, mixing, listener, frozen spectrum, Gallery, Patch Studio, cable inspector through Graph overview, Acoustic Lab and Performance. The mounted control count grew from 1,936 to 1,980. There were 655 distinct host IDs and 88 identified embedded controls in the sampled DOM. Anonymous controls include many repeated dials and cable affordances. Mounted does not imply enabled or visible.</p>
+<p>The probe exposes WIRE19 and preset registries to the test page through an in-memory response edit. It found 410 settings, 26 analysis fields, 193 registered controls, eight stock signals, 14 WIRE19 kinds including compatibility logic, and 36 Studio types. Registry defaults come from initial values or Studio make(), before loading user data. Ranges and units describe the reported runtime or HTML metadata and can differ from display formatting. A dash means not established or inapplicable. Source pointers can refer to a factory, registration, schema or large generated line. Nested R4 source is encoded on host line 7741. The source link points to the immutable tree. Paths in CSV are relative to research/apex-composition-lab except scientific-rebuild, relative to research.</p>
+<p>Source review included wireNodeConfig, wireNodeInspector, keyboard dispatch, modifier and context gestures, Studio compile and inspector, quality.js controls, motion, budget, migration and save paths. Dependencies, owner and availability use the prior workflow as a starting point. They are family-level guidance, not an executable predicate for each parameter. “Named anchor” and “Family detail” distinguish explicit references from expansion approximately. Existing shortcuts refer to Stage 07. In Proposal D the driving shortcuts apply in Cockpit, and graph modifier gestures, M and Home do not carry over. Focus also recenters when resetting scale. Group focus shows descendants in context. No claim is made for native DSP, graph writes, measured telemetry or historical replay.</p>
+<p>Six R4 dispositions remain unresolved for an independent editor. Open delegates to the parent folder workflow with fallback. Start and Stop are hidden. RPM and state are disabled and synchronized by the host. A separate volume needs ownership validation. The integrated frame also hides sweep cancellation, disables its own limiter input and blocks event playback while the vehicle runs. Keep these restrictions. Further audit needs a valid carrier pack, nontrivial local banks, live MIDI, real audio context, historic presets, failure injection, dynamically generated menus and a user review of legacy features. Sampling states and source definitions cannot prove exhaustiveness.</p>
+<h2 id="dispositions-and-fidelity">Dispositions and fidelity</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th style="text-align: right;">Records</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Advanced</td>
+<td style="text-align: right;">214</td>
+</tr>
+<tr class="even">
+<td>Engine</td>
+<td style="text-align: right;">164</td>
+</tr>
+<tr class="odd">
+<td>Studio nodes</td>
+<td style="text-align: right;">113</td>
+</tr>
+<tr class="even">
+<td>Studio</td>
+<td style="text-align: right;">106</td>
+</tr>
+<tr class="odd">
+<td>Space</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="even">
+<td>WIRE19</td>
+<td style="text-align: right;">63</td>
+</tr>
+<tr class="odd">
+<td>Music</td>
+<td style="text-align: right;">57</td>
+</tr>
+<tr class="even">
+<td>Analysis</td>
+<td style="text-align: right;">51</td>
+</tr>
+<tr class="odd">
+<td>Mechanisms</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr class="even">
+<td>Mix</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="odd">
+<td>Vehicle</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="even">
+<td>Session</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="odd">
+<td>Drive</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Routing</td>
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table>
+<p>The matrix marks 11 navigation operations fully interactive, 623 interactive with simulated runtime, 379 visually represented through searchable records and 6 unresolved. A visual record documents the intended location and existing behavior in the explorer. Its workspace link opens the surrounding view without promising a matching widget. A simulated record can represent only one edit or a single fixture, even if the native operation also does decoding, audio routing or persistence. It is unsafe to infer implementation from a destination. New design ideas such as marked moments, handbrake provision and future instruments are outside the existing-feature denominator.</p>
+<p>The 12 proposed consolidations concern entry points only. Startup and header ignition share host transport. Neutral, throttle and clutch remain host actions when invoked from Studio. Folder, library overlay, preset and fallback buttons delegate to shared pickers, including the rail, base, shift, extended and sequence preset inputs. Preserve readiness checks, fallback handling and per-role replacement semantics. The CSV relationship column names aliases for review. No retirement is proposed. In particular do not merge right-hand Studio amplitude with host manual level or constituent monitoring, or host spectrum with R4 monitoring.</p>
+<h2 id="repeat">Repeat</h2>
+<p>Use a checkout containing the baseline, previous study and current research. Serve the repository root with Python's HTTP server on 127.0.0.1 port 3984. In this directory with Playwright, Chromium and Python 3 installed run the following. Set CHROMIUM_PATH if necessary. Regenerating the inventory also expects the checked-in graph-data.js, gallery.js and catalog.js. The generated registry scratch file stays outside the package.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> observe.cjs</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> inventory.py</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> explorer-check.cjs</span></code></pre></div>
+<p><a href="explorer-results.json">Explorer results</a> cover row uniqueness, family coverage, field population, selected searches, generated links and desktop bounds. The checks do not exercise every proposed action. Inspect the application tests separately.</p>
+</section><section id="architecture"><h1 id="the-session-survives-a-change-of-view">The session survives a change of view</h1>
+<p>The reference is the Pages branch <strong>feature/apex-stage07-sound-library</strong> at <strong>baffe8d277432f5865037209ff779cd06879fc73</strong>. Its Stage 07 subtree is unchanged from <strong>bffbe3e62a6d84659c66e8edb4e24cf2c9a79e9c</strong>. The intervening publication added the <a href="https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-07-ui-research/">Phase I package</a>. The comparisons use that study's original reference captures. Stage 07 imports mechanisms and UI from earlier stages, which remain part of the evidence.</p>
+<h2 id="how-to-read-the-instrument">How to read the instrument</h2>
+<pre class="text"><code>Working session (interface context, lifetime of this page)
+ │
+ ├─ Library → identified recording → loaded role → eligible voice
+ │          ↳ named sample bank → key / root mapping ↗
+ ├─ Vehicle inputs → simulation → telemetry → host audio and WIRE19
+ │                                └→ supported Studio control references
+ ├─ Gallery instrument → patch draft → groups → nodes → typed ports
+ │                         │          ↳ exposed parameters / mappings
+ │                    activation → live patch → voices / constituents
+ ├─ Host mechanisms + patch output → listening mix → master
+ │         ↑ listener geometry                           │
+ └─ Tap of a chosen signal → bounded spectrum             └→ output
+                 ↳ marks with configuration references
+    Retrospective capture and diagnostics have separate lifetimes.</code></pre>
+<p>This diagram describes relationships. Actual insertion points depend on the host listening mode. A session is a UI boundary over several existing owners. “Project” would require a durable versioned package of graphs, asset references and state. No such universal document is assumed. The host preset serializes selected settings. A Studio patch describes connections and node parameters. Neither promises to contain the recordings, live transport, previous capture or transient voice history.</p>
+<p>A recording is a source file. A role is the responsibility assigned to one or more files. A bank is a collection with selection metadata. Identification, successful decoding, eligibility, selection and actual contribution at a given moment differ. A missing optional layer need not block an engine. Library shows assignments and readiness. Production would need voice-level attribution before it could show exactly which samples were audible.</p>
+<p>An instrument is a named arrangement in Gallery. A constituent such as a reed body can be driven by an acoustic mechanism shared by multiple arrangements. A node is a graph instance, a signal is its time-varying input or output, and a mapping defines how values relate. Manual base, evaluated destination and latched event value need their own labels. An analysis source is an observation point. Freezing a picture and pausing acquisition are distinct actions. A saved mark references a measurement and some settings. Recalling those settings leaves the previous event in history.</p>
+<h2 id="navigation-hierarchy">Navigation hierarchy</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Persistent command</th>
+<th>First view</th>
+<th>Detail and return</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>APEX D</td>
+<td>Review portal</td>
+<td>Launch a fresh study. Use the workspace tabs to retain edits.</td>
+</tr>
+<tr class="even">
+<td>Cockpit</td>
+<td>Dial, gear, keyboard demand, pedals, two levels, waterfall</td>
+<td>Listener, mix, compact selection, Trace throttle, Analysis</td>
+</tr>
+<tr class="odd">
+<td>Sound Library or Preset</td>
+<td>Roles, filters, readiness</td>
+<td>Files, recovery and session snapshot</td>
+</tr>
+<tr class="even">
+<td>Gallery</td>
+<td>Search, filters and active identity</td>
+<td>Audition, select, activate, previous, body controls, draft editor</td>
+</tr>
+<tr class="odd">
+<td>Mixer</td>
+<td>Session stages and editable numeric definitions</td>
+<td>Search and reveal in a family, constituent or related bank</td>
+</tr>
+<tr class="even">
+<td>Patch Studio</td>
+<td>Full draft and contextual inspector</td>
+<td>Focus, group, cable, pin and return</td>
+</tr>
+<tr class="odd">
+<td>Analysis</td>
+<td>Same acquisition and held history</td>
+<td>Regions, marks, inspection, export and specialist references</td>
+</tr>
+<tr class="even">
+<td>Find / Review</td>
+<td>Search by name, ID, source or alias</td>
+<td>Destination and status in footer. Explorer opens independently.</td>
+</tr>
+</tbody>
+</table>
+<p>A's named workspaces scale to the larger catalog. B's fixed performance cluster stays in Cockpit, where listening and small edits are frequent. Keeping it in a full editor would leave too little graph area. C's comparison workflow becomes optional evidence in a single analysis stream. A separate trace application or another independent mix panel would complicate ownership. Hidden editing workspaces do not retain keyboard demand. The running engine returns to idle when W is released by navigation. This is a material compromise for sustained play.</p>
+<h2 id="implementation-and-extension">Implementation and extension</h2>
+<p>The shell owns S and command routing. A change records affected keys, coalesces nearby range edits on the same field and retains 60 session commands. Key handlers release on focus loss and view changes. Text and dialog focus take priority. Selecting a workspace rebuilds its DOM, with selection and local view state held by modules. Reload clears this in-memory experiment. The Sound Library has a separate proposed transaction for replacement. No browser storage or automatic preset migration is necessary. A history operation cannot restore speaker output or undo a physical keypress.</p>
+<p>For a real integration keep the host and two graph runtimes authoritative. Register controls by owner, stable ID, version, units, defaults, dependency and read/write command. One session projection can subscribe to effective values at a UI rate. Send edits through that owner's validator and scoped history. Resolve WIRE19 references explicitly. Keep ownership and persistence tests before consolidating even two identically labelled fields. Version proposed layouts separately from patch documents. Preserve unknown fields on round trips and require an explicit migration preview before changing meaning.</p>
+<p>To add Resonant Glass, register its Gallery descriptor and 32 draft macros in gallery.js, add its bank in library.js, declare RPM and bow pressure inputs and diagnostic taps in the mechanism contract, then map only supported controls to graph-data.js through the Studio extractor. Session E exercises the first two steps. The bow, contact and ring diagnostics are design labels. There is no compiled graph for Glass. A real instrument would also require DSP, assets, mappings, validation and an analysis source. No new top-level workspace or keyboard handler is needed.</p>
+<p>For a new analysis tool such as a crest-factor trace, add the source definition and units in analysis.js, a bounded accumulator at capture rate, an Analysis selector and one visible renderer. Subscribe to an existing tap where timing permits. A calibrated crest factor requires time-domain peaks and RMS. It cannot be recovered from the illustrated waterfall. Add a matrix record and a hidden-render test. No second decoder or change to vehicle processing is implied.</p>
+<h2 id="investigation-and-decisions">Investigation and decisions</h2>
+<p>The integration lead reviewed the earlier proposals, controller and focus behavior, created the shell, control conventions, driving loop, portal and cross-workspace tests. One specialist expanded the inventory using runtime probes. A second traced asset roles and failure handling. A third traced gain ownership and built the instrument surfaces. A fourth extracted the graphs and tested limits. A fifth studied acquisition and rendering. The independent reviewer challenged the integrated result against the baseline. Their reports are linked in the portal.</p>
+<p>We accepted corrections to reverse selection, temporary sound, search aliases, missing-graph handling and asset warnings. We retained activation with missing banks only as an explicitly labelled identity test. Enforcing a universal block would incorrectly assume every dependency is mandatory. We kept Focus rather than adding a second scale reset. It recenters, which may be inconvenient. We rejected a permanent full-width driving strip inside Studio because even the available viewport yields a 28% overview on the largest built-in graph.</p>
+</section><section id="ownership"><h1 id="which-level-am-i-changing">Which level am I changing?</h1>
+<p>Proposal D separates session controls, instrument drafts and monitoring. The controls demonstrate ownership. The only rendered audio is a study tone. No mix, spectral or spatial DSP fidelity can be inferred from that tone.</p>
+<h2 id="follow-one-reed">Follow one reed</h2>
+<ol type="1">
+<li>Open <strong>Mixer → Right-hand reed amplitude</strong>. This reveals the right body of ElectroBayan Titan · Three manuals in Gallery. Change Amplitude, then open <strong>Edit in Studio</strong>. Both use the same draft key, <code>triad/e3-bayan1-right/amplitude</code>. The body also has its own mechanical, direct and sympathetic response parameters.</li>
+<li>Open <strong>Mixer → Unified Bayan</strong>. The first eight values belong to the named draft family. Intensity scales the family. Right-hand monitor trim, mute and solo belong to the shared monitor for that constituent. Solo is scoped within the mechanism in Stage 07. These are independent of node amplitude and of the group sum shown under Gallery → Macros.</li>
+<li>Return to <strong>Output &amp; levels</strong>. Primary Bayan level, independent right-hand resonance and the legacy tonic bus are three different parameters. The independent bus uses pressure × right-hand level × 0.9. Its imprint and sympathetic paths have independent gains. The coupling algorithm writes two values, splitting the amount equally in Combined. Changing one of the resulting sliders overrides just that branch until the next macro write.</li>
+<li>The Cathedral musical imprint, Studio late reflection node and legacy room return also have distinct owners. Moving a listener changes geometry. Selecting Original bypasses that geometry in the baseline. A normalized cockpit plane is mapped to the receiver ranges in Mixer, with coordinates rounded to centimetres for display.</li>
+<li>The final master is the session control. Studio patch output belongs to the graph and can be upstream of different listening configurations. The signal-path illustrations omit routing switches, dynamics and individual sends.</li>
+</ol>
+<p>Source anchors in Stage 07 include <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-07/index.html#L6802">the independent bank and coupling</a>, <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-07/index.html#L7085">the receiver</a>, <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-07/studio.js#L343">patch selection</a>, and the imported Stage 06 <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-06/mechanisms.js#L136">body processing</a>, <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-06/ecosystem.js#L16">constituents</a>, <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-06/workspace.js#L170">macro writes</a> and <a href="https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/apex-composition-lab/stage-06/quality.js#L145">monitor controls</a>. Stage 06 files are dependencies here. The downloadable study includes extracted metadata instead of the full baseline.</p>
+<h2 id="session-and-editing-contract">Session and editing contract</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Authoritative value in D</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cockpit and Mixer</td>
+<td>master and bayan in percent, mix enum, x/y percentages</td>
+<td>Session. Adapter presents native ratios and metres.</td>
+</tr>
+<tr class="even">
+<td>Mixer</td>
+<td>Original element IDs in params</td>
+<td>Manual value only. Baseline presets, analysis, algorithms and interlocks do not run.</td>
+</tr>
+<tr class="odd">
+<td>Gallery and Studio</td>
+<td>Graph ID / node ID / field</td>
+<td>Draft. Activation selects the instrument identity. Audition uses its tone until stopped or activated. Browsing leaves both unchanged.</td>
+</tr>
+<tr class="even">
+<td>Mechanism</td>
+<td>Graph ID / mechanism / family / field</td>
+<td>Per draft. Uses Three manuals as a labeled example when editing a non-factory graph.</td>
+</tr>
+<tr class="odd">
+<td>Constituent</td>
+<td>monitor / member / field</td>
+<td>Across drafts for the same body.</td>
+</tr>
+<tr class="even">
+<td>VI.1 auditions</td>
+<td>bells or bass with field suffix</td>
+<td>Separate legacy layer fixtures. Production has independent players, shadowing and solo rules.</td>
+</tr>
+<tr class="odd">
+<td>User samples</td>
+<td>Library fixture readiness by bank</td>
+<td>A missing bank still allows tone-only preview and activation, explicitly marked. Loading a manual does not imply a Studio bank is present.</td>
+</tr>
+</tbody>
+</table>
+<p>The default workflow separates browsing, auditioning, editing and activating. This changes interaction relative to baseline actions that immediately write a graph. Unsaved parameter drafts survive view switches. Discard in Gallery removes the selected graph's parameter overrides including shared Studio edits. Undo can restore them. A session reload discards drafts. A production design would require a separately persisted, versioned draft and active revision, confirmation of dependency readiness, atomic application at an audio-safe boundary and a migration policy for renamed keys. The study has no such transaction or production preset writer.</p>
+<h2 id="scale-and-extension">Scale and extension</h2>
+<p>The Gallery uses 15 shipped showcase definitions. C and E add 90 explicitly labeled variants with long titles and independent keys to test collection navigation. E adds <strong>Resonant Glass · Bowed Array</strong> with 32 controls, a fixture bank, suggested modulation inputs and diagnostic outputs. Variants reuse factory structures. Their dedicated graphs are unavailable. For a real addition register the graph and macro descriptors in the showcase, register its bank with the library and publish its diagnostic taps to the existing analysis selector. New DSP and diagnostic calculations would still need validation. Reuse the macro field renderer and add a new Mixer section only for a genuinely distinct owner. The study's glass object and future bank row are the two fixture-specific declarations, with E selecting the instrument on entry.</p>
+<p>Mixer has 22 sections including 402 extracted input/select instances, 17 legacy layer controls and 69 family/monitor instances. These are instances, not additional unique features. Search by visible label, section or control ID. Empty rail file options are disabled. Long geometry lists, multi-body inspectors and startup orchestration still require local scrolling. Detailed baseline menus and transport actions listed as visual in the matrix remain documentation only. Mixer values do not model effective cable values. Most select changes do not cascade. The coupling macro is a deliberate exception. Some range readouts use native ratios and IDs where the baseline uses decorated units. The future diagnostic readouts and modulation routes remain conceptual.</p>
+<p>To refresh the extracted metadata, set APEX_URL to the served Stage 07 directory and run <code>node extract-gallery.cjs</code> and <code>node extract-studio.cjs</code> with Playwright and Chromium available. Review names and default values against the pinned source before accepting changes. Chromium interaction checks covered all factory macro views, all mixer sections, a 106-item E collection, 32 glass controls, the right-hand amplitude shortcut and draft discard, and a coupling split of 0.65 into 0.325 per path. These checks do not verify acoustic output.</p>
+</section><section id="assets"><h1 id="sound-library--assignments-and-readiness">Sound Library · assignments and readiness</h1>
+<p>Open <a href="app.html?view=library&amp;session=D">Recovery</a>. Filter <strong>Needs attention</strong>. Inspect the left manual’s retained file, then choose <strong>Repair 5 issues</strong>. Test failure on the base engine. Start remains available because the proposed transaction retains the last valid recording. <strong>Replace</strong> assigns an alternate fixture. Undo restores the previous assignment and error. Test bad trims to see why a loaded file may still block startup.</p>
+<p>Select <strong>Empty session</strong> then <strong>Scan master folder</strong> to clear assignments. Try the bundled WAV, then scan <strong>Invalid manifest</strong>. DG and Rail can succeed independently. <strong>Partial folder</strong> preserves previous assignments and reports a missing reference. <strong>Complete folder</strong> restores master roles. Use <strong>Extended WAVs</strong> for a batch or select a specific ratio for one assignment. <strong>Presets</strong> changes only two mix values in D. <strong>Save snapshot</strong> stores those values for this page session. No file chooser, filesystem persistence, parsing or decoding takes place.</p>
+<h2 id="production-evidence-and-proposed-destinations">Production evidence and proposed destinations</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Baseline source</th>
+<th>Roles and dependencies</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stage 07 index.html 6853–6874 and 8248–8360</td>
+<td>Master folder partitions ElectroBayan, DG R4 and Rail R2. The optional library.json governs explicit relative paths. Name fallback and single MIDI discovery are separate from parsing a manifest.</td>
+<td>Master scenarios and role inspector. Filename aliases shown as guidance.</td>
+</tr>
+<tr class="even">
+<td>index.html 1589–1656, 7913–7925, sound-library.js 19–32</td>
+<td>Original WAV supplies engine, key and crank regions and shutdown. Invalid trim boundaries prevent startup. Shift and coast are separate files. Each extended WAV has a duration and harmonic check.</td>
+<td>Engine group with six assignments. No invented shutdown picker.</td>
+</tr>
+<tr class="odd">
+<td>index.html 6231, 6726–6744, sound-library.js 135–175</td>
+<td>Left source and recovered right instrument.json with paired files. MIDI, audio analysis and exported fields share the score-source workflow.</td>
+<td>Manuals and Scores. Right fixture has 60 pitches and 121 files. Loading does not imply playback.</td>
+</tr>
+<tr class="even">
+<td>index.html 7763–7778 and 8310–8359</td>
+<td>DG engine.json plus stationary/manifest.json, anchors and hybrid pairs. Rail uses a 14-file minimum and optional alternatives.</td>
+<td>Mechanisms. Search coherent to find the 124-file DG fixture. Rail uses the 28 R2 filenames.</td>
+</tr>
+<tr class="odd">
+<td>Stage 07 studio.js 467–532 and Stage 06 mechanisms.js 4–20, quality.js 43–80</td>
+<td>Named Studio sample banks have filenames and MIDI roots. They are distinct from the original EB manuals and R2 loader. Generated audition alternatives do not establish recording availability.</td>
+<td>Studio banks. Session B populates both manuals and the three Studio Bayan banks separately. Change a root, press ♪ for a synthetic pitch, unload and relink to preserve the root. Forget clears metadata. One custom slot demonstrates naming. E adds a future glass bank.</td>
+</tr>
+<tr class="even">
+<td>index.html 7513–7540 and 7598–7617</td>
+<td>Global JSON includes graphs, settings, vehicle state, analysis and library references. No embedded recordings.</td>
+<td>Presets panel models the command and recovery flow. No compatible JSON import/export.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="boundaries">Boundaries</h2>
+<p><strong>Loaded</strong> means a fixture assignment exists. <strong>Running</strong> identifies the engine assignment during the simulated drive. The preview oscillators read no recordings. The music-note button generates a 300 ms MIDI-root sine through the shared listener pan with gain sampled from Master. It checks pitch independently of the continuous Sound switch. No live sample attribution, blend weights, per-voice tracing or real decoding is inferred. A production inspector should subscribe to actual per-source use, including silence, fallbacks and release tails.</p>
+<p>The source loader clears raw before decode at index.html 1649–1655, and sound-library.test.cjs expects a failed engine replacement to block startup. D deliberately stages replacements and retains prior assignments. Bulk repair, the assignment browser, undoable fixture swaps and bad-trim simulation are design proposals. Source validation, shutdown-tail waits, exact failover, relinking and memory limits require testing before adopting these changes. Real bank limits are 12 metadata slots and 48 filenames per bank. D does not enforce production-wide slot management.</p>
+<p>Run <code>STUDY_URL=http://127.0.0.1:42699/ node library-check.cjs</code> with the study served at that URL, Playwright installed and Chromium available. Override CHROMIUM_PATH as needed. <a href="library-results.json">Browser results</a> cover recovery, fixture scans, two-value recall, relinking, root preview invocation and independent assignments. These checks do not measure audio.</p>
+</section><section id="studio"><h1 id="patch-studio--authoring-at-realistic-scale">Patch Studio · authoring at realistic scale</h1>
+<p><a href="app.html?view=studio&amp;session=C">Open Night procession</a> · <a href="studio-results.json">Measured graph sizes</a></p>
+<p><strong>Question.</strong> Can a draft stay intelligible without permanently reducing the driving area? The cockpit shows the last selected node or cable in a short scrollable dock. The separate Studio workspace uses all remaining width for the graph and its inspector. The minimap overlays only one corner for graphs with at least twelve visible nodes. A transparent full editor over the instruments was rejected because cable crossings would compete with gauge and spectral detail. The minimap itself can obscure a target. Pan or use search if that happens.</p>
+<h2 id="try-the-design">Try the design</h2>
+<ol type="1">
+<li>Open session C. Choose <strong>Fit</strong> for topology, then <strong>Focus</strong> for the selected body at 100%. Drag the background or use the minimap. Wheel zoom anchors at the pointer. The group menu filters to the exact descendant set, including nested groups. It uses a flat list of named scopes. External links remain in the inspector trace. Selecting a boundary link returns to the full graph.</li>
+<li>Search for <strong>right-hand</strong>. Select the reed body, enable <strong>All ports</strong> and edit Amplitude. Unused ports are hidden by default. Parameter bounds, enumeration labels and port names come from the Stage 07 model. Follow incoming and outgoing links from Trace or select cables directly. Pin puts a labelled fixture in the session strip. Return to Cockpit to see the same inspector and value. Switching graphs preserves selection, pan and zoom per draft.</li>
+<li>Choose <strong>Trace throttle</strong> in the dock. This opens a separate example without replacing the active instrument. WIRE19 throttle at 0.42 ratio becomes 42 percent at the typed rate input. Follow the throttle ratio rate into Studio MagnitudeIn. In the example a signed −2.5 ratio/s becomes −250 pp/s. The next raw number enters a map with endpoints −1000 and 1000. These are independent diagnostic snapshots, never a measured derivative from a single sample. Binding labels describe the shipped example, including when a draft unit edit would require revalidation.</li>
+<li>Choose <strong>Stress</strong> from the draft menu. Compare overview, selected trace and search. For a smaller nested example choose <strong>User-Created Instrument</strong>, then <strong>Sampler</strong>.</li>
+</ol>
+<h2 id="evidence-and-boundaries">Evidence and boundaries</h2>
+<p>The baseline loads Stage 07 model.js with the Stage 06 instruments, flagships, mechanisms and ecosystem extensions. extract-studio.cjs reads the complete populated model in Chromium. It retains graph topology, original titles, parameter values, controls, exposed group definitions, port metadata and cable levels for all 15 Gallery instruments and 12 construction demos. It separately joins the displayed domains of typed-rate-example.json at its actual directed scalar bridge. External stock inputs count as visible nodes in this study. There is no reverse audio route. The separate demonstration of dense routing uses one pre-FX tap, layered mixer buses and one output. It passes the baseline model compiler at the 48-node and 120-connection limits. This proves structural acceptance only.</p>
+<p>At 1280 × 800, Torque bell fits at 85%, Three manuals at 67%, Night procession at 28% (45 nodes and 47 cables, largest built-in by count), and the dense fixture at 36%. At the latter two sizes whole-graph text is impractical. Fit is an overview. Search, Focus and group scoping are essential. Layered placement avoids stacking node bodies but cables may overlap, especially around repeated bus inputs. Trace provides a second selection route. Long captions shorten on the canvas, with the original title and inspector available. Rendering regenerates the visible SVG on selection or scope changes. Panning updates a transform. No graph calculation or meter painting runs on a timer.</p>
+<p>The study implements draft navigation, inspection, number and enum edits, history, visual mute state, solo flags and snapshot pins. It stores parameter overrides by patch, node and field. These actions have no DSP effect. Branch monitoring and effective values illustrate local conditions only. Arbitrary numeric links without named observations use a 0.62 probe and destination bounds. The pin is a snapshot, not an analyzer subscription. WIRE19 has a worked example, not a second editable node catalog. The curve point array, local bank names and sample file assignments are informational. Cable and node creation, deletion, custom layout, arbitrary binding, real monitoring, compilation of edited drafts and independent authoring history are deferred. Studio can reveal an existing throttle path. It must not infer that every Cockpit control is routable. A future binding picker should resolve the selected control's runtime, direction, unit and write permission before offering any route. Studio playback and WIRE19 control ownership remain separate.</p>
+<h2 id="repeat">Repeat</h2>
+<p>Run with Playwright and Chromium, serving this directory over HTTP. Set D_URL to its URL including a trailing slash. Run <code>node studio-check.cjs</code>. Set CHROMIUM_PATH if necessary. To regenerate graph-data.js from the repository, serve the repository root, set APEX_URL to the baseline stage-07/ URL and run <code>node extract-studio.cjs</code> beside this document in the checkout. The shipped fixture runs without these tools.</p>
+</section><section id="monitoring"><h1 id="one-history-two-views">One history, two views</h1>
+<p><strong>Try it.</strong> Start the engine in B, hold W briefly and Mark the release. Change Primary Bayan, move the listener and make another mark. Open Analysis and compare the two cards. Recall applies only the marked master, Bayan and listener XY values through session history. Undo reverses this edit. Marks survive a tap change. Each stores the active patch name, preview identity, vehicle inputs, levels, listener, source, timestamp and a downloadable spectral profile. The latest three survive until reload. They do not reconstruct the graph, file set, voices or audio. A marker on the waterfall denotes the marked timestamp on the same source.</p>
+<p>Hold fixes the displayed evidence at its newest sample. Pause capture in Analysis stops collecting new spectral frames, matching the intent of the old Freeze. Neither pauses the independent 15-second telemetry buffer. Frames CSV exports the reviewed spectral series metadata. Past 15 s JSON exports available telemetry and matching marks. Release returns to live history, including any gaps. Changing tap, smoothing or FFT starts a fresh spectrum, with confirmation on a held view. Clear discards the spectral series. Reset zoom retains it.</p>
+<p>The spectrum is generated from controls, independent of the demonstration oscillators. Source names model tap selection, <strong>not</strong> actual connectivity or availability. Studio pin is a proposed synthetic inspection path. Absolute dB, sample identity, cycles, precise FFT timing and acoustical judgments cannot be inferred. Synthetic peaks broaden with smaller windows, using 512 logarithmic bins over 10 Hz–24 kHz. A 40 ms host tick limits both paint and capture even when higher targets are selected. Frequency order divides by revolutions per second. RPM map estimates peaks in 100 rpm columns. Display curves affect the heatmap only. In production, distinguish no tap, silent tap and instrument disabled before offering restart. Preserve measured sample identity under the cursor.</p>
+<p>Stage 07 index.html lines 1330–46, 7628–32, 7647–95, 8684–8721 and 9178 distinguish display, acquisition, registered sources, multi-track retrospective export and spectral calculus. Calculator transforms, level curve graph, sample-wrap and cut markers, dual resolution, cycle microscope, original audio exports and actual health diagnostics remain reference descriptions only. To add a real order tracker, register a projection in analysis.js beside RPM map, provide its axis and hover units, key derived rows by frame and RPM reference, and extend the profile export and matrix. Reuse acquisition and the two viewports. No instrument or navigation change is needed.</p>
+<h2 id="scheduling-contract">Scheduling contract</h2>
+<p>Production recommendation for a loaded session, independent of prototype DSP. Preserve the audio clock, simulation, both graph evaluators, MIDI and capture worklet under transitions. Do not reconnect audio paths on mount. Preserve timestamp gaps if the browser suspends work.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Context</th>
+<th>Presentation</th>
+<th>Acquisition and input</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cockpit</td>
+<td>Draw one dial and one waterfall from current telemetry. Cap text updates separately.</td>
+<td>Capture armed taps. Driving keys outside editors only.</td>
+</tr>
+<tr class="even">
+<td>Collapsed</td>
+<td>Stop raster work for the monitor. Keep a recording flag visible if applicable.</td>
+<td>Retain armed history and driving.</td>
+</tr>
+<tr class="odd">
+<td>Studio</td>
+<td>Draw visible graph and selected inspectors only.</td>
+<td>Keep host transport and history. Route keys to authoring.</td>
+</tr>
+<tr class="even">
+<td>Gallery</td>
+<td>Update list on edits and audition status.</td>
+<td>Keep working signal independent of preview. Release drive keys.</td>
+</tr>
+<tr class="odd">
+<td>Blocking dialog</td>
+<td>Suspend covered plots.</td>
+<td>Continue armed acquisition. Release held controls and isolate focus.</td>
+</tr>
+<tr class="even">
+<td>Minimized or hidden tab</td>
+<td>Stop page drawing and polls.</td>
+<td>Release keys. Preserve intent. Check context and clocks on return, report missed frames and interrupted recording. Do not fabricate missing data.</td>
+</tr>
+</tbody>
+</table>
+<p>The prototype skips hidden document ticks and does not rasterize detached, zero-size or dialog-covered monitor canvases. It bounds spectral storage at 800 frames plus a held snapshot and retains at most 400 retrospective samples. It still allocates frame arrays and redraws a full visible raster. Production should evaluate a ring of reusable buffers and incremental dirty columns against resizing, high refresh rates and long captures before adoption.</p>
+<h2 id="observations">Observations</h2>
+<p>In the prior Stage 07 probe on this baseline (technical-considerations.md), Gallery and Studio still submitted 15 and 16 waterfall image writes over roughly one second each with the fixture running. In Proposal D headless Chromium at 1280 × 800, monitor-probe.cjs counted detached canvas image writes, a proxy for this renderer's raster passes. The live view produced 25 over 1004 ms, collapsed 0 over 1003 ms, Analysis 26 over 1005 ms, held 0 over 1002 ms and resumed 25 over 1003 ms. The reported history grew from 34 frames before collapse to 94 in Analysis, held at 94 and showed 153 after release. These short probes use different renderers and do not establish comparative CPU savings or explain discontinuities. Repeat with Node, Playwright and the served app.html URL as the first argument to monitor-probe.cjs. Validate production scheduling separately with matched drives, capture load, long tasks, worklet underruns and synchronized loopback audio.</p>
+</section><section id="independent"><h1 id="independent-challenge-to-proposal-d">Independent challenge to Proposal D</h1>
+<p><strong>Verdict — suitable for an operator trial. Production adoption remains premature.</strong> I reviewed the integrated application independently of its designers. I tested in headless Chromium at 1280 × 800, inspected the coverage CSV, compared the local Stage 07 reference in the browser, and read the host, Sound Library, typed-rate example and proposal scripts. This is a targeted adversarial sample. There was no listening panel or device test.</p>
+<h2 id="findings-returned-to-the-team">Findings returned to the team</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Reproduction in the first integrated build</th>
+<th>Risk and retest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>In neutral, press Q.</td>
+<td>D engaged reverse. Stage 07 index.html line 1979 limits relative changes to 0–6. Retest held neutral. Reverse remains separately selectable.</td>
+</tr>
+<tr class="even">
+<td>Start with engine running and sound off. Audition in Gallery and end preview.</td>
+<td>The host remained audible by state. Retest returned to Sound off with engine still running. I checked the state, not speaker output.</td>
+</tr>
+<tr class="odd">
+<td>Find rbResonance from Cockpit. Search for right-hand reed amplitude.</td>
+<td>The first opened a Mixer section without the input. The second returned no result. Retest mounted the resonance input at 0.65 and returned the body amplitude among search results. The manual level and body amplitude must remain distinct.</td>
+</tr>
+<tr class="even">
+<td>In E, adjust a Glass macro. Return to Cockpit, then Studio.</td>
+<td>Both offered an unrelated editable stress graph. Retest showed the unavailable graph state and an explicit choice of example in both places.</td>
+</tr>
+<tr class="odd">
+<td>In D, select Metropolitan Colossus with both required sources missing.</td>
+<td>Activation still succeeds. The revised interface now warns adjacent to activation that only the study tone can play. This is an identity trial, with no evidence of a usable instrument.</td>
+</tr>
+</tbody>
+</table>
+<p>I challenged the Reset zoom row because D lacks that button. Inspection showed Focus restores 100% and also centers selection. I withdrew the missing-operation claim. The changed centering still matters when comparing distant groups.</p>
+<h2 id="what-the-inventory-cannot-establish">What the inventory cannot establish</h2>
+<ul>
+<li>At review time the 1,019 rows had distinct IDs and destinations. That checks bookkeeping. Simulated status spans very different things, from a live feedback loop in Cockpit to a stored draft value. A destination may describe an intended location rather than an existing widget. For example, the stage-07/index.html line 7075 map and target system is richer than D’s listener pad and numeric Mixer controls.</li>
+<li>In the reference, with Sound Library open, Digit2 changed the background gear. D’s Help dialog held neutral. D parks driving shortcuts outside Cockpit and omits the original graph editing keymap. Advanced authoring such as Shift-W Node Wrangler still requires the reference. Operators who adjust a patch during a sustained gesture lose that gesture on navigation.</li>
+<li>Stage 07 starts with Primary Bayan 0.35, right manual 0.5 and eb7Primary 1 in my browser. Its coupling handler at line 6902 left imprint at 0 despite the markup default of 0.4. D's Mixer also showed 0. Keep distinct parameter owners and test restored presets, including subsequent macro writes, before sharing production controls.</li>
+<li>In Fit, Requiem’s 45 nodes and 47 cables rendered at 28% with a first node about 57 × 21 pixels. The synthetic 48/120 fixture reached 36% with a first node about 72 × 20 pixels. Topology changes readability more than count alone suggests. Focus and search are practically mandatory. Inspector scrolling, nested paths and cable picking remain risks. The minimap cannot demonstrate authoring efficiency or routing under live edits.</li>
+<li>The typed-rate fixture preserves the explicit bridge. Values for this example come from a snapshot. Do not extrapolate its conversion display to arbitrary bindings, time derivatives or audible results. Likewise a simulation of file recovery cannot establish decoder behavior. I found no justification for merging the runtimes or retiring the original inspectors.</li>
+<li>D replaces full controls on many navigations. Search, focus and automation under long edit sessions need profiling. The one-canvas strategy is plausible, but undetected audio dropouts and memory pressure remain open. No continuity claim follows from a working visual prototype.</li>
+</ul>
+<p><strong>Next trial.</strong> Have an operator locate a right reed, distinguish the three gain stages, inspect a driven cable in Requiem, recover a missing bank, and return to the same patch without coaching. Record mistaken edits, unintended audio transitions, scrolling and lost selection. Repeat with the reference before deciding whether the workspace boundary is worth losing simultaneous drive and detailed editing.</p>
+</section></article></main></body></html>

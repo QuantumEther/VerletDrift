@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX / Coverage explorer</title><link rel="stylesheet" href="style.css">
+<style>
+body{display:grid;grid-template-rows:auto auto 1fr;height:100dvh;padding:18px 22px;gap:12px}
+header,.filters,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filters>*{max-width:215px}.filters input{flex:1;min-width:170px;max-width:none}
+h1{font-size:20px;margin:0 auto 0 0}.tools{margin:8px 0}.tools>*{font-size:12px}
+main{display:grid;grid-template-columns:1.55fr 1fr;min-height:0;gap:14px}
+#results,article{overflow:auto;scrollbar-gutter:stable;border:1px solid var(--line);background:var(--panel)}
+#results button{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1.15fr) minmax(0,.66fr);gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;border-radius:0;align-items:center;overflow-wrap:anywhere}
+#results button:hover,#results button[aria-current=true]{background:#153039;box-shadow:inset 3px 0 var(--cyan)}
+#results button:focus-visible{outline-offset:-3px}
+#results small{display:block;font:12px var(--mono);margin-top:4px}
+article{padding:18px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:112px 1fr;font-size:13px;margin:14px 0}
+dt,dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}dt{color:var(--muted)}
+mark{background:none;color:var(--amber);font-size:13px}article .btn{display:inline-block;text-decoration:none}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}body{padding:10px}}
+</style>
+<header><a href="index.html">APEX / Review</a><h1>Feature coverage</h1><a href="matrix.csv" download>Export CSV</a><a href="app.html">Proposal D ↗</a></header>
+<div>
+ <div class="filters"><input type="search" id="query" placeholder="Find a parameter, shortcut, source, ID…" aria-label="Search">
+ <select id="category" aria-label="Category"></select><select id="view" aria-label="Workspace"></select><select id="status" aria-label="Implementation"></select><select id="disposition" aria-label="Disposition"></select><button id="clear">Clear</button></div>
+ <div class="tools"><output id="count"></output><select id="prior" aria-label="Prior workflow"></select>
+ <button data-q="rbLevel">Right reeds</button><button data-q="extended rpm">Extended RPM</button><button data-q="independent resonance">Resonance</button><button data-q="effective">Effective value</button><button data-q="omitted workflow">New findings</button></div>
+ <small>Rows include individual parameter assignments. Counts measure coverage, not functional parity. “Visual” opens a documented review record. The destination shows where the capability would live.</small>
+</div>
+<main><div id="results" aria-label="Matching features"></div><article id="details" aria-label="Feature detail"></article></main>
+<script src="matrix.js"></script><script>
+const el=id=>document.getElementById(id),list=el('results'),detail=el('details'),q=el('query'),cats=['category','view','status','disposition','prior'];
+const short={'Interactive with simulated runtime':'Simulated','Fully interactive':'Interactive','Visually represented with documented behavior':'Visual','Unresolved':'Unresolved'};
+for(const [i,key] of cats.entries()){
+ const sel=el(key);sel.add(new Option(['All categories','All workspaces','All statuses','All dispositions','124 earlier workflows'][i],''));
+ for(const v of [...new Set(features.map(x=>x[key]))].sort())sel.add(new Option(v,v));
+ sel.onchange=draw;
+}
+const fmt=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9.]+/g,' ').trim();
+const index=features.map(x=>norm(Object.values(x).join(' ')));
+function show(x){
+ list.querySelector('[aria-current=true]')?.removeAttribute('aria-current');
+ el(x.id).setAttribute('aria-current','true');
+ const url='app.html?view='+x.view+'&id='+encodeURIComponent(x.id);
+ const [file,line]=x.source.split(':');
+ const source='https://github.com/QuantumEther/VerletDrift/blob/baffe8d277432f5865037209ff779cd06879fc73/research/'+(file.startsWith('stage-')?'apex-composition-lab/':'')+file+'#L'+line;
+ const a=crosswalk[Number(x.prior.slice(0,3))];
+ detail.innerHTML='<code>'+fmt(x.id)+'</code><h2>'+fmt(x.name)+'</h2><mark>'+fmt(x.status)+'</mark><p>'+fmt(x.uncertainty)+'</p><a class="btn" href="'+url+'">Open '+x.view+' ↗</a>　<a href="'+source+'" target="_blank" rel="noopener">Source ↗</a><dl>'+
+ Object.entries({Destination:x.destination,Disposition:x.disposition,Action:x.interaction,Context:x.relationship,Owner:x.owner,Parameter:x.key,Unit:x.unit,Range:x.range,Default:x.default,Shortcut:x.shortcut,Persistence:x.persistence,Location:x.location,Availability:x.availability,Reference:x.source,Verification:x.verification,'Prior family':x.prior,'Prior detail':x.evidence,'Earlier plan':a.Handling}).map(([k,v])=>'<dt>'+k+'</dt><dd>'+fmt(v)+'</dd>').join('')+'</dl>';
+ detail.scrollTop=0;history.replaceState(null,'','#'+x.id);
+}
+function draw(){
+ const words=norm(q.value).split(' '),rows=features.filter((x,i)=>cats.every(k=>!el(k).value||el(k).value===x[k])&&words.every(w=>index[i].includes(w)));
+ el('count').textContent=rows.length+' / '+features.length;
+ list.innerHTML=rows.map(x=>'<button id="'+x.id+'"><span>'+fmt(x.name)+'<small>'+fmt(x.key)+'</small></span><span>'+fmt(x.destination)+'</span><mark>'+short[x.status]+'</mark></button>').join('');
+ list.scrollTop=0;detail.replaceChildren();if(rows.length)show((norm(q.value)==='right hand reed amplitude'&&rows.find(x=>x.id==='studio-body-amplitude'))||rows[0]);else detail.textContent='No matches. Clear filters or search by original control ID.';
+}
+list.onclick=e=>{const b=e.target.closest('button');if(b)show(features.find(x=>x.id===b.id))};
+function reset(value=''){for(const k of cats)el(k).value='';q.value=value;draw()}
+el('clear').onclick=()=>reset();q.oninput=draw;
+for(const btn of document.querySelectorAll('[data-q]'))btn.onclick=()=>reset(btn.dataset.q);
+const initial=location.hash.slice(1);reset(new URLSearchParams(location.search).get('q')||'');
+if(initial&&el(initial)){show(features.find(x=>x.id===initial));el(initial).scrollIntoView({block:'center'})}
+</script></html>

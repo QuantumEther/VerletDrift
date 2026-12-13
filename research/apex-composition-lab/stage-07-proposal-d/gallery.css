@@ -1,0 +1,16 @@
+.dgGrid{height:100%;display:grid;grid-template-columns:clamp(236px,24%,445px) minmax(400px,1fr) clamp(215px,22%,390px);gap:10px;overflow:auto;min-height:0}
+.dgGrid>.panel{min-width:0;min-height:0;overflow:auto;overflow-wrap:anywhere;scrollbar-color:#466070 transparent}
+.dgGrid>.dgShelf{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.dgGrid h2{margin-bottom:6px;line-height:1.26}.dgGrid h3,.dgSide .eyebrow{margin-top:16px}
+.dgGrid .eyebrow{margin-bottom:6px;color:var(--cyan)}
+.dgGrid .eyebrow:first-child,.dgSide h3{margin-top:2px}
+.dgList{overflow:auto;min-height:0;padding:2px}
+.dgList button,.dgSide button{width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;margin-bottom:4px}
+.dgList button{padding:9px 10px;background:transparent;border-color:transparent;border-bottom-color:var(--line)}
+.dgList button.on{border-left:3px solid var(--cyan);background:#143336}
+.dgList small{float:right}.dgList strong+small{display:block;float:none;margin-top:3px;font-size:12px}
+.dgActions{flex-wrap:wrap;margin:12px 0}
+.dgPath{background:var(--bg);border-left:2px solid var(--amber);padding:11px 14px;font:13px/1.65 var(--mono);margin:14px 0;color:#e3eaf0}
+.dgWarn{color:var(--amber)}
+.dmParam{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(100px,1fr) 64px;gap:12px;align-items:center;min-height:43px;border-bottom:1px solid var(--line);font-size:13px;padding:5px 0}
+.dmParam:is(:hover,:focus-within){background:#172530}.dmParam output{text-align:right}.dmParam input:is([type=text],[type=number]),.dmParam select{grid-column:2/4;width:100%}.dmParam input[type=checkbox]{justify-self:start;width:17px;height:17px}.dgGrid .muted,.dgSide p{font-size:13px}

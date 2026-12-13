@@ -1,0 +1,24 @@
+.dAnalysis{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,24vw,390px);gap:10px;overflow:hidden}
+.dAnalysis>aside,.dAnalysis>article{background:var(--panel);border:1px solid var(--line);min-height:0;min-width:0;padding:12px}
+.dAnalysis>article{display:flex;flex-direction:column;gap:12px}
+.dAnalysis>aside{overflow:auto;line-height:1.55}
+.dAnalysis .daPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.dAnalysis label,.dAnalysis small,.daRead{font-size:12px;color:var(--muted)}
+.dAnalysis label>*{display:block;width:100%;box-sizing:border-box}
+.dAnalysis details{border-top:1px solid var(--line);padding:10px 0}
+.dAnalysis summary{cursor:pointer;color:var(--cyan);font-weight:bold;letter-spacing:.04em}
+.dAnalysis .daCard{border-left:2px solid var(--amber);margin:10px 0;padding-left:9px;overflow-wrap:anywhere}
+.dAnalysis .daCard b{color:var(--amber)}
+.dAnalysis .daCard button{font-size:12px}
+.dAnalysis .row{flex-wrap:wrap}
+.dAnalysis #daMarks{overflow:auto;max-height:24%;font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+.dAnalysis #daMarks:empty{display:none}
+.dScope{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;height:100%;flex:1}
+.dScope .row{min-width:0;align-items:center}
+.dScope select{flex:1;min-width:65px;max-width:275px}
+.dScope b{color:var(--cyan);font-size:11px;letter-spacing:.08em}
+.dScope canvas{width:100%;flex:1;min-height:0;cursor:crosshair;height:0;touch-action:none}
+.daRead{font:12px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dAnalysis .daRead{white-space:normal;min-height:30px}
+.dAnalysis:fullscreen{background:var(--bg);padding:10px}
+@container (max-width:520px){.dScope b{display:none}}

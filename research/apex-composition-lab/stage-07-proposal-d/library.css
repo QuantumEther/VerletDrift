@@ -1,0 +1,30 @@
+.libD{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.libD .libBar,.libD .libStatus,.libD .libFoot{background:var(--panel);padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.libD .libBar strong{margin-right:12px;font-size:16px}
+.libD .libFlex,.libD #libFind{flex:1}
+.libD .libStatus{background:var(--bg);color:var(--muted);font-size:13px}
+.libD .libStatus strong{color:var(--amber);min-width:132px}
+.libD .libBody{display:grid;grid-template-columns:clamp(170px,16%,245px) minmax(0,1fr) clamp(335px,32%,560px);min-height:0}
+.libD .libBody>*{background:var(--panel);overflow:auto;padding:16px;scrollbar-color:#40505c transparent}
+.libD .libGroups{padding:16px 8px}
+.libD .libGroups button{width:100%;display:flex;justify-content:space-between;margin:3px 0}
+.libD .libGroups p,.libD .libGroups small{margin:12px 8px;color:var(--muted);font-size:12px}
+.libD .libGroups button:not(.on){background:transparent;border-color:transparent}
+.libD .libGroups button:hover{border-color:var(--cyan)}
+.libD .libMain{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;background:var(--bg);padding-bottom:0}
+.libD .libRows{overflow:auto}
+.libD .libRows button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 90px;text-align:left;gap:8px;align-items:center;padding:9px 10px;border-radius:0}
+.libD .libRows button:not(.on,:hover){background:transparent;border-color:transparent;border-bottom-color:var(--line)}
+.libD .libRows button small{display:block;color:var(--muted);font:12px/1.6 var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libD .libRows span{min-width:0}
+.libD .libRows span:last-child{text-align:right;font-size:12px}
+.libD .libError{color:var(--amber)}
+.libD .libGood,.libD .libPath{color:var(--cyan)}
+.libD .libInspector{overflow-wrap:anywhere;font-size:13px;border-left:1px solid var(--line)}
+.libD .libInspector h2{margin-top:5px}
+.libD .libInspector .row{flex-wrap:wrap;margin:12px 0}
+.libD .libFiles>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font:12px var(--mono)}
+.libD .libFiles input{flex:0 0 74px;width:74px}
+.libD #libFileSearch{width:100%}
+.libD .libFoot{font:12px var(--mono);color:var(--muted);border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:1020px){.libD .libBody{grid-template-columns:146px minmax(0,1fr) 286px}.libD .libRows button{grid-template-columns:minmax(0,1fr) auto}.libD .libRows button>small{display:none}.libD .libBody>*{padding:8px}}
