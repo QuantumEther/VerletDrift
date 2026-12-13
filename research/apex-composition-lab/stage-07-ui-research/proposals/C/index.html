@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>APEX · Trace desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="trace.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path fill="#f3a05f" d="M0 23 14 1h7L7 23zM11 23 23 4l12 19h-7l-5-8-5 8z"/></svg>APEX</div>
+  <strong>Trace desk</strong>
+  <button id="session">Sound Library</button>
+  <span id="preset"></span>
+  <div class="end"></div>
+  <span>Active <b id="active"></b></span>
+  <span id="preview"></span>
+  <button id="undo" disabled>↶ Undo</button>
+  <button id="audio">Sound off</button>
+  <button data-essential="engine" id="engine">Start engine</button>
+</header>
+<main>
+<section id="history">
+  <div class="bar">
+    <strong>Waterfall</strong>
+    <div id="sources" class="joined"></div>
+    <label>History <select id="seconds"><option value="4">4 s</option><option value="8" selected>8 s</option></select></label>
+    <label>Ceiling <select id="range"><option value="2000">2 kHz</option><option value="4000">4 kHz</option><option value="8000" selected>8 kHz</option></select></label>
+    <button id="freeze">Freeze</button>
+    <span class="end"></span>
+    <span id="status">Live</span>
+    <button id="collapse">Collapse ↑</button>
+  </div>
+  <div id="film">
+    <div id="field"><canvas data-spectrum data-essential="spectrum" aria-label="Synthetic waterfall"></canvas></div>
+    <aside id="marks">
+      <button id="mark" class="hot">＋ Mark moment</button>
+      <div id="takes"></div>
+      <button id="recall" disabled>Recall mix & position</button>
+    </aside>
+  </div>
+</section>
+<nav aria-label="Inspect the signal chain">
+  <button data-view="drive">Drive</button>
+  <button data-view="gallery">Instruments</button>
+  <button data-view="patch">Signal path</button>
+  <button data-view="mix">Mix</button>
+  <button data-view="listener">Listener</button>
+  <button data-view="lab">Diagnostics</button>
+  <div class="end"></div>
+  <span id="run"></span>
+  <output id="summary"></output>
+</nav>
+<article id="drive">
+  <section id="speed">
+    <h2>Engine speed <output data-essential="rpm" id="rpm"></output></h2>
+    <canvas data-tach data-essential="tach" aria-label="Engine tachometer"></canvas>
+  </section>
+  <section id="control">
+    <h2>Transmission <output data-essential="gear" id="gear"></output></h2>
+    <div id="gears" class="joined" data-essential="gears"></div>
+    <div id="pedals"></div>
+    <label id="keyrow" data-essential="key">Key throttle <select id="key"><option value="100">Rapid · 100%</option><option value="55">Moderate · 55%</option><option value="25">Gentle · 25%</option></select></label>
+  </section>
+  <section id="balance">
+    <h2>Balance <button data-go="mix">Full mix →</button></h2>
+    <div id="fast"></div>
+    <button data-go="listener" id="position"></button>
+  </section>
+</article>
+<article id="mix" hidden>
+  <section><h2>Source levels <small>Host</small></h2><div id="host"></div></section>
+  <section><h2>Returns <small>Patch + host</small></h2><div id="returns"></div></section>
+  <section id="delta"><h2>Against marked moment</h2><div id="diff"></div><button data-go="listener">Position listener →</button></section>
+</article>
+<article id="listener" hidden>
+  <section id="map">
+    <div id="plane" aria-label="Drag to position listener">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 6,26 L 18,9 H82 L94,26 V82 L85,95 H15 L6,82Z M8,40 H92 M10,78 H90 M50,42 V76" stroke="#516268" stroke-width=".32" fill="#192932"/><path d="M18,70V57 Q18,51 23,51H39Q44,51 44,57V70Z M56,70V57Q56,51 61,51H77Q82,51 82,57V70Z" fill="#233943" stroke="#63737b" stroke-width=".25"/><path id="ray" stroke="#ffd089" stroke-width=".4" stroke-dasharray="1 1" fill="none"/></svg>
+      <span class="point" style="left:24%;top:22%">Bayan</span>
+      <span class="point" style="left:80%;top:30%">Reeds</span>
+      <span id="head">◎</span>
+    </div>
+  </section>
+  <section><h2>Receiver <small>Cabin plan</small></h2>
+    <div class="joined"><button id="driver">Driver</button><button id="passenger">Passenger</button><button id="front">Front mic</button></div>
+    <div id="axes"></div>
+  </section>
+  <section><h2>Direct layers</h2><div id="near"></div><button data-go="mix">← Compare levels</button></section>
+</article>
+<article id="gallery" hidden>
+  <section><h2>Instrument gallery</h2><div id="catalog"></div></section>
+  <section id="recipe">
+    <h2 id="candidate"></h2>
+    <div id="description"></div>
+    <div id="chain"></div>
+    <button data-go="patch">Inspect patch →</button>
+  </section>
+  <section id="transport"><h2>Monitor</h2><div id="routes"></div><div class="actions"></div></section>
+</article>
+<article id="patch" hidden>
+  <section id="graph">
+    <h2><span id="graphname"></span><small>Representative control path</small></h2>
+    <div id="network">
+      <button class="node" data-node="0">Engine RPM<span id="input"></span></button>
+      <button class="wire" data-node="3" aria-label="Inspect RPM cable"><span>RPM</span></button>
+      <button class="node" data-node="1">Map Range<span>930 → 6,500</span></button>
+      <button class="wire" data-node="4" aria-label="Inspect gain cable"><span>ratio</span></button>
+      <button class="node" data-node="2">V7 harmony<span id="output"></span></button>
+    </div>
+    <div class="actions"></div>
+  </section>
+  <section><h2>Inspector <small>WIRE19</small></h2><div id="inspector"></div><button data-go="lab">Trace live signal →</button></section>
+</article>
+<article id="lab" hidden>
+  <section id="wave"><h2>Engine RPM <small>Live · 8 s</small></h2><canvas id="chart"></canvas></section>
+  <section><h2>Control path</h2><div id="metrics"></div><button data-go="patch">Inspect cable →</button></section>
+  <section><h2>Acquisition</h2><div id="acquisition"></div><button id="expand">Expand waterfall</button></section>
+</article>
+</main>
+<footer><span>SIMULATION · synthetic audio, assets & telemetry</span><div class="end"></div><span>W / D throttle　 A clutch　 S brake　 7 reverse　 N neutral　 1–6 gear　 M mark　 F freeze</span></footer>
+<dialog id="library">
+  <div class="bar"><strong>APEX　/　Sound Library</strong><span class="end"></span><button id="close">Close　Esc</button></div>
+  <div class="sheet">
+    <h1>Prepare a drive</h1>
+    <p>Simulated session · Try a failed import and recover it locally using the fixture files.</p>
+    <div class="bar"><button id="scan" class="hot">Load demo folder</button><span id="scanstate"></span></div>
+    <table><thead><tr><th>Asset</th><th>Selected file</th><th>Recognition / decode</th><th>Active</th></tr></thead><tbody id="assets"></tbody></table>
+    <div class="bar"><button id="repair">Use valid engine WAV</button><button id="retain">Retain active file</button><span class="end"></span><b id="ready"></b></div>
+    <div class="bar"><label>Vehicle preset <select id="configuration"><option>Default</option><option>Touring</option><option>Hill climb</option></select></label><span id="setting"></span><span class="end"></span><span id="working"></span></div>
+  </div>
+  <div class="bar"><button id="quick">Explore demo</button><span class="end"></span><button id="start" class="hot">Start engine →</button></div>
+</dialog>
+<script src="../instrument.js"></script>
+<script src="trace.js"></script>
+</body>
+</html>

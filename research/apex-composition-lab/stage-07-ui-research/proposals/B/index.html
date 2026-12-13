@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX · Driver's console</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>APEX <span>/</span> <small>DYNO</small></h1>
+  <button id="library">Sound Library</button>
+  <span id="session">No engine loaded</span>
+  <div class="grow"></div>
+  <div id="active"></div>
+  <button hidden id="cancel" class="warn"></button>
+  <button id="undo" disabled>↶ Undo edit</button>
+  <button id="sound">Sound off</button>
+</header>
+<main>
+<section id="drive">
+  <div class="rail"><h2>Engine</h2><span id="status" data-essential="engine">Standby</span><button id="power">Start engine</button></div>
+  <div class="cluster">
+    <canvas id="dial" data-essential="tach" aria-label="Engine speed tachometer"></canvas>
+    <div id="numbers"><div><strong id="rpm" data-essential="rpm">0</strong><small>RPM</small></div>
+    <div><strong id="gear" data-essential="gear">N</strong><small>GEAR</small></div></div>
+  </div>
+  <div id="drivePanel">
+    <div id="gears" data-essential="gears" aria-label="Gear selection">
+      <button data-gear="-1" title="Reverse">R</button><button data-gear="0" data-essential="neutral">N</button>
+      <button data-gear="1">1</button><button data-gear="2">2</button><button data-gear="3">3</button>
+      <button data-gear="4">4</button><button data-gear="5">5</button><button data-gear="6">6</button>
+    </div>
+    <div class="line"><h2>Pedals</h2><label>Key throttle <select id="key" data-essential="key"><option value="25">25%</option><option value="55">55%</option><option value="100" selected>100%</option></select></label></div>
+    <div id="pedals"></div>
+  </div>
+  <div class="pins" id="pins"></div>
+</section>
+<div id="bench">
+  <section id="monitor">
+    <div class="rail">
+      <h2>Waterfall</h2>
+      <select id="source" aria-label="Spectral source"><option value="Mix">Final mix</option><option>Engine</option><option>Bayan</option><option>Reeds</option></select>
+      <select id="time" aria-label="Visible history"><option value="8">8 s</option><option value="4">4 s</option></select>
+      <select id="region" aria-label="Frequency range"><option value="8000">8 kHz</option><option value="4000">4 kHz</option><option value="2000">2 kHz</option></select>
+      <span class="grow" id="monitoring">Live</span>
+      <button id="freeze">Freeze</button>
+      <button id="collapse" aria-expanded="true">Collapse</button>
+    </div>
+    <canvas data-spectrum data-essential="spectrum" aria-label="Simulated spectrum history"></canvas>
+  </section>
+  <section id="dock">
+    <nav class="rail" aria-label="Cockpit tools"><button data-tool="mix">Cockpit mix</button><button data-tool="gallery">Gallery</button><button data-tool="studio">Patch Studio</button><button data-tool="diagnostics">Diagnostics</button><span class="grow"></span><button id="expand">Expand tool</button></nav>
+    <div id="mix" class="work">
+      <div class="trim"><h2>Constituent levels</h2><div id="mixer"></div><button id="resetMix">Recall preset levels</button></div>
+      <div class="scene">
+        <div class="line"><h2>Listener</h2><output id="coords"></output></div>
+        <div id="field" tabindex="0" role="group" aria-label="Listener position, drag or use arrow keys">
+          <div class="seat left"></div><div class="seat right"></div>
+          <span class="motor">ENGINE</span><span class="bayan">BAYAN</span><span class="reeds">REEDS</span>
+          <div id="dot"></div>
+        </div>
+        <div class="line"><button data-seat="40,65">Driver</button><button data-seat="70,65">Passenger</button><button data-seat="50,18">Engine bay</button></div>
+      </div>
+    </div>
+    <div id="gallery" class="work" hidden>
+      <div id="catalog"></div>
+      <div class="detail"><h2>Selected instrument</h2><h3 id="choice"></h3><div id="description"></div>
+      <div class="actions"><button id="preview"></button><button id="openPatch">Inspect patch</button></div><button class="hot" id="applyGallery">Activate patch</button></div>
+    </div>
+    <div id="studio" class="work" hidden>
+      <div class="line"><h2 id="editing"></h2><div class="actions"><button id="hear"></button><button id="activate" class="hot">Activate patch</button></div></div>
+      <div id="patch">
+        <button data-node="source">Engine RPM<span id="rpmNode"></span></button>
+        <button data-node="link" aria-label="Inspect RPM cable"><i></i></button>
+        <button data-node="map">Map Range<span>RPM → %</span></button>
+        <button data-node="mapped" aria-label="Inspect mapped cable"><i></i></button>
+        <button data-node="target">V7 engine bus<span id="mapped"></span></button>
+      </div>
+      <div id="inspect"><div><h2 id="object"></h2><p id="read"></p></div><div id="mapping"></div></div>
+    </div>
+    <div id="diagnostics" class="work" hidden>
+      <div class="trim"><h2>Control trace · WIRE19</h2><div id="traces"></div><button id="trace">Inspect cable in Studio</button></div>
+      <div class="trim"><h2>Measurement</h2><div id="analysis"></div><button id="detail">Focus on spectrum</button></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer><span>Simulation · demo assets, telemetry &amp; sound</span><span id="message" role="status"></span><span>W throttle　A clutch　S brake　Q / E shift　N neutral</span></footer>
+<dialog id="setup" aria-labelledby="libtitle">
+  <div class="rail"><h2 id="libtitle">Sound Library</h2><span class="grow">Simulated session</span><button id="close">Close</button></div>
+  <article>
+    <div class="line"><div><h3>Engine &amp; recordings</h3><p id="folder">Load the demo folder to check required and optional files.</p></div><button id="load">Load demo folder</button></div>
+    <div class="asset"><b>Base engine<small>Required</small></b><span id="base">Awaiting folder</span><button id="repair" disabled>Use base.wav</button></div>
+    <div class="asset"><b>Bayan bank<small>Optional</small></b><span id="bank">Awaiting folder</span><button id="replace" disabled>Try broken file</button></div>
+    <div class="asset"><b>Road texture<small>Optional</small></b><span id="road">Awaiting folder</span><button id="coast" disabled>Use coast.wav</button></div>
+    <div class="line"><label>Mix preset <select id="preset"><option>Default</option><option>Reed study</option><option>Open road</option></select></label><span id="working"></span></div>
+    <div class="line"><strong id="ready">Choose an engine recording.</strong><button class="hot" id="start" disabled>Start engine</button></div>
+  </article>
+</dialog>
+<script src="../instrument.js"></script><script src="console.js"></script>
+</body></html>

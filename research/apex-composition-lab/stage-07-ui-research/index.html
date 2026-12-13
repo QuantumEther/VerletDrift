@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Stage 07 design review</title><link rel="stylesheet" href="portal.css">
+<header><div><strong class="brand">APEX</strong><small>STAGE 07　/　DESIGN REVIEW</small>
+<nav><a href="#studies">Prototypes</a><a href="#compare">Compare screens</a><a href="#findings">Research</a><a href="design-system/component-library.html">Components →</a></nav></div></header>
+<main><div class="row lede" id="studies"><div><h1>Three ways to drive and listen</h1>
+<p>Start with <strong>B · Driver’s console</strong>. It keeps the tachometer, waterfall, gain controls and listener in view together. Try a shift while watching the spectrum, then adjust the Bayan without leaving the drive.</p></div>
+<button class="primary" data-doc="recommendation">Read the decision →</button></div>
+<div class="grid" id="cards"></div>
+<p id="notes">Local simulations with optional synthesized sound. Load the demo folder, repair the engine role and start. Hold W for throttle, A for clutch and S for brake. Use 1–6 to shift and N for neutral.</p>
+<section id="compare"><div class="row"><h2>Compare screens</h2><small>Click either image to enlarge</small></div>
+<div class="toolbar">
+<label>Task<select id="task"></select></label><label>Viewport<select id="size"></select></label><label>Left<select id="left"></select></label><label>Right<select id="right"></select></label>
+<button id="prev" aria-label="Previous task">←</button><button id="next" aria-label="Next task">→</button></div>
+<div class="pair" id="pair"></div><p id="caption"></p></section>
+<section id="findings"><h2>Research and evidence</h2><div id="docs"></div>
+<footer><a href="research/feature-inventory.csv" download>Download the 124-operation inventory ↓</a><span>Deployed reference bffbe3e · Chromium · Four desktop sizes · Expert review</span><a href="#studies">Back to prototypes ↑</a></footer></section>
+</main>
+<dialog id="light"><div class="frame"><strong id="zoomname"></strong><button id="scale">Actual pixels</button><button onclick="this.closest('dialog').close()">Close　×</button></div><img alt="" id="zoom"></dialog>
+<dialog id="reading"><div class="frame"><strong>APEX　/　Research notes</strong><button onclick="this.closest('dialog').close()">Close　×</button></div><div id="content"></div></dialog>
+<script src="documents.js"></script><script src="portal.js"></script></html>

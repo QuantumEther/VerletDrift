@@ -1,0 +1,484 @@
+{
+  "browser": "156.0.8078.79",
+  "name": "C",
+  "id": "2560x1600",
+  "tests": [
+    {
+      "test": "Tab stays in preparation dialog",
+      "ok": true
+    },
+    {
+      "test": "Invalid WAV blocks start",
+      "ok": true
+    },
+    {
+      "test": "Replacement retains active recording",
+      "ok": true
+    },
+    {
+      "test": "Synthetic audio enabled",
+      "ok": true
+    },
+    {
+      "test": "Library blocks background controls",
+      "ok": true
+    },
+    {
+      "test": "stopped for ignition test",
+      "ok": true
+    },
+    {
+      "test": "R restarts ready engine",
+      "ok": true
+    },
+    {
+      "test": "7 selects reverse",
+      "ok": true
+    },
+    {
+      "test": "variable throttle responds",
+      "ok": true
+    },
+    {
+      "test": "variable throttle releases",
+      "ok": true
+    },
+    {
+      "test": "cockpit essential controls in view ",
+      "ok": true
+    },
+    {
+      "test": "cockpit no page scrolling",
+      "ok": true
+    },
+    {
+      "test": "cockpit waterfall visible",
+      "ok": true
+    },
+    {
+      "test": "Neutral rev",
+      "ok": true
+    },
+    {
+      "test": "Clutch, gear and brake respond",
+      "ok": true
+    },
+    {
+      "test": "drive essential controls in view ",
+      "ok": true
+    },
+    {
+      "test": "drive no page scrolling",
+      "ok": true
+    },
+    {
+      "test": "drive waterfall visible",
+      "ok": true
+    },
+    {
+      "test": "Waterfall collapses",
+      "ok": true
+    },
+    {
+      "test": "Primary and reed edits are distinct",
+      "ok": true
+    },
+    {
+      "test": "Receiver gesture committed",
+      "ok": true
+    },
+    {
+      "test": "Freeze the selected source",
+      "ok": true
+    },
+    {
+      "test": "Audition separate from active",
+      "ok": true
+    },
+    {
+      "test": "preview is audible in model",
+      "ok": true
+    },
+    {
+      "test": "Back to drive with activation",
+      "ok": true
+    },
+    {
+      "test": "Cable readout reports ratio",
+      "ok": true
+    },
+    {
+      "test": "Master edit recorded",
+      "ok": true
+    },
+    {
+      "test": "Undo leaves unrelated settings intact",
+      "ok": true
+    },
+    {
+      "test": "Mark recalls mix and position without patch switch",
+      "ok": true
+    },
+    {
+      "test": "Recall is one undo",
+      "ok": true
+    },
+    {
+      "test": "rejected audio resume reports silent state",
+      "ok": true
+    },
+    {
+      "test": "reached startup",
+      "ok": true
+    },
+    {
+      "test": "reached library",
+      "ok": true
+    },
+    {
+      "test": "reached cockpit",
+      "ok": true
+    },
+    {
+      "test": "reached drive",
+      "ok": true
+    },
+    {
+      "test": "reached collapsed",
+      "ok": true
+    },
+    {
+      "test": "reached mix",
+      "ok": true
+    },
+    {
+      "test": "reached listener",
+      "ok": true
+    },
+    {
+      "test": "reached frozen",
+      "ok": true
+    },
+    {
+      "test": "reached gallery",
+      "ok": true
+    },
+    {
+      "test": "reached studio",
+      "ok": true
+    },
+    {
+      "test": "reached inspector",
+      "ok": true
+    },
+    {
+      "test": "reached diagnostics",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "screens": {
+    "startup": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "engine",
+        "bayan",
+        "master",
+        "spectrum"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        false
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "library": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "engine",
+        "bayan",
+        "master",
+        "spectrum"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        false
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "cockpit": {
+      "missing": [],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "drive": {
+      "missing": [],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "collapsed": {
+      "missing": [
+        "spectrum"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": null,
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "mix": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "listener": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "frozen": {
+      "missing": [],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "gallery": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "studio": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "inspector": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    },
+    "diagnostics": {
+      "missing": [
+        "rpm",
+        "tach",
+        "gear",
+        "gears",
+        "neutral",
+        "throttle",
+        "key",
+        "clutch",
+        "brake",
+        "bayan",
+        "master"
+      ],
+      "clipped": [],
+      "overlap": [],
+      "minFont": 17.1,
+      "spectrum": [
+        2184,
+        655,
+        true
+      ],
+      "page": [
+        0,
+        0,
+        2560,
+        1600
+      ]
+    }
+  }
+}

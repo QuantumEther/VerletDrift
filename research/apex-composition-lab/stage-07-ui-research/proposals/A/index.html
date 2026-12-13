@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>APEX · Workstation A</title><link rel="stylesheet" href="workstation.css"></head>
+<body>
+<header>
+ <strong class="brand"><i></i> APEX</strong>
+ <nav aria-label="Workstation"><button data-go="session">Session</button><button data-go="cockpit">Cockpit</button><button data-go="mix">Mixer</button><button data-go="gallery">Gallery</button><button data-go="studio">Patch Studio</button><button data-go="analysis">Analysis</button></nav>
+ <span class="space"></span><small>SIMULATION</small><button id="sound">Sound off</button><button id="undo">↶ Undo</button>
+</header>
+<section class="line status"><span>Preset <b id="presetName">Default</b></span><span>Active patch <b id="active"></b></span><span id="monitor"></span><button id="cancel" hidden>End preview</button><span class="space"></span><output id="message" aria-live="polite">Simulated assets, telemetry and sound</output></section>
+<div id="layout">
+<aside>
+ <div class="line"><h2>Engine</h2><span id="state">Off</span><button id="power" class="spaceLeft" data-essential="engine" disabled>Start engine</button></div>
+ <div class="dial"><canvas id="revMeter" data-essential="tach" aria-label="Engine tachometer"></canvas></div>
+ <div class="numbers"><strong id="rpm" data-essential="rpm">0</strong><small>RPM</small><small class="spaceLeft">GEAR</small><strong id="gear" data-essential="gear">N</strong></div>
+ <div class="gears" data-essential="gears" id="gears"></div>
+ <div class="line"><label for="key">Keyboard throttle</label><select class="spaceLeft" id="key" data-essential="key"><option>100%</option><option>55%</option><option>25%</option></select></div>
+ <div id="pedals"></div>
+ <div class="railMix"><div id="master"></div><div id="bayan"></div></div>
+</aside>
+<main id="deck">
+ <section id="session" class="page">
+  <div class="title"><h1>Sound Library</h1><span id="libState">No recordings selected</span><button class="spaceLeft primary" id="load">Load demo folder</button></div>
+  <div class="body">
+   <div class="matrix">
+   <div class="head"><small>RECORDING</small><small>SELECTED FILE</small><small>DECODE STATUS</small><small>ACTIVE</small></div>
+   <div id="records"></div></div>
+   <div class="line" id="recovery"><span id="issue"></span><button class="spaceLeft" id="replace">Replace engine…</button></div>
+   <div class="pair">
+    <article><h2>Vehicle preset</h2><p>Choose keyboard throttle and listener position independently of patch selection.</p>
+    <select id="preset" aria-label="Vehicle preset"><option>Default</option><option>Touring</option><option>Track</option></select></article>
+    <article><h2>Instrument</h2><p id="instrument"></p><button data-go="gallery">Browse instruments →</button></article>
+   </div>
+   <div class="line"><span id="ready">Base engine WAV required</span><button class="primary spaceLeft" disabled id="start">Start &amp; drive →</button></div>
+  </div>
+ </section>
+ <section id="cockpit" class="page" hidden>
+  <div class="title"><h1>Listening mix</h1><span>Driver seat</span><button data-go="mix" class="spaceLeft">Mixer &amp; listener →</button></div>
+  <div id="levels"></div>
+  <div class="line detail"><span id="position"></span><span class="spaceLeft">Patch output → Listening bus → Master</span></div>
+ </section>
+ <section id="mix" class="page" hidden>
+  <div class="title"><h1>Acoustic mixer</h1><span>Driver seat · simulated field</span><button class="spaceLeft" id="resetXY">Center listener</button></div>
+  <div class="mixGrid"><div id="faders"></div>
+  <div id="scene">
+   <div tabindex="0" role="group" aria-label="Listener position, drag or use arrow keys" id="field"><span>Engine</span><span>Bayan</span><span>Reeds</span><div id="listener"></div></div>
+   <div class="line"><label>X <input type="range" min="0" max="100" data-pos="x" aria-label="Listener X"></label><label>Y <input type="range" min="0" max="100" data-pos="y" aria-label="Listener Y"></label><output id="coord"></output></div>
+  </div></div>
+ </section>
+ <section id="gallery" class="page" hidden>
+  <div class="title"><h1>Instrument Gallery</h1><span>Choose an instrument to inspect its signal path.</span></div>
+  <div class="library"><div id="list"></div>
+  <article><small id="family"></small><h1 id="candidate"></h1><p id="description"></p><div id="summary"></div>
+   <div class="line"><button class="primary" id="audition">Audition</button><button data-go="studio">Inspect patch →</button><button data-activate>Activate</button></div>
+  </article></div>
+ </section>
+ <section id="studio" class="page" hidden>
+  <div class="title"><h1 id="editing"></h1><span id="scope"></span><button class="spaceLeft" data-activate>Activate</button></div>
+  <div id="graph">
+   <div class="board"><small id="routeTitle"></small>
+    <button class="node" data-node="source"><small>WIRE19</small>Engine RPM<output id="source"></output></button>
+    <button id="wire" aria-label="Inspect RPM cable"><span>RPM →</span></button>
+    <button class="node" data-node="map"><small>WIRE19</small>Map Range<output id="mapped"></output></button>
+    <div class="trace"></div>
+    <button class="node" data-node="target"><small>COCKPIT</small>Primary Bayan<output id="target"></output></button>
+   </div>
+   <article id="inspect"><h2 id="insTitle"></h2><p id="insText"></p><div id="readings"></div><div id="patchLevel"></div></article>
+  </div>
+ </section>
+ <section id="analysis" class="page" hidden>
+  <div class="title"><h1>Capture settings</h1><span>Rolling buffer · 8 s</span><button class="spaceLeft" data-go="cockpit">Back to drive</button></div>
+  <div class="settings">
+   <label>History<select id="seconds"><option value="4">4 seconds</option><option value="8" selected>8 seconds</option></select></label>
+   <label>Upper frequency<select id="range"><option value="2000">2 kHz</option><option value="4000">4 kHz</option><option value="8000" selected>8 kHz</option></select></label>
+   <div><small>ENGINE ORDER 1</small><output id="order"></output></div>
+   <div><small>REFERENCE</small><output>RPM ÷ 60</output></div>
+  </div>
+  <p>Hover the plot for coordinates. Freeze pins the view while capture continues. The simulated heatmap shows relative intensity.</p>
+ </section>
+ <section id="spectral" hidden>
+  <div class="title"><h2>Waterfall</h2><select id="tap" aria-label="Spectral source"><option value="Mix">Final mix</option><option>Engine</option><option>Bayan</option><option>Reeds</option></select><span id="capture">Live</span><span id="extent"></span><span class="space"></span><button id="freeze">Freeze</button><button id="expand" data-go="analysis">Inspect</button><button id="collapse">Collapse</button></div>
+  <canvas data-spectrum data-essential="spectrum" aria-label="Spectral waterfall"></canvas>
+ </section>
+</main></div>
+<dialog id="picker"><h1>Replace base engine</h1><p>Simulated recording selection. Failed files leave the previous engine available.</p>
+<button id="good">VW 1.0 L · 92.107 s WAV</button><button id="bad">Damaged WAV</button><button id="close">Cancel</button></dialog>
+<script src="../instrument.js"></script><script src="workstation.js"></script>
+</body></html>

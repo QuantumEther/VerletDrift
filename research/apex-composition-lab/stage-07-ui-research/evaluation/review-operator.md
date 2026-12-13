@@ -1,0 +1,39 @@
+# Operator review · independent evaluation
+
+I conducted the feature inventory and had no role in designing A, B or C. I ran each proposal's workflow in a fresh headless Chromium page at 1280 × 800, inspected mounted text, visible controls, geometry and captures, and tested an additional case with three different patch identities. A passed 16 scripted checks, B passed 14, C passed 18. The check lists differ. Counts establish coverage and carry no scoring weight. These are expert judgments about simulated interactions. There was no human timing study or production audio test.
+
+## Workflow gates
+
+All three met the no-scroll driving gate. Page scroll remained zero at all twelve checkpoints per design. Each showed RPM, gear, direct selection, pedals, keyboard target, master, Primary Bayan and waterfall in the driving view. Each completed startup repair, separate audition and activation with monitoring enabled, signal inspection, and a scoped undo. A frozen display in the fixture pins a view while capture continues. Verify this distinction at the point of use before committing to a production freeze contract.
+
+One additional check exposed a pre-release issue. Starting with sound off, selecting a second instrument, pressing Audition and selecting a third retained three independent identities in all designs. A enabled sound at Audition. B and C initially entered preview with monitoring off. Treat this silent path as a release blocker until retested. The design director was notified for correction. The first prototypes also mapped R to reverse, conflicting with the host's R start and 7 reverse. Preserve the practiced bindings. Scores assess the seven shared scenarios with sound enabled. Final validation takes precedence for any subsequent fixes.
+
+## What happened during each task
+
+| Task | A · Workstation | B · Cockpit | C · Trace desk |
+|---|---|---|---|
+| Resume | Loaded demo, opened Replace, chose valid WAV, tested another failed replacement, selected Track, started. The table explained which file survived. Repeated chooser travel costs an extra action. | Loaded demo, repaired base, failed and dismissed a Bayan replacement, selected Reed study, started. Inline repair is quick. The list compresses identities into sentences that require reading. | Scanned, repaired a truncated WAV, rescanned, chose retain, picked Hill climb and started. Strong distinction between recognized, failed and active. Reopening the dialog hid feedback, but held input was blocked. |
+| Drive | Revved in N, held A, selected 2 and held S. Fixed instruments left of a tall plot. The duplicate Primary sliders occupy space and both are live. | Revved, shifted and braked, selected 55% and revved again. Large dial and thin pedal bars made a partial demand easy to compare with the revs. No workspace change. | Revved, shifted, braked and marked with M. Sightline moves vertically between plot and controls. Outside Drive the small RPM and gear line remains while most instrumentation disappears. |
+| Balance | Changed Bayan by End in Mixer, dragged the listener, undid the drag and returned. Exact mirrored settings helped. The full editor adds a round trip. | Dragged Bayan on left and reeds in center, then moved receiver at right. Long lateral travel but no context loss. Seat shortcuts support quick recovery. | Changed Primary, selected mark to enter Mix, lowered reeds, changed to Listener, dragged, returned to Drive. Good numeric comparison, additional transitions to alternate edits. |
+| Investigate | Revved, switched to Bayan, froze, opened Analysis, changed upper frequency and returned. Freeze persisted. Additional navigation for frequency limits. | Revved, selected Bayan, froze and hovered the plot. Source, time and band stay together. The smaller plot competes with the dock. | Revved, tapped Bayan, froze with F, resumed and returned to Mix tap. Direct source buttons and a retained mark help investigate transients. The mark is a thumbnail and settings snapshot, with no playable audio. |
+| Explore | Selected Colossus, auditioned, opened its graph, activated and returned. Active and preview were explicit above the graph. The selected candidate is further from that status line. | Selected Titan, previewed, inspected, expanded and activated. Drive never left view. Gallery and graph occupy the same slot, so candidate descriptions disappear. | Previewed Vespers, inspected, activated and returned. The monitor list labeled selected, active and preview together. Repeated names use space but help disambiguate. |
+| Trace | Selected Map then RPM cable. Matched RPM at both ends beside mapped percent. Proposed read-only route limits investigation of competing drivers. | Selected Map, expanded tool, inspected inlet, reduced, switched to Diagnostics. Ceiling and V7 output are helpful. Expansion reduces spectral area and hides mix controls. | Selected ratio cable, applied throttle, inspected both endpoints then entered Diagnostics. Live trace and limits enable comparison. A frozen waterfall can coexist with a moving trace, so show the two time references prominently. |
+| Recover | Undo restored receiver position with Bayan still at 100%. A broken replacement retained start readiness. | Undo restored a lowered Bayan while Titan, second gear and Bayan tap survived. Recall preset levels can touch several channels, so identify scope before recall. | Undid a master change, recalled a Foundry mark with Vespers active, then undid the whole recall. The same mark can change several levels and position across patches. Preview deltas first. |
+
+## Weighted judgment
+
+Scores use 0–10. Weights follow the requested operator priorities. The eligibility gate comes before the weighted sum.
+
+| Criterion | Weight | A | B | C |
+|---|---:|---|---|---|
+| Driving ergonomics | 25% | 9 · Stable left instruments and large history | 10 · Large dial, pedal strips, mix and field concurrent | 8 · Strong Drive, fewer controls outside it |
+| Organization | 20% | 9 · Named workspace destinations and separate session table | 8 · Obvious dock with some state nested in tools | 8 · Marks make comparisons discoverable after first use, but selecting one changes view |
+| Consistency | 15% | 9 · Stable preview and vehicle strips | 9 · Fixed transport and repeated tool interaction | 8 · Trace stays fixed, detail controls move substantially |
+| Legibility | 10% | 8 · Clear spectrum, crowded gain duplication | 9 · Prominent instrument numerals, tighter secondary dock | 8 · Large source tabs, small status line off Drive |
+| Mixing | 10% | 8 · Mirrored faders, extra listener view | 10 · Independent balance and receiver together | 7 · Excellent deltas, separate listener page |
+| Signal inspection | 10% | 7 · Route and mapped target visible, little editing depth | 8 · Selectable links and adjustable map ceiling | 9 · Live ratio probe linked to diagnostics and limits |
+| Feasibility | 5% | 8 · Named panes offer clean visibility boundaries | 8 · Concurrent displays require explicit refresh budgets | 7 · Snapshot identity, pinned histories and recall add work |
+| Extensibility | 5% | 9 · Named workspaces can host deeper tooling | 7 · Large graphs can outgrow a dock | 8 · Contextual tools scale if time references are explicit |
+| **Weighted total** | **100%** | **85.5** | **89.0** | **79.5** |
+
+Choose **B** for the operator trial after the gate corrections. The most frequent coupled task is adjusting two levels and receiver position while watching an engine transient. B keeps that entire task available. Its main uncertainty is whether a real, grouped graph can remain readable in this dock. Run a second trial with the operator's own dense patch and compare B expanded against A. Use C as a distinct contender if investigation and recall prove more valuable in use than continuous pedal visibility.
