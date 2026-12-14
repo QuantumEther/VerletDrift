@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Migration ledger</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;color:#e6edf4;background:#0a1017}
+body{max-width:1080px;margin:auto;padding:2rem 4vw}
+nav,form{display:flex;gap:.8rem 1.4rem;flex-wrap:wrap;align-items:center}
+a{color:#8dd9ff;text-underline-offset:3px}
+h1{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.04em;line-height:1.07}
+p{max-width:80ch;color:#b8c7d5}
+strong,output{color:#ffb070}
+input,select,button{background:#142333;color:inherit;border:1px solid #425264;border-radius:6px;padding:.62rem;font:inherit;max-width:100%}
+input{flex:1;min-width:10rem}
+summary,button{cursor:pointer}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:1rem 0}
+summary::before{content:'+';color:#ffb070;grid-column:1;grid-row:1}
+summary b{grid-area:1/1;padding-left:1.4rem;overflow-wrap:anywhere}
+summary span{color:#a3d7f5;font-size:.9rem}
+details{border-top:1px solid #263444}
+details[open]>summary::before{content:'−'}
+dl{display:grid;grid-template-columns:minmax(7rem,17%) 1fr;gap:.55rem}
+dt{color:#91a8bf}
+dd{margin:0;overflow-wrap:anywhere}
+pre{overflow:auto;background:#0e1925;padding:1rem}
+#status{display:block;margin:1rem 0}
+@media(max-width:560px){summary{display:block}summary span{display:block}dl{display:block}}
+</style>
+<nav><a href="../">Phase V</a><a href="../../stage-08/">Stage 08</a><a href="../../stage-07/">Stage 07</a><a href="architecture.md">Architecture</a><a href="verification.md">Methods</a></nav>
+<h1>Where does this control live?</h1>
+<p>Search the preserved inventory by name, stable key or owner. Expand a row to see its evidence, location, preset dependency and recovery route. A shared service means the original engine or graph still owns the operation. Presentation in a new workspace requires separate verification.</p>
+<p><strong>161 of 459 adjustments</strong> have individual evidence, including 82 new Web Audio command checks and 20 startup timeline checks. The 59 earlier records retain their original evidence grades. Each probe tests a defined operating condition. It cannot establish how a recording sounds.</p>
+<nav><a href="inventory.json">Record data</a><a href="observations.json">Measurements</a><a href="parity.json">Stage 08 parity</a><a href="controls.json">Mounted controls</a><a href="source-map.json">Source index</a></nav>
+<h2>Find a capability</h2>
+<form onsubmit="return false">
+<input type="search" placeholder="Try Maqam, acousticCoord or clutch" aria-label="Search">
+<select aria-label="Filter records"><option value="all">All records</option><option value="adjustment">459 adjustments</option><option value="new">102 new probes</option><option value="prior">59 earlier records</option><option value="remaining">Still open</option><option value="Asset comparison needed">Asset comparison</option><option value="Missing individual source evidence">Consumer trace needed</option><option value="Contextual presentation candidate">Contextual candidates</option><option value="Behaviour">64 behaviours</option><option value="Additional DOM element">Additional elements</option></select>
+<select aria-label="Filter migration"><option value="">All migration states</option></select>
+</form>
+<output id="status" aria-live="polite">Reading records…</output>
+<main></main>
+<button id="more" hidden>Show 50 more</button>
+<script src="view.js"></script>
+</html>

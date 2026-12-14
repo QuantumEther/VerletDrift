@@ -1,0 +1,8730 @@
+{
+  "controls": [
+    {
+      "id": "powerBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "gauge",
+      "owner": "host",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "scope",
+      "owner": "host",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "engine",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "vol",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "volVal",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "neutralBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "autoBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "downBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "upBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "pedal",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "libraryOverlay",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "startBtn",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "exploreApex",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioWelcome",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "loadOther",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "loadKnobOverlay",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "loadHighOverlay",
+      "owner": "overlay",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Open",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "phase4Workflow",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "phase4Blip",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "runtimeOwnership",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "apex4Find",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "apex4Workspaces",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "undoBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "redoBtn",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "presetSave",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "presetOpen",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "presetFile",
+      "owner": "host",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "libraryOpen",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "cabinMix",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "acousticOpen",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "cabinCompare",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v15Backend",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v15State",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v15Blips",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v15Open",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "r16Open",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "retroSave",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "seqOpen",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "auditOpen",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "libraryFolder",
+      "owner": "host",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "coastOn",
+      "owner": "v12Left",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "coastLevelOut",
+      "owner": "v12Left",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "coastLevel",
+      "owner": "v12Left",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "clutchPedal",
+      "owner": "v12Left",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "brakePedal",
+      "owner": "v12Left",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebEnabled",
+      "owner": "v12Right",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebLevelOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebLevel",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbOn",
+      "owner": "v12Right",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rbLevelOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rbLevel",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "v12Couple",
+      "owner": "v12Right",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v12CouplingOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "v12Coupling",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbBrightOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rbBright",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbInertiaOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rbInertia",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9MixOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Mix",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spImmersionOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "spImmersion",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ebRatio",
+      "owner": "v12Right",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebMode",
+      "owner": "v12Right",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebFold",
+      "owner": "v12Right",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebDetuneOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "ebDetune",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ebPressure",
+      "owner": "v12Right",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "unifiedFillOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "unifiedFill",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "limiterStrengthOut",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "limiterStrength",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9On",
+      "owner": "v12Right",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Track",
+      "owner": "v12Right",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Time",
+      "owner": "v12Right",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Seek",
+      "owner": "v12Right",
+      "kind": "range",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Play",
+      "owner": "v12Right",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Pause",
+      "owner": "v12Right",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb9Stop",
+      "owner": "v12Right",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb10Field",
+      "owner": "v12Right",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "eb10Expand",
+      "owner": "v12Right",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specOn",
+      "owner": "spectralPanel",
+      "kind": "checkbox",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specClear",
+      "owner": "spectralPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specExport",
+      "owner": "spectralPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specFull",
+      "owner": "spectralPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rpmMapAxis",
+      "owner": "rpmMapPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rpmMapDraw",
+      "owner": "rpmMapPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rpmMapCanvas",
+      "owner": "rpmMapPanel",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "rpmMapStatus",
+      "owner": "rpmMapPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specSource",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specMode",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specFFT",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specRefresh",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specSeconds",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specRegion",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specCanvas",
+      "owner": "spectralPanel",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specBlackOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specBlack",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specWhiteOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specWhite",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specGammaOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specGamma",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specShadowOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specShadow",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specMidOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specMid",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specHighOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specHigh",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specTiltOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specTilt",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specSmoothOut",
+      "owner": "specDetails",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specSmooth",
+      "owner": "specDetails",
+      "kind": "range",
+      "setting": false,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specPalette",
+      "owner": "specDetails",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specCustom",
+      "owner": "specDetails",
+      "kind": "text",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specMin",
+      "owner": "specDetails",
+      "kind": "number",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specMax",
+      "owner": "specDetails",
+      "kind": "number",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specReset",
+      "owner": "specDetails",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specWeak",
+      "owner": "specDetails",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specContrast",
+      "owner": "specDetails",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specZoomReset",
+      "owner": "specDetails",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "specCurve",
+      "owner": "specDetails",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "r2cycles",
+      "owner": "spectralPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "r2scope",
+      "owner": "spectralPanel",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": true
+    },
+    {
+      "id": "loadHigh",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "extendedRev",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "carPreset",
+      "owner": "v12Workspace",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "hpPowerOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "hpPower",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "massOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "mass",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "finalDriveOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "finalDrive",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "engineInertiaOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "engineInertia",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "tractionAssist",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "torquePlot",
+      "owner": "v12Workspace",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "applyCar",
+      "owner": "v12Workspace",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "revertCar",
+      "owner": "v12Workspace",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "assist",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "autoLaunch",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "humanOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "human",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "syncEaseOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "syncEase",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearProfile",
+      "owner": "v12Workspace",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio0",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed0",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio1",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed1",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio2",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed2",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio3",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed3",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio4",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed4",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio5",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed5",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratio6",
+      "owner": "v12Workspace",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ratioSpeed6",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "applyRatios",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "loadKnob",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "previewKnob",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "knobLevelOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "knobLevel",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "clipPrev",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "clipPlay",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "clipNext",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourOn",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourAmountOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourAmount",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourDriveOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourDrive",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourThresholdOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourThreshold",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourBassOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourBass",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomHzOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomHz",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomGainOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomGain",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomQOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "boomQ",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "roughOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rough",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourAttackOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourAttack",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourReleaseOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "labourRelease",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "resetLabour",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "phaseOn",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envPreset",
+      "owner": "v12Workspace",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envDistanceOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envDistance",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envPanOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envPan",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envAmountOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "envAmount",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "resetEnv",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "fxBypass",
+      "owner": "v12Workspace",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "bassOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "bass",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "midOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "mid",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "trebleOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "treble",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "hpOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "hp",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "lpOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "lp",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wetOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wet",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "decayOut",
+      "owner": "v12Workspace",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "decay",
+      "owner": "v12Workspace",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "resetFx",
+      "owner": "v12Workspace",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afPlot",
+      "owner": "eb9Section",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afCancel",
+      "owner": "eb9Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afAgain",
+      "owner": "eb9Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afExport",
+      "owner": "eb9Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afMode",
+      "owner": "eb9Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afProfile",
+      "owner": "eb9Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afMin",
+      "owner": "eb9Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afMax",
+      "owner": "eb9Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afMusic",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afConfidence",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afDetune",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afSpectrum",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afInharmonic",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afVoices",
+      "owner": "eb9Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afOriginal",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afProgress",
+      "owner": "eb9Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afDistance",
+      "owner": "eb9Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afRPM",
+      "owner": "eb9Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "afStationary",
+      "owner": "eb9Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9SyncOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Sync",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9OverOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Over",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9DecayOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Decay",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10SpatialOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Spatial",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10ScaleOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Scale",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10RoomOut",
+      "owner": "eb9Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Room",
+      "owner": "eb9Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Material",
+      "owner": "eb9Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Plot",
+      "owner": "eb9Section",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10ExciteOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Excite",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10AheadOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Ahead",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10BehindOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Behind",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10Elastic",
+      "owner": "eb9Advanced",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb10WetSolo",
+      "owner": "eb9Advanced",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ebCyl",
+      "owner": "eb9Advanced",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9TolOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Tol",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9BoostOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Boost",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9TransposeOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Transpose",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9SpeedOut",
+      "owner": "eb9Advanced",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Speed",
+      "owner": "eb9Advanced",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Loop",
+      "owner": "eb9Advanced",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Melody",
+      "owner": "eb9Advanced",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9Bypass",
+      "owner": "eb9Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbImprintOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbImprint",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbResonanceOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbResonance",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbTolOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbTol",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbMidiOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbMidi",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbFieldOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbField",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbShiftOut",
+      "owner": "rbPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbShift",
+      "owner": "rbPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbPlot",
+      "owner": "rbPanel",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3On",
+      "owner": "eb3Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3DepthOut",
+      "owner": "eb3Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Depth",
+      "owner": "eb3Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Throttle",
+      "owner": "eb3Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Donor",
+      "owner": "eb3Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Bass",
+      "owner": "eb3Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3LimitOut",
+      "owner": "eb3Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Limit",
+      "owner": "eb3Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3SmoothOut",
+      "owner": "eb3Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Smooth",
+      "owner": "eb3Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3TrimOut",
+      "owner": "eb3Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Trim",
+      "owner": "eb3Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Graph",
+      "owner": "eb3Section",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Only",
+      "owner": "eb3Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Ref",
+      "owner": "eb3Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb3Restore",
+      "owner": "eb3Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4On",
+      "owner": "eb4Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Preset",
+      "owner": "eb4Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4MixOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Mix",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4MorphOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Morph",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4ResidualOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Residual",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4BeatOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Beat",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4BeatHzOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4BeatHz",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4TiltOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Tilt",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4BodyOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Body",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4PartialsOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Partials",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4ResponseOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Response",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4TrimOut",
+      "owner": "eb4Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Trim",
+      "owner": "eb4Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4RefPitch",
+      "owner": "eb4Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Donor",
+      "owner": "eb4Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Interp",
+      "owner": "eb4Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Throttle",
+      "owner": "eb4Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Protect",
+      "owner": "eb4Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Graph",
+      "owner": "eb4Section",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Reveal",
+      "owner": "eb4Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4AB",
+      "owner": "eb4Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb4Restore",
+      "owner": "eb4Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5On",
+      "owner": "eb5Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Offset",
+      "owner": "eb5Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5FlattenOut",
+      "owner": "eb5Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Flatten",
+      "owner": "eb5Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5OverlapOut",
+      "owner": "eb5Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Overlap",
+      "owner": "eb5Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5LengthOut",
+      "owner": "eb5Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Length",
+      "owner": "eb5Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Rebuild",
+      "owner": "eb5Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5SpreadOut",
+      "owner": "eb5Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Spread",
+      "owner": "eb5Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb5Ref",
+      "owner": "eb5Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2On",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Preset",
+      "owner": "eb2Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2LevelOut",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Level",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Registers",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Converge",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2SpreadOut",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Spread",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Cadence",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2ResolveOut",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Resolve",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceOn0",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceHz0",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceRatio0",
+      "owner": "eb2Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceGain0",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6VoiceCents0",
+      "owner": "eb2Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceOn1",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceHz1",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceRatio1",
+      "owner": "eb2Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceGain1",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6VoiceCents1",
+      "owner": "eb2Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceOn2",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceHz2",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceRatio2",
+      "owner": "eb2Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceGain2",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6VoiceCents2",
+      "owner": "eb2Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceOn3",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceHz3",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceRatio3",
+      "owner": "eb2Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2VoiceGain3",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6VoiceCents3",
+      "owner": "eb2Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6Exact",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb6Enable",
+      "owner": "eb2Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Room",
+      "owner": "eb2Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2WetOut",
+      "owner": "eb2Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Wet",
+      "owner": "eb2Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb2Reference",
+      "owner": "eb2Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7On",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Audition",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Restore",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Solo",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Engine",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Primary",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Legacy",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Room",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Harmony",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Scale",
+      "owner": "eb7Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Play",
+      "owner": "eb7Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7RootMode",
+      "owner": "eb7Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Timbre",
+      "owner": "eb7Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Tonic",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Ratio",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Register",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Glide",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Tempo",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Spread",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Vibrato",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VibRate",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Drone",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Morph",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Pattern",
+      "owner": "eb8Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8SpeedOut",
+      "owner": "eb8Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Speed",
+      "owner": "eb8Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8DepthOut",
+      "owner": "eb8Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Depth",
+      "owner": "eb8Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Solo",
+      "owner": "eb8Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Audition",
+      "owner": "eb8Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb8Restore",
+      "owner": "eb8Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Sync",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Expression",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Degrees",
+      "owner": "eb7Section",
+      "kind": "text",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Apply",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceOn0",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceHz0",
+      "owner": "eb7Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Cents0",
+      "owner": "eb7Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Gain0",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceOn1",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceHz1",
+      "owner": "eb7Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Cents1",
+      "owner": "eb7Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Gain1",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceOn2",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceHz2",
+      "owner": "eb7Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Cents2",
+      "owner": "eb7Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Gain2",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceOn3",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceHz3",
+      "owner": "eb7Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Cents3",
+      "owner": "eb7Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Gain3",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceOn4",
+      "owner": "eb7Section",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7VoiceHz4",
+      "owner": "eb7Section",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Cents4",
+      "owner": "eb7Section",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Gain4",
+      "owner": "eb7Section",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Capture",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Calibrate",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Inspect",
+      "owner": "eb7Section",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb7Reference",
+      "owner": "eb7Section",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spOutput",
+      "owner": "spatialPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDepthOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDepth",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDiffuseOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDiffuse",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spReflectionsOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spReflections",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_engineOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_engine",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_engineOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_engine",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_engineOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_engine",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_roadOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_road",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_roadOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_road",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_roadOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_road",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_bayanOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_bayan",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_bayanOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_bayan",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_bayanOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_bayan",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_couplingOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_coupling",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_couplingOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_coupling",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_couplingOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_coupling",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_mechanicsOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_mechanics",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_mechanicsOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_mechanics",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_mechanicsOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_mechanics",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_legacyOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spWidth_legacy",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_legacyOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spPan_legacy",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_legacyOut",
+      "owner": "spatialPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "spDist_legacy",
+      "owner": "spatialPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "v15Expand",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "v15Close",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Close",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16OpenBank",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16File",
+      "owner": "host",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Enable",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Calibrate",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Choreo",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16MasterOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Master",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HumType",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HissType",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_hum",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_humOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_hum",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_acc",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_accOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_acc",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_dec",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_decOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_dec",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_steady",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_steadyOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_steady",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_roll",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_rollOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_roll",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_hiss",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_hissOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_hiss",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16On_events",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_eventsOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Gain_events",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StopDelayOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StopDelay",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16TailHoldOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16TailHold",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StopHiss",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Settle",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Relay",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16PitchSource",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16OrderOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Order",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16FadeOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Fade",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HystOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Hyst",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_steadyOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_steady",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_tonalOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_tonal",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_rollOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_roll",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_rollHarmOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_rollHarm",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_rollMetroOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Mix_rollMetro",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16RollRefOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16RollRef",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16BrakeHiss",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Regulate",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Backlash",
+      "owner": "host",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16RechargeOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Recharge",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16CooldownOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Cooldown",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16PreviewFile",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Preview",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16PreviewStop",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Reset",
+      "owner": "host",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearOverrunOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearOverrun",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearSource",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearMetroGainOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearMetroGain",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearMechanismOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearMechanism",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearSyncGainOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearSyncGain",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearFallOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearFall",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearLugOut",
+      "owner": "host",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "gearLug",
+      "owner": "host",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "soundClose",
+      "owner": "soundLibrary",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "soundFolder",
+      "owner": "soundLibrary",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "soundPreset",
+      "owner": "soundLibrary",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "soundStart",
+      "owner": "soundLibrary",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "soundBundled",
+      "owner": "soundLibrary",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sourceFile",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "knobFile",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "ebFile",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "rbFolder",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "coastFile",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "eb9File",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "highFile",
+      "owner": "soundLibrary",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "startupReplay",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqCancel",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqClose",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqReset",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqExportPreset",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqImportPreset",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2fps",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2axis",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2omin",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2omax",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2harm",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2wrap",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2cut",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2dual",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2cross",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r2record",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "keyIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "keyOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "keyDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "keyFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqKeyInFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqKeyCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "crankIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "crankOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "crankDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "catchMs",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqCrankGap",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqCrankInFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqCrankOutFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqCrankCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "idleFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqIdleCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqIdleDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqIdleHandoff",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqBayanDelay",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqBayanFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqBayanCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqFieldDelay",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqFieldFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqFieldCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HumLeadOut",
+      "owner": "seqPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HumLead",
+      "owner": "seqPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16DoorGapOut",
+      "owner": "seqPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16DoorGap",
+      "owner": "seqPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HumRunOut",
+      "owner": "seqPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16HumRun",
+      "owner": "seqPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16Door",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHumDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHumFade",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHumRelease",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqDoorDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqDoorIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqDoorOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqDoorFadeIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqDoorFadeOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqRailCurve",
+      "owner": "seqPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StartDelayOut",
+      "owner": "seqPanel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StartDelay",
+      "owner": "seqPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "r16StartHiss",
+      "owner": "seqPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHissDb",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHissIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHissOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHissFadeIn",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqHissFadeOut",
+      "owner": "seqPanel",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqAudition_key",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqAudition_crank",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqAudition_door",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqAudition_hiss",
+      "owner": "seqPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "seqPresetFile",
+      "owner": "seqPanel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditExport",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditClose",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditSearch",
+      "owner": "auditPanel",
+      "kind": "text",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditFilter",
+      "owner": "auditPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditRefresh",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditControl",
+      "owner": "auditPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditGroup",
+      "owner": "auditPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditDuration",
+      "owner": "auditPanel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditLive",
+      "owner": "auditPanel",
+      "kind": "checkbox",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditA1",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditA2",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditB",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditAbort",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "auditRestore",
+      "owner": "auditPanel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticMap",
+      "owner": "acousticEditor",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticDriver",
+      "owner": "acousticEditor",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticPassenger",
+      "owner": "acousticEditor",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticBay",
+      "owner": "acousticEditor",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticReset",
+      "owner": "acousticEditor",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticEnabled",
+      "owner": "acousticEditor",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticReceiver",
+      "owner": "acousticEditor",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticPattern",
+      "owner": "acousticEditor",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": true,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticTarget",
+      "owner": "acousticEditor",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticOrbit",
+      "owner": "acousticEditor",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_x",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_z",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_height",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_yaw",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_engineX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_engineY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_engineZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_mechanicsX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_mechanicsY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_mechanicsZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_radioX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_radioY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_radioZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_bayanX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_bayanY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_bayanZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_roadX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_roadY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_roadZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_couplingX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_couplingY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_couplingZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_fieldX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_fieldY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_fieldZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_humX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_humY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_humZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_accX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_accY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_accZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_decX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_decY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_decZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_steadyX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_steadyY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_steadyZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_rollX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_rollY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_rollZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_hissX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_hissY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_hissZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_eventsX",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_eventsY",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acousticCoord_rail_eventsZ",
+      "owner": "acousticEditor",
+      "kind": "number",
+      "setting": true,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "calcClose",
+      "owner": "host",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcX",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcY",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcMetric",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcSpan",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcMax",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "specCalcAggregate",
+      "owner": "host",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "calcCanvas",
+      "owner": "host",
+      "kind": "CANVAS",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radEnabled",
+      "owner": "radioPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radClean",
+      "owner": "radioPanel",
+      "kind": "checkbox",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radProfile",
+      "owner": "radioPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radGate",
+      "owner": "radioPanel",
+      "kind": "select-one",
+      "setting": true,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radGap",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radPhrase",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radJitter",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radSpeed",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radVol",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radHP",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radLP",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radDrive",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radNoise",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radRoom",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radHorn",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radClick",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radHum",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radWow",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFaultRate",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFaultDepth",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFaultTime",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radCabinTrim",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radThreshold",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radNumber",
+      "owner": "radioPanel",
+      "kind": "range",
+      "setting": true,
+      "target": true,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFiles",
+      "owner": "radioPanel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radReady",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radStart",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radWarn",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radCaution",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFull",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radFaultTest",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "radStop",
+      "owner": "radioPanel",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioDemos",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioLoadDemo",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioExport",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioImportFile",
+      "owner": "wire19Panel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioPhrase",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioMIDI",
+      "owner": "wire19Panel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioBankName",
+      "owner": "wire19Panel",
+      "kind": "text",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioBankFiles",
+      "owner": "wire19Panel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acHear",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioDrive",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioNeutral",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioGear",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "e4Throttle",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "e4Clutch",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioLive",
+      "owner": "wire19Panel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioSilence",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "acListen",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "studioAudio",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sharedMIDI",
+      "owner": "wire19Panel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sharedRecording",
+      "owner": "wire19Panel",
+      "kind": "file",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sharedPlay",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sharedPause",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "sharedStop",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "v6Score",
+      "owner": "wire19Panel",
+      "kind": "output",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Kind",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19AddNode",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireCanvasClearFocus",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireFit",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireToolbarAdd",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireCancelOperation",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireZoomOut",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireZoomReset",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireZoomIn",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMapNext",
+      "owner": "wire19Panel",
+      "kind": "checkbox",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireSelectAll",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireClearSelection",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireBoxSelect",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireFrameSelection",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMuteSelection",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireDuplicateSelection",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireDeleteSelection",
+      "owner": "wireEditorActions",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wirePreview",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireSwap",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMergeKind",
+      "owner": "wireWrangler",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMerge",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireBulkConnect",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireDetach",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireCleanup",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireCleanupConfirm",
+      "owner": "wireWrangler",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireControlGroup",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMixerSearch",
+      "owner": "wire19Panel",
+      "kind": "search",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMixerChoice",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMixerAdd",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireMixerConnect",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": true,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireRecipe",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireRecipeApply",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Example",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19OffsetExample",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Lugging",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Source",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Target",
+      "owner": "wire19Panel",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wire19Add",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireQuickSearch",
+      "owner": "wireQuickForm",
+      "kind": "search",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireQuickResults",
+      "owner": "wireQuickForm",
+      "kind": "select-one",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireQuickInsert",
+      "owner": "wireQuickForm",
+      "kind": "submit",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireQuickCancel",
+      "owner": "wireQuickForm",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "wireDistanceExample",
+      "owner": "wire19Panel",
+      "kind": "button",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    },
+    {
+      "id": "apexFinderQuery",
+      "owner": "apexFinder",
+      "kind": "search",
+      "setting": false,
+      "target": false,
+      "hidden": false,
+      "disabled": false,
+      "visibleAtStartup": false
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "overlay",
+      "element": "DIALOG",
+      "role": null,
+      "class": "overlay",
+      "parent": "host"
+    },
+    {
+      "id": "welcomeTitle",
+      "element": "H2",
+      "role": null,
+      "class": "",
+      "parent": "overlay"
+    },
+    {
+      "id": "libraryOverlay",
+      "element": "BUTTON",
+      "role": null,
+      "class": "libPrimary",
+      "parent": "overlay"
+    },
+    {
+      "id": "libraryOverlayStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "overlay"
+    },
+    {
+      "id": "studioWelcome",
+      "element": "BUTTON",
+      "role": null,
+      "class": "apex-primary",
+      "parent": "overlay"
+    },
+    {
+      "id": "loadKnobOverlay",
+      "element": "BUTTON",
+      "role": null,
+      "class": "",
+      "parent": "overlay"
+    },
+    {
+      "id": "loadHighOverlay",
+      "element": "BUTTON",
+      "role": null,
+      "class": "",
+      "parent": "overlay"
+    },
+    {
+      "id": "overlayNote",
+      "element": "DIV",
+      "role": null,
+      "class": "overlay-note",
+      "parent": "overlay"
+    },
+    {
+      "id": "apexSessionMessage",
+      "element": "SPAN",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "historyStatus",
+      "element": "SMALL",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "v15Dock",
+      "element": "DIV",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "cabinReport",
+      "element": "SMALL",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "v15Status",
+      "element": "SPAN",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "r16DockStatus",
+      "element": "SPAN",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "retroStatus",
+      "element": "SPAN",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "libraryStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "v12Left"
+    },
+    {
+      "id": "unifiedStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "v12Right"
+    },
+    {
+      "id": "rightSustainStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "v12Right"
+    },
+    {
+      "id": "spectralPanel",
+      "element": "SECTION",
+      "role": null,
+      "class": "v4-panel",
+      "parent": "host"
+    },
+    {
+      "id": "rpmMapPanel",
+      "element": "DETAILS",
+      "role": null,
+      "class": "",
+      "parent": "spectralPanel"
+    },
+    {
+      "id": "specInspect",
+      "element": "DIV",
+      "role": "status",
+      "class": "",
+      "parent": "spectralPanel"
+    },
+    {
+      "id": "specPalette",
+      "element": "SELECT",
+      "role": null,
+      "class": "",
+      "parent": "specDetails"
+    },
+    {
+      "id": "specPaletteStatus",
+      "element": "SPAN",
+      "role": null,
+      "class": "",
+      "parent": "specDetails"
+    },
+    {
+      "id": "presetStatus",
+      "element": "DIV",
+      "role": "status",
+      "class": "brand-sub",
+      "parent": "v12Workspace"
+    },
+    {
+      "id": "ebPanel",
+      "element": "ASIDE",
+      "role": null,
+      "class": "v4-panel",
+      "parent": "v12Workspace"
+    },
+    {
+      "id": "afStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "eb9Section"
+    },
+    {
+      "id": "eb9FileInfo",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "eb9Section"
+    },
+    {
+      "id": "eb9Status",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "eb9Section"
+    },
+    {
+      "id": "rbPanel",
+      "element": "SECTION",
+      "role": null,
+      "class": "v4-section",
+      "parent": "eb9Section"
+    },
+    {
+      "id": "rbStatus",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "rbPanel"
+    },
+    {
+      "id": "ebStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "eb9LegacySound"
+    },
+    {
+      "id": "eb3Status",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "eb3Section"
+    },
+    {
+      "id": "eb3Window",
+      "element": "B",
+      "role": null,
+      "class": "",
+      "parent": "eb3Section"
+    },
+    {
+      "id": "eb4Status",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "eb4Section"
+    },
+    {
+      "id": "eb5Status",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "eb5Section"
+    },
+    {
+      "id": "eb6Modal",
+      "element": "DIV",
+      "role": null,
+      "class": "v4-section",
+      "parent": "eb2Section"
+    },
+    {
+      "id": "eb7Status",
+      "element": "B",
+      "role": "status",
+      "class": "",
+      "parent": "eb7Section"
+    },
+    {
+      "id": "spatialPanel",
+      "element": "SECTION",
+      "role": null,
+      "class": "v4-panel",
+      "parent": "v12Workspace"
+    },
+    {
+      "id": "v15Panel",
+      "element": "DIV",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "r16Panel",
+      "element": "DIV",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "r16Status",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "soundLibrary",
+      "element": "DIALOG",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "soundPresetStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "soundLibrary"
+    },
+    {
+      "id": "v17Summary",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "v17Details"
+    },
+    {
+      "id": "v17Errors",
+      "element": "PRE",
+      "role": "alert",
+      "class": "",
+      "parent": "v17Details"
+    },
+    {
+      "id": "soundReadiness",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "soundLibrary"
+    },
+    {
+      "id": "seqPanel",
+      "element": "DETAILS",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "seqStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "seqPanel"
+    },
+    {
+      "id": "auditPanel",
+      "element": "SECTION",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "auditStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "auditPanel"
+    },
+    {
+      "id": "acousticEditor",
+      "element": "DIALOG",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "calcPanel",
+      "element": "DIV",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "calcInfo",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "radioPanel",
+      "element": "DETAILS",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "radStatus",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "radioPanel"
+    },
+    {
+      "id": "wire19Panel",
+      "element": "DIALOG",
+      "role": null,
+      "class": "wire19-panel",
+      "parent": "host"
+    },
+    {
+      "id": "studioStatus",
+      "element": "P",
+      "role": "status",
+      "class": "v-status",
+      "parent": "wire19Panel"
+    },
+    {
+      "id": "wireToolbarAdd",
+      "element": "BUTTON",
+      "role": null,
+      "class": "",
+      "parent": "wire19Panel"
+    },
+    {
+      "id": "wireCanvasHelp",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "wire19Panel"
+    },
+    {
+      "id": "wireInspector",
+      "element": "DETAILS",
+      "role": null,
+      "class": "",
+      "parent": "wire19Panel"
+    },
+    {
+      "id": "",
+      "element": "DIALOG",
+      "role": null,
+      "class": "wire19-panel wire-map-dialog",
+      "parent": "host"
+    },
+    {
+      "id": "v61-library",
+      "element": "DIALOG",
+      "role": null,
+      "class": "",
+      "parent": "host"
+    },
+    {
+      "id": "v61-status",
+      "element": "P",
+      "role": "status",
+      "class": "",
+      "parent": "v61-library"
+    },
+    {
+      "id": "",
+      "element": "DIALOG",
+      "role": null,
+      "class": "v63-performance",
+      "parent": "host"
+    },
+    {
+      "id": "",
+      "element": "DIALOG",
+      "role": null,
+      "class": "apex-graph-overview",
+      "parent": "host"
+    },
+    {
+      "id": "",
+      "element": "DIALOG",
+      "role": null,
+      "class": "runtime-ownership",
+      "parent": "host"
+    },
+    {
+      "id": "phase4BlipDialog",
+      "element": "DIALOG",
+      "role": null,
+      "class": "apex-blip",
+      "parent": "host"
+    },
+    {
+      "id": "",
+      "element": "DIALOG",
+      "role": null,
+      "class": "phase4-workflow",
+      "parent": "host"
+    },
+    {
+      "id": "apexFinder",
+      "element": "DIALOG",
+      "role": null,
+      "class": "apex4-dialog apex4-finder",
+      "parent": "host"
+    },
+    {
+      "id": "apexFinderTitle",
+      "element": "H2",
+      "role": null,
+      "class": "",
+      "parent": "apexFinder"
+    },
+    {
+      "id": "apexFinderQuery",
+      "element": "INPUT",
+      "role": null,
+      "class": "",
+      "parent": "apexFinder"
+    },
+    {
+      "id": "apexWorkspace",
+      "element": "DIALOG",
+      "role": null,
+      "class": "apex4-dialog apex4-workspace",
+      "parent": "host"
+    }
+  ]
+}
