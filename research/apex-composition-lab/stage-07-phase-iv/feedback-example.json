@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "sampleRate": 48000,
+  "duration": 4,
+  "couplingRate": 28,
+  "modes": [
+    {
+      "id": "A",
+      "frequency": 220,
+      "decay": 0.46,
+      "distance": 0.05
+    },
+    {
+      "id": "B",
+      "frequency": 223,
+      "decay": 0.51,
+      "distance": 0.4
+    },
+    {
+      "id": "C",
+      "frequency": 216,
+      "decay": 0.66,
+      "distance": 0.65
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B",
+      "delayMs": 19,
+      "weight": 1
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "delayMs": 19,
+      "weight": 1
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "delayMs": 19,
+      "weight": 1
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "delayMs": 19,
+      "weight": 1
+    },
+    {
+      "from": "C",
+      "to": "B",
+      "delayMs": 19,
+      "weight": 1
+    },
+    {
+      "from": "A",
+      "to": "C",
+      "delayMs": 19,
+      "weight": 1
+    }
+  ],
+  "impulses": [
+    {
+      "at": 0,
+      "target": "A",
+      "level": 0.58
+    }
+  ]
+}

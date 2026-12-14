@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX · Collections and Maqam</title>
+<link rel="stylesheet" href="phase.css">
+<style>
+form {display:flex; flex-wrap:wrap; gap:12px; align-items:end;}
+label {display:grid; gap:.25rem;}
+label input,textarea {background:#17232b;color:inherit;border:1px solid #4f5e6e;padding:.5rem;min-width:0;}
+textarea {width:100%;max-width:100%;}
+section {margin-block:1.4rem;}
+#collectionTable {max-height:20rem;overflow:auto;}
+#spec {font-size:.92rem;}
+</style>
+</head>
+<body>
+<header><strong>APEX / Stage 07</strong><a href="index.html">Phase IV</a><a href="report.html#collections">Technical report</a></header>
+<main>
+<h1>Editable tuning and bounded iteration</h1>
+<p>The native Studio examples use a typed cents table, periodic nearest lookup and two bounded transforms. Change the table here to inspect ratios and frequencies before opening a composition in Studio.</p>
+<form id="form">
+<label>Tuning table<select id="tuning"><option value="custom">Custom</option><option value="rast">Rast</option><option value="hijaz">Hijaz</option></select></label>
+<label>Tonic mode<select id="mode"><option value="fixed">Fixed</option><option value="track">Engine tracked</option><option value="quant">Scale-snapped engine track</option></select></label>
+<label>Fixed tonic Hz<input type="number" id="fixed" min="20" max="2000" step="any" value="220"></label>
+<label>Engine RPM<input type="number" id="rpm" min="0" max="16000" step="any" value="1850"></label>
+<label>Register<input type="number" id="register" min="-3" max="3" step="1" value="0"></label>
+</form>
+<section>
+<label>Cents degrees · 2–128 rows, [0, 1200)<textarea rows="3" id="degrees">0, 117, 471, 690</textarea></label>
+<button id="apply" type="button">Apply table</button>
+<output id="state" role="status"></output>
+</section>
+<div id="collectionTable"><table><thead><tr><th>Degree</th><th>Cents</th><th>Ratio</th><th>Frequency Hz</th></tr></thead><tbody id="pitches"></tbody></table></div>
+<section>
+<h2>Native Studio compositions</h2>
+<p>Import a composition through Studio, enter its group, select the table node and edit its rows. In the Maqam group, the Manual Trigger strikes a generated Workshop sample using the selected degree. The original Maqam sound sources and phrase scheduling remain separate.</p>
+<div class="actions">
+<a href="examples/maqam-custom.json" download>Custom</a><a href="examples/maqam-rast.json" download>Rast</a><a href="examples/maqam-hijaz.json" download>Hijaz</a><a href="examples/maqam-reusable-group.json" download>Independent Maqam group</a><a href="examples/harmonics.json" download>Harmonics and reduction</a><a href="examples/nearest-rods.json" download>Nearest rod and attenuation</a>
+</div>
+</section>
+<p id="spec"><a href="../stage-07/index.html">Open native synthesizer</a> · <a href="collections.md">Contracts and evidence</a> · <a href="collection-results.json">Measurements</a></p>
+</main>
+<script src="../stage-07/quantities.js"></script>
+<script src="../stage-07/operations.js"></script>
+<script src="../stage-07/collections.js"></script>
+<script src="collections-view.js"></script>
+</body>
+</html>

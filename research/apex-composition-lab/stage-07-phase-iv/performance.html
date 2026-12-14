@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX · Execution and cadence benchmark</title><link rel="stylesheet" href="phase.css"></head>
+<body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="performance.md">Methods</a></header>
+<main><h1>Execution and cadence benchmark</h1>
+<p>Compare dynamic, prepared and optimized control passes under a virtual input cadence. Measured costs include bounded nearest lookup and can include monitoring and repeated graph edits. The page measures CPU work in this browser.</p>
+<form class="actions">
+<label>Cadence <select id="cadence"><option>60</option><option selected>120</option><option>144</option><option>240</option><option>irregular</option></select></label>
+<label>Nodes per instrument <select id="nodes"><option>10</option><option>50</option><option selected>100</option><option>250</option><option>500</option><option>1000</option></select></label>
+<label>Instruments <select id="instruments"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>Table length <select id="length"><option>8</option><option selected>32</option><option>128</option></select></label>
+<label><input type="checkbox" id="monitor" checked> Monitor</label>
+<label><input type="checkbox" id="edits" checked> Recompile edits</label><button>Run benchmark</button>
+<button type="button" id="export" disabled>Export results</button>
+</form>
+<p id="status" role="status">Ready.</p>
+<div class="table-frame"><table><thead><tr><th>Method</th><th>Setup ms</th><th>Median µs</th><th>P95 µs</th><th>P99 µs</th><th>Max µs</th><th>Past budget</th><th>Error</th></tr></thead><tbody></tbody></table></div>
+<p class="muted">Run the same workload and browser mode on the Core Ultra 9 275HX and Apple M4. Record display rate, power mode and browser from the exported results. Timer precision can quantize short measurements. The virtual cadence does not measure an audio deadline or display refresh.</p>
+</main>
+<script src="../stage-07-phase-iii/execution.js"></script><script src="performance.js"></script><script src="performance-page.js"></script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX Phase IV · Coupled resonators</title><link rel="stylesheet" href="feedback.css"></head>
+<body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="bridge.html">Signal publication</a><a href="feedback.md">Methods</a></header>
+<main>
+<h1>Coupled resonators</h1>
+<p>Three modal resonators exchange delayed signals. Strike one body and hear energy move to its neighbours. Setting coupling to zero removes the transfer. Every render starts with empty delay memory.</p>
+<form id="controls">
+<fieldset><legend>Render and excitation</legend><div class="actions">
+<label>Coupling rate <input id="coupling" type="number" min="0" max="80" step="1" value="28"> s⁻¹</label>
+<label>Delay <input id="delay" type="number" min="0" max="250" step=".1" value="19"> ms</label>
+<label>Sample rate <select id="rate"><option value="44100">44,100 Hz</option><option value="48000" selected>48,000 Hz</option><option value="96000">96,000 Hz</option></select></label>
+<label>Excite <select id="target"><option>A</option><option>B</option><option>C</option></select></label>
+<label>Impulses <select id="pulses"><option value="1">One</option><option value="5">Five</option><option value="12">Twelve</option></select></label>
+</div>
+<div class="table"><table><thead><tr><th>Resonator</th><th>Tuning (Hz)</th><th>Decay (s)</th><th>Distance (m)</th></tr></thead><tbody id="modes"></tbody></table></div>
+<details><summary>Directed coupling edges</summary>
+<div class="actions" id="edgeSwitches"></div>
+<small>Delay 0 creates a same-sample connection. A loop of these edges is rejected. Distance attenuates the observation mix only.</small>
+</details></fieldset>
+<div class="actions"><button id="render" type="submit">Apply and render</button><button id="play" type="button" class="primary">Strike and play</button>
+<button id="stop" type="button" disabled>Stop</button><button id="download" type="button">Download WAV</button>
+<button id="config" type="button">Export graph</button></div>
+<output id="status" role="status" class="status">Preparing</output>
+</form>
+<section class="grid" aria-label="Resonator measurements">
+<div class="panel"><h2>Directed graph</h2><canvas id="topology" width="560" height="248" aria-label="Three resonators with directed coupling arrows"></canvas><output id="causality"></output></div>
+<div class="panel"><h2>Time-domain waveform</h2><canvas id="wave" width="560" height="248" aria-label="Mixed waveform from zero to four seconds"></canvas><small>Protected mono mix, full-scale amplitude.</small></div>
+<div class="panel"><h2>Per-resonator energy</h2><canvas id="energy" width="560" height="248" aria-label="Energy over time for resonators A, B and C"></canvas><output id="peakModes"></output></div>
+<div class="panel"><h2>Spectrum</h2><canvas id="spectrum" width="560" height="248" aria-label="Frequency spectrum from zero to two kilohertz"></canvas><small>8,192-point Hann-window FFT near the first strike.</small></div>
+</section>
+<p class="muted">This lab renders a deterministic PCM buffer and plays it with Web Audio. It is independent of the Stage 07 engine. Plots describe the rendered signal, and playback uses the output device selected by your browser.</p>
+<p><a href="feedback-results.json">Numerical measurements</a> · <a href="feedback-example.json">Example graph</a> · <a href="feedback-reference.wav" download>Reference WAV</a> · <a href="feedback.md">Model and limits</a></p>
+</main><script src="feedback-core.js"></script><script src="feedback-view.js"></script></body></html>

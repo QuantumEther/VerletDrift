@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX · Topology rendering trial</title><link rel="stylesheet" href="phase.css"></head><body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="groups.md">Native navigation</a></header>
+<main><h1>Topology rendering trial</h1><p>Compare the drawing cost of 100, 250 and 500 synthetic operations. This canvas uses the same level-of-detail thresholds tested conceptually for the native editor. It exercises drawing and hit testing without loading a production patch.</p>
+<div class="actions"><label>Operations <select id="count"><option>100</option><option>250</option><option>500</option></select></label>
+<label>Semantic zoom <select id="scale"><option>20</option><option>40</option><option>65</option><option>100</option><option>140</option></select>%</label>
+<button id="measure">Measure drawing</button><output id="result"></output></div>
+<canvas width="1100" height="490" id="map" aria-label="Synthetic topology" style="display:block;width:100%;background:#101d29;border:1px solid #304657"></canvas>
+<p id="selected" aria-live="polite">Select an operation to inspect its source.</p><p class="muted">The result excludes DOM layout, routing, browser compositing and production authoring overhead. The graph-size limits in WIRE19 and Studio remain unchanged.</p>
+</main><script src="graph-scale.js"></script></body></html>

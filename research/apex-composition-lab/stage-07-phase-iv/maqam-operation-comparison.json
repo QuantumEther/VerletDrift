@@ -1,0 +1,353 @@
+{
+  "census": {
+    "v7Uses": {
+      "identifiers": 39,
+      "computational": 38,
+      "phaseIII": {
+        "Native scalar": 21,
+        "Isolated only": 9,
+        "Partial scalar": 5,
+        "Organizational": 1,
+        "Unsupported": 3
+      },
+      "phaseIV": {
+        "Native scalar": 21,
+        "Native typed collection (scoped)": 9,
+        "Partial scalar": 4,
+        "Isolated only": 1,
+        "Organizational": 1,
+        "Unsupported": 3
+      }
+    },
+    "v6Uses": {
+      "identifiers": 23,
+      "computational": 22,
+      "phaseIII": {
+        "Native scalar": 16,
+        "Isolated only": 3,
+        "Partial scalar": 3,
+        "Organizational": 1
+      },
+      "phaseIV": {
+        "Native scalar": 16,
+        "Native typed collection (scoped)": 4,
+        "Partial scalar": 2,
+        "Organizational": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "operation": "absolute",
+      "v7Uses": 4,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Legacy Rate of Change magnitude is limited to rates."
+    },
+    {
+      "operation": "add",
+      "v7Uses": 45,
+      "v6Uses": 3,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "WIRE Sum and Studio Sum already support scoped numeric sums."
+    },
+    {
+      "operation": "and",
+      "v7Uses": 4,
+      "v6Uses": 2,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "New Boolean ports and binary composition. Chain to match experimental variadic conjunction."
+    },
+    {
+      "operation": "array",
+      "v7Uses": 43,
+      "v6Uses": 1,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Editable Table supports homogeneous numbers and Booleans. Mixed payload objects and array construction from arbitrary scalar sockets remain incomplete."
+    },
+    {
+      "operation": "at",
+      "v7Uses": 18,
+      "v6Uses": 4,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "At implements checked zero-based access. Missing and noninteger inputs produce explicit invalid output."
+    },
+    {
+      "operation": "clamp",
+      "v7Uses": 4,
+      "v6Uses": 3,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Legacy Map Range clamps unit-specific intervals. Dynamic bounds now ordinary sockets."
+    },
+    {
+      "operation": "concat",
+      "v7Uses": 3,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Concatenate supports equal element types and rejects combined length over 128."
+    },
+    {
+      "operation": "cos",
+      "v7Uses": 9,
+      "v6Uses": 0,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Experimental arguments are radians. Correct port units explicitly."
+    },
+    {
+      "operation": "divide",
+      "v7Uses": 27,
+      "v6Uses": 13,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Existing Divide returns zero on a zero divisor. Foundation diagnoses invalid domain."
+    },
+    {
+      "operation": "equal",
+      "v7Uses": 10,
+      "v6Uses": 2,
+      "phaseIII": "Partial scalar",
+      "phaseIV": "Partial scalar",
+      "notes": "Experimental strict equality also compares enums and strings. Use scalar comparisons or Boolean composition only for equally typed inputs."
+    },
+    {
+      "operation": "exp",
+      "v7Uses": 5,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Natural exponential on finite dimensionless values. Keep exponentials within finite domain."
+    },
+    {
+      "operation": "flatMap",
+      "v7Uses": 1,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Isolated only",
+      "notes": "No variable-length collection output or iteration zone in production."
+    },
+    {
+      "operation": "floor",
+      "v7Uses": 7,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Use an explicit magnitude for an integer index. Collection access still missing."
+    },
+    {
+      "operation": "group",
+      "v7Uses": 8,
+      "v6Uses": 2,
+      "phaseIII": "Organizational",
+      "phaseIV": "Organizational",
+      "notes": "Existing Studio groups wrap DAG subgraphs, without lexical list locals or group-scoped iteration."
+    },
+    {
+      "operation": "gt",
+      "v7Uses": 2,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Operation compares representationally compatible inputs."
+    },
+    {
+      "operation": "gte",
+      "v7Uses": 1,
+      "v6Uses": 0,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Operation compares representationally compatible inputs."
+    },
+    {
+      "operation": "if",
+      "v7Uses": 12,
+      "v6Uses": 11,
+      "phaseIII": "Partial scalar",
+      "phaseIV": "Partial scalar",
+      "notes": "Eager numerical/Boolean selection for compatible branches. Experimental lazy branches also return arrays, MIDI-null values or structured voice output."
+    },
+    {
+      "operation": "imul",
+      "v7Uses": 6,
+      "v6Uses": 0,
+      "phaseIII": "Unsupported",
+      "phaseIV": "Unsupported",
+      "notes": "Experimental deterministic string of integer hash steps uses JS signed 32-bit wrapping multiply. Scalar Multiply does not reproduce overflow semantics."
+    },
+    {
+      "operation": "log2",
+      "v7Uses": 1,
+      "v6Uses": 2,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Preserve explicit amplitude/frequency ratios before logarithm. Out-of-domain is invalid."
+    },
+    {
+      "operation": "lt",
+      "v7Uses": 2,
+      "v6Uses": 0,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Operation compares representationally compatible inputs."
+    },
+    {
+      "operation": "map",
+      "v7Uses": 6,
+      "v6Uses": 2,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Map supports one prepared stateless typed scalar body with auxiliary scalar inputs. Arbitrary nested closures and distinct returned records are absent."
+    },
+    {
+      "operation": "max",
+      "v7Uses": 5,
+      "v6Uses": 3,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Binary Maximum can be chained in authored graphs for fixed arity."
+    },
+    {
+      "operation": "min",
+      "v7Uses": 5,
+      "v6Uses": 0,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Binary Minimum can be chained in authored graphs for fixed arity."
+    },
+    {
+      "operation": "mod",
+      "v7Uses": 30,
+      "v6Uses": 0,
+      "phaseIII": "Partial scalar",
+      "phaseIV": "Partial scalar",
+      "notes": "Research JS remainder has dividend sign and accepts negative divisors. Foundation returns nonnegative result for a positive period. Use only where equivalent, or compose a signed correction."
+    },
+    {
+      "operation": "multiply",
+      "v7Uses": 85,
+      "v6Uses": 18,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Existing products are mostly numerical. Foundation supports derived or retained quantities and known compatible dimensions."
+    },
+    {
+      "operation": "nearest",
+      "v7Uses": 4,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Nearest value and index support bounded typed scan and optional periodic search. Arbitrary record metrics remain isolated."
+    },
+    {
+      "operation": "not",
+      "v7Uses": 3,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Boolean-only port. Experimental truthiness must be encoded explicitly rather than coerced."
+    },
+    {
+      "operation": "or",
+      "v7Uses": 1,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "New Boolean ports and binary composition. Chain for known arity."
+    },
+    {
+      "operation": "power",
+      "v7Uses": 3,
+      "v6Uses": 6,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Explicit dimensionless base/exponent. 2^(cents/1200) has a dedicated centsToRatio node."
+    },
+    {
+      "operation": "reverse",
+      "v7Uses": 1,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Reverse supports checked collection element contracts."
+    },
+    {
+      "operation": "sin",
+      "v7Uses": 1,
+      "v6Uses": 0,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Experimental vibrato phase is a radian argument. Measure audio-rate phase in actual DSP."
+    },
+    {
+      "operation": "size",
+      "v7Uses": 5,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Length returns the active element count."
+    },
+    {
+      "operation": "slice",
+      "v7Uses": 1,
+      "v6Uses": 0,
+      "phaseIII": "Isolated only",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Slice supports half-open nonnegative integral bounds and clamps them to current length."
+    },
+    {
+      "operation": "sqrt",
+      "v7Uses": 1,
+      "v6Uses": 1,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Defined on finite nonnegative dimensionless values."
+    },
+    {
+      "operation": "subtract",
+      "v7Uses": 32,
+      "v6Uses": 6,
+      "phaseIII": "Native scalar",
+      "phaseIV": "Native scalar",
+      "notes": "Legacy Subtract shares ratio sockets. Typed variant distinguishes pitch intervals and other quantities."
+    },
+    {
+      "operation": "sum",
+      "v7Uses": 1,
+      "v6Uses": 1,
+      "phaseIII": "Partial scalar",
+      "phaseIV": "Native typed collection (scoped)",
+      "notes": "Sum reduces checked numeric arrays. This covers the numeric reduction. Voice allocation and list-valued payload state stay separate."
+    },
+    {
+      "operation": "switch",
+      "v7Uses": 3,
+      "v6Uses": 0,
+      "phaseIII": "Partial scalar",
+      "phaseIV": "Partial scalar",
+      "notes": "Cascaded comparisons and Select for known numeric labels and compatible values. Mode names, array outputs and lazy branch suppression are outside scalar support."
+    },
+    {
+      "operation": "unsignedShift",
+      "v7Uses": 8,
+      "v6Uses": 0,
+      "phaseIII": "Unsupported",
+      "phaseIV": "Unsupported",
+      "notes": "The 32-bit unsigned bitwise shift in the hash generator has no numerical or Boolean graph equivalent."
+    },
+    {
+      "operation": "xor",
+      "v7Uses": 8,
+      "v6Uses": 0,
+      "phaseIII": "Unsupported",
+      "phaseIV": "Unsupported",
+      "notes": "Maqam XOR is signed 32-bit bitwise. Foundation Boolean XOR is a different operation."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+:root{color-scheme:dark;--bg:#0b1219;--panel:#111e29;--line:#354b5b;--ink:#ecf2f8;--muted:#a5bac8;--accent:#71dbc9;--warm:#ffcc8a;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line);padding:15px max(20px,calc((100vw - 1110px)/2));background:var(--panel);display:flex;gap:18px;flex-wrap:wrap}
+main{width:min(1110px,calc(100% - 36px));margin:34px auto 65px}
+a{color:var(--accent);text-underline-offset:.21em}
+h1{font-size:clamp(1.75rem,5vw,2.7rem);line-height:1.08;letter-spacing:-.034em;margin:.3em 0 .5em}
+h2{font-size:1.3rem;line-height:1.25;margin:.2em 0 .7em}p{margin:0 0 1em}.muted,small{color:var(--muted)}
+section{margin:25px 0}fieldset{border:1px solid var(--line);padding:14px;margin:0 0 14px;min-width:0;overflow:auto}
+label{display:inline-flex;gap:7px;align-items:center}button,input,select,textarea{font:inherit;color:inherit}
+button,input[type=number],select,textarea{border:1px solid var(--line);background:var(--panel);padding:.3rem .5rem;border-radius:4px}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+input[type=number]{width:6.3rem}input[type=range]{accent-color:var(--accent);width:9.5rem}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:11px 0}button.primary{background:#144039;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid>*{min-width:0}.panel{background:var(--panel);border:1px solid var(--line);padding:13px}.panel canvas{width:100%;height:auto;display:block}
+code,output{font: .93em ui-monospace,Consolas,monospace;color:var(--accent)}output{display:block;overflow-wrap:anywhere}
+.status{padding:9px 12px;border-left:2px solid var(--accent);background:var(--panel)}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted)}th[scope=row]{color:var(--ink)}.table{overflow:auto}
+ details{margin:13px 0} summary{cursor:pointer}
+@media(max-width:720px){.grid{grid-template-columns:1fr}header{gap:12px}.panel{padding:9px}label{flex-wrap:wrap}fieldset{padding:9px}}

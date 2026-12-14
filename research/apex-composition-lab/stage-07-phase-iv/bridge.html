@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX Phase IV · Typed publication</title><link rel="stylesheet" href="feedback.css"></head>
+<body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="feedback.html">Coupled resonators</a><a href="feedback.md">Methods</a></header>
+<main>
+<h1>Typed publication between graph runtimes</h1>
+<p>Try a single-writer channel that carries Studio amplitude gain in percent to a WIRE19 ratio. Each evaluation reads the preceding committed sample. The explicit delay prevents the two runtimes from reading each other’s unfinished work.</p>
+<div class="panel">
+<canvas id="bridgeGraph" width="1040" height="172" aria-label="Studio calculates a gain and publishes it to a delayed mailbox. WIRE19 reads the mailbox and feeds effective Master back to Studio."></canvas>
+<p><small>The reference calculation feeds Master into a Studio multiply and add, then publishes. This page models the isolated contract without audio. The native Chromium fixture verifies the same route on the real evaluators.</small></p>
+</div>
+<section>
+<form id="bridgeControls">
+<fieldset><legend>Draft settings</legend><div class="actions">
+<label>Master base <input id="baseGain" type="number" min="0" max="1" step=".01" value=".80" required></label>
+<label>Studio intercept <input id="intercept" type="number" min="0" max="1" step=".01" value=".30" required></label>
+<label>Studio feedback factor <input id="factor" type="number" min="0" max=".85" step=".01" value=".25" required></label>
+<label>Evaluation interval <select id="clock"><option value="16">16 ms</option><option value="33">33 ms</option><option value="irregular">Irregular</option></select></label>
+</div><div class="actions"><button id="applyBridge" type="submit">Apply draft and reset channel</button><button id="undoBridge" type="button" disabled>Undo settings</button><button id="resetBridge" type="button">Reset channel</button></div>
+</fieldset>
+<div class="actions">
+<button id="next" type="button" class="primary">Step evaluation</button><button id="runBridge" type="button">Run 8 evaluations</button>
+<button id="gap" type="button">Step without publication</button><button id="conflict" type="button">Test competing writer</button>
+</div>
+<output id="bridgeStatus" class="status" role="status"></output>
+</form>
+</section>
+<section>
+<h2>Ordered evaluation trace</h2>
+<div class="table"><table><thead><tr><th>Evaluation</th><th>Time (ms)</th><th>Read from</th><th>WIRE19 effective</th><th>Master target</th><th>Studio publication</th><th>Binding</th></tr></thead><tbody id="trace"></tbody></table></div>
+</section>
+<p><a href="bridge-results.json">Native Chromium results</a> · <a href="bridge-example.json">Versioned channel contract</a> · <a href="feedback.md#signal-publication">Ordering and writer policy</a></p>
+</main><script src="../stage-07/quantities.js"></script><script src="bridge-core.js"></script><script src="bridge-view.js"></script></body></html>

@@ -1,0 +1,62 @@
+{
+  "browser": "156.0.8078.79",
+  "rawWithoutFrame": [
+    {
+      "type": "throttle",
+      "value": 1,
+      "direction": 1,
+      "sequence": 1
+    },
+    {
+      "type": "throttle",
+      "value": 0,
+      "direction": -1,
+      "sequence": 2
+    },
+    {
+      "type": "clutch",
+      "value": 1,
+      "direction": 1,
+      "sequence": 3
+    },
+    {
+      "type": "clutch",
+      "value": 0,
+      "direction": -1,
+      "sequence": 4
+    },
+    {
+      "type": "brake",
+      "value": 1,
+      "direction": 1,
+      "sequence": 5
+    },
+    {
+      "type": "brake",
+      "value": 0,
+      "direction": -1,
+      "sequence": 6
+    }
+  ],
+  "twoIndependentReaders": true,
+  "graph": {
+    "pending": 1,
+    "afterCommit": 1,
+    "afterDuplicateRefresh": 1,
+    "afterRestore": 0,
+    "receiver": [
+      {
+        "type": "rising",
+        "source": "node-rising"
+      },
+      {
+        "type": "delay",
+        "dueMs": 160,
+        "source": "node-delay"
+      }
+    ],
+    "version": 3
+  },
+  "graphicalCreate": true,
+  "errors": []
+}

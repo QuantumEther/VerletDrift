@@ -1,0 +1,582 @@
+{
+  "source": "Deterministic generated fixture bank; discrete stimulus. Exact timestamps and stable sequence. Smoothed trace is the documented fixture computation.",
+  "cases": [
+    {
+      "name": "Slow opening",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 70,
+          "raw": 0.1,
+          "simulated": 0.07889279122089099,
+          "rate": 2.5,
+          "threshold": false
+        },
+        {
+          "timeMs": 140,
+          "raw": 0.2,
+          "simulated": 0.17443764859644204,
+          "rate": 2.5,
+          "threshold": false
+        },
+        {
+          "timeMs": 210,
+          "raw": 0.3,
+          "simulated": 0.2734972923412925,
+          "rate": 2.499999999999999,
+          "threshold": false
+        },
+        {
+          "timeMs": 280,
+          "raw": 0.4,
+          "simulated": 0.3732988093832507,
+          "rate": 2.500000000000001,
+          "threshold": false
+        },
+        {
+          "timeMs": 350,
+          "raw": 0.5,
+          "simulated": 0.47325691517090585,
+          "rate": 2.499999999999999,
+          "threshold": false
+        },
+        {
+          "timeMs": 420,
+          "raw": 0.6,
+          "simulated": 0.5732480724720398,
+          "rate": 2.499999999999999,
+          "threshold": true
+        },
+        {
+          "timeMs": 490,
+          "raw": 0.8,
+          "simulated": 0.7521389972460195,
+          "rate": 5.000000000000002,
+          "threshold": true
+        }
+      ],
+      "triggered": [],
+      "scheduled": 0
+    },
+    {
+      "name": "Rapid opening",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 28,
+          "raw": 0.8,
+          "simulated": 0.37059973377147765,
+          "rate": 28.571428571428573,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 28,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.8444444444444444,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 48,
+          "raw": 1,
+          "simulated": 0.5964408928216792,
+          "rate": 9.999999999999996,
+          "threshold": true
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 28,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.8444444444444444,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    },
+    {
+      "name": "Short blip between 50 ms snapshots",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 14,
+          "raw": 0.9,
+          "simulated": 0.24063077903470584,
+          "rate": 64.28571428571429,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 14,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.9222222222222222,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 26,
+          "raw": 0,
+          "simulated": 0.14889832962404928,
+          "rate": -75,
+          "threshold": false
+        },
+        {
+          "timeMs": 50,
+          "raw": 0,
+          "simulated": 0.05701211114662576,
+          "rate": 0,
+          "threshold": false
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 14,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.9222222222222222,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    },
+    {
+      "name": "Sudden release",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0.9,
+          "simulated": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 12,
+          "raw": 0,
+          "simulated": 0,
+          "rate": -75,
+          "threshold": false
+        }
+      ],
+      "triggered": [],
+      "scheduled": 0
+    },
+    {
+      "name": "Repeated blips and cooldown",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 10,
+          "raw": 0.9,
+          "simulated": 0.17933633737487276,
+          "rate": 90,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 10,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.9222222222222222,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 24,
+          "raw": 0,
+          "simulated": 0.10243854138597631,
+          "rate": -64.28571428571429,
+          "threshold": false
+        },
+        {
+          "timeMs": 50,
+          "raw": 0.9,
+          "simulated": 0.4524531978730462,
+          "rate": 34.61538461538461,
+          "threshold": true
+        },
+        {
+          "timeMs": 63,
+          "raw": 0,
+          "simulated": 0.2689927231303502,
+          "rate": -69.23076923076923,
+          "threshold": false
+        },
+        {
+          "timeMs": 130,
+          "raw": 0.95,
+          "simulated": 0.7963489529958518,
+          "rate": 23.75,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 130,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.961111111111111,
+            "blend": 1,
+            "pitch": 0
+          }
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 10,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.9222222222222222,
+          "blend": 1,
+          "pitch": 0
+        },
+        {
+          "timeMs": 130,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.961111111111111,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 2
+    },
+    {
+      "name": "Sustained full throttle",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 12,
+          "raw": 1,
+          "simulated": 0.2340716616353513,
+          "rate": 83.33333333333333,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 12,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 1,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 40,
+          "raw": 1,
+          "simulated": 0.5888877094928127,
+          "rate": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 180,
+          "raw": 1,
+          "simulated": 0.9816843611112658,
+          "rate": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 480,
+          "raw": 1,
+          "simulated": 0.9999766908988571,
+          "rate": 0,
+          "threshold": true
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 12,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 1,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    },
+    {
+      "name": "Low RPM nearest slice",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 15,
+          "raw": 0.9,
+          "simulated": 0.25512182048358967,
+          "rate": 60,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 15,
+            "sample": "Generated slot 1",
+            "slot": 0,
+            "scheduled": true,
+            "gain": 0.9222222222222222,
+            "blend": 1,
+            "pitch": 0
+          }
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 15,
+          "sample": "Generated slot 1",
+          "slot": 0,
+          "scheduled": true,
+          "gain": 0.9222222222222222,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    },
+    {
+      "name": "High RPM rejection",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 15,
+          "raw": 0.9,
+          "simulated": 0.25512182048358967,
+          "rate": 60,
+          "threshold": true
+        }
+      ],
+      "triggered": [],
+      "scheduled": 0
+    },
+    {
+      "name": "Gear engagement alone",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0.6,
+          "simulated": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 15,
+          "raw": 0.6,
+          "simulated": 0.17008121365572643,
+          "rate": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 200,
+          "raw": 0.6,
+          "simulated": 0.5929538229257871,
+          "rate": 0,
+          "threshold": true
+        }
+      ],
+      "triggered": [],
+      "scheduled": 0
+    },
+    {
+      "name": "Clutch cycle with held input",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0.7,
+          "simulated": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 12,
+          "raw": 0.7,
+          "simulated": 0.1638501631447459,
+          "rate": 0,
+          "threshold": true
+        },
+        {
+          "timeMs": 60,
+          "raw": 0.7,
+          "simulated": 0.5154820033189912,
+          "rate": 0,
+          "threshold": true
+        }
+      ],
+      "triggered": [],
+      "scheduled": 0
+    },
+    {
+      "name": "Irregular frame cadence",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 249,
+          "raw": 0,
+          "simulated": 0,
+          "rate": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 250,
+          "raw": 0.8,
+          "simulated": 0.01758170201231959,
+          "rate": 800,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 250,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.8444444444444444,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 271,
+          "raw": 0,
+          "simulated": 0.007590205778512594,
+          "rate": -38.095238095238095,
+          "threshold": false
+        },
+        {
+          "timeMs": 490,
+          "raw": 0,
+          "simulated": 0.0000011907864626535536,
+          "rate": 0,
+          "threshold": false
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 250,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.8444444444444444,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    },
+    {
+      "name": "Suspension then fresh press",
+      "traces": [
+        {
+          "timeMs": 0,
+          "raw": 0,
+          "simulated": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 18,
+          "raw": 0.9,
+          "simulated": 0.2967119585679246,
+          "rate": 50,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 18,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": false,
+            "gain": 0.9222222222222222,
+            "blend": 1,
+            "pitch": 0
+          }
+        },
+        {
+          "timeMs": 38,
+          "raw": 0,
+          "simulated": 0.1333212769845175,
+          "rate": -45,
+          "threshold": false
+        },
+        {
+          "timeMs": 180,
+          "raw": 0,
+          "simulated": 0.00045509997073475694,
+          "rate": 0,
+          "threshold": false
+        },
+        {
+          "timeMs": 191,
+          "raw": 0.9,
+          "simulated": 0.19553086134531322,
+          "rate": 81.81818181818181,
+          "threshold": true,
+          "trigger": {
+            "timeMs": 191,
+            "sample": "Generated slot 2",
+            "slot": 1,
+            "scheduled": true,
+            "gain": 0.9222222222222222,
+            "blend": 1,
+            "pitch": 0
+          }
+        }
+      ],
+      "triggered": [
+        {
+          "timeMs": 18,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": false,
+          "gain": 0.9222222222222222,
+          "blend": 1,
+          "pitch": 0
+        },
+        {
+          "timeMs": 191,
+          "sample": "Generated slot 2",
+          "slot": 1,
+          "scheduled": true,
+          "gain": 0.9222222222222222,
+          "blend": 1,
+          "pitch": 0
+        }
+      ],
+      "scheduled": 1
+    }
+  ]
+}
