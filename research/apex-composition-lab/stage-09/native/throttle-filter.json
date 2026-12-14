@@ -1,0 +1,92 @@
+{
+ "version": 7,
+ "name": "Throttle-controlled low-pass filter",
+ "nodes": [
+  {
+   "id": "e3-throttle",
+   "kind": "throttle",
+   "params": {},
+   "muted": false
+  },
+  {
+   "id": "e3-map",
+   "kind": "map",
+   "params": {
+    "min": 0,
+    "max": 1,
+    "low": 200,
+    "high": 8000
+   },
+   "muted": false
+  },
+  {
+   "id": "e3-pre",
+   "kind": "pre",
+   "params": {},
+   "muted": false
+  },
+  {
+   "id": "e3-lowpass",
+   "kind": "lowpass",
+   "params": {
+    "cutoff": 2000
+   },
+   "muted": false
+  },
+  {
+   "id": "e3-output",
+   "kind": "output",
+   "params": {
+    "gain": 1
+   },
+   "muted": false
+  }
+ ],
+ "links": [
+  {
+   "source": "e3-throttle",
+   "target": "e3-map",
+   "port": "value"
+  },
+  {
+   "source": "e3-map",
+   "target": "e3-lowpass",
+   "port": "cutoff"
+  },
+  {
+   "source": "e3-pre",
+   "target": "e3-lowpass",
+   "port": "audio"
+  },
+  {
+   "source": "e3-lowpass",
+   "target": "e3-output",
+   "port": "audio"
+  }
+ ],
+ "positions": {
+  "e3-throttle": [
+   0,
+   0
+  ],
+  "e3-map": [
+   260,
+   0
+  ],
+  "e3-pre": [
+   520,
+   0
+  ],
+  "e3-lowpass": [
+   0,
+   140
+  ],
+  "e3-output": [
+   260,
+   140
+  ]
+ },
+ "collapsed": [],
+ "groups": [],
+ "banks": []
+}

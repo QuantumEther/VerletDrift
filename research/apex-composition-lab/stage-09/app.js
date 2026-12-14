@@ -1,0 +1,613 @@
+const modal = $('modal'),
+  body9 = $('dialogbody');
+function show(title, content) {
+  release();
+  cancelLink();
+  $('heading').textContent = title;
+  body9.innerHTML = content;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+function closeModal() {
+  modal.close();
+  body9.innerHTML = '';
+}
+$('close').onclick = closeModal;
+modal.onclick = (e) => {
+  if (
+    (e.target === modal && e.clientX < modal.getBoundingClientRect().left) ||
+    (e.target === modal && e.clientX > modal.getBoundingClientRect().right)
+  )
+    closeModal();
+};
+const choice = (id, ic, title, text, style = '') =>
+  '<button data-choice="' +
+  id +
+  '" class="choice ' +
+  style +
+  '">' +
+  icon(ic, 21) +
+  '<span>' +
+  esc(title) +
+  '<small>' +
+  esc(text) +
+  '</small></span></button>';
+function choose(fn) {
+  all('[data-choice]', body9).forEach(
+    (b) =>
+      (b.onclick = () => {
+        try {
+          fn(b.dataset.choice);
+        } catch (e) {
+          closeModal();
+          warn(e.message);
+        }
+      })
+  );
+}
+function presetMenu() {
+  show(
+    'Instruments',
+    '<p>Choose a starting point. Undo restores the previous patch.</p>' +
+      Object.entries(recipes)
+        .map(([id, [a, b, c]]) => choice(id, spec[c][3], a, b))
+        .join('') +
+      choice('blank', 'plus', 'Empty patch', 'Start with a blank graph.')
+  );
+  choose((id) => {
+    closeModal();
+    replaceGraph(factory(id));
+  });
+}
+function builder() {
+  show(
+    'Build a patch',
+    choice('blank', 'plus', 'Start empty', 'Choose nodes and make the connections yourself.') +
+      section('Build a relationship') +
+      dropdown('buildsrc', 'Use', Object.fromEntries(pedals.map((k) => [k, spec[k][0]])), 'throttle') +
+      dropdown(
+        'builddst',
+        'To control',
+        Object.fromEntries(Object.entries(targets).map(([k, v]) => [k, v[0]])),
+        'filter'
+      ) +
+      '<div id="bounds"></div><p id="building"></p><p class="bad" id="builderError"></p><button id="create" class="mint wide">Build editable graph</button>'
+  );
+  choose(() => {
+    closeModal();
+    replaceGraph(factory('blank'));
+  });
+  function adjust() {
+    let d = $('builddst').value,
+      ev = ['strike', 'release'].includes(d);
+    for (let o of $('buildsrc').options) o.disabled = ev && ['rpm', 'speed'].includes(o.value);
+    if ($('buildsrc').selectedOptions[0]?.disabled) $('buildsrc').value = 'throttle';
+    let [label, unit, l, h] = targets[d];
+    $('bounds').innerHTML =
+      '<div class="row"><label class="field">' +
+      (ev ? 'Threshold /s' : 'Low · ' + unit) +
+      '<input class="wide" id="lo" type="number" step="any" value="' +
+      l +
+      '"></label><label class="field">' +
+      (ev ? 'Cooldown · s' : 'High · ' + unit) +
+      '<input id="hi" class="wide" type="number" step="any" value="' +
+      h +
+      '"></label></div>';
+    summary();
+  }
+  function summary() {
+    let d = $('builddst').value;
+    $('building').textContent =
+      spec[$('buildsrc').value][0] +
+      ' → ' +
+      (['strike', 'release'].includes(d)
+        ? 'Rate → Threshold → Sample'
+        : d === 'steps'
+          ? 'Map Range → Maqam → Bayan'
+          : 'Map Range → ' + targets[d][0]) +
+      ' → Output';
+  }
+  $('builddst').onchange = adjust;
+  $('buildsrc').onchange = summary;
+  adjust();
+  $('create').onclick = () => {
+    try {
+      let src = $('buildsrc').value,
+        d = $('builddst').value,
+        v = [$('lo').valueAsNumber, $('hi').valueAsNumber],
+        r = { filter: [40, 16000], pitch: [20, 12000], steps: [0, 7], pan: [-1, 1], level: [0, 1] }[d];
+      if (v.some((x) => !Number.isFinite(x))) throw Error('Enter both endpoints.');
+      if (r && v.some((x) => x < r[0] || x > r[1] || (d === 'steps' && !Number.isInteger(x))))
+        throw Error('Use ' + (d === 'steps' ? 'whole numbers ' : '') + 'between ' + r.join(' and ') + '.');
+      let G = build(src, d, ...v);
+      compile(G);
+      closeModal();
+      replaceGraph(G);
+    } catch (e) {
+      $('builderError').textContent = e.message;
+    }
+  };
+}
+function addNode(k, plugFrom = null, port = '') {
+  let id = newid(),
+    n = node(k, id),
+    src = plugFrom?.id;
+  let ok = change(() => {
+    if (!src) {
+      n.x = (viewport.clientWidth * 0.5 - ox) / zoom - 84;
+      n.y = (viewport.clientHeight * 0.5 - oy) / zoom - 60;
+      while (g.nodes.some((a) => Math.abs(a.x - n.x) < 180 && Math.abs(a.y - n.y) < 150)) n.x += 212;
+      if (!g.nodes.length) {
+        n.x = 0;
+        n.y = 1000;
+      }
+    }
+    if (g.name === 'Empty patch') g.name = 'My instrument';
+    g.nodes.push(n);
+    selected = id;
+  }, !src);
+  if (ok && src) {
+    if (plugFrom.port === 'out') connect(src, id, port);
+    else connect(id, src, plugFrom.port);
+    change(() => arrange(g), true);
+  }
+}
+function palette(pin) {
+  const categories = [
+    ['Inputs', ['keys', ...pedals]],
+    ['Control', ['map', 'scale', 'rate', 'edge']],
+    ['Sound', sounds],
+    ['Processing & output', ['filter', 'pan', 'gain', 'mix', 'out']]
+  ];
+  let opts = {},
+    h = '';
+  for (const [title, list] of categories) {
+    let choices = '';
+    for (let k of list) {
+      if ((k === 'motor' || k === 'out' || k === 'keys' || k === 'scale' || pedals.includes(k)) && first(k))
+        continue;
+      let options = [''];
+      if (pin) {
+        let source = by(pin.id),
+          isOut = pin.port === 'out',
+          type = isOut ? plan.types.get(pin.id) : ins(source)[pin.port];
+        options = isOut
+          ? Object.keys(spec[k][2]).filter((i) => cls(spec[k][2][i]) === cls(type))
+          : k !== 'out' && cls(spec[k][1]) === cls(type)
+            ? ['out']
+            : [];
+      }
+      for (let port of options) {
+        let id = k + '-' + port;
+        opts[id] = [k, port];
+        choices += choice(
+          id,
+          spec[k][3],
+          spec[k][0] + (port && port !== 'out' ? ' · ' + port : ''),
+          nodeDescription(k),
+          cls(spec[k][1])
+        );
+      }
+    }
+    if (choices) h += section(title) + choices;
+  }
+  show(
+    pin ? 'Connect a new node' : 'Add node',
+    '<input id="search" class="wide" placeholder="Find a node…" aria-label="Find a node">' +
+      (h || '<p>No available nodes. Connect to an existing input.</p>')
+  );
+  $('search').oninput = () => {
+    for (const b of all('.choice', body9))
+      b.hidden = !b.textContent.toLowerCase().includes($('search').value.toLowerCase());
+  };
+  $('search').onkeydown = (e) => {
+    if (e.key === 'Enter') body9.querySelector('.choice:not([hidden])')?.click();
+  };
+  $('search').focus();
+  choose((x) => {
+    closeModal();
+    addNode(opts[x][0], pin, opts[x][1]);
+  });
+}
+function download(name, obj) {
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' }));
+  el.download = name.replace(/[^a-z0-9_-]/gi, '-') + '.json';
+  el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 3000);
+}
+function bridge() {
+  let s = first('scale'),
+    map = first('map'),
+    f = first('filter'),
+    raw;
+  if (s) {
+    raw = copy(assets.patches['maqam-rast']);
+    let get = (id) => raw.nodes.find((n) => n.id === 'e3-' + id).params;
+    get('degree-table').collection.values = copy(s.p.cents);
+    get('fixed-tonic').operation.constant.value = s.p.root;
+    get('degree-select').collection.defaults.index = clamp(
+      Math.round(from(s, 'Degree', degree)),
+      0,
+      s.p.cents.length - 1
+    );
+    raw.nodes.find((n) => n.id === 'e3-degree-table').title = 'Editable tuning';
+    raw.name = 'APEX 09 · ' + s.p.name + ' tuning';
+  } else if (f && map && srcOf(f.id, 'Cutoff') === map && srcOf(map.id, 'Value')?.k === 'throttle') {
+    raw = copy(assets.patches['throttle-filter']);
+    let { lo, hi, min, max } = map.p;
+    Object.assign(raw.nodes.find((n) => n.kind === 'map').params, { min, max, low: lo, high: hi });
+    raw.name = 'APEX 09 · Throttle filter';
+  }
+  if (raw) ApexStudioModel.compile(raw);
+  return raw;
+}
+function importLegacy(raw) {
+  const x = ApexStudioModel.compile(raw).nodes,
+    tab = x.get('e3-degree-table'),
+    m = x.get('e3-map');
+  const match = (key) => {
+    let orig = assets.patches[key];
+    return (
+      orig.nodes.length === x.size &&
+      orig.nodes.every((n) => x.get(n.id)?.kind === n.kind) &&
+      orig.links.length === raw.links.length &&
+      orig.links.every((l) =>
+        raw.links.some((v) => v.source === l.source && v.target === l.target && v.port === l.port)
+      )
+    );
+  };
+  if (tab && match('maqam-rast')) {
+    let a = factory('rast'),
+      s = sourceBy(a, 'b');
+    s.p.name = 'Imported';
+    s.p.cents = tab.collectionPlan.run({}).array.slice();
+    s.p.root = x.get('e3-fixed-tonic').params.operation.constant.value;
+    a.name = 'Maqam · imported';
+    return [
+      a,
+      x.get('e3-degree-select').params.collection.defaults.index,
+      'Imported the degree table, tonic and selected index. This version uses Bayan playback.'
+    ];
+  }
+  if (m && match('throttle-filter')) {
+    let { low, high, min, max } = m.params;
+    let a = build('throttle', 'filter', low, high);
+    Object.assign(sourceBy(a, 'b').p, { min, max });
+    return [a, 0, 'Imported the throttle mapping. The audio source is a synthetic engine.'];
+  }
+  throw Error('This Studio graph is outside the tuning and throttle-filter templates supported here.');
+}
+function pack() {
+  compile(g);
+  const withSample = g.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local');
+  return {
+    format: 'APEX09',
+    version: 2,
+    graph: g,
+    degree,
+    drive: live() ? null : drive,
+    reedSet: assets.private ? 'recorded' : 'generated',
+    volume,
+    loop,
+    sample: withSample ? userSample : null
+  };
+}
+function saveMenu() {
+  let raw, error;
+  try {
+    raw = bridge();
+  } catch (e) {
+    error = e.message;
+  }
+  show(
+    'Save patch',
+    '<p>Download a Stage 09 patch with its cables, positions, controls and any loaded sample in use. Keep embedded audio private. Engine WAVs are linked by name and fingerprint. Playback reopens stopped. Use Open to restore it.</p><label class="field">Patch name<input id="rename" type="text" maxlength="64" value="' +
+      esc(g.name) +
+      '"></label><button class="mint wide" id="download">Download Stage 09 patch</button>' +
+      section('Stage 08 compatibility') +
+      (raw
+        ? '<p>' +
+          (first('scale')
+            ? 'Copy the tonic, degree table and index into the original Studio graph. The octave pad maps to the last stored degree. Stage 08 uses its own sample and playback limits.'
+            : 'Copy the throttle mapping into the original engine pre-FX filter template. In Stage 08 choose Patch only.') +
+          ' Other nodes and recordings stay here.</p><button id="bridge" class="wide">Export Studio template</button>'
+        : '<p>' +
+          esc(error || 'Studio template export is available for Maqam and the throttle filter.') +
+          '</p>')
+  );
+  $('download').onclick = () => {
+    let name = $('rename').value.trim() || g.name;
+    if (name !== g.name) {
+      let old = snapshot();
+      g.name = name;
+      push(old);
+      render();
+    }
+    download(g.name + '-APEX09', pack());
+    closeModal();
+  };
+  if (raw)
+    $('bridge').onclick = () => {
+      download(g.name + '-Studio', raw);
+      closeModal();
+    };
+}
+function encodePCM(a) {
+  const bytes = new Uint8Array(Int16Array.from(a, (x) => clamp(x, -1, 1) * 32767).buffer);
+  let b = '';
+  for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(b);
+}
+function useLocal(data) {
+  if (
+    !data ||
+    typeof data.pcm !== 'string' ||
+    typeof data.name !== 'string' ||
+    !Number.isFinite(data.root) ||
+    !Number.isInteger(data.sr) ||
+    data.sr < 8000 ||
+    data.sr > 192000 ||
+    data.pcm.length > 18000000
+  )
+    throw Error('Invalid embedded recording.');
+  let a = Float32Array.from(new Int16Array(bytes(data.pcm).buffer), (x) => x / 32768);
+  if (a.length < data.sr * 0.025 || a.length > data.sr * 30 || data.root < 16 || data.root > 1600)
+    throw Error('Invalid recording length or root.');
+  let b = buffer(a, data.sr);
+  userSample = data;
+  bank.Local = b;
+  pcm.Local = a;
+  plot = null;
+}
+function loadPatch(obj) {
+  if (obj.format !== 'APEX09') {
+    let [G, i, msg] = importLegacy(obj);
+    replaceGraph(G);
+    degree = clamp(i || 0, 0, first('scale')?.p.cents.length || 0);
+    compute();
+    warn(msg, false);
+    return;
+  }
+  if (![1, 2].includes(obj.version)) throw Error('Unsupported patch version.');
+  let G = obj.graph;
+  compile(G);
+  if (obj.reedSet !== undefined && !['generated', 'recorded'].includes(obj.reedSet))
+    throw Error('Unknown reed set.');
+  if (
+    !Number.isInteger(obj.degree) ||
+    typeof obj.loop !== 'boolean' ||
+    !Number.isFinite(obj.volume) ||
+    obj.volume < 0 ||
+    obj.volume > 1
+  )
+    throw Error('Missing or invalid patch controls.');
+  if (obj.version === 1 && G.nodes.some((n) => ['motor', 'mix'].includes(n.k)))
+    throw Error('Use version 2 for Live drive.');
+  if (G.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local')) {
+    audioOn();
+    useLocal(obj.sample);
+  }
+  replaceGraph(G);
+  loop = !!obj.loop;
+  if (Number.isInteger(obj.degree)) degree = clamp(obj.degree, 0, first('scale')?.p.cents.length || 0);
+  if (Number.isFinite(obj.volume)) vol(clamp(obj.volume, 0, 1));
+  for (const k of pedals)
+    if (Number.isFinite(obj.drive?.[k])) setDrive(k, clamp(obj.drive[k], ...ranges[spec[k][1]]));
+  render(true);
+  warn(
+    missing()
+      ? 'Relink ' + choiceSource().name + ' to start.'
+      : (obj.reedSet || 'recorded') !== (assets.private ? 'recorded' : 'generated')
+        ? 'This copy uses different built-in reeds. Select the sampler to check the source.'
+        : 'Restored ' + G.name + '. Press ' + (live() ? 'Start engine' : 'Play') + ' to listen.',
+    missing()
+  );
+}
+$('file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  try {
+    if (file.size > 22000000) throw Error('Patch exceeds 22 MB.');
+    let o = JSON.parse(await file.text());
+    loadPatch(o);
+  } catch (err) {
+    show(
+      'Could not open patch',
+      '<p>' +
+        esc(err.message) +
+        '</p><p>Your current patch is still here. Open a Stage 09 JSON, or a matching Studio tuning or throttle-filter template.</p>'
+    );
+  }
+};
+$('samplefile').onchange = async (e) => {
+  let f = e.target.files[0];
+  if (!f) return;
+  e.target.value = '';
+  let n = by(selected);
+  if (n?.k !== 'voice') return;
+  try {
+    if (f.size > 40000000) throw Error('Select an audio file under 40 MB.');
+    audioOn();
+    let b = await ctx.decodeAudioData(await f.arrayBuffer());
+    if (b.duration > 30 || b.duration < 0.025)
+      throw Error('Choose a clip from 25 milliseconds to 30 seconds.');
+    let a = new Float32Array(b.length);
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      let t = b.getChannelData(c);
+      for (let j = 0; j < a.length; j++) a[j] += t[j] / b.numberOfChannels;
+    }
+    if (by(n.id) !== n) throw Error('Select the sampler and try again.');
+    useLocal({ pcm: encodePCM(a), sr: b.sampleRate, root: 220, name: f.name.slice(0, 72) });
+    rackKey = null;
+    change(() => {
+      n.p.sound = 'Local';
+      n.p.root = 220;
+    });
+    warn('Recording loaded in the shared local slot. Set its original pitch under Sample root.', false);
+  } catch (err) {
+    show('Could not load recording', '<p>' + esc(err.message) + '</p>');
+  }
+};
+function vol(v) {
+  volume = v;
+  $('vol').value = Math.round(volume * 100);
+  $('volval').textContent = $('vol').value + '%';
+  progress($('vol'));
+  if (master) target(master.gain, v);
+}
+$('vol').oninput = (e) => vol(e.target.value / 100);
+function go() {
+  if (running && ctx.state === 'suspended') {
+    audioOn();
+    return;
+  }
+  if (live()) {
+    if (running) select(first('motor').id);
+    else startMotor();
+    return;
+  }
+  driveStart = null;
+  if (!running) {
+    play();
+    return;
+  }
+  if (eventVoice()) {
+    for (const n of g.nodes) if (n.k === 'voice' && srcOf(n.id, 'Strike')) strike(n);
+  } else {
+    clearTimeout(seq);
+    playing = false;
+    rebuild();
+    buttons();
+  }
+}
+function help() {
+  show(
+    'Play your first patch',
+    section('01   /   Hear the instrument') +
+      '<p>Press Play scale. Then use A S D F G H J K to choose a degree. Select Maqam on the graph to edit the tuning in cents. Choose Bayan to switch recordings or load a local sample.</p>' +
+      section('Drive a phrase') +
+      '<p>Choose Bayan drive in the instrument menu. Drive phrase animates the three faders for 8.6 seconds. Touch a fader to take over. Everything you hear passes through the editable graph.</p>' +
+      section('02   /   Build a relationship') +
+      '<p>Choose Build → Throttle → Filter cutoff. Build, press Play and hold W. The filter opens. Click Map Range and lower High to 1,200 Hz. Open Trace to inspect the result.</p>' +
+      section('03   /   Wire it yourself') +
+      '<p>Build → Start empty. Add Oscillator and Output. Drag from Audio to In, or click the two sockets in order. Add Engine RPM and connect it to Pitch. A Map Range appears. Press Play, then move the RPM fader.</p><p>Drag a cable into empty space to choose a compatible node. Select a cable to disconnect it. Drag blank space to pan. Scroll to zoom. Arrange resets positions. Press Esc to stop or cancel a connection.</p>' +
+      section('04   /   Files & scope') +
+      '<p>Save downloads a JSON file. Open restores it. Changes live in this tab until saved. One shared recording slot accepts up to 30 seconds, downmixed to mono. Loading another recording replaces that slot.</p><p>Stage 09 is an offline workbench. Live drive uses the production vehicle and recording player. Choose Recorded engine for a local WAV. W revs, S brakes, A disengages the clutch and N or 1–6 shifts. The other instruments use free faders and Engine tone is synthesized. Studio template transfer covers Maqam tuning and the throttle filter. Use Stage 08 for full vehicle sessions and legacy projects.</p>'
+  );
+}
+$('sweep').onclick = () => {
+  if (driveStart !== null) driveStart = null;
+  else {
+    play();
+    driveStart = performance.now();
+  }
+  buttons();
+};
+const actions = {
+  presets: presetMenu,
+  new: builder,
+  save: saveMenu,
+  open: () => $('file').click(),
+  undo: () => undo(),
+  redo: () => undo(true),
+  help,
+  go,
+  stop,
+  sequence: playScale,
+  loop: () => {
+    loop = !loop;
+    buttons();
+  },
+  add: () => palette(pending ? { ...pending } : null),
+  fit: fitGraph,
+  layout: () => change(() => arrange(g), true),
+  expand: () => {
+    document.body.classList.toggle('full');
+    requestAnimationFrame(fitGraph);
+  },
+  audit: () => show('Signal trace', '<div id="tracebody">' + trace() + '</div>'),
+  unsolo: () => {
+    solo = null;
+    monitorNode();
+    buttons();
+    inspect();
+  }
+};
+for (const [id, f] of Object.entries(actions)) $(id).onclick = f;
+let keyDrive = null;
+function release() {
+  if (g && live()) driveRelease();
+  if (keyDrive) {
+    setDrive(keyDrive.k, keyDrive.v);
+    keyDrive = null;
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if (modal.open) return;
+  let k = e.key.toUpperCase();
+  if (k === 'ESCAPE') {
+    if (pending) cancelLink();
+    else stop();
+    return;
+  }
+  if (e.target.matches('input:not([type=range]),select,textarea')) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (k === 'Z') {
+      e.preventDefault();
+      undo(e.shiftKey);
+    }
+    if (k === 'S') {
+      e.preventDefault();
+      saveMenu();
+    }
+    return;
+  }
+  if (e.code === 'Space' && e.repeat) {
+    e.preventDefault();
+    return;
+  }
+  if (e.repeat || e.altKey) return;
+  if (live() && vehicleKey(e)) return;
+  if (k === 'W') {
+    let k = first('throttle') ? 'throttle' : first('rpm') ? 'rpm' : null;
+    if (k && !keyDrive) {
+      keyDrive = { k, v: drive[k] };
+      setDrive(k, k === 'rpm' ? 6500 : 1);
+    }
+  } else if (e.code === 'Space') {
+    e.preventDefault();
+    running || busy ? stop() : play();
+  } else if (notes.includes(k) && keyable() && notes.indexOf(k) <= first('scale').p.cents.length)
+    one(notes.indexOf(k));
+  else if (k === 'DELETE' || k === 'BACKSPACE') {
+    e.preventDefault();
+    remove();
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (heldDrive.delete(e.code)) {
+    engineControl(shortcuts[e.code], 0);
+    if (e.code === 'KeyW' && $('d-demand')) {
+      $('d-demand').value = 0;
+      progress($('d-demand'));
+    }
+  } else if (!live() && e.code === 'KeyW') release();
+});
+window.addEventListener('blur', release);
+$('engineFile').onchange = loadEngineFile;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) release();
+});
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('input:not([type=range]),select,textarea')) release();
+});
+window.addEventListener('pagehide', stop);
+new ResizeObserver(() => {
+  plot = null;
+  if (g) fitGraph();
+}).observe(viewport);
+vol(0.55);
+replaceGraph(factory('rast'));
+requestAnimationFrame(animate);

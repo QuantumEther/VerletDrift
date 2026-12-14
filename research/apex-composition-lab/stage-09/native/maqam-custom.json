@@ -1,0 +1,1031 @@
+{
+  "version": 7,
+  "name": "Editable Maqam • Custom",
+  "nodes": [
+    {
+      "id": "e3-degree-table",
+      "kind": "editableTable",
+      "title": "Editable Custom tuning",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "cents",
+            "quantity": "Pitch interval"
+          },
+          "values": [
+            0,
+            117,
+            471,
+            690
+          ]
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-fixed-tonic",
+      "kind": "foundation",
+      "title": "Fixed tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "constant",
+          "ports": {},
+          "defaults": {},
+          "constant": {
+            "unit": "Hz",
+            "quantity": "Frequency",
+            "value": 220
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-engine-rpm",
+      "kind": "rpm",
+      "title": "Live engine RPM",
+      "params": {},
+      "muted": false
+    },
+    {
+      "id": "e3-rpm-to-frequency",
+      "kind": "foundation",
+      "title": "Two cylinder engine rate",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromLow": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromHigh": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "low": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "high": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 1800,
+            "fromLow": 0,
+            "fromHigh": 6000,
+            "low": 0,
+            "high": 100
+          },
+          "clamp": false
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-track-floor",
+      "kind": "foundation",
+      "title": "Track floor (10 Hz)",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "maximum",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 10
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-relative-tonic",
+      "kind": "foundation",
+      "title": "Track / fixed tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "divide",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-octave-distance",
+      "kind": "foundation",
+      "title": "Relative octave distance",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "log2",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            }
+          },
+          "defaults": {
+            "a": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-cents-distance",
+      "kind": "foundation",
+      "title": "Octaves → cents",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromLow": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromHigh": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "low": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            },
+            "high": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": 0,
+            "high": 1200
+          },
+          "clamp": false
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-periodic-nearest",
+      "kind": "collectionValue",
+      "title": "Nearest degree in adjacent octaves",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "cents",
+            "quantity": "Pitch interval"
+          },
+          "op": "nearest",
+          "defaults": {
+            "query": 0,
+            "period": 1200
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-tonic-snap-ratio",
+      "kind": "foundation",
+      "title": "Nearest cents → ratio",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "centsToRatio",
+          "ports": {
+            "a": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-quantized-tonic",
+      "kind": "foundation",
+      "title": "Scale-snapped tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "factor",
+              "quantity": "Frequency ratio"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-quantize-mode",
+      "kind": "foundation",
+      "title": "Quantize tracked tonic?",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "select",
+          "ports": {
+            "condition": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            },
+            "yes": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "no": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "condition": true,
+            "yes": 0,
+            "no": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-track-mode",
+      "kind": "foundation",
+      "title": "Track engine tonic?",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "select",
+          "ports": {
+            "condition": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            },
+            "yes": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "no": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "condition": false,
+            "yes": 0,
+            "no": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-octave-register",
+      "kind": "foundation",
+      "title": "Register factor · 2 ^ octave",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "power",
+          "ports": {
+            "a": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "b": {
+              "unit": "scalar",
+              "quantity": "Number"
+            }
+          },
+          "defaults": {
+            "a": 2,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-registered-tonic",
+      "kind": "foundation",
+      "title": "Registered tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "scalar",
+              "quantity": "Number"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-ratios",
+      "kind": "collection",
+      "title": "For each degree: cents → ratio",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "cents",
+            "quantity": "Pitch interval"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "centsToRatio",
+            "ports": {
+              "a": {
+                "unit": "cents",
+                "quantity": "Pitch interval"
+              }
+            },
+            "defaults": {
+              "a": 0
+            }
+          },
+          "elementPort": "a",
+          "defaults": {}
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-frequencies",
+      "kind": "collection",
+      "title": "For each ratio: multiply by tonic",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "factor",
+            "quantity": "Frequency ratio"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "multiply",
+            "ports": {
+              "a": {
+                "unit": "factor",
+                "quantity": "Frequency ratio"
+              },
+              "b": {
+                "unit": "Hz",
+                "quantity": "Frequency"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "b": 0
+            }
+          },
+          "elementPort": "a",
+          "defaults": {
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-select",
+      "kind": "collectionValue",
+      "title": "Selected degree (zero-based)",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "Hz",
+            "quantity": "Frequency"
+          },
+          "op": "at",
+          "defaults": {
+            "index": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-sample-anchor-hz",
+      "kind": "foundation",
+      "title": "Generated sample reference",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "constant",
+          "ports": {},
+          "defaults": {},
+          "constant": {
+            "unit": "Hz",
+            "quantity": "Frequency",
+            "value": 440
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-against-anchor",
+      "kind": "foundation",
+      "title": "Target / sample reference",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "divide",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-target-octaves",
+      "kind": "foundation",
+      "title": "Sample pitch octave offset",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "log2",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            }
+          },
+          "defaults": {
+            "a": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-target-semitones",
+      "kind": "foundation",
+      "title": "Sample transposition (semitones)",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromLow": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromHigh": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "low": {
+              "unit": "semitones",
+              "quantity": "Pitch interval"
+            },
+            "high": {
+              "unit": "semitones",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": 0,
+            "high": 12
+          },
+          "clamp": false
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-strike",
+      "kind": "manual",
+      "title": "Manual trigger",
+      "params": {},
+      "muted": false
+    },
+    {
+      "id": "e3-voice",
+      "kind": "sample",
+      "title": "Generated Workshop Bronze A4",
+      "params": {
+        "sound": "local",
+        "bank": "Workshop",
+        "sampleFile": "Bronze A4",
+        "note": "fixed",
+        "tuning": "native",
+        "attack": 0.008,
+        "decay": 0.9,
+        "intensity": 0.42,
+        "amplitude": 0.4
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-output",
+      "kind": "output",
+      "title": "Studio output",
+      "params": {
+        "gain": 0.16
+      },
+      "muted": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-engine-rpm",
+      "target": "e3-rpm-to-frequency",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-rpm-to-frequency",
+      "target": "e3-track-floor",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-track-floor",
+      "target": "e3-relative-tonic",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-fixed-tonic",
+      "target": "e3-relative-tonic",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-relative-tonic",
+      "target": "e3-octave-distance",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-octave-distance",
+      "target": "e3-cents-distance",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-table",
+      "target": "e3-periodic-nearest",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "cents",
+        "quantity": "Pitch interval"
+      }
+    },
+    {
+      "source": "e3-cents-distance",
+      "target": "e3-periodic-nearest",
+      "port": "query",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-periodic-nearest",
+      "target": "e3-tonic-snap-ratio",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-fixed-tonic",
+      "target": "e3-quantized-tonic",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-tonic-snap-ratio",
+      "target": "e3-quantized-tonic",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-quantized-tonic",
+      "target": "e3-quantize-mode",
+      "port": "yes",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-track-floor",
+      "target": "e3-quantize-mode",
+      "port": "no",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-quantize-mode",
+      "target": "e3-track-mode",
+      "port": "yes",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-fixed-tonic",
+      "target": "e3-track-mode",
+      "port": "no",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-track-mode",
+      "target": "e3-registered-tonic",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-octave-register",
+      "target": "e3-registered-tonic",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-table",
+      "target": "e3-degree-ratios",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "cents",
+        "quantity": "Pitch interval"
+      }
+    },
+    {
+      "source": "e3-degree-ratios",
+      "target": "e3-degree-frequencies",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "factor",
+        "quantity": "Frequency ratio"
+      }
+    },
+    {
+      "source": "e3-registered-tonic",
+      "target": "e3-degree-frequencies",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-frequencies",
+      "target": "e3-degree-select",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "Hz",
+        "quantity": "Frequency"
+      }
+    },
+    {
+      "source": "e3-degree-select",
+      "target": "e3-against-anchor",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-sample-anchor-hz",
+      "target": "e3-against-anchor",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-against-anchor",
+      "target": "e3-target-octaves",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-target-octaves",
+      "target": "e3-target-semitones",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-strike",
+      "target": "e3-voice",
+      "port": "trigger"
+    },
+    {
+      "source": "e3-target-semitones",
+      "target": "e3-voice",
+      "port": "pitch",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-voice",
+      "target": "e3-output",
+      "port": "audio"
+    }
+  ],
+  "positions": {
+    "e3-degree-table": [
+      0,
+      0
+    ],
+    "e3-fixed-tonic": [
+      228,
+      0
+    ],
+    "e3-engine-rpm": [
+      456,
+      0
+    ],
+    "e3-rpm-to-frequency": [
+      684,
+      0
+    ],
+    "e3-track-floor": [
+      912,
+      0
+    ],
+    "e3-relative-tonic": [
+      0,
+      154
+    ],
+    "e3-octave-distance": [
+      228,
+      154
+    ],
+    "e3-cents-distance": [
+      456,
+      154
+    ],
+    "e3-periodic-nearest": [
+      684,
+      154
+    ],
+    "e3-tonic-snap-ratio": [
+      912,
+      154
+    ],
+    "e3-quantized-tonic": [
+      0,
+      308
+    ],
+    "e3-quantize-mode": [
+      228,
+      308
+    ],
+    "e3-track-mode": [
+      456,
+      308
+    ],
+    "e3-octave-register": [
+      684,
+      308
+    ],
+    "e3-registered-tonic": [
+      912,
+      308
+    ],
+    "e3-degree-ratios": [
+      0,
+      462
+    ],
+    "e3-degree-frequencies": [
+      228,
+      462
+    ],
+    "e3-degree-select": [
+      456,
+      462
+    ],
+    "e3-sample-anchor-hz": [
+      684,
+      462
+    ],
+    "e3-against-anchor": [
+      912,
+      462
+    ],
+    "e3-target-octaves": [
+      0,
+      616
+    ],
+    "e3-target-semitones": [
+      228,
+      616
+    ],
+    "e3-strike": [
+      456,
+      616
+    ],
+    "e3-voice": [
+      684,
+      616
+    ],
+    "e3-output": [
+      912,
+      616
+    ]
+  },
+  "groups": [
+    {
+      "id": "grp-maqam",
+      "name": "Editable Maqam tuning",
+      "description": "A typed degree table, periodic nearest quantizer and bounded pitch mapping with a generated sample audition.",
+      "members": [
+        "e3-degree-table",
+        "e3-fixed-tonic",
+        "e3-engine-rpm",
+        "e3-rpm-to-frequency",
+        "e3-track-floor",
+        "e3-relative-tonic",
+        "e3-octave-distance",
+        "e3-cents-distance",
+        "e3-periodic-nearest",
+        "e3-tonic-snap-ratio",
+        "e3-quantized-tonic",
+        "e3-quantize-mode",
+        "e3-track-mode",
+        "e3-octave-register",
+        "e3-registered-tonic",
+        "e3-degree-ratios",
+        "e3-degree-frequencies",
+        "e3-degree-select",
+        "e3-sample-anchor-hz",
+        "e3-against-anchor",
+        "e3-target-octaves",
+        "e3-target-semitones",
+        "e3-strike",
+        "e3-voice"
+      ],
+      "outputs": [
+        "e3-voice",
+        "e3-degree-select"
+      ],
+      "inputs": [],
+      "parameters": [
+        {
+          "id": "e3-voice",
+          "key": "amplitude",
+          "name": "Maqam voice level",
+          "description": "Gain of the generated Workshop audition voice.",
+          "category": "Maqam",
+          "main": true,
+          "control": "slider"
+        }
+      ],
+      "outputNames": {
+        "e3-voice": "Audition audio",
+        "e3-degree-select": "Selected pitch (Hz)"
+      }
+    }
+  ],
+  "collapsed": [],
+  "banks": []
+}

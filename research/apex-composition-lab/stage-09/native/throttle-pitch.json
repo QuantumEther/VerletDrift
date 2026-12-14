@@ -1,0 +1,99 @@
+{
+ "version": 7,
+ "name": "Throttle-controlled pitch offset",
+ "nodes": [
+  {
+   "id": "e3-throttle2",
+   "kind": "throttle",
+   "params": {},
+   "muted": false
+  },
+  {
+   "id": "e3-map2",
+   "kind": "map",
+   "params": {
+    "min": 0,
+    "max": 1,
+    "low": 0,
+    "high": 12
+   },
+   "muted": false
+  },
+  {
+   "id": "e3-manual",
+   "kind": "manual",
+   "params": {},
+   "muted": false
+  },
+  {
+   "id": "e3-voice",
+   "kind": "resonator",
+   "params": {
+    "intensity": 0.55,
+    "attack": 0.008,
+    "decay": 2.8,
+    "pitch": 0,
+    "amplitude": 1,
+    "bend": 0,
+    "sound": "bell",
+    "note": "fixed"
+   },
+   "muted": false
+  },
+  {
+   "id": "e3-output2",
+   "kind": "output",
+   "params": {
+    "gain": 1
+   },
+   "muted": false
+  }
+ ],
+ "links": [
+  {
+   "source": "e3-throttle2",
+   "target": "e3-map2",
+   "port": "value"
+  },
+  {
+   "source": "e3-map2",
+   "target": "e3-voice",
+   "port": "pitch"
+  },
+  {
+   "source": "e3-manual",
+   "target": "e3-voice",
+   "port": "trigger"
+  },
+  {
+   "source": "e3-voice",
+   "target": "e3-output2",
+   "port": "audio"
+  }
+ ],
+ "positions": {
+  "e3-throttle2": [
+   0,
+   0
+  ],
+  "e3-map2": [
+   260,
+   0
+  ],
+  "e3-manual": [
+   520,
+   0
+  ],
+  "e3-voice": [
+   0,
+   140
+  ],
+  "e3-output2": [
+   260,
+   140
+  ]
+ },
+ "collapsed": [],
+ "groups": [],
+ "banks": []
+}

@@ -1,0 +1,95 @@
+"""Build the portable public entry, or opt in to an out-of-tree private copy."""
+import argparse, base64, gzip, json, re, wave
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+lab = here.parent
+vehicle = lab.parent / 'scientific-rebuild/fast-vehicle-poc/variable-terrain'
+host = lab / 'stage-07'
+
+
+def encoded(data):
+    return base64.b64encode(data).decode('ascii')
+
+
+def pack(data):
+    return encoded(gzip.compress(data, mtime=0))
+
+
+def production():
+    """Link the JS host boundary once at build time. Fail on reference drift."""
+    html = (host/'index.html').read_text()
+    # The optional GPU lab has no bank in this migration. Avoid starting its
+    # separate renderer or packaging a second nested application.
+    if html.count('  iframe.srcdoc="') != 1:
+        raise ValueError('Check optional R4 frame')
+    html = re.sub(r'^  iframe\.srcdoc=".*$', '', html, flags=re.M)
+    hooks = {
+        'AC=new (window.AudioContext||window.webkitAudioContext)()': 'AC=frameElement.audio.context',
+        'sum.connect(AC.destination)': 'sum.connect(frameElement.audio.inlet)',
+        'await tryKnob();await tryHigh();': '/* No optional banks in the portable player. */',
+        'histCommit();apexSessionSetup();apexWelcome();': (here/'production.js').read_text(),
+        'drawScope();requestAnimationFrame(tick);': 'drawScope();publishVehicle(tick);',
+    }
+    for key in hooks:
+        if html.count(key) != 1:
+            raise ValueError('Production interface changed at ' + key)
+    html = re.sub('|'.join(map(re.escape, hooks)), lambda m: hooks[m[0]], html)
+
+    def inline(m):
+        source = (vehicle / m[2].split('?')[0]).resolve()
+        if not source.is_relative_to(lab.parent):
+            raise ValueError(source)
+        data = source.read_text()
+        # The disabled worker and benchmark links normally resolve from external scripts.
+        if source.name == 'modal-analysis.js':
+            data = data.replace("document.currentScript.src", "document.baseURI")
+        if source.name == 'performance.js':
+            data = data.replace("""document.querySelector('script[src*="stage-06/performance.js"]').src""", "document.baseURI")
+        if m[1] == 'link':
+            return '<style>' + data + '</style>'
+        return '<script>' + data.replace('</script>', r'<\/script>') + '</script>'
+    html = re.sub(r'<(link|script) [^>]*(?:src|href)="([^"]+)"[^>]*>(?:</script>)?', inline, html)
+    return pack(html.encode())
+
+
+def build():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--recordings', type=Path, help='Private prototype directory, never inferred')
+    parser.add_argument('--out', type=Path, default=here/'index.html')
+    args = parser.parse_args()
+    output = args.out.resolve()
+    with wave.open(str(lab/'stage-07-phase-iv/blip-generated-comparison.wav')) as wav:
+        assert wav.getparams()[:3] == (1, 2, 24000)
+        blip = encoded(wav.readframes(wav.getnframes()))
+    data = dict(patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
+                sounds={'Blip': blip}, private=False, host=production(),
+                fixture=pack((lab/'stage-01/fixture/base.wav').read_bytes()))
+    if args.recordings:
+        if output.is_relative_to(lab.parents[1]) or any((d/'.git').is_file() or (d/'.git/HEAD').exists() for d in output.parents):
+            parser.error('Write private builds outside any repository.')
+        data['private'] = True
+        for key in ('Natural', 'Authority'):
+            pcm = (args.recordings/(key+'.pcm')).read_bytes()
+            if len(pcm) != 512000:
+                raise ValueError('Expected original 32 kHz C1 PCM')
+            data['sounds'][key] = encoded(pcm)
+    fonts = ''
+    for file, family, weight in [('Inter_400Regular','Inter',400),('Inter_700Bold','Inter',700),
+                                 ('SpaceGrotesk_700Bold','Space',700)]:
+        font = encoded((here/(file+'.woff')).read_bytes())
+        fonts += f'@font-face{{font-family:{family};font-weight:{weight};src:url(data:font/woff;base64,{font}) format("woff")}}\n'
+    native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
+    native.append((here/'native/wire.js').read_text())
+    js = [(here/(k+'.js')).read_text() for k in ('graph','audio','vehicle','ui','inspector','app')]
+    html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
+    html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())
+    html = html.replace('/*DATA*/',json.dumps(data,separators=(',',':'))).replace('/*CODE*/','\n'.join(js))
+    for file in ('Inter-OFL.txt','SpaceGrotesk-OFL.txt'):
+        html += '\n<!--\n'+(here/file).read_text()+'\n-->\n'
+    output.write_text(html)
+    print('Private' if args.recordings else 'Generated reeds', output, output.stat().st_size)
+
+
+if __name__ == '__main__':
+    build()
