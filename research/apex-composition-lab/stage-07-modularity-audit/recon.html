@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Native graph trials</title>
+<style>
+:root{color-scheme:dark;font:14px/1.5 system-ui,sans-serif;--bg:#0a131b;--surface:#111f2b;--ink:#e4eff5;--mute:#a3b6c4;--active:#5be3da;--warm:#ffb569;--line:#314856;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box} body{margin:0} main{width:min(1440px,96vw);margin:0 auto 40px}
+header{border-bottom:1px solid var(--line);padding:12px 2vw;background:var(--surface);display:flex;align-items:center;gap:24px}
+h1{font-size:1.65rem;line-height:1.1;margin:20px 0 8px} h2{font-size:1rem;margin:0 0 10px} a{color:var(--active)}
+p{margin:8px 0 14px} small{color:var(--mute)} select,button{font:inherit;color:inherit;background:#203544;border:1px solid var(--line);padding:6px 10px;border-radius:4px;cursor:pointer}
+button:hover,select:hover{border-color:var(--active)} button[aria-pressed=true]{background:#153e44;color:var(--active);border-color:var(--active)}
+button:disabled{opacity:.45;cursor:auto} :focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+label{display:flex;align-items:center;gap:8px} input[type=range]{accent-color:var(--active);min-width:100px}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:14px;margin-top:14px}
+section{border:1px solid var(--line);padding:14px;background:var(--surface)}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px} .compact{margin-top:8px}
+#figure{width:100%;height:260px;display:block;background:#090f16;border:1px solid var(--line);margin:10px 0}
+#frame{flex:1} code,output{font-family:ui-monospace,Consolas,monospace}
+dl{margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}dt{color:var(--mute)}dd{margin:0;text-align:right}
+.a{color:var(--active)} .b{color:var(--warm)} .note{border-left:2px solid var(--warm);padding-left:10px;color:var(--mute)}
+#edgeTable{max-height:340px;overflow:auto} table{border-collapse:collapse;width:100%;font-size:.89rem}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#nodeView{margin:13px 0;background:#090f16;overflow:auto;max-height:280px;padding:8px} svg{display:block;max-width:none}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style>
+<header><a href="index.html">← Audit</a><b>Reconstruction lab</b><a href="recon.md">Method</a><a href="recon-results.json">Measurements</a></header>
+<main>
+<h1>Original and graph</h1>
+<p class="note">Recorded tests of the Stage 07 graph evaluator. Scrub the measured frames or play the synchronized audio renders. Presets use native operators. See each trial’s scope before importing.</p>
+<label>Trial <select id="trial"></select></label>
+<div class="cols">
+<section>
+<div class="row">
+<button id="run" disabled>Play A/B</button>
+<button id="listenA" aria-pressed="true">A · Original</button>
+<button id="listenB" aria-pressed="false">B · Graph</button>
+<button id="diff" aria-pressed="false">Difference plot</button>
+</div>
+<canvas id="figure" aria-label="Measured frame values for original and graph outputs"></canvas>
+<div class="row"><span class="a">Original</span><span class="b">Graph</span><label style="flex:1">Frame <input type="range" id="frame" min="0" value="0"></label><output id="cursor"></output></div>
+<dl id="sample"></dl>
+</section>
+<section>
+<h2 id="title"></h2>
+<p id="notes"></p>
+<dl id="stats"></dl>
+<p id="supplement"></p>
+<div class="row"><a id="patch" download>Download native preset</a><a id="audioA" download>Original WAV</a><a id="audioB" download>Graph WAV</a></div>
+<p class="note" id="warning"></p>
+</section>
+</div>
+<section class="compact">
+<h2>Graph topology</h2>
+<p><small>Edges are taken directly from the imported WIRE19 preset. Stock inputs are outlined in cyan.</small></p>
+<div id="nodeView"></div>
+<details><summary>Nodes and connections</summary><div id="edgeTable"></div></details>
+</section>
+</main>
+<script src="recon-results.js"></script>
+<script src="recon-view.js"></script>
+</html>

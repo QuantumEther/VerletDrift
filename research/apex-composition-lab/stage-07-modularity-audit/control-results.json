@@ -1,0 +1,184 @@
+{
+  "browser": "156.0.8078.79",
+  "verifiedRevision": "1006137db33cfe8f8b694c0972a69c9e77cccd0a",
+  "visits": [
+    {
+      "label": "startup",
+      "document": "host",
+      "controls": 1936,
+      "countWithID": 655,
+      "cssVisible": 111
+    },
+    {
+      "label": "Gallery",
+      "document": "host",
+      "controls": 1956,
+      "countWithID": 655,
+      "cssVisible": 181
+    },
+    {
+      "label": "Patch Studio",
+      "document": "host",
+      "controls": 1956,
+      "countWithID": 655,
+      "cssVisible": 162
+    },
+    {
+      "label": "Acoustic Lab",
+      "document": "host",
+      "controls": 1956,
+      "countWithID": 655,
+      "cssVisible": 160
+    },
+    {
+      "label": "Performance",
+      "document": "host",
+      "controls": 1956,
+      "countWithID": 655,
+      "cssVisible": 174
+    },
+    {
+      "label": "advanced-vehicle",
+      "document": "host",
+      "controls": 1936,
+      "countWithID": 655,
+      "cssVisible": 239
+    },
+    {
+      "label": "advanced-sound",
+      "document": "host",
+      "controls": 1936,
+      "countWithID": 655,
+      "cssVisible": 495
+    },
+    {
+      "label": "r4-embedded",
+      "document": "r4",
+      "controls": 143,
+      "countWithID": 88,
+      "cssVisible": 104
+    },
+    {
+      "label": "maqam-active",
+      "document": "host",
+      "controls": 1936,
+      "countWithID": 655,
+      "cssVisible": 497
+    }
+  ],
+  "checks": {
+    "maqam": {
+      "profile": "Rast, fixed 220 Hz, chord, sine, cold engine",
+      "modeBaseline": {
+        "root": 220,
+        "cents": [
+          0,
+          350,
+          700,
+          1050
+        ],
+        "targets": [
+          220,
+          269.2917795270242,
+          329.6275569128699,
+          403.48177901005533
+        ]
+      },
+      "changeSecond": 137,
+      "changedTarget": 238.11692855305245
+    },
+    "manualControls": {
+      "before": {
+        "vol": {
+          "dom": "0.7",
+          "wireValue": 0.7,
+          "saved": "0.7"
+        },
+        "ebLevel": {
+          "dom": "0.35",
+          "wireValue": 0.35,
+          "saved": "0.35"
+        },
+        "eb7Primary": {
+          "dom": "1",
+          "wireValue": 1,
+          "saved": "1"
+        },
+        "rbLevel": {
+          "dom": "0.5",
+          "wireValue": 0.5,
+          "saved": "0.5"
+        },
+        "rbResonance": {
+          "dom": "0.65",
+          "wireValue": 0.65,
+          "saved": "0.65"
+        },
+        "rbImprint": {
+          "dom": "0",
+          "wireValue": 0,
+          "saved": "0"
+        },
+        "cabinMix": {
+          "dom": "driver",
+          "wireValue": null,
+          "saved": "driver"
+        },
+        "labourDrive": {
+          "dom": "0",
+          "wireValue": 0,
+          "saved": "0"
+        },
+        "eb8Scale": {
+          "wireValue": 0
+        }
+      },
+      "afterVolumeInput": [
+        0.4,
+        "0.4"
+      ],
+      "restored": 0.7
+    },
+    "masterAudioTarget": {
+      "input": 0.4,
+      "value": 0.26,
+      "timeConstantSeconds": 0.025
+    }
+  },
+  "errors": [],
+  "prior": 1019,
+  "total": 1052,
+  "added": 33,
+  "sourceTraces": 38,
+  "hostIDs": 655,
+  "r4IDs": 88,
+  "distinctActionSignatures": 541,
+  "byKind": {
+    "user action": 182,
+    "view/monitor": 17,
+    "adjustment": 459,
+    "editor operation": 210,
+    "graph definition": 176,
+    "implicit behavior": 8
+  },
+  "byConfidence": {
+    "Medium (family trace)": 915,
+    "High (specific source trace)": 36,
+    "High (observed numerical output)": 2,
+    "Low (investigate)": 99
+  },
+  "byImplementation": {
+    "Retain as a reusable processing primitive": 461,
+    "Retain as fundamental infrastructure": 132,
+    "Reconstruct after extending the node system": 353,
+    "Requires further investigation": 106
+  },
+  "byInterface": {
+    "Retain on Main": 14,
+    "Make optionally visible on Main": 41,
+    "Move to an advanced configuration area": 419,
+    "Move to a node inspector": 344,
+    "Requires user decision": 106,
+    "Replace with an exposed node-group parameter": 128
+  }
+}

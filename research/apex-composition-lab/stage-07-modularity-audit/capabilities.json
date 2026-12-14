@@ -1,0 +1,265 @@
+[
+  {
+    "id": "typed-math",
+    "name": "Quantity-aware arithmetic",
+    "ports": "Compatible quantities → quantity in a declared representation",
+    "definition": "Add and subtract like quantities. Products and quotients compose dimensions. Abs preserves units. Clamp uses compatible bounds. Multiplicative gain and dB need an explicit representation conversion.",
+    "example": "Compare the signed throttle rate to a calibrated limit.",
+    "requires": [],
+    "complexity": "Medium",
+    "cost": "Order, domain checks, and invalid-value behaviour must be specified. Scalar only initially."
+  },
+  {
+    "id": "comparisons",
+    "name": "Compare and select",
+    "ports": "Two compatible values and optional Boolean predicate → Boolean or one selected value",
+    "definition": "Compare after a declared conversion. Approximate equality uses an absolute tolerance in the input unit. Select requires compatible branches.",
+    "example": "Gate when signed pedal rate exceeds +4 ratio/s.",
+    "requires": [
+      "typed-math"
+    ],
+    "complexity": "Low",
+    "cost": "Evaluate both scalar inputs eagerly in v1. Do not imply conditional audio graph evaluation."
+  },
+  {
+    "id": "logic",
+    "name": "Boolean composition",
+    "ports": "Boolean inputs → Boolean",
+    "definition": "AND, OR, NOT, XOR. Convert scalar to a Boolean only through a declared threshold or Boolean conversion.",
+    "example": "Require throttle rate, clutch state and gear context.",
+    "requires": [
+      "comparisons"
+    ],
+    "complexity": "Low",
+    "cost": "One evaluation per control tick. No implicit Boolean interpretation for arbitrary scalars."
+  },
+  {
+    "id": "state",
+    "name": "State and elapsed time",
+    "ports": "Typed scalar or event plus time → typed state or event",
+    "definition": "Previous value updates once per scheduler tick. Slew clamps Δx by rate × Δt. Integrator uses a declared numerical method, bounds and reset. Derivative derives its unit using elapsed seconds.",
+    "example": "Track a signed rate through short pedal movement and reset after a long gap.",
+    "requires": [
+      "typed-math"
+    ],
+    "complexity": "Medium",
+    "cost": "Use per-instance state, real elapsed time, explicit reconnect and preset restore policies."
+  },
+  {
+    "id": "events",
+    "name": "Timestamped event delivery",
+    "ports": "Event with source clock, timestamp and typed payload → ordered event",
+    "definition": "Stable order within a clock. Declare bridge delay and loss policy. Keep one-shot events distinct from level gates and declare note-off matching.",
+    "example": "Carry velocity, note and time from a gesture or score into the voice system.",
+    "requires": [],
+    "complexity": "High",
+    "cost": "Bound queue and burst sizes. Avoid automatic cross-clock reordering."
+  },
+  {
+    "id": "gesture",
+    "name": "Gesture detector",
+    "ports": "Signed rate, gate/context, thresholds, dwell and cooldown → event with intensity",
+    "definition": "Use separate engage/release thresholds, hold the threshold for dwell, fire once, then re-arm after cooldown and release.",
+    "example": "Separate a throttle blip from sustained throttle or an ordinary release.",
+    "requires": [
+      "logic",
+      "state",
+      "events"
+    ],
+    "complexity": "Medium",
+    "cost": "Use a sample clock that can see the gesture. Record dropouts and preserve legacy trigger policy."
+  },
+  {
+    "id": "collections",
+    "name": "Bounded collection operations",
+    "ports": "Fixed-capacity typed table, index or pure function → typed value or bounded list",
+    "definition": "Index/length first, then explicit-order argmin, map and reduce. Give empty, out-of-range and tie cases declared outcomes.",
+    "example": "Find nearest reachable sample root or scale entry.",
+    "requires": [],
+    "complexity": "Medium",
+    "cost": "Compile bounds and reject excessive nesting. No heap allocation or dynamic sort at audio rate. Begin with specialized table operators."
+  },
+  {
+    "id": "tuning",
+    "name": "Tuning tables and quantization",
+    "ports": "Pitch, root, ordered scale table, tie policy → note, frequency or cents",
+    "definition": "f = ref × 2^((note − refNote)/12). Quantization minimizes frequency or cents distance according to a named policy. Preserve each legacy system's ordering and tie rules.",
+    "example": "Rebuild a V6 mode from an editable table and a shared quantizer.",
+    "requires": [
+      "typed-math",
+      "collections"
+    ],
+    "complexity": "Medium",
+    "cost": "Reuse immutable tables and bounded search. An explicit unit separates MIDI notes, Hz and ratios."
+  },
+  {
+    "id": "acceleration",
+    "name": "Verified vehicle signal sources",
+    "ports": "Simulator inputs and outputs → typed scalar or event",
+    "definition": "Publish accepted telemetry, its source clock and its sample interval. Derive rates through the shared temporal contract.",
+    "example": "Expose brake and clutch travel, acceleration and torque without guessing them from RPM.",
+    "requires": [
+      "state"
+    ],
+    "complexity": "Medium",
+    "cost": "Separate raw input, effective actuation and wheel response. Avoid changing the physics scheduler."
+  },
+  {
+    "id": "routing",
+    "name": "Explicit graph boundaries",
+    "ports": "Typed audio, scalar or event port and target → connection",
+    "definition": "Validate class, channel count, unit policy, latency and ownership. Persist port IDs and resolve through the runtime that owns them.",
+    "example": "Connect a control to a supported engine or spatial stage and inspect dry/wet contribution.",
+    "requires": [
+      "ownership"
+    ],
+    "complexity": "High",
+    "cost": "Never duplicate a dry route during insertion. Prepare and swap changes safely."
+  },
+  {
+    "id": "ownership",
+    "name": "Base value and modulation ownership",
+    "ports": "Base, typed adapter, source and writer policy → effective target",
+    "definition": "Choose one versioned policy per target. Publish effective value, writer, clip/override state and timestamp. Apply final owner validation.",
+    "example": "Change a slider under modulation and recover its base when disconnected.",
+    "requires": [],
+    "complexity": "High",
+    "cost": "Legacy overwrite, restore and clamp rules need regression coverage before changing any policy."
+  },
+  {
+    "id": "feedback",
+    "name": "Bounded delayed feedback",
+    "ports": "Signal, explicit delay and gain policy → delayed signal",
+    "definition": "Require a causal edge. Reject instantaneous cycles. Bound gain or require a declared stabilizer.",
+    "example": "Patch a controlled regenerating delay.",
+    "requires": [
+      "routing",
+      "state"
+    ],
+    "complexity": "High",
+    "cost": "Inspect loop gain, latency, tail and allocation budgets. Keep existing acyclic patches unchanged."
+  },
+  {
+    "id": "simulation",
+    "name": "Simulation processing boundary",
+    "ports": "Vehicle parameters and sampled controls → telemetry and state events",
+    "definition": "Retain the physics kernel's clutch solver, torque curve, drag and integration in a tested processor with exposed signals.",
+    "example": "Observe clutch engagement and acceleration, or exchange an isolated test solver.",
+    "requires": [
+      "acceleration"
+    ],
+    "complexity": "High",
+    "cost": "Preserve physical states and step policy. The simulator remains a host service."
+  },
+  {
+    "id": "musical-dsp",
+    "name": "Reusable voice and oscillator processing",
+    "ports": "Pitch, gate or note event, velocity and modulation → signal and lifetime",
+    "definition": "Compose a bounded oscillator or sample/resonator voice pool with explicit note-off, steals and release.",
+    "example": "Fan pitch decisions into distinct voices without reimplementing voice scheduling in the graph.",
+    "requires": [
+      "events",
+      "routing"
+    ],
+    "complexity": "High",
+    "cost": "Audio-clock scheduling, tail continuity, bounded polyphony."
+  },
+  {
+    "id": "spectral-dsp",
+    "name": "Reusable spectral operators",
+    "ports": "Audio or spectral frames plus window, hop and phase policy → spectrum or audio",
+    "definition": "Keep analysis frames, matching, resynthesis and phase continuity explicit. Offer separate spectral transforms and renderer.",
+    "example": "Route a donor spectrum into a supported morph renderer.",
+    "requires": [
+      "routing"
+    ],
+    "complexity": "High",
+    "cost": "Window/hop, throughput and latency need bounded processing and real audio verification."
+  },
+  {
+    "id": "spatial-dsp",
+    "name": "Spatial processing inputs",
+    "ports": "Coordinates and acoustic state → gains, delays or processed buses",
+    "definition": "Compute distance and attenuation explicitly. Keep HRTF, reflections and Doppler as specialized processing with declared units.",
+    "example": "Expose geometry and an audio insert without altering existing listener semantics.",
+    "requires": [
+      "typed-math",
+      "routing"
+    ],
+    "complexity": "High",
+    "cost": "Validate differentiability where needed, sample interpolation and route continuity."
+  },
+  {
+    "id": "engine-dsp",
+    "name": "Recorded-engine processing inputs",
+    "ports": "Recording stacks plus RPM, phase, overlap and blend controls → audio",
+    "definition": "Expose tested interpolation, scan/synthesis and phase reference functions. Keep renderer, bank validity and DSP clock inside the processor.",
+    "example": "Let a graph choose blend weights without duplicating the shared phase renderer.",
+    "requires": [
+      "routing",
+      "resource"
+    ],
+    "complexity": "High",
+    "cost": "Verify phase, wrap and limiter output with recorded assets and matched transport."
+  },
+  {
+    "id": "config",
+    "name": "Versioned resource schemas",
+    "ports": "Definition, schema and migration → validated immutable resource",
+    "definition": "Persist tables, curves, scales and bank references with version, provenance and defaults. Validate arrays and units before application.",
+    "example": "Share one factory tuning table across independent instrument instances.",
+    "requires": [
+      "resource"
+    ],
+    "complexity": "Medium",
+    "cost": "Preserve unknown fields and explicit compatibility policy."
+  },
+  {
+    "id": "transport",
+    "name": "Transport and score scheduling",
+    "ports": "Tempo, playhead, ordered note events → timed event stream",
+    "definition": "Retain play/stop/seek boundaries, tempo-map rules and note-off cleanup. Expose timestamped events from the existing clock.",
+    "example": "Drive voiced groups from a MIDI score and keep event time through bridges.",
+    "requires": [
+      "events",
+      "resource"
+    ],
+    "complexity": "High",
+    "cost": "Transport owns its clocks. Validate looping, pause, resume and seek."
+  },
+  {
+    "id": "resource",
+    "name": "Resource loading and leases",
+    "ports": "File or manifest reference → validated resource handle, readiness and error",
+    "definition": "Resolve, decode and validate outside the render path, then swap atomically where supported.",
+    "example": "Reuse recorded loops without losing the previous playable take when validation fails.",
+    "requires": [],
+    "complexity": "High",
+    "cost": "References are serializable. Handles and decoded buffers have a separate lifetime."
+  },
+  {
+    "id": "observability",
+    "name": "Taps and diagnostics",
+    "ports": "Selected signal → bounded capture and inspector values",
+    "definition": "Read without becoming a writer. Capture with a declared clock. Render only when visible.",
+    "example": "Inspect actual writer, conversion, clamp and pitch trajectory through one selected tap.",
+    "requires": [
+      "ownership"
+    ],
+    "complexity": "Medium",
+    "cost": "Limit copy rates and buffer sizes. Keep measurement and audio production isolated."
+  },
+  {
+    "id": "authoring",
+    "name": "Nested graph interfaces and promotion",
+    "ports": "Group contract, parameter ID and instance → reusable graph and Main control",
+    "definition": "Expose typed boundaries and parameter IDs, preserve units, state ownership and versioned references.",
+    "example": "Load a factory scale instrument, inspect its pitch decisions and promote root to Main.",
+    "requires": [
+      "ownership",
+      "config"
+    ],
+    "complexity": "High",
+    "cost": "Preview changes as drafts. Meter graph size and use independent state per instance."
+  }
+]

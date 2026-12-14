@@ -1,0 +1,5792 @@
+[
+  {
+    "id": "vol",
+    "name": "Master volume",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Amplitude gain",
+      "unit": "ratio",
+      "displayUnit": "percent",
+      "representation": "fraction",
+      "scale": 1,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "coastLevel",
+    "name": "Road texture level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Road texture blend",
+      "unit": "ratio",
+      "displayUnit": "percent",
+      "representation": "fraction",
+      "scale": 1,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "ebLevel",
+    "name": "Primary Bayan level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.35,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbLevel",
+    "name": "Right-hand bayan level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.5,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "v12Coupling",
+    "name": "Coupling intensity",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "rbBright",
+    "name": "Register brightness",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.5,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbInertia",
+    "name": "Bayan inertia",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Mix",
+    "name": "Cathedral mix",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.35,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spImmersion",
+    "name": "Immersion",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "ebDetune",
+    "name": "Fine detune (cents)",
+    "input": true,
+    "output": true,
+    "unit": "cents",
+    "min": -30,
+    "max": 30,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Pitch interval",
+      "unit": "cents",
+      "displayUnit": "cents",
+      "representation": "pitch-interval",
+      "scale": 0.01,
+      "range": [
+        -30,
+        30
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "unifiedFill",
+    "name": "Right-hand extension",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.72,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "limiterStrength",
+    "name": "Combustion cut character",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.55,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "specBlack",
+    "name": "Black point (dB)",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -120,
+    "max": -45,
+    "step": 1,
+    "initial": -90,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -120,
+        -45
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specWhite",
+    "name": "White point (dB)",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -40,
+    "max": 0,
+    "step": 1,
+    "initial": -15,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -40,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specGamma",
+    "name": "Gamma",
+    "input": true,
+    "output": true,
+    "unit": "scalar",
+    "min": 0.25,
+    "max": 4,
+    "step": 0.05,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.25,
+        4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specShadow",
+    "name": "Curve · shadows",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 25,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Shadow response",
+      "unit": "percent",
+      "displayUnit": "percent",
+      "representation": "percent",
+      "scale": 0.01,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specMid",
+    "name": "Curve · midtones",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 50,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Midtone response",
+      "unit": "percent",
+      "displayUnit": "percent",
+      "representation": "percent",
+      "scale": 0.01,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specHigh",
+    "name": "Curve · highlights",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 75,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Highlight response",
+      "unit": "percent",
+      "displayUnit": "percent",
+      "representation": "percent",
+      "scale": 0.01,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specTilt",
+    "name": "Visual tilt (dB/oct)",
+    "input": true,
+    "output": true,
+    "unit": "dB/oct",
+    "min": -9,
+    "max": 9,
+    "step": 0.25,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -9,
+        9
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "specSmooth",
+    "name": "FFT smoothing (%)",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 90,
+    "step": 1,
+    "initial": 12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        90
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": false
+  },
+  {
+    "id": "hpPower",
+    "name": "Rated engine power",
+    "input": false,
+    "output": true,
+    "unit": "hp",
+    "min": 60,
+    "max": 750,
+    "step": 5,
+    "initial": 300,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        60,
+        750
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "mass",
+    "name": "Vehicle mass",
+    "input": false,
+    "output": true,
+    "unit": "kg",
+    "min": 800,
+    "max": 2200,
+    "step": 25,
+    "initial": 1300,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        800,
+        2200
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "finalDrive",
+    "name": "Final drive",
+    "input": false,
+    "output": true,
+    "unit": "scalar",
+    "min": 2.8,
+    "max": 5.2,
+    "step": 0.05,
+    "initial": 4.1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        2.8,
+        5.2
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "engineInertia",
+    "name": "Engine inertia",
+    "input": false,
+    "output": true,
+    "unit": "inertia",
+    "min": 0.12,
+    "max": 0.65,
+    "step": 0.01,
+    "initial": 0.32,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.12,
+        0.65
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "human",
+    "name": "Humanization",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.35,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "syncEase",
+    "name": "Synchronizer assistance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.85,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "knobLevel",
+    "name": "Knob gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourAmount",
+    "name": "Labour intensity",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourDrive",
+    "name": "Lugging drive",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourThreshold",
+    "name": "Low-RPM threshold",
+    "input": true,
+    "output": true,
+    "unit": "rpm",
+    "min": 1600,
+    "max": 3500,
+    "step": 50,
+    "initial": 2500,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Rotational speed",
+      "unit": "rpm",
+      "displayUnit": "rpm",
+      "representation": "linear",
+      "scale": 0.016666666666666666,
+      "range": [
+        1600,
+        3500
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourBass",
+    "name": "Bass reinforcement",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 0,
+    "max": 10,
+    "step": 0.5,
+    "initial": 4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        10
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "boomHz",
+    "name": "Boom frequency",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 45,
+    "max": 240,
+    "step": 5,
+    "initial": 105,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Filter center frequency",
+      "unit": "Hz",
+      "displayUnit": "Hz",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        45,
+        240
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "boomGain",
+    "name": "Boom gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 0,
+    "max": 12,
+    "step": 0.5,
+    "initial": 6,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "boomQ",
+    "name": "Resonance Q",
+    "input": true,
+    "output": true,
+    "unit": "scalar",
+    "min": 0.4,
+    "max": 4,
+    "step": 0.1,
+    "initial": 1.2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Filter quality factor",
+      "unit": "Q",
+      "displayUnit": "Q",
+      "representation": "quality-factor",
+      "scale": 1,
+      "range": [
+        0.4,
+        4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rough",
+    "name": "Pulse roughness",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.3,
+    "step": 0.01,
+    "initial": 0.12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        0.3
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourAttack",
+    "name": "Attack",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.02,
+    "max": 0.4,
+    "step": 0.01,
+    "initial": 0.08,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T",
+      "quantity": "Duration",
+      "unit": "s",
+      "displayUnit": "s",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        0.02,
+        0.4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "labourRelease",
+    "name": "Release",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.03,
+    "max": 0.8,
+    "step": 0.01,
+    "initial": 0.18,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T",
+      "quantity": "Duration",
+      "unit": "s",
+      "displayUnit": "s",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        0.03,
+        0.8
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "envDistance",
+    "name": "Distance",
+    "input": true,
+    "output": true,
+    "unit": "m",
+    "min": 1,
+    "max": 20,
+    "step": 0.1,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "L",
+      "quantity": "Distance",
+      "unit": "m",
+      "displayUnit": "m",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        1,
+        20
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "envPan",
+    "name": "Listener pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.05,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Stereo position",
+      "unit": "ratio",
+      "displayUnit": "percent",
+      "representation": "fraction",
+      "scale": 1,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "envAmount",
+    "name": "Reflection strength",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Reflection strength",
+      "unit": "ratio",
+      "displayUnit": "percent",
+      "representation": "fraction",
+      "scale": 1,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "bass",
+    "name": "Bass · 120 Hz",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -12,
+    "max": 12,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -12,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "mid",
+    "name": "Mid · 900 Hz",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -12,
+    "max": 12,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -12,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "treble",
+    "name": "Treble · 4 kHz",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -12,
+    "max": 12,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -12,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "hp",
+    "name": "High-pass",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 20,
+    "max": 500,
+    "step": 5,
+    "initial": 20,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Filter cutoff",
+      "unit": "Hz",
+      "displayUnit": "Hz",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        20,
+        500
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "lp",
+    "name": "Low-pass",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 1000,
+    "max": 22000,
+    "step": 100,
+    "initial": 22000,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Filter cutoff",
+      "unit": "Hz",
+      "displayUnit": "Hz",
+      "representation": "linear",
+      "scale": 1,
+      "range": [
+        1000,
+        22000
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "wet",
+    "name": "Engine convolution mix",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.65,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "1",
+      "quantity": "Wet balance",
+      "unit": "ratio",
+      "displayUnit": "percent",
+      "representation": "fraction",
+      "scale": 1,
+      "range": [
+        0,
+        0.65
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "decay",
+    "name": "Engine convolution decay",
+    "input": false,
+    "output": true,
+    "unit": "s",
+    "min": 0.15,
+    "max": 3,
+    "step": 0.05,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.15,
+        3
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afMusic",
+    "name": "Musical influence",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afConfidence",
+    "name": "Note confidence cutoff",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afDetune",
+    "name": "Pitch deviation",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afSpectrum",
+    "name": "Spectral influence",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.55,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afInharmonic",
+    "name": "Inharmonic reinforcement",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": true
+  },
+  {
+    "id": "afOriginal",
+    "name": "Original recording monitor",
+    "input": false,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "manual slider may be read downstream",
+    "presetField": false
+  },
+  {
+    "id": "eb9Sync",
+    "name": "Harmonic synchronisation",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.3,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Over",
+    "name": "Overtone richness",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Decay",
+    "name": "Resonance persistence",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 25,
+    "max": 600,
+    "step": 5,
+    "initial": 180,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        25,
+        600
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Spatial",
+    "name": "Spatial immersion",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.85,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Scale",
+    "name": "Cathedral scale",
+    "input": true,
+    "output": true,
+    "unit": "factor",
+    "min": 0.4,
+    "max": 2.5,
+    "step": 0.05,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.4,
+        2.5
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Room",
+    "name": "Cathedral reflections",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Excite",
+    "name": "Broadband excitation",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.55,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Ahead",
+    "name": "Spatial anticipation",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 250,
+    "step": 5,
+    "initial": 75,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        250
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb10Behind",
+    "name": "Field persistence",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 400,
+    "step": 10,
+    "initial": 100,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        400
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Tol",
+    "name": "Match tolerance",
+    "input": true,
+    "output": true,
+    "unit": "cents",
+    "min": 15,
+    "max": 200,
+    "step": 5,
+    "initial": 65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        15,
+        200
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Boost",
+    "name": "Resonance gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 0,
+    "max": 24,
+    "step": 1,
+    "initial": 12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        24
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Transpose",
+    "name": "Score transpose",
+    "input": true,
+    "output": true,
+    "unit": "semitones",
+    "min": -24,
+    "max": 24,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -24,
+        24
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb9Speed",
+    "name": "Score speed",
+    "input": true,
+    "output": true,
+    "unit": "factor",
+    "min": 0.25,
+    "max": 2,
+    "step": 0.05,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.25,
+        2
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbImprint",
+    "name": "Spectral imprint",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbResonance",
+    "name": "Sympathetic resonance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbTol",
+    "name": "Resonance width (cents)",
+    "input": true,
+    "output": true,
+    "unit": "cents",
+    "min": 20,
+    "max": 200,
+    "step": 5,
+    "initial": 95,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        20,
+        200
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbMidi",
+    "name": "MIDI influence",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbField",
+    "name": "Recorded Cathedral timbre",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "rbShift",
+    "name": "Gear-change pressure",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb3Depth",
+    "name": "Morph depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb3Limit",
+    "name": "Maximum correction",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 2,
+    "max": 15,
+    "step": 1,
+    "initial": 9,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        2,
+        15
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb3Smooth",
+    "name": "Response time",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 60,
+    "max": 800,
+    "step": 20,
+    "initial": 180,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        60,
+        800
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb3Trim",
+    "name": "Processed output trim",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -12,
+    "max": 3,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -12,
+        3
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Mix",
+    "name": "Resynthesis wet/dry",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Morph",
+    "name": "Engine → bayan partials",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.9,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Residual",
+    "name": "Mechanical residual",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Beat",
+    "name": "Reed beating amount",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.28,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4BeatHz",
+    "name": "Reed separation",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 0.2,
+    "max": 8,
+    "step": 0.1,
+    "initial": 2.5,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.2,
+        8
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Tilt",
+    "name": "Harmonic tilt",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -12,
+    "max": 12,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -12,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Body",
+    "name": "Low-order reinforcement",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Partials",
+    "name": "Maximum partials",
+    "input": true,
+    "output": true,
+    "unit": "scalar",
+    "min": 4,
+    "max": 32,
+    "step": 1,
+    "initial": 24,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        4,
+        32
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Response",
+    "name": "Partial smoothing",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 25,
+    "max": 450,
+    "step": 5,
+    "initial": 100,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        25,
+        450
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb4Trim",
+    "name": "Resynthesis output trim",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -18,
+    "max": 6,
+    "step": 0.5,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -18,
+        6
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb5Flatten",
+    "name": "Envelope compensation",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "initial": 0.75,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb5Overlap",
+    "name": "Overlap duration",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 40,
+    "max": 140,
+    "step": 10,
+    "initial": 80,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        40,
+        140
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb5Length",
+    "name": "Texture length",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 12,
+    "max": 45,
+    "step": 3,
+    "initial": 30,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        12,
+        45
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb5Spread",
+    "name": "V4 reed beat dispersion",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2Level",
+    "name": "Additional voice level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2Spread",
+    "name": "Idle detune spread",
+    "input": true,
+    "output": true,
+    "unit": "cents",
+    "min": 0,
+    "max": 60,
+    "step": 1,
+    "initial": 18,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        60
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2Resolve",
+    "name": "Resolution time",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 80,
+    "max": 1200,
+    "step": 10,
+    "initial": 350,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T",
+      "quantity": "Duration",
+      "unit": "ms",
+      "displayUnit": "ms",
+      "representation": "linear",
+      "scale": 0.001,
+      "range": [
+        80,
+        1200
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2VoiceGain0",
+    "name": "Voice 1 relative level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2VoiceGain1",
+    "name": "Voice 2 relative level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2VoiceGain2",
+    "name": "Voice 3 relative level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2VoiceGain3",
+    "name": "Voice 4 relative level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.5,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb2Wet",
+    "name": "Legacy Bayan room send",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.6,
+    "step": 0.01,
+    "initial": 0.2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        0.6
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Engine",
+    "name": "V7 engine bus level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Primary",
+    "name": "V7 primary Bayan bus level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Legacy",
+    "name": "V7 additional Bayan bus level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Room",
+    "name": "V7 legacy room return level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Harmony",
+    "name": "V7 harmony bus level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Tonic",
+    "name": "Fixed tonic Hz",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 55,
+    "max": 440,
+    "step": 1,
+    "initial": 220,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        55,
+        440
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Ratio",
+    "name": "Engine-to-tonic ratio",
+    "input": true,
+    "output": true,
+    "unit": "factor",
+    "min": 0.5,
+    "max": 8,
+    "step": 0.05,
+    "initial": 4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.5,
+        8
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Register",
+    "name": "Register shift (octaves)",
+    "input": true,
+    "output": true,
+    "unit": "octaves",
+    "min": -2,
+    "max": 2,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -2,
+        2
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Glide",
+    "name": "Portamento ms",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 15,
+    "max": 500,
+    "step": 5,
+    "initial": 95,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        15,
+        500
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Tempo",
+    "name": "Notes per second",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 0.5,
+    "max": 5,
+    "step": 0.1,
+    "initial": 2,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.5,
+        5
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Spread",
+    "name": "Ensemble delay ms",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 180,
+    "step": 5,
+    "initial": 65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        180
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Vibrato",
+    "name": "Vibrato cents",
+    "input": true,
+    "output": true,
+    "unit": "cents",
+    "min": 0,
+    "max": 35,
+    "step": 1,
+    "initial": 9,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        35
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7VibRate",
+    "name": "Vibrato Hz",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 2,
+    "max": 8,
+    "step": 0.1,
+    "initial": 4.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        2,
+        8
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Drone",
+    "name": "Drone level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.32,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Morph",
+    "name": "Engine → bayan partial timbre",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb8Speed",
+    "name": "Motion speed",
+    "input": true,
+    "output": true,
+    "unit": "factor",
+    "min": 0.25,
+    "max": 3,
+    "step": 0.05,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.25,
+        3
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb8Depth",
+    "name": "Motion depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Gain0",
+    "name": "Voice 1 gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Gain1",
+    "name": "Voice 2 gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Gain2",
+    "name": "Voice 3 gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Gain3",
+    "name": "Voice 4 gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "eb7Gain4",
+    "name": "Voice 5 gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDepth",
+    "name": "Acoustic depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDiffuse",
+    "name": "Diffusion / envelopment",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spReflections",
+    "name": "Early reflections",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.3,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_engine",
+    "name": "engine width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.68,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_engine",
+    "name": "engine pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": -0.08,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_engine",
+    "name": "engine distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.28,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_road",
+    "name": "road width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.95,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_road",
+    "name": "road pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_road",
+    "name": "road distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_bayan",
+    "name": "bayan width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.72,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_bayan",
+    "name": "bayan pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_bayan",
+    "name": "bayan distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.5,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_coupling",
+    "name": "coupling width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.55,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_coupling",
+    "name": "coupling pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_coupling",
+    "name": "coupling distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_mechanics",
+    "name": "mechanics width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.35,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_mechanics",
+    "name": "mechanics pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.35,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_mechanics",
+    "name": "mechanics distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.24,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spWidth_legacy",
+    "name": "legacy width",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.55,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spPan_legacy",
+    "name": "legacy pan",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -1,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "spDist_legacy",
+    "name": "legacy distance",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Master",
+    "name": "Rail master trim",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -36,
+    "max": 0,
+    "step": 1,
+    "initial": -6,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -36,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_hum",
+    "name": "Rail hum gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -18,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_acc",
+    "name": "Rail acc gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -19,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_dec",
+    "name": "Rail dec gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -19,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_steady",
+    "name": "Rail steady gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -23,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_roll",
+    "name": "Rail roll gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -23,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_hiss",
+    "name": "Rail hiss gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -9,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Gain_events",
+    "name": "Rail events gain",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -48,
+    "max": 0,
+    "step": 1,
+    "initial": -12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -48,
+        0
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16StopDelay",
+    "name": "Hiss after recorded rundown",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.25,
+    "max": 2,
+    "step": 0.05,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.25,
+        2
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16TailHold",
+    "name": "Hum after hiss ends",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.3,
+    "max": 4,
+    "step": 0.05,
+    "initial": 1.25,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.3,
+        4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Order",
+    "name": "Acoustic order (artistic mapping)",
+    "input": true,
+    "output": true,
+    "unit": "scalar",
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "initial": 3,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        1,
+        8
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Fade",
+    "name": "Layer transition time",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 50,
+    "max": 400,
+    "step": 10,
+    "initial": 120,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        50,
+        400
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Hyst",
+    "name": "Anchor hysteresis",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "initial": 8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        20
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Mix_steady",
+    "name": "Bogie steady tonal roll",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 100,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Mix_tonal",
+    "name": "Metro tonal texture",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Mix_roll",
+    "name": "Bogie rolling impulses",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 100,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Mix_rollHarm",
+    "name": "Bogie harmonic layer",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Mix_rollMetro",
+    "name": "Metro rolling traction",
+    "input": true,
+    "output": true,
+    "unit": "percent",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16RollRef",
+    "name": "Rolling reference speed",
+    "input": true,
+    "output": true,
+    "unit": "m/s",
+    "min": 3,
+    "max": 35,
+    "step": 1,
+    "initial": 12,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        3,
+        35
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Recharge",
+    "name": "Pressure refill per second",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0.02,
+    "max": 0.25,
+    "step": 0.01,
+    "initial": 0.1,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.02,
+        0.25
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16Cooldown",
+    "name": "Minimum release interval",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 2,
+    "max": 12,
+    "step": 0.5,
+    "initial": 4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        2,
+        12
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearOverrun",
+    "name": "Driven overrun depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.75,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearMetroGain",
+    "name": "Metro gear selection gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.8,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearMechanism",
+    "name": "Mechanical follow-through",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearSyncGain",
+    "name": "Synchronizer / grinding gain",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.6,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearFall",
+    "name": "Upshift falling-RPM accent",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.75,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "gearLug",
+    "name": "Extra lug / cough depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.65,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16HumLead",
+    "name": "Hum before door",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.3,
+    "max": 4,
+    "step": 0.05,
+    "initial": 1.25,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.3,
+        4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16DoorGap",
+    "name": "Door to recorded key",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0.15,
+    "max": 1.5,
+    "step": 0.05,
+    "initial": 0.4,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.15,
+        1.5
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16HumRun",
+    "name": "Hum level while running",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.36,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "r16StartDelay",
+    "name": "Hiss after successful start",
+    "input": true,
+    "output": true,
+    "unit": "s",
+    "min": 0,
+    "max": 2,
+    "step": 0.05,
+    "initial": 0.45,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        2
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "acousticOrbit",
+    "name": "Orbit view (°)",
+    "input": true,
+    "output": true,
+    "unit": "degrees",
+    "min": -180,
+    "max": 180,
+    "step": 1,
+    "initial": -25,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -180,
+        180
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radGap",
+    "name": "Dispatcher word pause (ms)",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 600,
+    "step": 10,
+    "initial": 160,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        600
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radPhrase",
+    "name": "Dispatcher attention pause (ms)",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 1500,
+    "step": 25,
+    "initial": 400,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1500
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radJitter",
+    "name": "Dispatcher timing variation (ms)",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "initial": 10,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        100
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radSpeed",
+    "name": "Dispatcher playback rate",
+    "input": true,
+    "output": true,
+    "unit": "factor",
+    "min": 0.75,
+    "max": 1.25,
+    "step": 0.01,
+    "initial": 0.96,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0.75,
+        1.25
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radVol",
+    "name": "Dispatcher voice level",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radHP",
+    "name": "Dispatcher high-pass (hz)",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 60,
+    "max": 800,
+    "step": 10,
+    "initial": 380,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        60,
+        800
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radLP",
+    "name": "Dispatcher low-pass (hz)",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 1100,
+    "max": 11000,
+    "step": 50,
+    "initial": 2450,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        1100,
+        11000
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radDrive",
+    "name": "Dispatcher amplifier drive (db)",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 0,
+    "max": 32,
+    "step": 0.5,
+    "initial": 17,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        32
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radNoise",
+    "name": "Dispatcher noise",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.1,
+    "step": 0.001,
+    "initial": 0.017,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        0.1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radRoom",
+    "name": "Dispatcher speaker reflections",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "initial": 0.62,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radHorn",
+    "name": "Dispatcher horn resonance (db)",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": 0,
+    "max": 18,
+    "step": 0.5,
+    "initial": 11,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        18
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radClick",
+    "name": "Dispatcher relay click",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.16,
+    "step": 0.002,
+    "initial": 0.036,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        0.16
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radHum",
+    "name": "Dispatcher mains buzz",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 0.08,
+    "step": 0.002,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        0.08
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radWow",
+    "name": "Dispatcher tape flutter (ms)",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 0,
+    "max": 3,
+    "step": 0.1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        3
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radFaultRate",
+    "name": "Dispatcher contact faults per second",
+    "input": true,
+    "output": true,
+    "unit": "Hz",
+    "min": 0,
+    "max": 4,
+    "step": 0.1,
+    "initial": 0,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        4
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radFaultDepth",
+    "name": "Dispatcher fault depth",
+    "input": true,
+    "output": true,
+    "unit": "ratio",
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "initial": 0.7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        0,
+        1
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radFaultTime",
+    "name": "Dispatcher fault length (ms)",
+    "input": true,
+    "output": true,
+    "unit": "ms",
+    "min": 15,
+    "max": 350,
+    "step": 5,
+    "initial": 85,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        15,
+        350
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radCabinTrim",
+    "name": "Dispatcher dispatcher trim (db)",
+    "input": true,
+    "output": true,
+    "unit": "dB",
+    "min": -24,
+    "max": 6,
+    "step": 1,
+    "initial": -7,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        -24,
+        6
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radThreshold",
+    "name": "Dispatcher warning threshold (rpm)",
+    "input": true,
+    "output": true,
+    "unit": "rpm",
+    "min": 6000,
+    "max": 10000,
+    "step": 100,
+    "initial": 9000,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        6000,
+        10000
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  },
+  {
+    "id": "radNumber",
+    "name": "Dispatcher test rpm (thousands)",
+    "input": true,
+    "output": true,
+    "unit": "krpm",
+    "min": 6,
+    "max": 10,
+    "step": 1,
+    "initial": 9,
+    "metadata": {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": null,
+      "quantity": null,
+      "unit": null,
+      "displayUnit": null,
+      "representation": null,
+      "scale": null,
+      "range": [
+        6,
+        10
+      ],
+      "rate": "WIRE19 frame",
+      "temporal": null,
+      "magnitude": false
+    },
+    "rule": "single driver replaces manual, clamped to limits if registered for evaluation",
+    "presetField": true
+  }
+]

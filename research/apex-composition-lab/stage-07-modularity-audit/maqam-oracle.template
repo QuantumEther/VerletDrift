@@ -1,0 +1,99 @@
+/* Instrumented source oracle. No production initializer, decoder or graph runtime is loaded.
+   Functions between markers are extracted from Stage 07 by maqam-build.cjs. */
+((root) => {
+  'use strict';
+  const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+  function capture() {
+    const elements = new Map();
+    const $ = id => {
+      if (!elements.has(id)) elements.set(id,{});
+      return elements.get(id);
+    };
+    const value = (id,x) => { $(id).value = x; };
+    const checked = (id,x) => { $(id).checked = x; };
+    const wireRead = id => Number($(id).value);
+    const eb7V = key => wireRead('eb7'+key);
+    const audioParam = () => ({value:0,setTargetAtTime(v,now,tau) {Object.assign(this,{target:v,tau,now});}});
+    const EB = {bank:[],bus:{},quant:null};
+    const EB2 = {root:null,last:0,holding:false,voices:[{},{},{},{}],bus:{gain:audioParam()},send:{gain:audioParam()},wet:{gain:audioParam()}};
+    const EB7 = {
+      last:0,clock:0,epoch:0,active:true,root:0,bank:EB.bank,
+      v:Array.from({length:7}, () => ({
+        out:{gain:audioParam(),connect(){},disconnect(){}},
+        osc:Array.from({length:3}, () => ({frequency:audioParam(),setPeriodicWave(){}})),
+        g:Array.from({length:4}, () => ({gain:audioParam()}))
+      })),
+      inspect:{getFloatFrequencyData(){}},data:[],inspectId:-1,profiles:[]
+    };
+    const EB8 = {epoch:null,pattern:'steady'};
+    const STATE = {};
+    const AC = {currentTime:0,sampleRate:48000};
+    const eb6ById = new Map([['modal-rast',true]]);
+    let model, clutch, idle, REDLINE;
+    const eb7Mode = () => model;
+    const eb7Mixer = () => {};
+    const eb7Init = () => {};
+    const eb7Bank = () => {};
+    const eb7Release = () => {};
+    const eb7Sample = () => false;
+    const eb2Init = () => {};
+    const eb2Clear = () => {EB2.root=null;EB2.holding=false;};
+    const eb2Voice = (slot,f,gain) => { Object.assign(slot,{frequency:f,gain});return gain>=.003; };
+    const ebNote = () => '';
+    // Extracted legacy functions, including control computation in the original update functions.
+    /* ORIGINAL FUNCTIONS */
+
+    function v7(x) {
+      Object.assign(STATE,{running:x.running,mode:x.running?'running':'off',rpm:x.rpm,throttle:x.throttle});
+      AC.currentTime = x.now ?? Math.max(x.clock,10);
+      AC.sampleRate = x.sampleRate;
+      Object.assign(EB7,{clock:x.clock-x.dt,epoch:x.clock-x.age,last:x.dt===.02?0:(AC.currentTime-x.dt)*1000});
+      Object.assign(EB8,{epoch:AC.currentTime-x.patternAge,pattern:x.pattern});
+      model = [null,null,x.scale,null,x.phrase];
+      const controls = {
+        ebCyl:x.cylinders,eb7Play:x.play,eb7Timbre:x.timbre,eb7RootMode:x.rootMode,eb7Tonic:x.fixedHz,eb7Ratio:x.ratio,
+        eb7Register:x.register,eb7Glide:x.glideMs,eb7Tempo:x.tempo,eb7Spread:x.spreadMs,eb7Vibrato:x.vibrato,eb7VibRate:x.vibratoHz,
+        eb7Drone:x.droneLevel,eb7Morph:1,eb7Inspect:0,eb8Pattern:x.pattern,eb8Speed:x.patternSpeed,eb8Depth:x.patternDepth
+      };
+      Object.entries(controls).forEach(([k,v])=>value(k,v));
+      checked('eb7Expression',x.expression); checked('eb7On',true); checked('eb8Solo',x.droneSolo);
+      x.cents.forEach((c,i)=>{
+        value('eb7Cents'+i,c);value('eb7Gain'+i,x.gains[i]);checked('eb7VoiceOn'+i,x.enabled[i]);
+      });
+        eb7Update(AC.currentTime*1000);
+      if (!$('eb7On').checked) throw Error($('eb7Status').textContent);
+      return {rootHz:EB7.root,glideTau:EB7.v[0].osc[0].frequency.tau,voices:EB7.v.map(v=>({
+        target:v.target,frequency:v.osc[0].frequency.target,gain:v.out.gain.target
+      }))};
+    }
+    function v6(x) {
+      Object.assign(STATE,{mode:'running',rpm:x.rpm,throttle:x.throttle,shifting:x.suspended});
+      Object.assign(EB2,{last:0,root:x.priorRoot,holding:x.priorHolding,bank:EB.bank});
+      Object.assign(EB7,{root:x.sharedHz||0,active:!!x.sharedHz});
+      EB.bank.push({fixture:true});EB.quant=x.quantizedMidi;
+      AC.currentTime=10;
+      if (x.dt !== .02) EB2.last=(AC.currentTime-x.dt)*1000;
+      idle=x.idle;REDLINE=x.redline;clutch=0;
+      const controls={
+        ebCyl:x.cylinders,ebRatio:x.ratio,ebMode:x.quantizedMidi===null?'cont':'notes',ebDetune:x.detune,
+        eb2Resolve:x.resolveMs,eb2Level:x.legacyLevel,ebLevel:x.primaryLevel,eb2Spread:x.spread,
+        eb2Preset:x.isModal?'modal-rast':'custom'
+      };
+      Object.entries(controls).forEach(([k,v])=>value(k,v));
+      const gates={
+        eb7On:!!x.sharedHz,eb7Sync:!!x.sharedHz,eb2On:true,ebEnabled:true,ebFold:x.fold,eb2Cadence:true,
+        eb6Exact:x.preserveModal,eb2Registers:x.dynamic,eb2Converge:x.converge,ebPressure:x.expression
+      };
+      Object.entries(gates).forEach(([k,v])=>checked(k,v));
+      x.legacyCents.forEach((c,i)=>{
+        value('eb2VoiceRatio'+i,2**(c/1200));value('eb2VoiceGain'+i,x.legacyGains[i]);checked('eb2VoiceOn'+i,x.legacyEnabled[i]);
+      });
+      eb2Update(AC.currentTime*1000);
+      EB.bank.pop();
+      return {rootHz:EB2.root,holding:EB2.holding,bus:EB2.bus.gain.target,voices:EB2.voices};
+    }
+    return {v6,v7};
+  }
+  if (typeof module !== 'undefined') module.exports = {capture};
+  else root.ModalLegacy = {capture};
+})(globalThis);

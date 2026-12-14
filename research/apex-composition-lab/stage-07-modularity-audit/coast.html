@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Coasting control experiment</title>
+<link rel="stylesheet" href="audit.css">
+<style>
+main{max-width:1280px;margin:auto;padding:24px}button,input,select{font:inherit;color:inherit}
+h1{margin-bottom:10px}p{max-width:88ch}.plot{padding:14px;border:1px solid #364550;background:#10171f;margin:14px 0}
+canvas{display:block;width:100%;height:330px;cursor:crosshair}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+kbd,output{font-family:monospace}.track{width:100%;display:block;margin:18px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats div{border-top:1px solid #364550;padding:9px 6px}
+.trace-context{margin-bottom:5px;min-height:38px;line-height:1.45}
+.path{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.path span{border:1px solid #364550;border-radius:3px;padding:6px 9px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}canvas{height:250px}}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html#lab">← Reconstruction laboratory</a>
+<h1>Coasting gain</h1>
+<p>Compare the original coasting control law with a generic graph using the same motion, pedal and brake inputs. This isolated replay ends at the requested AudioParam gain.</p>
+<section class="plot" aria-label="Synchronized numerical traces">
+<div class="controls">
+<label>Plot <select id="metric"><option value="target">Target blend</option><option value="blend">Smoothed blend</option><option value="gain" selected>Requested gain</option><option value="error">Gain difference</option></select></label>
+<label style="color:#56ded0"><input type="checkbox" id="original" checked> Original</label>
+<label style="color:#ffae63"><input type="checkbox" id="proposed" checked> Graph</label>
+<button id="run" type="button">Play trace</button>
+</div>
+<canvas id="plot" aria-label="Overlay of measured traces, use the time slider to read exact samples"></canvas>
+<label>Replay cursor <output id="time"></output><input class="track" type="range" id="seek" min="0" value="0" aria-label="Replay cursor"></label>
+<div class="trace-context" id="read"></div>
+</section>
+<div class="stats" id="stats"></div>
+<h2>Composition</h2>
+<div class="path"><span>Speed, throttle, torque and acceleration</span> → <span>Windows and weighted sum</span> → <span>Enable gate</span> → <span>Adaptive smoothing</span> → <span>Release cutoff and level</span></div>
+<p>Graph state stores one smoothed blend. Rise uses 0.38 s. Fall uses 0.16 s at near-zero speed and 0.48 s otherwise. The dashed graph line overlays the solid reference when both are enabled. The display shows every fourth frame. Error statistics cover all 1,600 frames and seven boundary cases were tested separately.</p>
+<p>The 30-operator preset uses an experimental scalar evaluator. Production WIRE19 and Studio lack the combined inputs, ownership and operators to import it. Recorded coasting playback, engine crossfade, listener routing and audible equivalence remain unverified.</p>
+<p><a href="behaviors.md">Behavior report and reproduction instructions</a> · <a href="coast-results.json" download>Measurements JSON</a> · <a href="coast-experimental-preset.json" download>Research graph JSON</a></p>
+</main>
+<script src="coast-data.js"></script><script src="coast-view.js"></script>
+</body>
+</html>

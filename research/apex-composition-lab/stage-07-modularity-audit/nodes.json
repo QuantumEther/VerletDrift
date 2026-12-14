@@ -1,0 +1,4942 @@
+[
+  {
+    "id": "wire-magnitude",
+    "key": "magnitude",
+    "runtime": "WIRE19",
+    "name": "MagnitudeIn · WIRE19",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Quantity input",
+        "unit": "rate:rpm",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-2",
+          "quantity": "Rotational acceleration",
+          "unit": "rpm/s",
+          "displayUnit": "rpm/s",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false,
+          "requiresQuantity": true
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Extracted magnitude",
+          "unit": "scalar",
+          "displayUnit": "scalar",
+          "representation": "number",
+          "scale": 1,
+          "range": null,
+          "rate": "Control read",
+          "temporal": "Stateless · no output without an active input",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-magnitude",
+      "kind": "magnitude",
+      "referenceUnit": "rpm/s",
+      "unit": "scalar"
+    },
+    "dataType": "float64",
+    "units": "rpm/s, scalar",
+    "operation": "Extract a signed number after semantic unit conversion to the selected reference. No finite input means no output.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3719, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Reference must be a verified quantity unit with a known linear scale. Number output. Unit choice does not reconnect incompatible links.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-subtract",
+    "key": "subtract",
+    "runtime": "WIRE19",
+    "name": "Subtract",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "a",
+        "name": "A · Minuend",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      },
+      {
+        "key": "b",
+        "name": "B · Subtrahend",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-subtract",
+      "kind": "subtract",
+      "a": 0,
+      "b": 0
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "A−B. Each disconnected operand uses its manual fallback.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "A and B manual fallbacks in [−1,1]; result may leave that range. Ratio sockets.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-multiply",
+    "key": "multiply",
+    "runtime": "WIRE19",
+    "name": "Multiply",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "a",
+        "name": "A · Factor",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      },
+      {
+        "key": "b",
+        "name": "B · Factor",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-multiply",
+      "kind": "multiply",
+      "a": 0,
+      "b": 0
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "A×B. Each disconnected operand uses its manual fallback.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "A and B manual fallbacks in [−1,1]. Ratio sockets.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-multiplyAdd",
+    "key": "multiplyAdd",
+    "runtime": "WIRE19",
+    "name": "Multiply Add",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "a",
+        "name": "A · Factor",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      },
+      {
+        "key": "b",
+        "name": "B · Factor",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      },
+      {
+        "key": "c",
+        "name": "C · Addend",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-multiplyAdd",
+      "kind": "multiplyAdd",
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "A×B+C. Each disconnected operand uses its manual fallback.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Manual fallbacks in [−1,1]; result may leave that range. Ratio sockets.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-sum",
+    "key": "sum",
+    "runtime": "WIRE19",
+    "name": "Sum",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "terms",
+        "name": "Signals",
+        "unit": "ratio",
+        "many": true,
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-sum",
+      "kind": "sum"
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Sum finite incoming values, with no contributions giving zero. Links are traversed in saved order.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Ratio input and output. Fan-in shares total cable budget. Other reductions exist only within migrated legacy offsets.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-divide",
+    "key": "divide",
+    "runtime": "WIRE19",
+    "name": "Divide",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "a",
+        "name": "Numerator",
+        "unit": "rpm",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Rotational speed",
+          "unit": "rpm",
+          "displayUnit": "rpm",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      },
+      {
+        "key": "b",
+        "name": "Denominator",
+        "unit": "rpm",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Rotational speed",
+          "unit": "rpm",
+          "displayUnit": "rpm",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-divide",
+      "kind": "divide",
+      "unit": "rpm",
+      "a": 0,
+      "b": 10000
+    },
+    "dataType": "float64",
+    "units": "rpm, ratio",
+    "operation": "A/B, with zero denominator producing zero. Both configured manual fallbacks use the selected unit. Output is a ratio.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Identical selectable computational unit on the two inputs. No general dimensional quotient; large finite outputs can exceed ratio display range.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-constant",
+    "key": "constant",
+    "runtime": "WIRE19",
+    "name": "Constant",
+    "group": "Operator",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-constant",
+      "kind": "constant",
+      "unit": "ratio",
+      "value": 0
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Output configured Number with an optional declared quantity for ratio/percent.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3472, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Limited by selected unit range. Initial configuration exports unit and value.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-units",
+    "key": "units",
+    "runtime": "WIRE19",
+    "name": "Map to units",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-units",
+      "kind": "units",
+      "unit": "ratio",
+      "low": 0,
+      "high": 1
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Out = low + clamp(input or 0,0,1)×(high−low).",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3708, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Ratio input, selected output units. Missing input returns low; not semantic conversion.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-rate",
+    "key": "rate",
+    "runtime": "WIRE19",
+    "name": "Rate of Change",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "rpm",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Rotational speed",
+          "unit": "rpm",
+          "displayUnit": "rpm",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Stateful derivative",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-2",
+          "quantity": "Rotational acceleration",
+          "unit": "rpm/s",
+          "displayUnit": "rpm/s",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Stateful derivative",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-rate",
+      "kind": "rate",
+      "inputUnit": "rpm",
+      "unit": "rate:rpm",
+      "mode": "signed",
+      "slew": 80
+    },
+    "dataType": "float64",
+    "units": "rpm, rpm/s",
+    "operation": "Backward difference, optional absolute value, with exponential slew. Absent input clears history.",
+    "state": "Retains sample and filter state. First sample and frame gap >250 ms reset to zero. Zero step does not consume a new sample.",
+    "execution": "Legacy derivative or typed derivative uses actual frame elapsed",
+    "evidence": "stage-07/index.html:3729, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Selected physical input unit. Slew 0–2000 ms. Legacy label for ratio derivative says pp/s and displays ×100 although numeric stream is ratio/s.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-typedRate",
+    "key": "typedRate",
+    "runtime": "WIRE19",
+    "name": "Typed Rate of Change",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Throttle opening",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Signed backward difference · elapsed seconds",
+          "magnitude": false,
+          "requiresQuantity": true,
+          "operator": "Typed Rate of Change"
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Throttle opening rate",
+          "unit": "ratio/s",
+          "displayUnit": "ratio/s",
+          "representation": "fraction rate",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Signed backward difference · elapsed seconds",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-typedRate",
+      "kind": "typedRate",
+      "operatorVersion": 1,
+      "profile": "throttle-ratio",
+      "inputUnit": "ratio",
+      "unit": "ratio/s"
+    },
+    "dataType": "float64",
+    "units": "ratio, ratio/s",
+    "operation": "Signed backward difference (current−previous)/seconds. Profiles for throttle ratio, throttle percent, and RPM.",
+    "state": "Sample mode, previous value and elapsed time. Missing/nonfinite, mode or upstream changes re-prime; >250 ms gap re-primes; zero-duration edit retains the last sample.",
+    "execution": "Legacy derivative or typed derivative uses actual frame elapsed",
+    "evidence": "stage-07/index.html:3719, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Operator version 1. Verified binding is mandatory. Ratio/s, percentage points/s or RPM/s. No clamp or rectification. Scope is filtered telemetry.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-map",
+    "key": "map",
+    "runtime": "WIRE19",
+    "name": "Map Range",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-map",
+      "kind": "map",
+      "inputUnit": "ratio",
+      "unit": "ratio",
+      "fromLow": 0,
+      "fromHigh": 1,
+      "toLow": 0,
+      "toHigh": 1
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Out = toLow + clamp((input−fromLow)/(fromHigh−fromLow),0,1)×(toHigh−toLow). No output if input is absent.",
+    "state": "Stateless",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3705, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Ordered unequal input endpoints. Output endpoints can be reversed. Input and output declarations independent. Same-unit mapping does not imply dimensional inference.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-shape",
+    "key": "shape",
+    "runtime": "WIRE19",
+    "name": "Signal shaping",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-shape",
+      "kind": "shape",
+      "depth": 1,
+      "slew": 0,
+      "response": {
+        "shape": "linear",
+        "reverse": false,
+        "low": 0.25,
+        "high": 0.75,
+        "curve": 1,
+        "hysteresis": 0.04
+      }
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Direct, clipped affine, power curve, dead zone, inclusive window or hysteretic threshold on the normalized input. Optional 1−x, depth multiplication, exponential slew. Direct starts from unclipped value.",
+    "state": "Threshold gate and output. Missing input clears output and gate.",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3677, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Low/high [0,1], curve [.25,4], hysteresis [0,.5], depth [−1,1], slew [0,1000] ms. Output remains a scalar level.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-smooth",
+    "key": "smooth",
+    "runtime": "WIRE19",
+    "name": "Smooth",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "in",
+        "name": "Signal",
+        "unit": "ratio",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Stateful smoothing",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": "Stateful smoothing",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-smooth",
+      "kind": "smooth",
+      "attack": 40,
+      "release": 240
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Out = previous + (target−previous)(1−exp(−dt/tau)). Tau is attack if target magnitude is larger than prior, release otherwise.",
+    "state": "Persistent prior output initialized to zero. Missing input decays toward zero.",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3752, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Attack/release 0–2000 ms. Ratio sockets. dt capped at .05 s by host frame.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "wire-legacy",
+    "key": "legacy",
+    "runtime": "WIRE19",
+    "name": "Legacy offset",
+    "group": "Operator",
+    "inputs": [
+      {
+        "key": "terms",
+        "name": "Signals",
+        "unit": "ratio",
+        "many": true,
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "WIRE19 frame",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "id": "node-audit-legacy",
+      "kind": "legacy",
+      "control": "ebLevel",
+      "rule": "sum",
+      "attack": 0,
+      "release": 0
+    },
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Adds the destination manual value to the slewed reduction of incoming terms. Reduction can be sum, strongest absolute, average, minimum, maximum or product.",
+    "state": "Migrated offset with persistent envelope. Attack selected by signed goal>prior, unlike Smooth.",
+    "execution": "WIRE19 evaluation in host animation frame and zero-step edits",
+    "evidence": "stage-07/index.html:3616, 3434–3548, 3775–3804",
+    "precision": "JS Number (binary64)",
+    "limits": "Attack/release 0–2000 ms. Legacy offsets do not establish ordinary additive port semantics.",
+    "restrictions": "Directed acyclic graph. Check units and socket cardinality. Muted link drops contribution.",
+    "serialization": "wireGraph v1–3 input. Export v2 or v3. Configuration serialized, temporal state transient.",
+    "authoring": "Loaded by legacy migration or explicitly serialized. Absent from normal Add catalog.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-rpmRaw",
+    "key": "rpmRaw",
+    "runtime": "WIRE19",
+    "name": "Engine RPM",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Rotational speed",
+          "unit": "rpm",
+          "displayUnit": "rpm",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "rpm",
+    "operation": "Engine RPM while running, otherwise zero.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-rpm",
+    "key": "rpm",
+    "runtime": "WIRE19",
+    "name": "Normalized RPM",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Normalized engine speed",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "clamp(rpmRaw/10000,0,1).",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-engineLoad",
+    "key": "engineLoad",
+    "runtime": "WIRE19",
+    "name": "Engine load",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Engine load",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Conditional host engineDriveLoad(rpm, throttle, clutchTorque, gear, clutch) while running.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-speedPhysical",
+    "key": "speedPhysical",
+    "runtime": "WIRE19",
+    "name": "Vehicle speed (m/s)",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "L T^-1",
+          "quantity": "Linear speed",
+          "unit": "m/s",
+          "displayUnit": "m/s",
+          "representation": "linear",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "m/s",
+    "operation": "Absolute signed longitudinal speed in m/s.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-speed",
+    "key": "speed",
+    "runtime": "WIRE19",
+    "name": "Normalized vehicle speed (%)",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Normalized vehicle speed",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "clamp(abs(speedMS)×3.6/200,0,1), computational ratio.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-throttle",
+    "key": "throttle",
+    "runtime": "WIRE19",
+    "name": "Throttle",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Throttle opening",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Slewed simulation throttle while running, otherwise zero. Frame target may be suppressed by shift assist.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-clutch",
+    "key": "clutch",
+    "runtime": "WIRE19",
+    "name": "Clutch engagement",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Clutch engagement",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "When running in gear, 1−clutch, else 0. Clutch here measures engagement, not raw pedal position.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "stock-upshift",
+    "key": "upshift",
+    "runtime": "WIRE19",
+    "name": "Forward upshift in progress",
+    "group": "Telemetry source",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Forward upshift state",
+          "unit": "ratio",
+          "displayUnit": "percent",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Host telemetry",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Number(running and shift.old>0 and shift.to>shift.old). Boolean-like scalar, not an event.",
+    "state": "Snapshot of host state",
+    "execution": "Read during WIRE19 frame; direct telemetry reads are recomputed on Studio bridge request",
+    "evidence": "stage-07/index.html:3358–3368, 9188–9190",
+    "precision": "JS Number (binary64)",
+    "limits": "See host telemetry limits and operation",
+    "restrictions": "Output only. Control scalar. Throttle uses smoothed/assisted telemetry.",
+    "serialization": "Built-in source ID referenced by cable; values are transient.",
+    "authoring": "Existing stock source in chooser.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-gear",
+    "key": "gear",
+    "runtime": "Studio",
+    "name": "Gear engagement",
+    "group": "Events",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "event",
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "event payload",
+    "units": "Unverified or inapplicable",
+    "operation": "Emit on host gear engagement with gear payload. Studio consumes one pending gear event on the next running frame.",
+    "state": "Single pending slot cleared each frame.",
+    "execution": "Host frame; musical note dispatch also runs through scheduling and manual buttons",
+    "evidence": "stage-07/studio.js:682–698",
+    "precision": "JS timestamp and payload values",
+    "limits": "Dispatch once for the qualifying transition, subject to runtime deduplication and active routes.",
+    "restrictions": "Events only. Fan-out to trigger sockets. Deduplicate same voice/note per dispatch.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-redline",
+    "key": "redline",
+    "runtime": "Studio",
+    "name": "Redline crossing",
+    "group": "Events",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "event",
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "event payload",
+    "units": "Unverified or inapplicable",
+    "operation": "Arm below redline−120 RPM, emit on next sample at or above redline. State running required.",
+    "state": "Hysteretic arm resets when engine stops.",
+    "execution": "Host frame; musical note dispatch also runs through scheduling and manual buttons",
+    "evidence": "stage-07/studio.js:682–698",
+    "precision": "JS timestamp and payload values",
+    "limits": "Dispatch once for the qualifying transition, subject to runtime deduplication and active routes.",
+    "restrictions": "Events only. Fan-out to trigger sockets. Deduplicate same voice/note per dispatch.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-clutch",
+    "key": "clutch",
+    "runtime": "Studio",
+    "name": "Clutch release",
+    "group": "Events",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "event",
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "event payload",
+    "units": "Unverified or inapplicable",
+    "operation": "Arm when engagement is below .22, emit after crossing .70.",
+    "state": "Hysteretic arm resets when engine stops.",
+    "execution": "Host frame; musical note dispatch also runs through scheduling and manual buttons",
+    "evidence": "stage-07/studio.js:682–698",
+    "precision": "JS timestamp and payload values",
+    "limits": "Dispatch once for the qualifying transition, subject to runtime deduplication and active routes.",
+    "restrictions": "Events only. Fan-out to trigger sockets. Deduplicate same voice/note per dispatch.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-manual",
+    "key": "manual",
+    "runtime": "Studio",
+    "name": "Manual trigger",
+    "group": "Events",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "event",
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "event payload",
+    "units": "Unverified or inapplicable",
+    "operation": "Inspector Fire event emits for this Manual node after audio enable.",
+    "state": "No operator state outside timestamp and counters.",
+    "execution": "Host frame; musical note dispatch also runs through scheduling and manual buttons",
+    "evidence": "stage-07/studio.js:286–296, 156–177",
+    "precision": "JS timestamp and payload values",
+    "limits": "Dispatch once for the qualifying transition, subject to runtime deduplication and active routes.",
+    "restrictions": "Events only. Fan-out to trigger sockets. Deduplicate same voice/note per dispatch.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-midi",
+    "key": "midi",
+    "runtime": "Studio",
+    "name": "Musical input",
+    "group": "Events",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "event",
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "track": -1,
+      "channel": 0,
+      "noteLow": 0,
+      "noteHigh": 127,
+      "confidence": 0.72,
+      "interval": 2.4,
+      "accent": 0.55,
+      "intervalSemitones": 0,
+      "source": "any",
+      "interpretation": "direct"
+    },
+    "fields": {
+      "track": {
+        "label": "MIDI track · −1 = all",
+        "value": -1,
+        "min": -1,
+        "max": 255,
+        "step": 1,
+        "live": false
+      },
+      "channel": {
+        "label": "MIDI channel · 0 = all",
+        "value": 0,
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "live": false
+      },
+      "noteLow": {
+        "label": "Lowest MIDI note",
+        "value": 0,
+        "min": 0,
+        "max": 127,
+        "step": 1,
+        "live": false
+      },
+      "noteHigh": {
+        "label": "Highest MIDI note",
+        "value": 127,
+        "min": 0,
+        "max": 127,
+        "step": 1,
+        "live": false
+      },
+      "confidence": {
+        "label": "Minimum estimated confidence",
+        "value": 0.72,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      },
+      "interval": {
+        "label": "Minimum interval · s",
+        "value": 2.4,
+        "min": 0,
+        "max": 20,
+        "step": 0.01,
+        "live": false
+      },
+      "accent": {
+        "label": "Minimum toll velocity",
+        "value": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      },
+      "intervalSemitones": {
+        "label": "Bass interval · st",
+        "value": 0,
+        "min": -12,
+        "max": 12,
+        "step": 1,
+        "live": false
+      }
+    },
+    "enums": {
+      "source": {
+        "any": "All musical sources",
+        "global": "Shared imported MIDI",
+        "recording": "Shared analyzed audio",
+        "phrase": "Patch phrase",
+        "manual": "Manual notes"
+      },
+      "interpretation": {
+        "direct": "Direct notes",
+        "toll": "Sparse accents",
+        "bass": "Folded bass"
+      }
+    },
+    "dataType": "event payload",
+    "units": "Unverified or inapplicable",
+    "operation": "Interpret host score, shared estimated notes, patch phrase or manual notes with source/track/channel/note filters. Modes include direct, sparse accent and folded bass.",
+    "state": "Score progression, note and release IDs, last accepted toll timestamp per node.",
+    "execution": "Host frame; musical note dispatch also runs through scheduling and manual buttons",
+    "evidence": "stage-07/studio.js:151–196; stage-06/music.js",
+    "precision": "JS timestamp and payload values",
+    "limits": "Local phrase dispatch budget 16 per timeout; shared scheduling has separate bounds. Note range 0–127 and velocity 0–1.",
+    "restrictions": "Events only. Fan-out to trigger sockets. Deduplicate same voice/note per dispatch.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-torque",
+    "key": "torque",
+    "runtime": "Studio",
+    "name": "Engine torque",
+    "group": "Vehicle",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "M L^2 T^-2",
+          "quantity": "Torque",
+          "unit": "N·m",
+          "displayUnit": "N·m",
+          "representation": "linear",
+          "scale": 1,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "float64",
+    "units": "N·m",
+    "operation": "Host engineNetTorque (N·m). Sampling snapshots are distinct from wheel torque and clutch torque.",
+    "state": "Host snapshot",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/index.html:9221–9225; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-rpm",
+    "key": "rpm",
+    "runtime": "Studio",
+    "name": "Engine RPM",
+    "group": "Vehicle",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Rotational speed",
+          "unit": "rpm",
+          "displayUnit": "rpm",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "float64",
+    "units": "rpm",
+    "operation": "Host running RPM, otherwise zero.",
+    "state": "Host snapshot",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/index.html:9221–9225; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-throttle",
+    "key": "throttle",
+    "runtime": "Studio",
+    "name": "Throttle",
+    "group": "Vehicle",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Throttle opening",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Host smoothed and assisted throttle ratio while running, otherwise zero.",
+    "state": "Host snapshot",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/index.html:9221–9225; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-load",
+    "key": "load",
+    "runtime": "Studio",
+    "name": "Engine load",
+    "group": "Vehicle",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Engine load",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": "Host calculated engine load ratio while running, otherwise zero.",
+    "state": "Host snapshot",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/index.html:9221–9225; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-speed",
+    "key": "speed",
+    "runtime": "Studio",
+    "name": "Vehicle speed",
+    "group": "Vehicle",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "L T^-1",
+          "quantity": "Linear speed",
+          "unit": "km/h",
+          "displayUnit": "km/h",
+          "representation": "linear",
+          "scale": 0.2777777777777778,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "float64",
+    "units": "km/h",
+    "operation": "Absolute vehicle speed converted from m/s to km/h.",
+    "state": "Host snapshot",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/index.html:9221–9225; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-map",
+    "key": "map",
+    "runtime": "Studio",
+    "name": "Event Map Range",
+    "group": "Control",
+    "inputs": [
+      {
+        "key": "value",
+        "name": "Value",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "scalar",
+          "displayUnit": "scalar",
+          "representation": "number",
+          "scale": 1,
+          "range": [
+            0,
+            320
+          ],
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": true
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": null,
+          "quantity": null,
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": [
+            0.22,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "min": 0,
+      "max": 320,
+      "low": 0.22,
+      "high": 1
+    },
+    "fields": {
+      "min": {
+        "label": "Input low",
+        "value": 0,
+        "min": -20000,
+        "max": 20000,
+        "step": 1,
+        "live": false
+      },
+      "max": {
+        "label": "Input high",
+        "value": 320,
+        "min": -20000,
+        "max": 20000,
+        "step": 1,
+        "live": false
+      },
+      "low": {
+        "label": "Output low",
+        "value": 0.22,
+        "min": -20000,
+        "max": 20000,
+        "step": 0.01,
+        "live": false
+      },
+      "high": {
+        "label": "Output high",
+        "value": 1,
+        "min": -20000,
+        "max": 20000,
+        "step": 0.01,
+        "live": false
+      }
+    },
+    "enums": {},
+    "dataType": "float64",
+    "units": "scalar",
+    "operation": "Affine clamped host wireMapValue using input min/max and output low/high. A disconnected or nonfinite input evaluates the low endpoint.",
+    "state": "Stateless",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/model.js:24, 115; stage-07/studio.js:42–56; stage-07/index.html:3705",
+    "precision": "JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-resonator",
+    "key": "resonator",
+    "runtime": "Studio",
+    "name": "Modal resonator",
+    "group": "Voices",
+    "inputs": [
+      {
+        "key": "trigger",
+        "name": "Trigger",
+        "unit": "event",
+        "many": true,
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "intensity",
+        "name": "Excitation",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Excitation intensity",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "attack",
+        "name": "Attack · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.003,
+            1
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "decay",
+        "name": "Decay · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.025,
+            10
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "pitch",
+        "name": "Strike pitch · st",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Pitch interval",
+          "unit": "semitones",
+          "displayUnit": "semitones",
+          "representation": "pitch-interval",
+          "scale": 1,
+          "range": [
+            -36,
+            36
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "amplitude",
+        "name": "Amplitude",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "bend",
+        "name": "Live pitch · st",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Pitch interval",
+          "unit": "semitones",
+          "displayUnit": "semitones",
+          "representation": "pitch-interval",
+          "scale": 1,
+          "range": [
+            -24,
+            24
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "intensity": 0.55,
+      "attack": 0.008,
+      "decay": 2.8,
+      "pitch": 0,
+      "amplitude": 1,
+      "bend": 0,
+      "sound": "bell",
+      "note": "fixed"
+    },
+    "fields": {
+      "intensity": {
+        "label": "Excitation",
+        "value": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      },
+      "attack": {
+        "label": "Attack · s",
+        "value": 0.008,
+        "min": 0.003,
+        "max": 1,
+        "step": 0.001,
+        "live": false
+      },
+      "decay": {
+        "label": "Decay · s",
+        "value": 2.8,
+        "min": 0.025,
+        "max": 10,
+        "step": 0.025,
+        "live": false
+      },
+      "pitch": {
+        "label": "Strike pitch · st",
+        "value": 0,
+        "min": -36,
+        "max": 36,
+        "step": 1,
+        "live": false
+      },
+      "amplitude": {
+        "label": "Amplitude",
+        "value": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "bend": {
+        "label": "Live pitch · st",
+        "value": 0,
+        "min": -24,
+        "max": 24,
+        "step": 0.1,
+        "live": true
+      }
+    },
+    "enums": {
+      "sound": {
+        "bell": "Church bell",
+        "plate": "Steel plate",
+        "glass": "Glass"
+      },
+      "note": {
+        "fixed": "Fixed pitch",
+        "follow": "Follow MIDI notes"
+      }
+    },
+    "dataType": "event payload, float64, sample stream",
+    "units": "ratio, s, semitones",
+    "operation": "Fixed bell, plate and glass sets of partial ratios, weights and decay rates. Strike pitch = 2^((transpose + note offset)/12), bounded. Velocity and intensity scale excitation.",
+    "state": "Oscillator parts per voice, per-part envelope and cleanup. Separate voice budget.",
+    "execution": "At event dispatch, Web Audio source start at currentTime + 4 ms for sample and resonator",
+    "evidence": "stage-06/audio.js:4–10, 354–449, 454–475",
+    "precision": "JS timestamp and payload values; JS Number (binary64); Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Filter out partials at ≥45% sample rate. Per-node/global caps and oldest releasing voice stealing. Trigger plus explicit route to patch output required.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-sample",
+    "key": "sample",
+    "runtime": "Studio",
+    "name": "Sample playback",
+    "group": "Voices",
+    "inputs": [
+      {
+        "key": "trigger",
+        "name": "Trigger",
+        "unit": "event",
+        "many": true,
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "intensity",
+        "name": "Excitation",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Excitation intensity",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "attack",
+        "name": "Attack · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.003,
+            1
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "decay",
+        "name": "Decay · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.025,
+            10
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "pitch",
+        "name": "Strike pitch · st",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Pitch interval",
+          "unit": "semitones",
+          "displayUnit": "semitones",
+          "representation": "pitch-interval",
+          "scale": 1,
+          "range": [
+            -36,
+            36
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "amplitude",
+        "name": "Amplitude",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "bend",
+        "name": "Live pitch · st",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Pitch interval",
+          "unit": "semitones",
+          "displayUnit": "semitones",
+          "representation": "pitch-interval",
+          "scale": 1,
+          "range": [
+            -24,
+            24
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "intensity": 0.55,
+      "attack": 0.008,
+      "decay": 0.42,
+      "pitch": 0,
+      "amplitude": 1,
+      "bend": 0,
+      "release": 0.3,
+      "transpose": 24,
+      "voices": 12,
+      "tailScale": 1,
+      "sound": "felt",
+      "note": "fixed",
+      "play": "once",
+      "loop": "off",
+      "tuning": "nearest",
+      "bank": "Local",
+      "sampleFile": ""
+    },
+    "fields": {
+      "intensity": {
+        "label": "Excitation",
+        "value": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      },
+      "attack": {
+        "label": "Attack · s",
+        "value": 0.008,
+        "min": 0.003,
+        "max": 1,
+        "step": 0.001,
+        "live": false
+      },
+      "decay": {
+        "label": "Decay · s",
+        "value": 2.8,
+        "min": 0.025,
+        "max": 10,
+        "step": 0.025,
+        "live": false
+      },
+      "pitch": {
+        "label": "Strike pitch · st",
+        "value": 0,
+        "min": -36,
+        "max": 36,
+        "step": 1,
+        "live": false
+      },
+      "amplitude": {
+        "label": "Amplitude",
+        "value": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "bend": {
+        "label": "Live pitch · st",
+        "value": 0,
+        "min": -24,
+        "max": 24,
+        "step": 0.1,
+        "live": true
+      },
+      "release": {
+        "label": "Release · s",
+        "value": 0.3,
+        "min": 0.01,
+        "max": 3,
+        "step": 0.01,
+        "live": false
+      },
+      "transpose": {
+        "label": "Transposition limit · st",
+        "value": 24,
+        "min": 0,
+        "max": 48,
+        "step": 1,
+        "live": false
+      },
+      "voices": {
+        "label": "Voice allocation",
+        "value": 12,
+        "min": 1,
+        "max": 24,
+        "step": 1,
+        "live": false
+      },
+      "tailScale": {
+        "label": "Tail retention",
+        "value": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      }
+    },
+    "enums": {
+      "sound": {
+        "felt": "Felt strike",
+        "air": "Air tick",
+        "local": "Local bank"
+      },
+      "note": {
+        "fixed": "Fixed pitch",
+        "follow": "Follow MIDI notes"
+      },
+      "play": {
+        "once": "One-shot",
+        "hold": "Sustain until release",
+        "natural": "Natural one-shot · full recording"
+      },
+      "loop": {
+        "off": "No loop",
+        "on": "Loop full recording"
+      },
+      "tuning": {
+        "nearest": "Nearest root",
+        "native": "Native pitch"
+      }
+    },
+    "dataType": "event payload, float64, sample stream",
+    "units": "ratio, s, semitones",
+    "operation": "Nearest sample root or exact file. Optional native pitch. Once/hold/natural envelope, optional hold loop, release and level calibration.",
+    "state": "Decoded bank and voice accounting, stable source tails until ended.",
+    "execution": "At event dispatch, Web Audio source start at currentTime + 4 ms for sample and resonator",
+    "evidence": "stage-06/audio.js:354–449, 454–475",
+    "precision": "JS timestamp and payload values; JS Number (binary64); Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Transpose range constrained, valid audio ≤60 s per decoded item; graph metadata max 12 banks ×48 entries. Graph persists file/root references, never decoded PCM.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-gain",
+    "key": "gain",
+    "runtime": "Studio",
+    "name": "Gain",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "gain",
+        "name": "Gain",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "gain": 0.8
+    },
+    "fields": {
+      "gain": {
+        "label": "Gain",
+        "value": 0.8,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "ratio",
+    "operation": "Sum audio input branches and scale by gain.",
+    "state": "AudioParam smoothed with time constant 35 ms. Updates under .0001 ignored.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-mixer",
+    "key": "mixer",
+    "runtime": "Studio",
+    "name": "Mixer",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "gain",
+        "name": "Gain",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "gain": 0.8
+    },
+    "fields": {
+      "gain": {
+        "label": "Gain",
+        "value": 0.8,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "ratio",
+    "operation": "Sum audio input branches and scale by gain; same underlying multiply as Gain.",
+    "state": "Same underlying Web Audio gain, distinct node label and authoring intent.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-lowpass",
+    "key": "lowpass",
+    "runtime": "Studio",
+    "name": "Low-pass filter",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "cutoff",
+        "name": "Cutoff · Hz",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Filter cutoff",
+          "unit": "Hz",
+          "displayUnit": "Hz",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            40,
+            16000
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "cutoff": 1800
+    },
+    "fields": {
+      "cutoff": {
+        "label": "Cutoff · Hz",
+        "value": 1800,
+        "min": 40,
+        "max": 16000,
+        "step": 1,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "Hz",
+    "operation": "Native low-pass biquad, legacy fixed Q=.48 and smoothed cutoff ≤.46×sampleRate.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-highpass",
+    "key": "highpass",
+    "runtime": "Studio",
+    "name": "High-pass filter",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "cutoff",
+        "name": "Cutoff · Hz",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Filter cutoff",
+          "unit": "Hz",
+          "displayUnit": "Hz",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            40,
+            16000
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "cutoff": 250
+    },
+    "fields": {
+      "cutoff": {
+        "label": "Cutoff · Hz",
+        "value": 1800,
+        "min": 40,
+        "max": 16000,
+        "step": 1,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "Hz",
+    "operation": "Native high-pass biquad, fixed Q=.48 and smoothed cutoff ≤.46×sampleRate.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-panner",
+    "key": "panner",
+    "runtime": "Studio",
+    "name": "Stereo panner",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "pan",
+        "name": "Pan",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Stereo position",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            -1,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "pan": 0
+    },
+    "fields": {
+      "pan": {
+        "label": "Pan",
+        "value": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "ratio",
+    "operation": "Native StereoPanner, pan in [−1,1].",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-output",
+    "key": "output",
+    "runtime": "Studio",
+    "name": "Patch output",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "gain",
+        "name": "Gain",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [],
+    "defaults": {
+      "gain": 1
+    },
+    "fields": {
+      "gain": {
+        "label": "Gain",
+        "value": 0.8,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "ratio",
+    "operation": "Sum routed branches, apply output gain and feed Studio protector, meter and listening return. Mode gate controls dry/parallel/patch topology. No output socket.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:19–43, 190–194, 274–301",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-recorded",
+    "key": "recorded",
+    "runtime": "Studio",
+    "name": "Recorded engine",
+    "group": "Engine taps",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream",
+    "units": "Unverified or inapplicable",
+    "operation": "Read LOOP_BUS (host recorded engine loop mix) through a Web Audio connection. Does not implement engine synthesis.",
+    "state": "Dependent on host engine state and source routing.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-07/index.html:9192; stage-06/audio.js:152–157, 274–301",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-pre",
+    "key": "pre",
+    "runtime": "Studio",
+    "name": "Engine pre-FX",
+    "group": "Engine taps",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream",
+    "units": "Unverified or inapplicable",
+    "operation": "Read FX_INPUT (host pre-FX bus) through a Web Audio connection. Does not implement engine synthesis.",
+    "state": "Dependent on host engine state and source routing.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-07/index.html:9192; stage-06/audio.js:152–157, 274–301",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-post",
+    "key": "post",
+    "runtime": "Studio",
+    "name": "Engine post-FX",
+    "group": "Engine taps",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream",
+    "units": "Unverified or inapplicable",
+    "operation": "Read EB7.b.Engine (host engine bus) through a Web Audio connection. Does not implement engine synthesis.",
+    "state": "Dependent on host engine state and source routing.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-07/index.html:9192; stage-06/audio.js:152–157, 274–301",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-blend",
+    "key": "blend",
+    "runtime": "Studio",
+    "name": "Crossfade",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "A input",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "wet",
+        "name": "B input",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "mix",
+        "name": "Wet balance",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Wet balance",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "mix": 0.35
+    },
+    "fields": {
+      "mix": {
+        "label": "Wet balance",
+        "value": 0.35,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "ratio",
+    "operation": "A×(1−mix)+B×mix; linear amplitude crossfade, not equal power. Multiple branches per side.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-delay",
+    "key": "delay",
+    "runtime": "Studio",
+    "name": "Delay · wet",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "time",
+        "name": "Delay · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.012,
+            1.5
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "time": 0.22
+    },
+    "fields": {
+      "time": {
+        "label": "Delay · s",
+        "value": 0.22,
+        "min": 0.012,
+        "max": 1.5,
+        "step": 0.001,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "s",
+    "operation": "Wet-only native delay (max 1.5 s) with internal bypass branch. Graph prohibits even an explicit delayed cycle.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-verb",
+    "key": "verb",
+    "runtime": "Studio",
+    "name": "Room reverb · wet",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream",
+    "units": "Unverified or inapplicable",
+    "operation": "Convolution using deterministic stereo 1.65 s decaying noise impulse; wet-only with isolated bypass. Does not replicate Cathedral IR.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-dynamics",
+    "key": "dynamics",
+    "runtime": "Studio",
+    "name": "Compressor",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "threshold",
+        "name": "Threshold · dB",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Compression threshold",
+          "unit": "dB",
+          "displayUnit": "dB",
+          "representation": "log-level",
+          "scale": null,
+          "range": [
+            -60,
+            0
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "threshold": -18
+    },
+    "fields": {
+      "threshold": {
+        "label": "Threshold · dB",
+        "value": -18,
+        "min": -60,
+        "max": 0,
+        "step": 0.1,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "dB",
+    "operation": "Native compressor ratio 4, adjustable threshold; remaining settings browser defaults. Separate protector at Patch output.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-saturate",
+    "key": "saturate",
+    "runtime": "Studio",
+    "name": "Saturation",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "drive",
+        "name": "Drive",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Saturation drive",
+          "unit": "factor",
+          "displayUnit": "factor",
+          "representation": "multiplier",
+          "scale": 1,
+          "range": [
+            1,
+            12
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "drive": 2
+    },
+    "fields": {
+      "drive": {
+        "label": "Drive",
+        "value": 2,
+        "min": 1,
+        "max": 12,
+        "step": 0.1,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, float64",
+    "units": "factor",
+    "operation": "513-point normalized tanh drive shape, drive quantized to .125 before rebuilding table.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-filter",
+    "key": "filter",
+    "runtime": "Studio",
+    "name": "Multimode filter",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "cutoff",
+        "name": "Cutoff · Hz",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Filter cutoff",
+          "unit": "Hz",
+          "displayUnit": "Hz",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            40,
+            16000
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "q",
+        "name": "Resonance · Q",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Filter quality factor",
+          "unit": "Q",
+          "displayUnit": "Q",
+          "representation": "quality-factor",
+          "scale": 1,
+          "range": [
+            0.1,
+            12
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "cutoff": 1800,
+      "q": 0.7,
+      "mode": "lowpass"
+    },
+    "fields": {
+      "cutoff": {
+        "label": "Cutoff · Hz",
+        "value": 1800,
+        "min": 40,
+        "max": 16000,
+        "step": 1,
+        "live": true
+      },
+      "q": {
+        "label": "Resonance · Q",
+        "value": 0.7,
+        "min": 0.1,
+        "max": 12,
+        "step": 0.1,
+        "live": true
+      }
+    },
+    "enums": {
+      "mode": {
+        "lowpass": "Low-pass",
+        "highpass": "High-pass",
+        "bandpass": "Band-pass",
+        "notch": "Notch"
+      }
+    },
+    "dataType": "sample stream, float64",
+    "units": "Hz, Q",
+    "operation": "Native multimode biquad (low/high/bandpass/notch), cutoff ≤.46×sampleRate and adjustable Q.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-curve",
+    "key": "curve",
+    "runtime": "Studio",
+    "name": "Curve mapper",
+    "group": "Control",
+    "inputs": [
+      {
+        "key": "value",
+        "name": "Value",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": null,
+          "unit": "scalar",
+          "displayUnit": "scalar",
+          "representation": "number",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": true
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": null,
+          "quantity": null,
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "min": 0,
+      "max": 1,
+      "low": 0,
+      "high": 1,
+      "interpolation": "smooth",
+      "outside": "clamp",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.24
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "fields": {
+      "min": {
+        "label": "Input low",
+        "value": 0,
+        "min": -20000,
+        "max": 20000,
+        "step": 1,
+        "live": false
+      },
+      "max": {
+        "label": "Input high",
+        "value": 320,
+        "min": -20000,
+        "max": 20000,
+        "step": 1,
+        "live": false
+      },
+      "low": {
+        "label": "Output low",
+        "value": 0.22,
+        "min": -20000,
+        "max": 20000,
+        "step": 0.01,
+        "live": false
+      },
+      "high": {
+        "label": "Output high",
+        "value": 1,
+        "min": -20000,
+        "max": 20000,
+        "step": 0.01,
+        "live": false
+      }
+    },
+    "enums": {
+      "interpolation": {
+        "smooth": "Smooth",
+        "linear": "Linear"
+      },
+      "outside": {
+        "clamp": "Clamp",
+        "extend": "Extrapolate"
+      }
+    },
+    "dataType": "float64",
+    "units": "scalar",
+    "operation": "Normalize; locate adjoining knots; interpolate linearly or by t²(3−2t) within a segment; scale to output range. Extend option extrapolates linearly beyond knots. Missing input uses min.",
+    "state": "Stateless on control read",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/model.js:228–237; stage-07/studio.js:42–56",
+    "precision": "JS Number (binary64)",
+    "limits": "2 to 16 knots, x strictly increasing across [0,1], normalized y in [0,1], unequal input endpoints.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-lfo",
+    "key": "lfo",
+    "runtime": "Studio",
+    "name": "Sine LFO",
+    "group": "Control",
+    "inputs": [],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "LFO position",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Audio-clock position",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "frequency": 0.42
+    },
+    "fields": {
+      "frequency": {
+        "label": "Frequency · Hz",
+        "value": 0.42,
+        "min": 0.02,
+        "max": 12,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "float64",
+    "units": "ratio",
+    "operation": ".5−.5 cos(2π·audioCurrentTime·frequency). No audio context yields zero.",
+    "state": "Audio clock phase only; changing frequency can jump phase.",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/studio.js:49; stage-07/model.js:48",
+    "precision": "JS Number (binary64)",
+    "limits": "Frequency .02–12 Hz.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-analyzer",
+    "key": "analyzer",
+    "runtime": "Studio",
+    "name": "Band energy analyzer",
+    "group": "Spectral",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "spectrum",
+        "metadata": {
+          "signalClass": "spectrum",
+          "dataType": "band-energy profile",
+          "dimension": null,
+          "quantity": "Octave-band energy profile",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Profile refresh",
+          "temporal": "Sampled band energies",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream, band-energy profile",
+    "units": "Unverified or inapplicable",
+    "operation": "FFT 4096, 0.75 analyser smoothing. Average linear powers across eight octave bands, report dB relative to strongest, floor −36 dB. No PCM output.",
+    "state": "Profile cache rebuilt per eligible update. Very low signal produces no profile.",
+    "execution": "Audio input natively; profile refreshed via Studio audio update and >=80 ms audio clock gate",
+    "evidence": "stage-06/spectral.js:1–48",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; FFT bins as Float32, reductions as JS Number",
+    "limits": "Analyzer and imprint combined count ≤8 per patch.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-mask",
+    "key": "mask",
+    "runtime": "Studio",
+    "name": "Spectral tilt",
+    "group": "Spectral",
+    "inputs": [
+      {
+        "key": "profile",
+        "name": "Band-energy profile",
+        "unit": "spectrum",
+        "metadata": {
+          "signalClass": "spectrum",
+          "dataType": "band-energy profile",
+          "dimension": null,
+          "quantity": "Octave-band energy profile",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Profile refresh",
+          "temporal": "Sampled band energies",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "tilt",
+        "name": "Band tilt",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Spectral tilt",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            -1,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "spectrum",
+        "metadata": {
+          "signalClass": "spectrum",
+          "dataType": "band-energy profile",
+          "dimension": null,
+          "quantity": "Octave-band energy profile",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Profile refresh",
+          "temporal": "Sampled band energies",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "tilt": 0
+    },
+    "fields": {
+      "tilt": {
+        "label": "Band tilt",
+        "value": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "band-energy profile, float64",
+    "units": "ratio",
+    "operation": "Tilt each band: clamp(db+tilt×(index−3.5)×4,−36,6).",
+    "state": "Reads an upstream profile; no output if missing.",
+    "execution": "Profile refresh with analyzer",
+    "evidence": "stage-06/spectral.js:40–50",
+    "precision": "FFT bins as Float32, reductions as JS Number; JS Number (binary64)",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-imprint",
+    "key": "imprint",
+    "runtime": "Studio",
+    "name": "Spectral imprint",
+    "group": "Spectral",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "profile",
+        "name": "Band-energy profile",
+        "unit": "spectrum",
+        "metadata": {
+          "signalClass": "spectrum",
+          "dataType": "band-energy profile",
+          "dimension": null,
+          "quantity": "Octave-band energy profile",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Profile refresh",
+          "temporal": "Sampled band energies",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "mix",
+        "name": "Wet balance",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Wet balance",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "mix": 0.35
+    },
+    "fields": {
+      "mix": {
+        "label": "Wet balance",
+        "value": 0.35,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {},
+    "dataType": "sample stream, band-energy profile, float64",
+    "units": "ratio",
+    "operation": "Cascade eight peaking filters Q=1.2; band gain clamp(db+7,−14,5)×mix. Missing profile or bypass gives zero gains. No resynthesis.",
+    "state": "Biquad filter state and smoothed gains.",
+    "execution": "PCM at audio sample rate; profile modulation >=80 ms audio clock gate",
+    "evidence": "stage-06/spectral.js:13–23, 50–57",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; FFT bins as Float32, reductions as JS Number; JS Number (binary64)",
+    "limits": "Analyzer and imprint combined count ≤8 per patch.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-magnitude",
+    "key": "magnitude",
+    "runtime": "Studio",
+    "name": "MagnitudeIn · Studio",
+    "group": "Control",
+    "inputs": [
+      {
+        "key": "value",
+        "name": "Quantity input",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-2",
+          "quantity": "Rotational acceleration",
+          "unit": "rpm/s",
+          "displayUnit": "rpm/s",
+          "representation": "linear",
+          "scale": 0.016666666666666666,
+          "range": null,
+          "rate": "Control read",
+          "temporal": null,
+          "magnitude": false,
+          "requiresQuantity": true
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Extracted magnitude",
+          "unit": "scalar",
+          "displayUnit": "scalar",
+          "representation": "number",
+          "scale": 1,
+          "range": null,
+          "rate": "Control read",
+          "temporal": "Stateless · no output without an active input",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "referenceUnit": "rpm/s"
+    },
+    "fields": {},
+    "enums": {
+      "referenceUnit": {
+        "s": "s",
+        "ms": "ms",
+        "min": "min",
+        "h": "h",
+        "rpm": "rpm",
+        "krpm": "krpm",
+        "rev/s": "rev/s",
+        "rpm/s": "rpm/s",
+        "krpm/s": "krpm/s",
+        "rev/s²": "rev/s²",
+        "m/s": "m/s",
+        "km/h": "km/h",
+        "m/s²": "m/s²",
+        "ratio/s": "ratio/s",
+        "pp/s": "pp/s",
+        "m": "m",
+        "kg": "kg",
+        "inertia": "inertia",
+        "N·m": "N·m",
+        "degrees": "Degrees",
+        "rad": "rad",
+        "cents": "cents",
+        "semitones": "semitones",
+        "octaves": "octaves",
+        "Q": "Q"
+      }
+    },
+    "dataType": "float64",
+    "units": "rpm/s, scalar",
+    "operation": "Read connected verified scalar with the scale from its edge binding. Return the signed number in the explicit reference unit.",
+    "state": "Stateless; inactive or nonfinite input yields undefined.",
+    "execution": "On demand at dispatch or periodic Studio audio update (>=32 ms frame gate); diagnostics may read separately",
+    "evidence": "stage-07/model.js:70, 145–148; stage-07/studio.js:45–48; stage-07/quantities.js:153–165",
+    "precision": "JS Number (binary64)",
+    "limits": "MagnitudeIn references must name a verified semantic quantity with a known linear scale.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-cathedralRoom",
+    "key": "cathedralRoom",
+    "runtime": "Studio",
+    "name": "Cathedral Field · late reflections",
+    "group": "Audio",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {},
+    "fields": {},
+    "enums": {},
+    "dataType": "sample stream",
+    "units": "Unverified or inapplicable",
+    "operation": "Wet convolution using the host Cathedral IR and normal dry bypass. Return is narrower than legacy musical Cathedral generator.",
+    "state": "Native Web Audio processor state where applicable.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed",
+    "evidence": "stage-06/audio.js:152–195, 326–350",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision",
+    "limits": "Per-field limits in extracted metadata. Graph ≤48 nodes, ≤120 links.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  },
+  {
+    "id": "studio-body",
+    "key": "body",
+    "runtime": "Studio",
+    "name": "Recorded acoustic body",
+    "group": "Voices",
+    "inputs": [
+      {
+        "key": "audio",
+        "name": "Audio in",
+        "unit": "audio",
+        "many": true,
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "trigger",
+        "name": "Trigger",
+        "unit": "event",
+        "many": true,
+        "metadata": {
+          "signalClass": "event",
+          "dataType": "event payload",
+          "dimension": null,
+          "quantity": "Acoustic trigger event",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Event dispatch",
+          "temporal": "Discrete messages",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "amplitude",
+        "name": "Amplitude",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Amplitude gain",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "strikeLevel",
+        "name": "Manual strike",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Manual strike intensity",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "response",
+        "name": "Drive response exponent",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Drive curve exponent",
+          "unit": "scalar",
+          "displayUnit": "scalar",
+          "representation": "number",
+          "scale": 1,
+          "range": [
+            0.25,
+            3
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "mechanical",
+        "name": "Mechanical coupling",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Mechanical coupling",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "direct",
+        "name": "Direct note playback",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Direct note playback",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "sympathy",
+        "name": "Sympathetic coupling",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Sympathetic coupling",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "cutoff",
+        "name": "Cutoff · Hz",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T^-1",
+          "quantity": "Filter cutoff",
+          "unit": "Hz",
+          "displayUnit": "Hz",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            40,
+            16000
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "intensity",
+        "name": "Excitation",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Excitation intensity",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            0,
+            1
+          ],
+          "rate": "At event dispatch",
+          "temporal": "Latched when triggered",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "bandwidth",
+        "name": "Harmonic tolerance · cents",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Pitch interval",
+          "unit": "cents",
+          "displayUnit": "cents",
+          "representation": "pitch-interval",
+          "scale": 0.01,
+          "range": [
+            5,
+            150
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "damping",
+        "name": "Modal decay · s",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "T",
+          "quantity": "Duration",
+          "unit": "s",
+          "displayUnit": "s",
+          "representation": "linear",
+          "scale": 1,
+          "range": [
+            0.1,
+            10
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      },
+      {
+        "key": "pan",
+        "name": "Pan",
+        "unit": "control",
+        "metadata": {
+          "signalClass": "control",
+          "dataType": "float64",
+          "dimension": "1",
+          "quantity": "Stereo position",
+          "unit": "ratio",
+          "displayUnit": "ratio",
+          "representation": "fraction",
+          "scale": 1,
+          "range": [
+            -1,
+            1
+          ],
+          "rate": "Control read",
+          "temporal": "Live parameter read",
+          "magnitude": false
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out",
+        "signalClass": "audio",
+        "metadata": {
+          "signalClass": "audio",
+          "dataType": "sample stream",
+          "dimension": null,
+          "quantity": "PCM audio",
+          "unit": null,
+          "displayUnit": null,
+          "representation": null,
+          "scale": null,
+          "range": null,
+          "rate": "Audio sample clock",
+          "temporal": "Continuous stream",
+          "magnitude": false
+        }
+      }
+    ],
+    "defaults": {
+      "amplitude": 1,
+      "strikeLevel": 0.85,
+      "response": 1,
+      "mechanical": 0.52,
+      "direct": 0.45,
+      "sympathy": 0.65,
+      "cutoff": 6800,
+      "intensity": 0.55,
+      "bandwidth": 45,
+      "damping": 2.4,
+      "pan": 0,
+      "tuning": "native",
+      "body": "titan",
+      "sampleFile": ""
+    },
+    "fields": {
+      "amplitude": {
+        "label": "Amplitude",
+        "value": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "strikeLevel": {
+        "label": "Manual strike",
+        "value": 0.85,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "response": {
+        "label": "Drive response exponent",
+        "value": 1,
+        "min": 0.25,
+        "max": 3,
+        "step": 0.01,
+        "live": true
+      },
+      "mechanical": {
+        "label": "Mechanical coupling",
+        "value": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "direct": {
+        "label": "Direct note playback",
+        "value": 0.45,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "sympathy": {
+        "label": "Sympathetic coupling",
+        "value": 0.65,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      },
+      "cutoff": {
+        "label": "Cutoff · Hz",
+        "value": 1800,
+        "min": 40,
+        "max": 16000,
+        "step": 1,
+        "live": true
+      },
+      "intensity": {
+        "label": "Excitation",
+        "value": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "live": false
+      },
+      "bandwidth": {
+        "label": "Harmonic tolerance · cents",
+        "value": 45,
+        "min": 5,
+        "max": 150,
+        "step": 1,
+        "live": true
+      },
+      "damping": {
+        "label": "Modal decay · s",
+        "value": 2.4,
+        "min": 0.1,
+        "max": 10,
+        "step": 0.01,
+        "live": true
+      },
+      "pan": {
+        "label": "Pan",
+        "value": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "live": true
+      }
+    },
+    "enums": {
+      "tuning": {
+        "native": "Native body / pitched reeds",
+        "mapped": "Follow verified sample root"
+      },
+      "body": {
+        "titan": "TITAN · deep reeds",
+        "left": "Left-hand reeds",
+        "right": "Right-hand reeds",
+        "hum": "Electrical hum",
+        "traction": "Traction acceleration",
+        "overrun": "Traction overrun",
+        "rolling": "Rolling structure",
+        "metal": "Metallic chatter and impacts",
+        "suspension": "Bogie and suspension impacts",
+        "friction": "Rail squeal",
+        "grind": "Gear grinding",
+        "ringing": "Metallic rail ringing",
+        "bogie": "Mechanical acceleration",
+        "air": "Pneumatic release",
+        "bells": "Bell body"
+      }
+    },
+    "dataType": "sample stream, event payload, float64",
+    "units": "ratio, scalar, Hz, cents, s",
+    "operation": "Recorded or generated body. Physical motion, direct pitched play and sympathetic modes have independent coupling. Combines role-dependent host context, calibrated sample bodies and modal resonances.",
+    "state": "Decoded resource selection, modal and sample voice lifetimes, per-family and constituent gain/mute/solo, drive state.",
+    "execution": "Continuous Web Audio processing; parameters are read at Studio audio update and smoothed and musical events",
+    "evidence": "stage-06/mechanisms.js:20–43, 63–113, 130–287; stage-06/ecosystem.js",
+    "precision": "Web Audio sample stream and browser AudioParam/DSP precision; JS timestamp and payload values; JS Number (binary64)",
+    "limits": "Voice, analyzed modal and memory budgets; prepared or fallback body resources.",
+    "restrictions": "Typed signal class, directed acyclic graph. Single control or spectrum inlet driver. Audio/event ports may accept many.",
+    "serialization": "Studio composition v3–5 input. Export v4 or v5. Settings and references persist. Runtime state and decoded audio do not.",
+    "authoring": "Add Node picker and socket editor. Validation required for connection.",
+    "confidence": "Source-traced and runtime schema observed. Numerical, DSP and all parameter-state tests vary by node. See node test results."
+  }
+]

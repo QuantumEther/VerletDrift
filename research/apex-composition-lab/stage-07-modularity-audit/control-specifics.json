@@ -1,0 +1,128 @@
+{
+ "engine": {
+  "operation": "Throttle keyboard selector chooses 25%, 55% or 100%; key holds become a demand through throttleState(), then tick applies shift-assist scaling and smooths demand with 45 ms attack or 25 ms release.",
+  "inputs": "W/D/Up/Space held state, selected keyboard demand, shift context",
+  "outputs": "STATE.throttle and WIRE19 throttle stock signal; feed stepVehicle() and audio mechanisms.",
+  "execution": "Input events update held flags. Simulation samples them on host RAF and substeps. WIRE19 reads STATE.throttle, the smoothed output.",
+  "conflict": "Pointer and key demand share host input arbitration. Shift assist and stop pending can attenuate or override the target.",
+  "source": "stage-07/index.html:2063",
+  "behavior": "pedal-demand"
+ },
+ "clutchPedal": {
+  "operation": "Held input requests full disengagement. Automatic shift, launch creep and anti-bog also affect desired position. Clutch blends exponentially with 45 ms rise and 85 ms fall.",
+  "inputs": "Pointer hold or A key, shift assist, launch assist, gear and speed",
+  "outputs": "clutch scalar → clutchStep() impulse and drivetrain torque; derived WIRE19 engagement; Studio release observer",
+  "execution": "Input event updates held flag. stepVehicle() runs in ≤5 ms substeps.",
+  "conflict": "Automatic controls can increase desired disengagement immediately when full manual hold ends. WIRE19 clutch is an observation of engagement, not direct pedal position.",
+  "source": "stage-07/index.html:1990",
+  "behavior": "clutch-solver"
+ },
+ "brakePedal": {
+  "operation": "Adds 6.5 m/s² braking drag when held, alongside rollingAccel. Speed magnitude is clamped to zero without sign reversal.",
+  "inputs": "Pointer hold, S or Down key, current speed",
+  "outputs": "STATE.speed within stepVehicle(); closed-throttle and braking state read by road and rail voice models",
+  "execution": "Hold updated by UI events; evaluated during ≤5 ms simulation substeps.",
+  "conflict": "Brake state is a direct held input. Recorded road and rail brake effects consume this plus movement/load. No verified stock WIRE19 brake scalar.",
+  "source": "stage-07/index.html:2038",
+  "behavior": "drag-brake"
+ },
+ "autoLaunch": {
+  "operation": "In gear below |speed|<5 m/s with no manual clutch hold or shift, requested clutch disengagement is max(current request, creep, bog). Creep changes at throttle .08; bog=max(0,min(.95,(850−RPM)/300)).",
+  "inputs": "Auto-launch flag, gear, speed, RPM, throttle and current shift",
+  "outputs": "Additional disengagement amount before clutch smoothing",
+  "execution": "Vehicle substep",
+  "conflict": "Overlapping with input and shift-assist requests. Flag does not replace manual clutch.",
+  "source": "stage-07/index.html:2016",
+  "behavior": "clutch-solver"
+ },
+ "tractionAssist": {
+  "operation": "If engaged in gear and clutch<.85, limit drive torque by MASS×9.81×.90×RADIUS/abs(gearRatio×finalDrive). Sets tractionLimited flag on limiting.",
+  "inputs": "Traction aid flag, requested torque, gearing, mass, clutch state",
+  "outputs": "Drive torque passed to engine acceleration and traction indicator",
+  "execution": "Vehicle substep",
+  "conflict": "Torque demand is already multiplied by limiter factor; traction limit is applied afterwards.",
+  "source": "stage-07/index.html:2032",
+  "behavior": "powertrain"
+ },
+ "syncEase": {
+  "operation": "Capture wireRead('syncEase') at shift request. Neutral duration includes −.04×ease. Synchronization tolerance is 40+160×ease RPM and ease also enters syncStep().",
+  "inputs": "Manual or WIRE19 ease at shift request, clutch and gearing context",
+  "outputs": "Captured shiftState.ease, neutral timing, shaft RPM matching and gear engagement",
+  "execution": "Captured on requestGear(); consumed on substeps. Later knob edits affect later shifts.",
+  "conflict": "A live WIRE19 target is effectively event-latched here. Inspector can display a current target that differs from already-captured shift ease.",
+  "source": "stage-07/index.html:1964",
+  "behavior": "gearbox-shift"
+ },
+ "human": {
+  "operation": "Human amount scales signed random contributions to opening, neutral and engagement time; minimum depths are .035 s for applicable opening, .045 s for neutral and .12 s for engagement.",
+  "inputs": "wireRead('human'), randomSigned(), gear and shift-assist conditions",
+  "outputs": "Shift request's fixed timing fields",
+  "execution": "One sample at requestGear() per accepted shift.",
+  "conflict": "Changing control mid-shift does not resample the initialized timers.",
+  "source": "stage-07/index.html:1964",
+  "behavior": "gearbox-shift"
+ },
+ "request-gear": {
+  "operation": "Reject if vehicle state or speed disallows request. A valid request initializes timed shift phases; matching requests are ignored. In off state selection changes immediately and plays knob event.",
+  "inputs": "Requested gear, selected speed and mode",
+  "outputs": "STATE.gear or pending shift, event dispatch on actual engagement",
+  "execution": "Input event plus host substep transition.",
+  "conflict": "UI request and observed gear-engagement event refer to different stages.",
+  "source": "stage-07/index.html:1964",
+  "behavior": "gearbox-shift"
+ },
+ "eb7RootMode": {
+  "operation": "Raw=max(10,RPM×cyl×ratio/120). Fixed=fixed Hz. Quantized=fixed×2^(nearestScaleCents(1200 log2(raw/fixed))/1200). Multiply chosen mode by 2^register.",
+  "inputs": "Root mode, RPM, engine cylinder count, Tonic Hz, mode degrees, pitch ratio and register",
+  "outputs": "EB7.root. Shared optional through eb7Shared() only when enabled, synced and active.",
+  "execution": "Read in legacy eb7Update() on host frame with 20 ms minimum spacing.",
+  "conflict": "Selecting Fixed ignores engine ratio for the chosen root. Sync exposes that root to existing V1/legacy consumers. It does not set Studio MIDI pitch.",
+  "source": "stage-07/index.html:3193",
+  "behavior": "maqam-root"
+ },
+ "eb7Scale": {
+  "operation": "Selects approximate modal degree array, chord offsets and phrase table. Selection clears custom override, writes editable degree/cents text and resets phrase epoch.",
+  "inputs": "Selected modal resource, previous clock",
+  "outputs": "EB7.custom cleared, active EB7_MAP row, eb7Cents0…4 fields, epoch",
+  "execution": "Select change action, then eb7Update() consumes values.",
+  "conflict": "Changes to selected scale override manual cents fields. A selector replay during preset restore may reset custom/phrase state; restoring text is different from reapplying parsed custom degrees.",
+  "source": "stage-07/index.html:3182",
+  "behavior": "maqam-root"
+ },
+ "eb7Apply": {
+  "operation": "Parse comma-separated degrees, deduplicate, sort. Require 2–24 finite distinct cents within [0,1200), including 0 and no empty entries. Build custom chord and ascending/descending phrase.",
+  "inputs": "eb7Degrees text; elapsed clock",
+  "outputs": "EB7.custom, per-voice cents, phrase epoch",
+  "execution": "Apply button event.",
+  "conflict": "Manual text edits alone do not update loaded modal data. Scale selection clears custom override.",
+  "source": "stage-07/index.html:3185",
+  "behavior": "maqam-root"
+ },
+ "eb7Play": {
+  "operation": "Chord uses edited voice cents; RPM mode selects only voice 0 by bounded degree index floor(clamp((rpm−930)/5570,0,.999999)×count). Scale/phrase sequence uses absolute elapsed steps; ensemble offsets by i×spread/1000 s. Drone voice retains its own base interval.",
+  "inputs": "Mode, degree/phrase tables, epoch clock, tempo, spread and RPM",
+  "outputs": "Four play voices' cents (can be null) and fifth drone base interval",
+  "execution": "Mode change resets epoch. Evaluated in legacy eb7Update().",
+  "conflict": "Cents controls feed chord offsets but play selectors may select other tables for the first four voices.",
+  "source": "stage-07/index.html:3194",
+  "behavior": "maqam-score"
+ },
+ "specOn": {
+  "operation": "When unchecked and a spectrum exists, retain existing attachment. Capture scheduler detects live-mode changes, resets nextCapture, then suppresses acquisition as configured.",
+  "inputs": "Live checkbox, current analyser attachment and frames",
+  "outputs": "SPEC capture and view state; no enable/disable of original sound source.",
+  "execution": "Analyser heartbeat controlled by document/audio clock; draw path separately gated at ≥65 ms.",
+  "conflict": "Changing source while frozen can show existing frames until live acquisition resumes. Do not mix with snapshot audio recording enable.",
+  "source": "stage-07/index.html:7628",
+  "behavior": "spectral-monitor"
+ },
+ "specSmooth": {
+  "operation": "wireRead('specSmooth') / 100 is used for analyser smoothing. It is not an audio smoothing envelope in the source signal path.",
+  "inputs": "Percentage-like numeric slider or WIRE19 target and FFT mode",
+  "outputs": "Analyser configuration, may invalidate incompatible capture",
+  "execution": "specAttach() from analyser heartbeat",
+  "conflict": "Graph override affects monitor settings, not the measured signal. Numeric storage is not a normalized [0,1] value until transformed.",
+  "source": "stage-07/index.html:7628",
+  "behavior": "spectral-monitor"
+ }
+}

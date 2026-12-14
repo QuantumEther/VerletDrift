@@ -1,0 +1,54 @@
+{
+  "boundary": "Original source functions with audio endpoint stubs. JSON graph evaluator uses separate generic math and list operations. Audio fixture is rendered separately.",
+  "node": "v24.22.3",
+  "observations": {
+    "v6": {
+      "frames": 2448,
+      "maxHz": 0,
+      "maxCents": 0,
+      "maxGain": 0
+    },
+    "v7": {
+      "frames": 29700,
+      "maxHz": 0,
+      "maxCents": 0,
+      "maxGain": 0
+    }
+  },
+  "coverage": {
+    "v7": {
+      "modes": 20,
+      "patterns": 11,
+      "plays": 5,
+      "rootModes": 3,
+      "rpmCases": 9
+    },
+    "v6": {
+      "modes": 17,
+      "framesPerMode": 144
+    }
+  },
+  "bench": {
+    "method": "Node in-process, instrumented original updates and interpreted research graph. 18 batches of 100 calls. Discard first three batches. Timings include fixture and tracing overhead.",
+    "v7Original": {
+      "medianUs": 216.84950000002573,
+      "p93Us": 415.9784000000218,
+      "samples": 1500
+    },
+    "v7Graph": {
+      "medianUs": 2516.3246900000377,
+      "p93Us": 4976.949319999985,
+      "samples": 1500
+    },
+    "v6Original": {
+      "medianUs": 59.44157999998424,
+      "p93Us": 78.98262999995495,
+      "samples": 1500
+    },
+    "v6Graph": {
+      "medianUs": 407.51986999996006,
+      "p93Us": 653.856919999962,
+      "samples": 1500
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX Maqam reconstruction</title>
+<link rel="stylesheet" href="maqam.css">
+<header><a href="index.html">← Modularity audit</a><span>Legacy modal instruments / reconstructed control graph</span><a href="maqam-graph.json" download>Experimental graph JSON</a></header>
+<main>
+<h1>Maqam reconstruction</h1>
+<p>The A/B shares a quiet sine bank and one running clock. A uses the extracted V7 and V8 calculations. B uses the serialized graph. Set a scale, sweep RPM or switch to a repeating drive. The graph consumes the experimental format linked above.</p>
+<div class="grid">
+<aside>
+<h2>Inputs</h2>
+<label>Factory mode <select id="mode"></select></label>
+<label>Degrees in cents <input id="degrees" aria-describedby="scaleHint"></label>
+<p id="scaleHint">Use 2–24 distinct values below 1200, including 0.</p>
+<button id="apply">Apply degrees</button>
+<label>Performance <select id="play"><option>chord</option><option>scale</option><option>phrase</option><option>ensemble</option><option>rpm</option></select></label>
+<label>Tonic <select id="rootMode"><option>fixed</option><option>track</option><option>quant</option></select></label>
+<label>Drone pattern <select id="pattern"></select></label>
+<label for="rpm">Manual RPM <output id="rpmRead"></output></label><input id="rpm" type="range" min="930" max="6500" step="1" value="930">
+<label for="tempo">Notes per second <output id="tempoRead"></output></label><input id="tempo" type="range" min=".5" max="5" step=".1" value="2">
+<label>Auto sweep <input id="auto" type="checkbox" checked></label>
+<h2>Research graph</h2>
+<label>Import graph <input id="graphFile" type="file" accept=".json,application/json"></label>
+<button id="reset">Reset graph</button>
+<p id="status" role="status"></p>
+</aside>
+<section>
+<div class="toolbar">
+<button id="hear">Start sound</button><button aria-pressed="true" data-side="reference">A · Source</button><button aria-pressed="false" data-side="graph">B · Graph</button>
+<output id="transport"></output>
+</div>
+<h2>Signal path</h2>
+<div class="flow"><span>RPM + fixed tonic</span><span>Quantize / transpose</span><span>Degrees and patterns</span><span>Voice levels</span><span>Pitch glide / sine bank</span></div>
+<h2>Voice comparison · Hz and cents</h2>
+<canvas id="plot" height="210" aria-label="Source and graph tonic over time, with largest voice pitch error"></canvas>
+<table><thead><tr><th>Voice</th><th>A Hz</th><th>B Hz</th><th>B−A cents</th><th>A gain</th><th>B gain</th></tr></thead><tbody id="voiceRows"></tbody></table>
+<h2>Fixed replay</h2>
+<div class="samples"><label>A · source schedules<audio controls preload="none" src="maqam-reference.wav"></audio></label>
+<label>B · graph schedules<audio controls preload="none" src="maqam-reconstructed.wav"></audio></label></div>
+<p>Four seconds of the same deterministic sweep. Sample selection, real recordings, timbre, spatial routing and playback lifecycle are outside this A/B.</p>
+</section></div>
+</main>
+<script src="maqam-engine.js"></script><script src="maqam-graph.js"></script><script src="maqam-oracle.js"></script><script src="maqam-render.js"></script><script src="maqam-lab.js"></script>
+</html>

@@ -1,0 +1,282 @@
+{
+  "powertrain": [
+    "Engine/vehicle draft fields, load and gearbox state",
+    "car · active settings → stepVehicle()",
+    "Draft values apply when canConfigure() succeeds. Apply while driving queues changes. The solver integrates torque, gearing, inertia, brakes and traction constraints.",
+    "Changes acceleration and target RPM. Physics continues through no patch.",
+    "Host RAF; integrate in steps ≤5 ms; dt capped at 50 ms.",
+    "Vehicle solver stays as infrastructure. A scalar sink is not a replacement.",
+    "stage-07/index.html:1747",
+    "powertrain"
+  ],
+  "gear": [
+    "Requested gear, wheel speed, clutch, RPM",
+    "shift state · gear engagement → solver + audio",
+    "requestGear() checks state and starts a staged shift; Q/E clamp between neutral and sixth. Reverse has a separate command.",
+    "Affects wheel torque and may trigger a sound burst when engagement occurs.",
+    "Event on input; solver updates shift state each substep.",
+    "Studio Gear engagement observes the event. Event source does not choose gears.",
+    "stage-07/index.html:1964",
+    "gearbox-shift"
+  ],
+  "labour": [
+    "RPM, throttle, transmitted torque, gear, clutch, threshold, manual labour amount and drive",
+    "labourSmooth and loadSmooth → engine DSP",
+    "Load = clamp(torque / max(1,fullTorque),0,1) × clamp(throttle/.5,0,1) when gear/clutch/throttle gates allow. Strain = load × low-RPM window^1.15. Attack and release are exponential.",
+    "Updates engine wet blend, bass, peaking and pulse coloration.",
+    "Host RAF; DSP targets smooth on audio clock.",
+    "WIRE19 can drive labourDrive and several controls, using the engine's existing strain consumer. Graph audio independently replacing all of this requires phase-continuous host audio routing.",
+    "stage-07/index.html:1869",
+    "load-lug"
+  ],
+  "fx": [
+    "Engine route, EQ gains, cutoff, wet ratio, room decay",
+    "FX filter/room states → engine mix",
+    "applyFX sets low/mid/high EQ and cutoffs with Nyquist guard, sets dry=1−wet and room=wet. Seeded noise room impulse scales as (1−time/duration)^3. Bypass keeps a separate dry route.",
+    "Changes routed engine tone and room tail.",
+    "Manual input and changed WIRE19 effective targets; 25 ms AudioParam smoothing. Room generation allocates a buffer when decay changes.",
+    "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests.",
+    "stage-07/index.html:1810",
+    "engine-fx"
+  ],
+  "environment": [
+    "Environment preset, distance metres, pan, reflection amount",
+    "Environment low shelf, lowpass, dry and 3 delayed wet paths",
+    "cut=max(1200,presetCut/(1+.045(distance−1))), distance gain=distance^−.85. Per-tap gain=presetGain×amount and dry=1−.30 sum(tapGain).",
+    "Changes source level, tone, reflections and pan.",
+    "On input and WIRE19 group changes; 40 ms audio smoothing.",
+    "Static fixtures can be wired from gain/filter/delay/pan/mixer. No general dynamic power node and no default production insert ownership.",
+    "stage-07/index.html:1826",
+    "environment"
+  ],
+  "manual": [
+    "Engine running state, left bank, pitch ratio, pressure and limiter",
+    "Left sampled reed selector, pitch and gain",
+    "foundationUpdate() refreshes pitch and selects recorded notes within the supported bank; audio interpolation and overlap are native processing.",
+    "Sustains left manual under engine motion.",
+    "Host RAF with subsystem guards; Web Audio schedules held sources.",
+    "Studio recording banks and body nodes can approximate a reed instrument. Existing selection/rendering remains specialized.",
+    "stage-07/index.html:2546",
+    "bayan-left"
+  ],
+  "right": [
+    "RB bank, RPM, throttle, load, shift accent, profile, coupling and MIDI",
+    "RB voices, imprint and resonance buses",
+    "rbUpdate() computes pressure from operating state, then ranks spectral matches, discounts duplication with left manual and keeps up to 12 voices. Per-voice gains normalized by max(1,sum).",
+    "Shapes right-bank amplitude and balances independent imprint and resonance returns.",
+    "Host RAF, minimum 30 ms between updates; AudioParam smoothing.",
+    "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators.",
+    "stage-07/index.html:6777",
+    "bayan-right"
+  ],
+  "maqam": [
+    "Mode table, play type, internal clock, RPM, cylinders, root mode, cents, timbre and voice gains",
+    "EB7 root and tuned voice targets, shared buses",
+    "eb7RootTarget(), eb7Notes() and eb7Ratio() calculate root, per-voice cents and Hz. eb7Update() adds vibrato in ensemble mode, bounds audible targets and normalizes voice gains.",
+    "Changes modal root, voiced degrees, oscillator frequency, sampled/reed mix or normalization depending on field.",
+    "Host RAF with 20 ms guard; .025 s output ramp and pitch slew; uses live audio context.",
+    "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities.",
+    "stage-07/index.html:3249",
+    "maqam-voice"
+  ],
+  "drone": [
+    "Modal scale, pattern, time, RPM, speed, depth, voice budget",
+    "EB8 three (cents,weight) pairs within V7 drone budget",
+    "eb8Pattern() combines degree selection, octave offsets, periodic patterns and deterministic hashing. New pattern resets epoch. Extra voices share the drone budget.",
+    "Controls evolving pedal notes and accents without granting an extra gain budget.",
+    "Called from eb7Update(), 20 ms minimum spacing; elapsed AudioContext seconds for patterns.",
+    "No editable collection or iteration in existing graphs. Constant per-voice recipes can reproduce selected static pitch/gain snapshots.",
+    "stage-07/index.html:3287",
+    "drone-pattern"
+  ],
+  "road": [
+    "Loaded coast loop, speed, clutch, torque, throttle, acceleration, braking and shift",
+    "COAST.blend → gain after RMS calibration",
+    "coastTarget() uses smoothstep windows and driving context. coastUpdate() applies asymmetric smoothing and coastLevel scaling.",
+    "A continuous road bed grows and recedes under motion. Gain is not a vehicle-force input.",
+    "Host RAF; .045 s final gain smoothing.",
+    "Sample playback and scalar modulation approximate the bed. Exact context signals and transfer/enable behavior require additional access.",
+    "stage-07/index.html:6825",
+    "road-blend"
+  ],
+  "midi": [
+    "Parsed score notes, track filter, play/seek state and audio clock",
+    "EB9 and EB10 frames and shared score transport",
+    "eb9At() selects material for the current audio-clock position; eb9Targets() maps MIDI notes to Hz and optionally aligns to firing order. Files are parsed into note events.",
+    "Produces score-derived impulses and resonance targets while in matching transport modes.",
+    "Transport input events and audio-clock frame consumers. No single fixed rate across the targets.",
+    "Studio Note and MIDI event paths are separate consumers. Replacing this selector needs interval/time query, tuning, caps and explicit data sharing.",
+    "stage-07/index.html:5985",
+    "midi-imprint"
+  ],
+  "cathedral": [
+    "Score windows, time stretch, material and spatial geometry, engine firing excitation",
+    "EB10 resonant bodies, complex wet/dry spectral and spatial returns",
+    "eb10Frame() builds body activity. eb10Render() allocates processing slots with modeled filter and position changes; native room paths and generated IR provide reflections.",
+    "Shapes sustained side-field response, spatialized returns and material coloration.",
+    "RAF with renderer-specific cadence and Web Audio scheduling.",
+    "Studio specialized Cathedral and reverb nodes overlap in purpose. The legacy frame, allocation and acoustic path are distinct.",
+    "stage-07/index.html:6438",
+    "cathedral"
+  ],
+  "space": [
+    "Listener coordinates, spread and receiver mode, per-source geometry",
+    "Cabin attenuation, delay, spectral shaping and panning → listening return",
+    "cabinPath() creates direct and reflection routes. Matrices and scene-dependent changes applied in cabinUpdate(); original listening mode gates the geometry path.",
+    "Affects apparent distance, balance and reflections. Does not change vehicle dynamics.",
+    "Host cabinUpdate with internal gating; AudioParam writes use .055 s smoothing.",
+    "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform.",
+    "stage-07/index.html:7200",
+    "space-geometry"
+  ],
+  "startup": [
+    "Recording markers, clips, timing, gain/ramp choices, Rail lead and mode",
+    "SEQ plan, tokenized transitions and Web Audio ramps",
+    "seqPlan() schedules relative key/crank/catch/idle and optional rail work. Tokens and stop handlers cancel pending clips. Phase gates ramp returns.",
+    "Defines audible startup/shutdown order and timing. Readiness blocks trigger before assets.",
+    "UI actions then AudioContext scheduling; seqTick() on host RAF.",
+    "Audio event and sample player nodes cover individual impulses. Coordinated cancellation, authoritative transport and timing plan remain shared runtime work.",
+    "stage-07/index.html:8496",
+    "engine-startup"
+  ],
+  "rail": [
+    "Rail assets, speed/RPM/load, traction and hysteresis, blend and gains",
+    "R16 loop slots, traction/hum/pneumatic/rolling buses",
+    "r16Choose() chooses nearest anchor with hysteresis; r16Weights() derives contributions. r16Tick() starts, ramps or retires slots and triggers pneumatic/door events.",
+    "Sounds evolve across launch, acceleration, steady, overrun, rolling and gear events.",
+    "Host RAF with branch-specific update guards; scheduled loops and timed transitions on audio clock.",
+    "Existing Studio bodies expose rail assets and event voices. Reproducing choreographed and tracked allocation needs event/collection/state additions.",
+    "stage-07/index.html:7886",
+    "rail-traction"
+  ],
+  "spectrum": [
+    "Selected signal tap, FFT size, smoothing, analysis axis, filters and refresh",
+    "SPEC analyser frames → visualizer/export",
+    "specAttach() reconnects to chosen tap, specCapture() measures stereo frequencies, specDraw() limits raster rate. History resets on incompatible capture change; freeze retains display.",
+    "Analysis settings affect measured or displayed data. They do not move the source's AudioParam values merely by inspection.",
+    "Capture audio-clock gated; specDraw() checks 65 ms and document visibility. Exact rates depend on view setting/browser.",
+    "Studio monitoring has subset of taps and analysis. Analyzer, capture/export and drawing remain services.",
+    "stage-07/index.html:7628",
+    "audio-capture"
+  ],
+  "wire": [
+    "Inbound control values and manual defaults, cable flags, static graph config",
+    "WIRE19 values/readings; host consumers use wireRead()",
+    "Topologically evaluate, convert only through supported scale, clamp destinations, use manual fallback when inbound is missing/muted. Legacy combine can add an envelope to manual base.",
+    "Can change host synthesis settings and expose selected scalar values to Studio.",
+    "Host RAF when graph present or panel open. Legacy and typed derivative use elapsed time, not globally clamped integration dt.",
+    "Existing WIRE19 operation or editor control. Studio and WIRE19 runtimes retain separate writes; a patch input does not automatically replace host logic.",
+    "stage-07/index.html:3775",
+    "quantity-convert"
+  ],
+  "studio": [
+    "Draft graph, exposed fields, event/control/audio/spectrum ports",
+    "ApexStudio graph, renderer and live inspection",
+    "Validate shape and compile runtime; fields exist per node kind, with default/limit metadata. Event-trigger fields can latch at excitation, audio params can update independently.",
+    "Effects, live voices and readouts follow node type and topology.",
+    "Studio frame()/audio runtime and event-specific dispatch. No blanket uniform evaluation guarantee.",
+    "Existing Studio graph operation. Its records are not counts of migrated legacy effects.",
+    "stage-07/studio.js:21",
+    "graph-preset"
+  ],
+  "library": [
+    "Local selected file, role, manifest, readiness and loaded flags",
+    "Decoded or ready asset owned by host loaders",
+    "Resolve one library root, recognize explicit paths or known basenames, validate role prerequisites; files decoded/assigned by their corresponding loader.",
+    "Enables engine and compatible acoustic layers without transferring file ownership to a graph.",
+    "UI event, asynchronous parse/decode, audio readiness state dependent.",
+    "Graph consumers can reference a selected bank. File reading, validation and bank lifecycle remain infrastructure.",
+    "stage-07/sound-library.js:1",
+    "engine-banks"
+  ],
+  "r4": [
+    "Embedded R4 panel state, analyzed bank and host bridge",
+    "DG R4 playback and diagnostic values",
+    "Embedded frame receives host integration signals and exposes carrier tooling. Exact per-control ownership needs inspection of generated renderer and active host contracts.",
+    "May affect R4 rendering, only when eligible and selected. UI presence does not establish active integration.",
+    "Embedded frame; host control forwarded in v15Tick(). Per-control rate unverified.",
+    "No independent equivalent established.",
+    "stage-07/index.html:7713",
+    "engine-r4"
+  ],
+  "preset": [
+    "Current manual settings, graph state, viewport analysis keys, saved vehicle and migration",
+    "presetSnapshot()/presetApply() and history",
+    "Translate known legacy fields, clamp numbers, validate prepare both graphs, replay selectors first then values, commit snapshots. Assets are loaded separately.",
+    "A preset can change future audio and active/pending vehicle values. It does not store transient audio or recordings.",
+    "Event-driven I/O and 280 ms debounced history; no per-frame scheduling.",
+    "Graph presets describe reusable compositions. File I/O, host preset migration and vehicle compatibility remain infrastructure.",
+    "stage-07/index.html:7511",
+    "graph-preset"
+  ],
+  "carrier-blend": [
+    "Base and shifted engine banks, rendered RPM, backend and availability",
+    "Offset and pitch selection for backing buffer loops",
+    "Select active pitch regions, blend overlapping banks and use pitch extrapolation fallback when a shifted source is unavailable. extendedRev permits the 10,000 RPM test ceiling.",
+    "Changes sample mix, pitch and allowable test regime.",
+    "Host mix work approximately every 22 ms when running. Audio playback follows underlying Web Audio source time.",
+    "Studio sample selection can start loops. Phase continuity, host RPM ranges and shared renderer clock remain specialized.",
+    "stage-07/index.html:1605",
+    "engine-banks"
+  ],
+  "duration-sandbox": [
+    "Loaded audio context and active R4 backend",
+    "R4 renderer state and parent engine path",
+    "v15Using() requires selected R4, ready() and no failure; otherwise host keeps legacy engine. v15Tick() submits running RPM and tool flags.",
+    "Can select an alternate recorded engine rendering backend. A visible switch unaccompanied by R4 readiness will not select that engine.",
+    "Host RAF with embedded frame bridge cadence and heartbeat restrictions.",
+    "No existing generic graph reproduces the carrier renderer.",
+    "stage-07/index.html:7706",
+    "engine-r4"
+  ],
+  "radio": [
+    "User files, channel controls, receiver geometry and playback flags",
+    "Radio source and mix side channel",
+    "Radio module owns transport, tuning/signal effects and playback. Host CAN reads separately routed radio controls and safe monitoring gain. No claim that adjacent radio labels share a DSP stage.",
+    "Produces station/recording playback plus configured RF simulation and mix effects.",
+    "UI events and module tick, with Web Audio playback transport. Per-control schedule needs direct verification.",
+    "Generic sample playback and gain approximate dry transport. Station mixer and intentional carrier effects are separate algorithms.",
+    "scientific-rebuild/fast-vehicle-poc/variable-terrain/apex-radio.js:1",
+    "radio"
+  ],
+  "legacy-morph": [
+    "Engine carrier, donor bank and user-selected spectral settings",
+    "Legacy EB3/EB4/EB5 resynthesis or analysis path",
+    "Patterns include spectrum extraction, partial tracking, smoothing, donor selection and transport-dependent bypass. Inspect the matching version and handler before changing it.",
+    "May reshape, calibrate or monitor the legacy excitation. A table entry in one version does not guarantee the same result in another.",
+    "Factor guards on host frame plus Web Audio or Worklet rendering. Per-version cadence varies.",
+    "Studio spectral operators provide related capabilities. Exact overlap/add, pitch/tracking and automatic bypass have no demonstrated generic equivalent.",
+    "stage-07/index.html:2772",
+    "bayan-legacy"
+  ],
+  "legacy-voice": [
+    "Voice ratios, preset/chord choice, root and engine/Bayan state",
+    "EB2/V6 legacy harmony voices and resonant returns",
+    "eb2Update() aligns target and clock, applies ratio/portamento, damping and normalization. V6 advanced modal preset writes multiple per-voice ratio and enable settings.",
+    "Changes sustained voice interval and blend when active. Different implementation from V7.",
+    "Host frame scheduler with its own rate guard; Web Audio smooths playback.",
+    "Fixed-ratio oscillator/bank setup is approximable. Meanings of tracking/voice arbitration and control aliases need preserving.",
+    "stage-07/index.html:2638",
+    "bayan-legacy"
+  ],
+  "diagnostic": [
+    "Search criteria or monitor state",
+    "Diagnostic view, audit report or counters",
+    "Read and format host/graph state for diagnosis. Operation depends on specific report. UI does not own audio route just by exposing it.",
+    "Observation, export or local display feedback.",
+    "UI event or explicit sampling refresh; no direct audio scheduling role established.",
+    "Graph inspectors can cover already connected signals. Source audit and monitor lifetimes remain infrastructure.",
+    "stage-07/index.html:1",
+    "quantity-convert"
+  ],
+  "navigation": [
+    "Welcome modal and selected workspace",
+    "Cockpit or studio focus state",
+    "Click closes welcome and focuses/open the selected host workspace.",
+    "Navigation does not itself change current preset parameters.",
+    "UI events.",
+    "Editor infrastructure.",
+    "stage-07/index.html:7499",
+    "graph-preset"
+  ]
+}
