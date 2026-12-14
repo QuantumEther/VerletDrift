@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · First-use trial</title>
+<link rel="stylesheet" href="review.css">
+<main>
+<nav><a href="../">Phase V review</a> / Operator trial</nav>
+<h1>First five minutes</h1>
+<p>Use a clean browser profile, sound at a comfortable level and a second display or observer for this sheet. Use equivalent hardware and the same viewport for both applications. Assign half the participants to each starting version. Count only the first exposure for the unfamiliar-operator result. Keep second runs separate because the operator may remember the solution.</p>
+<section>
+<h2>Task for the operator</h2>
+<p>Find something that makes sound. Then create an instrument whose filter opens with throttle. Demonstrate the change by ear, show what value reaches the filter, save the instrument, reload it and change how far the filter opens. You may use help inside APEX. Say when you first hear the intended response.</p>
+<p>For the observer, start the timer on entry. Mark only observed outcomes. Stop the first task at five minutes if incomplete, then allow further exploration. Avoid suggesting labels, menus or keystrokes. Ask the operator to demonstrate two throttle positions and explain what changes. Credit a constructed and audible relationship separately from playing an existing example.</p>
+<label>Stage <select id="stage"><option>07</option><option>08</option></select></label>
+<label>Run <select id="sequence"><option>First exposure</option><option>Second exposure</option></select></label>
+<label>Viewport <select id="size"><option>1280 × 800</option><option>1440 × 960</option><option>1920 × 1080</option><option>2560 × 1440</option></select></label>
+<br><button id="start">Start and open APEX</button> <output id="timer">Ready</output>
+</section>
+<section>
+<h2>Observed milestones</h2>
+<div id="milestones"></div>
+<button id="stop" disabled>Finish run</button>
+</section>
+<section>
+<h2>After the first task</h2>
+<p>Ask the operator to find Maqam, change a tuning degree, group a signal path, expose a parameter, trace gain, recover a missing file using a supplied local test recording, restore an earlier state, return to performance and identify what is sounding. Ask which steps required guessing. Record any mismatch between the operator’s prediction and observed behavior.</p>
+<div id="counts"></div>
+<p>Count a click, a drag, a keyboard command or a text entry as one interaction. Record maximum simultaneous navigation depth. Count every opening and closing of blocking dialogs. Measure searching and time to performance separately.</p>
+<label for="notes">Record successful tasks, blockers, internal terms, unexpected changes, keyboard access and readability. Omit identifiers.</label>
+<textarea id="notes" rows="6" style="width:100%"></textarea>
+<button id="save" disabled>Download observation JSON</button>
+</section>
+</main>
+<script src="trial.js"></script>
+</html>

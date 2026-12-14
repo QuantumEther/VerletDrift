@@ -1,0 +1,180 @@
+{
+  "steps": [
+    "Instruments",
+    "New instrument",
+    "Start empty",
+    "Add node",
+    "Search Throttle",
+    "Add Throttle",
+    "Add node",
+    "Search filter",
+    "Choose Studio Audio:filter",
+    "Add filter",
+    "Add node",
+    "Search Manual trigger",
+    "Add Manual trigger",
+    "Add node",
+    "Search resonator",
+    "Add resonator",
+    "Add node",
+    "Search output",
+    "Choose Studio Audio:output",
+    "Add output",
+    "Fit graph",
+    "throttle output",
+    "e3-filter1 cutoff",
+    "Apply mapping",
+    "e3-manual1 output",
+    "e3-resonator1 trigger",
+    "e3-resonator1 output",
+    "e3-filter1 audio",
+    "e3-filter1 output",
+    "e3-output1 audio",
+    "Inspect Map Range",
+    "Cockpit",
+    "Start engine",
+    "Audition",
+    "Hold W",
+    "Audition",
+    "Release W",
+    "Stop engine",
+    "Save",
+    "Name",
+    "Save on this device",
+    "New instrument",
+    "Start empty",
+    "Open",
+    "Bell under load · Instrument",
+    "Open file",
+    "Select Map Range",
+    "Set upper endpoint to 3200 Hz",
+    "Apply operation"
+  ],
+  "errors": [],
+  "before": {
+    "nodes": [
+      "e3-filter1",
+      "e3-manual1",
+      "e3-resonator1",
+      "e3-output1"
+    ],
+    "links": [
+      [
+        "node-foundation-1",
+        "e3-filter1",
+        "cutoff"
+      ],
+      [
+        "e3-manual1",
+        "e3-resonator1",
+        "trigger"
+      ],
+      [
+        "e3-resonator1",
+        "e3-filter1",
+        "audio"
+      ],
+      [
+        "e3-filter1",
+        "e3-output1",
+        "audio"
+      ]
+    ],
+    "wire": [
+      {
+        "id": "node-foundation-1",
+        "op": "mapRange",
+        "low": 200,
+        "high": 8000
+      }
+    ]
+  },
+  "after": {
+    "nodes": [
+      "e3-filter1",
+      "e3-manual1",
+      "e3-resonator1",
+      "e3-output1"
+    ],
+    "links": [
+      [
+        "node-foundation-1",
+        "e3-filter1",
+        "cutoff"
+      ],
+      [
+        "e3-manual1",
+        "e3-resonator1",
+        "trigger"
+      ],
+      [
+        "e3-resonator1",
+        "e3-filter1",
+        "audio"
+      ],
+      [
+        "e3-filter1",
+        "e3-output1",
+        "audio"
+      ]
+    ],
+    "wire": [
+      {
+        "id": "node-foundation-1",
+        "op": "mapRange",
+        "low": 200,
+        "high": 8000
+      }
+    ]
+  },
+  "edited": {
+    "nodes": [
+      "e3-filter1",
+      "e3-manual1",
+      "e3-resonator1",
+      "e3-output1"
+    ],
+    "links": [
+      [
+        "node-foundation-1",
+        "e3-filter1",
+        "cutoff"
+      ],
+      [
+        "e3-manual1",
+        "e3-resonator1",
+        "trigger"
+      ],
+      [
+        "e3-resonator1",
+        "e3-filter1",
+        "audio"
+      ],
+      [
+        "e3-filter1",
+        "e3-output1",
+        "audio"
+      ]
+    ],
+    "wire": [
+      {
+        "id": "node-foundation-1",
+        "op": "mapRange",
+        "low": 200,
+        "high": 3200
+      }
+    ]
+  },
+  "idle": {
+    "throttle": 0,
+    "cutoff": 200,
+    "filterHz": 200,
+    "peak": 0.1210336834192276
+  },
+  "open": {
+    "throttle": 0.9999999999263068,
+    "cutoff": 7999.999999425193,
+    "filterHz": 8000,
+    "peak": 0.07616519927978516
+  }
+}
