@@ -1,0 +1,339 @@
+{
+  "cases": [
+    {
+      "slug": "filter",
+      "name": "Throttle-controlled filter",
+      "nodes": 6,
+      "links": 5,
+      "peak": 0.02700893022119999,
+      "values": {
+        "e3-sweep": 200
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "pitch",
+      "name": "Throttle-controlled pitch",
+      "nodes": 5,
+      "links": 4,
+      "peak": 0.07540983706712723,
+      "values": {
+        "e3-sweep": 0
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "rpm",
+      "name": "RPM-driven harmonic",
+      "nodes": 10,
+      "links": 9,
+      "peak": 0.07839739322662354,
+      "values": {
+        "e3-rotation": 0,
+        "e3-target": 0,
+        "e3-floor": 55,
+        "e3-ratio": 0.125,
+        "e3-octaves": -3,
+        "e3-tune": -36
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "condition",
+      "name": "Conditional low-RPM response",
+      "nodes": 10,
+      "links": 9,
+      "peak": 0.08492784947156906,
+      "values": {
+        "e3-slow": true,
+        "e3-wide": false,
+        "e3-both": false,
+        "e3-choice": 640
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "rast",
+      "name": "Editable Maqam • Rast",
+      "nodes": 25,
+      "links": 28,
+      "peak": 0.011951740831136703,
+      "values": {
+        "e3-degree-table": [
+          0,
+          200,
+          350,
+          500,
+          700,
+          900,
+          1050
+        ],
+        "e3-fixed-tonic": 220,
+        "e3-rpm-to-frequency": 0,
+        "e3-track-floor": 10,
+        "e3-relative-tonic": 0.045454545454545456,
+        "e3-octave-distance": -4.459431618637297,
+        "e3-cents-distance": -5351.317942364757,
+        "e3-periodic-nearest": -5300,
+        "e3-tonic-snap-ratio": 0.04682209615239629,
+        "e3-quantized-tonic": 10.300861153527183,
+        "e3-quantize-mode": 10.300861153527183,
+        "e3-track-mode": 220,
+        "e3-octave-register": 1,
+        "e3-registered-tonic": 220,
+        "e3-degree-ratios": [
+          1,
+          1.122462048309373,
+          1.2240535433046553,
+          1.3348398541700344,
+          1.4983070768766815,
+          1.681792830507429,
+          1.8340080864093424
+        ],
+        "e3-degree-frequencies": [
+          220,
+          246.94165062806206,
+          269.2917795270242,
+          293.6647679174076,
+          329.6275569128699,
+          369.9944227116344,
+          403.48177901005533
+        ],
+        "e3-degree-select": 246.94165062806206,
+        "e3-sample-anchor-hz": 440,
+        "e3-against-anchor": 0.5612310241546865,
+        "e3-target-octaves": -0.8333333333333333,
+        "e3-target-semitones": -10
+      },
+      "voices": 0,
+      "roundTrip": true
+    },
+    {
+      "slug": "hijaz",
+      "name": "Editable Maqam • Hijaz",
+      "nodes": 25,
+      "links": 28,
+      "peak": 0.011893602088093758,
+      "values": {
+        "e3-degree-table": [
+          0,
+          100,
+          400,
+          500,
+          700,
+          800,
+          1000
+        ],
+        "e3-fixed-tonic": 220,
+        "e3-rpm-to-frequency": 0,
+        "e3-track-floor": 10,
+        "e3-relative-tonic": 0.045454545454545456,
+        "e3-octave-distance": -4.459431618637297,
+        "e3-cents-distance": -5351.317942364757,
+        "e3-periodic-nearest": -5300,
+        "e3-tonic-snap-ratio": 0.04682209615239629,
+        "e3-quantized-tonic": 10.300861153527183,
+        "e3-quantize-mode": 10.300861153527183,
+        "e3-track-mode": 220,
+        "e3-octave-register": 1,
+        "e3-registered-tonic": 220,
+        "e3-degree-ratios": [
+          1,
+          1.0594630943592953,
+          1.2599210498948732,
+          1.3348398541700344,
+          1.4983070768766815,
+          1.5874010519681994,
+          1.7817974362806785
+        ],
+        "e3-degree-frequencies": [
+          220,
+          233.08188075904496,
+          277.1826309768721,
+          293.6647679174076,
+          329.6275569128699,
+          349.2282314330039,
+          391.99543598174927
+        ],
+        "e3-degree-select": 233.08188075904496,
+        "e3-sample-anchor-hz": 440,
+        "e3-against-anchor": 0.5297315471796477,
+        "e3-target-octaves": -0.9166666666666666,
+        "e3-target-semitones": -11
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "custom",
+      "name": "Editable Maqam • Custom",
+      "nodes": 25,
+      "links": 28,
+      "peak": 0.011906386353075504,
+      "values": {
+        "e3-degree-table": [
+          0,
+          117,
+          471,
+          690
+        ],
+        "e3-fixed-tonic": 220,
+        "e3-rpm-to-frequency": 0,
+        "e3-track-floor": 10,
+        "e3-relative-tonic": 0.045454545454545456,
+        "e3-octave-distance": -4.459431618637297,
+        "e3-cents-distance": -5351.317942364757,
+        "e3-periodic-nearest": -5310,
+        "e3-tonic-snap-ratio": 0.046552420722584455,
+        "e3-quantized-tonic": 10.24153255896858,
+        "e3-quantize-mode": 10.24153255896858,
+        "e3-track-mode": 220,
+        "e3-octave-register": 1,
+        "e3-registered-tonic": 220,
+        "e3-degree-ratios": [
+          1,
+          1.069917828900278,
+          1.312666111173757,
+          1.4896774631227023
+        ],
+        "e3-degree-frequencies": [
+          220,
+          235.38192235806116,
+          288.78654445822656,
+          327.72904188699454
+        ],
+        "e3-degree-select": 235.38192235806116,
+        "e3-sample-anchor-hz": 440,
+        "e3-against-anchor": 0.534958914450139,
+        "e3-target-octaves": -0.9025000000000001,
+        "e3-target-semitones": -10.830000000000002
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "group",
+      "name": "Twin filter groups",
+      "nodes": 9,
+      "links": 10,
+      "peak": 0.07351388037204742,
+      "values": {},
+      "voices": 2,
+      "roundTrip": true
+    },
+    {
+      "slug": "rods",
+      "name": "Nearest resonating rod",
+      "nodes": 14,
+      "links": 15,
+      "peak": 0.05245964974164963,
+      "values": {
+        "e3-positions": [
+          -3,
+          -1,
+          3,
+          5,
+          8
+        ],
+        "e3-signed-distance": [
+          0,
+          2,
+          6,
+          8,
+          11
+        ],
+        "e3-distance": [
+          0,
+          2,
+          6,
+          8,
+          11
+        ],
+        "e3-nearest": 0,
+        "e3-attenuation": [
+          1,
+          0.6666666666666667,
+          0,
+          0,
+          0
+        ],
+        "e3-position": -3,
+        "e3-pitches": [
+          -12,
+          -5,
+          0,
+          3,
+          7
+        ],
+        "e3-tune": -12,
+        "e3-level": 1,
+        "e3-amplitude": 0.7
+      },
+      "voices": 1,
+      "roundTrip": true
+    },
+    {
+      "slug": "harmonics",
+      "name": "Harmonic series",
+      "nodes": 13,
+      "links": 12,
+      "peak": 0.08551029115915298,
+      "values": {
+        "e3-index": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "e3-frequency": [
+          110,
+          220,
+          330,
+          440,
+          550,
+          660,
+          770,
+          880
+        ],
+        "e3-attenuate": [
+          1,
+          2.2973967099940698,
+          3.7371928188465517,
+          5.278031643091577,
+          6.898648307306074,
+          8.585814486631532,
+          10.330412131161864,
+          12.125732532083184
+        ],
+        "e3-reciprocal": [
+          1,
+          0.4352752816480621,
+          0.2675805205867436,
+          0.18946457081379978,
+          0.1449559327355391,
+          0.11647118646192989,
+          0.09680155905721156,
+          0.0824692444233059
+        ],
+        "e3-sum": 2.3330182957265917,
+        "e3-target": 440,
+        "e3-floor": 440,
+        "e3-ratio": 1,
+        "e3-octaves": 0,
+        "e3-tune": 0
+      },
+      "voices": 1,
+      "roundTrip": true
+    }
+  ],
+  "errors": [],
+  "previewRestored": true
+}

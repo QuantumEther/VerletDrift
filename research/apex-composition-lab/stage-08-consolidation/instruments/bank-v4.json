@@ -1,0 +1,11 @@
+{
+  "version":4,
+  "name":"Missing second strike",
+  "nodes":[
+    {"id":"e3-hit","kind":"manual","params":{}},
+    {"id":"e3-voice","kind":"sample","params":{"sound":"local","bank":"Foley","sampleFile":"second.wav"}},
+    {"id":"e3-out","kind":"output","params":{}}
+  ],
+  "banks":[{"name":"Foley","entries":[{"file":"first.wav","root":60},{"file":"second.wav","root":72}]}],
+  "links":[{"source":"e3-hit","target":"e3-voice","port":"trigger"},{"source":"e3-voice","target":"e3-out","port":"audio"}]
+}

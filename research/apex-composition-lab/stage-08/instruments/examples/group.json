@@ -1,0 +1,329 @@
+{
+  "version": 5,
+  "name": "Twin filter groups",
+  "nodes": [
+    {
+      "id": "e3-pedal",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-hand",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike both"
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.28
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    },
+    {
+      "id": "e3-mapA",
+      "kind": "map",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 260,
+        "high": 2200
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle → Hz"
+    },
+    {
+      "id": "e3-toneA",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 7,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Resonator"
+    },
+    {
+      "id": "e3-filterA",
+      "kind": "lowpass",
+      "params": {
+        "cutoff": 1800
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Low-pass filter"
+    },
+    {
+      "id": "e3-mapB",
+      "kind": "map",
+      "params": {
+        "min": 0,
+        "max": 1,
+        "low": 480,
+        "high": 7300
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle → Hz"
+    },
+    {
+      "id": "e3-toneB",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 7,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "glass",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Resonator"
+    },
+    {
+      "id": "e3-filterB",
+      "kind": "lowpass",
+      "params": {
+        "cutoff": 1800
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Low-pass filter"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-pedal",
+      "target": "e3-mapA",
+      "port": "value",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "raw"
+      }
+    },
+    {
+      "source": "e3-hand",
+      "target": "e3-toneA",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-mapA",
+      "target": "e3-filterA",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "raw"
+      }
+    },
+    {
+      "source": "e3-toneA",
+      "target": "e3-filterA",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filterA",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-pedal",
+      "target": "e3-mapB",
+      "port": "value",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "raw"
+      }
+    },
+    {
+      "source": "e3-hand",
+      "target": "e3-toneB",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-mapB",
+      "target": "e3-filterB",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "raw"
+      }
+    },
+    {
+      "source": "e3-toneB",
+      "target": "e3-filterB",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filterB",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    }
+  ],
+  "positions": {
+    "e3-pedal": [
+      0,
+      0
+    ],
+    "e3-hand": [
+      0,
+      190
+    ],
+    "e3-out": [
+      494,
+      0
+    ],
+    "e3-mapA": [
+      0,
+      0
+    ],
+    "e3-toneA": [
+      0,
+      190
+    ],
+    "e3-filterA": [
+      247,
+      190
+    ],
+    "grp-A": [
+      247,
+      0
+    ],
+    "e3-mapB": [
+      0,
+      0
+    ],
+    "e3-toneB": [
+      0,
+      190
+    ],
+    "e3-filterB": [
+      247,
+      190
+    ],
+    "grp-B": [
+      247,
+      210
+    ]
+  },
+  "collapsed": [],
+  "groups": [
+    {
+      "id": "grp-A",
+      "name": "Swept body A",
+      "description": "Throttle sweeps one ringing body.",
+      "members": [
+        "e3-mapA",
+        "e3-toneA",
+        "e3-filterA"
+      ],
+      "inputs": [
+        {
+          "id": "e3-mapA",
+          "port": "value"
+        },
+        {
+          "id": "e3-toneA",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-filterA"
+      ],
+      "parameters": [
+        {
+          "id": "e3-mapA",
+          "key": "high",
+          "name": "A · Ceiling in Hz",
+          "main": true,
+          "control": "number"
+        },
+        {
+          "id": "e3-toneA",
+          "key": "decay",
+          "name": "A · Ring time",
+          "main": true,
+          "control": "slider"
+        }
+      ]
+    },
+    {
+      "id": "grp-B",
+      "name": "Swept body B",
+      "description": "Throttle sweeps one ringing body.",
+      "members": [
+        "e3-mapB",
+        "e3-toneB",
+        "e3-filterB"
+      ],
+      "inputs": [
+        {
+          "id": "e3-mapB",
+          "port": "value"
+        },
+        {
+          "id": "e3-toneB",
+          "port": "trigger"
+        }
+      ],
+      "outputs": [
+        "e3-filterB"
+      ],
+      "parameters": [
+        {
+          "id": "e3-mapB",
+          "key": "high",
+          "name": "B · Ceiling in Hz",
+          "main": true,
+          "control": "number"
+        },
+        {
+          "id": "e3-toneB",
+          "key": "decay",
+          "name": "B · Ring time",
+          "main": true,
+          "control": "slider"
+        }
+      ]
+    }
+  ],
+  "banks": [],
+  "frames": []
+}

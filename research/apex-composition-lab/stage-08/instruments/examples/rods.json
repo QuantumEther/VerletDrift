@@ -1,0 +1,601 @@
+{
+  "version": 7,
+  "name": "Nearest resonating rod",
+  "nodes": [
+    {
+      "id": "e3-positions",
+      "kind": "editableTable",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "m",
+            "quantity": "Distance"
+          },
+          "values": [
+            -3,
+            -1,
+            3,
+            5,
+            8
+          ]
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rod X positions in metres"
+    },
+    {
+      "id": "e3-signed-distance",
+      "kind": "collection",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "m",
+            "quantity": "Distance"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "subtract",
+            "ports": {
+              "a": {
+                "unit": "m",
+                "quantity": "Distance"
+              },
+              "b": {
+                "unit": "m",
+                "quantity": "Distance"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "b": 0
+            }
+          },
+          "elementPort": "a",
+          "defaults": {
+            "b": 2
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "For each rod: position − vehicle X"
+    },
+    {
+      "id": "e3-distance",
+      "kind": "collection",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "m",
+            "quantity": "Distance"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "absolute",
+            "ports": {
+              "a": {
+                "unit": "m",
+                "quantity": "Distance"
+              }
+            },
+            "defaults": {
+              "a": 0
+            }
+          },
+          "elementPort": "a",
+          "defaults": {}
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "For each rod: absolute distance"
+    },
+    {
+      "id": "e3-nearest",
+      "kind": "collectionValue",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "m",
+            "quantity": "Distance"
+          },
+          "op": "argmin",
+          "defaults": {}
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nearest rod index"
+    },
+    {
+      "id": "e3-attenuation",
+      "kind": "collection",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "m",
+            "quantity": "Distance"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "mapRange",
+            "ports": {
+              "a": {
+                "unit": "m",
+                "quantity": "Distance"
+              },
+              "fromLow": {
+                "unit": "m",
+                "quantity": "Distance"
+              },
+              "fromHigh": {
+                "unit": "m",
+                "quantity": "Distance"
+              },
+              "low": {
+                "unit": "ratio",
+                "quantity": "Proportion"
+              },
+              "high": {
+                "unit": "ratio",
+                "quantity": "Proportion"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "fromLow": 0,
+              "fromHigh": 1,
+              "low": 0,
+              "high": 1
+            },
+            "clamp": true
+          },
+          "elementPort": "a",
+          "defaults": {
+            "fromLow": 0,
+            "fromHigh": 6,
+            "low": 1,
+            "high": 0
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "For each rod: linear falloff to 6 m"
+    },
+    {
+      "id": "e3-pedal",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-position",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "fromLow": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "fromHigh": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "low": {
+              "unit": "m",
+              "quantity": "Distance"
+            },
+            "high": {
+              "unit": "m",
+              "quantity": "Distance"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": -3,
+            "high": 8
+          },
+          "clamp": true
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pedal → position"
+    },
+    {
+      "id": "e3-pitches",
+      "kind": "editableTable",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "semitones",
+            "quantity": "Pitch interval"
+          },
+          "values": [
+            -12,
+            -5,
+            0,
+            3,
+            7
+          ]
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Rod pitches"
+    },
+    {
+      "id": "e3-tune",
+      "kind": "collectionValue",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "semitones",
+            "quantity": "Pitch interval"
+          },
+          "op": "at",
+          "defaults": {
+            "index": 0
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nearest rod · tune"
+    },
+    {
+      "id": "e3-level",
+      "kind": "collectionValue",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "ratio",
+            "quantity": "Proportion"
+          },
+          "op": "at",
+          "defaults": {
+            "index": 0
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Nearest rod · level"
+    },
+    {
+      "id": "e3-amplitude",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            },
+            "fromLow": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            },
+            "fromHigh": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            },
+            "low": {
+              "unit": "ratio",
+              "quantity": "Amplitude gain"
+            },
+            "high": {
+              "unit": "ratio",
+              "quantity": "Amplitude gain"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": 0,
+            "high": 0.7
+          },
+          "clamp": true
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Falloff → amplitude"
+    },
+    {
+      "id": "e3-trigger",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike"
+    },
+    {
+      "id": "e3-voice",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 8,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Ringing plate"
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-positions",
+      "target": "e3-signed-distance",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "m",
+        "quantity": "Distance"
+      }
+    },
+    {
+      "source": "e3-signed-distance",
+      "target": "e3-distance",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "m",
+        "quantity": "Distance"
+      }
+    },
+    {
+      "source": "e3-distance",
+      "target": "e3-nearest",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "m",
+        "quantity": "Distance"
+      }
+    },
+    {
+      "source": "e3-distance",
+      "target": "e3-attenuation",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "m",
+        "quantity": "Distance"
+      }
+    },
+    {
+      "source": "e3-pedal",
+      "target": "e3-position",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-position",
+      "target": "e3-signed-distance",
+      "port": "b",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-pitches",
+      "target": "e3-tune",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "semitones",
+        "quantity": "Pitch interval"
+      }
+    },
+    {
+      "source": "e3-nearest",
+      "target": "e3-tune",
+      "port": "index",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-attenuation",
+      "target": "e3-level",
+      "port": "values",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "ratio",
+        "quantity": "Proportion"
+      }
+    },
+    {
+      "source": "e3-nearest",
+      "target": "e3-level",
+      "port": "index",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-level",
+      "target": "e3-amplitude",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-trigger",
+      "target": "e3-voice",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-voice",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-tune",
+      "target": "e3-voice",
+      "port": "bend",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-amplitude",
+      "target": "e3-voice",
+      "port": "amplitude",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    }
+  ],
+  "positions": {
+    "e3-positions": [
+      0,
+      0
+    ],
+    "e3-signed-distance": [
+      228,
+      0
+    ],
+    "e3-distance": [
+      456,
+      0
+    ],
+    "e3-nearest": [
+      684,
+      0
+    ],
+    "e3-attenuation": [
+      912,
+      0
+    ],
+    "e3-pedal": [
+      0,
+      190
+    ],
+    "e3-position": [
+      247,
+      190
+    ],
+    "e3-pitches": [
+      494,
+      190
+    ],
+    "e3-tune": [
+      741,
+      190
+    ],
+    "e3-level": [
+      988,
+      190
+    ],
+    "e3-amplitude": [
+      0,
+      380
+    ],
+    "e3-trigger": [
+      0,
+      570
+    ],
+    "e3-voice": [
+      247,
+      570
+    ],
+    "e3-out": [
+      494,
+      570
+    ]
+  },
+  "collapsed": [],
+  "groups": [],
+  "banks": [],
+  "frames": []
+}

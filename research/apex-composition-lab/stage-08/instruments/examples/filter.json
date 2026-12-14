@@ -1,0 +1,177 @@
+{
+  "version": 6,
+  "name": "Throttle-controlled filter",
+  "nodes": [
+    {
+      "id": "e3-pedal",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-sweep",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "fromLow": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "fromHigh": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "low": {
+              "unit": "Hz",
+              "quantity": "Filter cutoff"
+            },
+            "high": {
+              "unit": "Hz",
+              "quantity": "Filter cutoff"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": 200,
+            "high": 8000
+          },
+          "clamp": true
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Map Range · cutoff"
+    },
+    {
+      "id": "e3-trigger",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike"
+    },
+    {
+      "id": "e3-voice",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 8,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Ringing plate"
+    },
+    {
+      "id": "e3-filter",
+      "kind": "lowpass",
+      "params": {
+        "cutoff": 1800
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Low-pass filter"
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-pedal",
+      "target": "e3-sweep",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-trigger",
+      "target": "e3-voice",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-voice",
+      "target": "e3-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filter",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-sweep",
+      "target": "e3-filter",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    }
+  ],
+  "positions": {
+    "e3-pedal": [
+      0,
+      0
+    ],
+    "e3-sweep": [
+      247,
+      0
+    ],
+    "e3-trigger": [
+      0,
+      190
+    ],
+    "e3-voice": [
+      247,
+      190
+    ],
+    "e3-filter": [
+      494,
+      190
+    ],
+    "e3-out": [
+      741,
+      190
+    ]
+  },
+  "collapsed": [],
+  "groups": [],
+  "banks": [],
+  "frames": []
+}

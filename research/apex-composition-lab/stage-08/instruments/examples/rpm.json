@@ -1,0 +1,386 @@
+{
+  "version": 6,
+  "name": "RPM-driven harmonic",
+  "nodes": [
+    {
+      "id": "e3-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine RPM"
+    },
+    {
+      "id": "e3-rotation",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromLow": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromHigh": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "low": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "high": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 60,
+            "low": 0,
+            "high": 1
+          },
+          "clamp": false
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "One cycle per revolution"
+    },
+    {
+      "id": "e3-target",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "scalar",
+              "quantity": "Number"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 12
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Harmonic order × 12"
+    },
+    {
+      "id": "e3-floor",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "maximum",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 55
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "55 Hz minimum"
+    },
+    {
+      "id": "e3-ratio",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "divide",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 440
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Relative to A4"
+    },
+    {
+      "id": "e3-octaves",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "log2",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Proportion"
+            }
+          },
+          "defaults": {
+            "a": 1
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Pitch in octaves"
+    },
+    {
+      "id": "e3-tune",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromLow": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "fromHigh": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "low": {
+              "unit": "semitones",
+              "quantity": "Pitch interval"
+            },
+            "high": {
+              "unit": "semitones",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "fromLow": 0,
+            "fromHigh": 1,
+            "low": 0,
+            "high": 12
+          },
+          "clamp": false
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Octaves → semitones"
+    },
+    {
+      "id": "e3-trigger",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike"
+    },
+    {
+      "id": "e3-voice",
+      "kind": "sample",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 2,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "release": 0.3,
+        "transpose": 24,
+        "voices": 12,
+        "tailScale": 1,
+        "sound": "local",
+        "note": "fixed",
+        "play": "once",
+        "loop": "off",
+        "tuning": "native",
+        "bank": "Workshop",
+        "sampleFile": "Bronze A4"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Workshop bronze · A4"
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-rpm",
+      "target": "e3-rotation",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-rotation",
+      "target": "e3-target",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-target",
+      "target": "e3-floor",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-floor",
+      "target": "e3-ratio",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-ratio",
+      "target": "e3-octaves",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-octaves",
+      "target": "e3-tune",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-trigger",
+      "target": "e3-voice",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-voice",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-tune",
+      "target": "e3-voice",
+      "port": "pitch",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    }
+  ],
+  "positions": {
+    "e3-rpm": [
+      0,
+      0
+    ],
+    "e3-rotation": [
+      247,
+      0
+    ],
+    "e3-target": [
+      494,
+      0
+    ],
+    "e3-floor": [
+      741,
+      0
+    ],
+    "e3-ratio": [
+      988,
+      0
+    ],
+    "e3-octaves": [
+      0,
+      190
+    ],
+    "e3-tune": [
+      247,
+      190
+    ],
+    "e3-trigger": [
+      0,
+      380
+    ],
+    "e3-voice": [
+      247,
+      380
+    ],
+    "e3-out": [
+      494,
+      380
+    ]
+  },
+  "collapsed": [],
+  "groups": [],
+  "banks": [],
+  "frames": []
+}

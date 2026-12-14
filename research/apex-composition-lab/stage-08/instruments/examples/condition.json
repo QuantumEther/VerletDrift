@@ -1,0 +1,315 @@
+{
+  "version": 6,
+  "name": "Conditional low-RPM response",
+  "nodes": [
+    {
+      "id": "e3-rpm",
+      "kind": "rpm",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Engine RPM"
+    },
+    {
+      "id": "e3-pedal",
+      "kind": "throttle",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Throttle"
+    },
+    {
+      "id": "e3-slow",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "lt",
+          "ports": {
+            "a": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "b": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 2000
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Under 2,000 RPM"
+    },
+    {
+      "id": "e3-wide",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "gt",
+          "ports": {
+            "a": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            },
+            "b": {
+              "unit": "ratio",
+              "quantity": "Throttle opening"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0.8
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Over 80%"
+    },
+    {
+      "id": "e3-both",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "and",
+          "ports": {
+            "a": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            },
+            "b": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            }
+          },
+          "defaults": {
+            "a": false,
+            "b": false
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Both conditions"
+    },
+    {
+      "id": "e3-choice",
+      "kind": "foundation",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "select",
+          "ports": {
+            "condition": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            },
+            "yes": {
+              "unit": "Hz",
+              "quantity": "Filter cutoff"
+            },
+            "no": {
+              "unit": "Hz",
+              "quantity": "Filter cutoff"
+            }
+          },
+          "defaults": {
+            "condition": false,
+            "yes": 6500,
+            "no": 640
+          }
+        }
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Choose cutoff"
+    },
+    {
+      "id": "e3-trigger",
+      "kind": "manual",
+      "params": {},
+      "muted": false,
+      "bypass": false,
+      "title": "Strike"
+    },
+    {
+      "id": "e3-voice",
+      "kind": "resonator",
+      "params": {
+        "intensity": 0.55,
+        "attack": 0.008,
+        "decay": 8,
+        "pitch": 0,
+        "amplitude": 1,
+        "bend": 0,
+        "sound": "plate",
+        "note": "fixed"
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Ringing plate"
+    },
+    {
+      "id": "e3-filter",
+      "kind": "lowpass",
+      "params": {
+        "cutoff": 1800
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Low-pass filter"
+    },
+    {
+      "id": "e3-out",
+      "kind": "output",
+      "params": {
+        "gain": 0.42
+      },
+      "muted": false,
+      "bypass": false,
+      "title": "Patch output"
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-rpm",
+      "target": "e3-slow",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-pedal",
+      "target": "e3-wide",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-slow",
+      "target": "e3-both",
+      "port": "a",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-wide",
+      "target": "e3-both",
+      "port": "b",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-both",
+      "target": "e3-choice",
+      "port": "condition",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-trigger",
+      "target": "e3-voice",
+      "port": "trigger",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-voice",
+      "target": "e3-filter",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-filter",
+      "target": "e3-out",
+      "port": "audio",
+      "muted": false,
+      "level": 1
+    },
+    {
+      "source": "e3-choice",
+      "target": "e3-filter",
+      "port": "cutoff",
+      "muted": false,
+      "level": 1,
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    }
+  ],
+  "positions": {
+    "e3-rpm": [
+      0,
+      0
+    ],
+    "e3-pedal": [
+      0,
+      190
+    ],
+    "e3-slow": [
+      247,
+      0
+    ],
+    "e3-wide": [
+      247,
+      190
+    ],
+    "e3-both": [
+      494,
+      0
+    ],
+    "e3-choice": [
+      494,
+      190
+    ],
+    "e3-trigger": [
+      0,
+      380
+    ],
+    "e3-voice": [
+      247,
+      380
+    ],
+    "e3-filter": [
+      494,
+      380
+    ],
+    "e3-out": [
+      741,
+      380
+    ]
+  },
+  "collapsed": [],
+  "groups": [],
+  "banks": [],
+  "frames": []
+}
