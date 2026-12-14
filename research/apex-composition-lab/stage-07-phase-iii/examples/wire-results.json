@@ -1,0 +1,496 @@
+{
+  "browser": "156.0.8078.79",
+  "results": {
+    "rpmGain": {
+      "samples": [
+        {
+          "rpm": 0,
+          "expected": 0.15,
+          "result": 0.15,
+          "effectiveMaster": 0.15
+        },
+        {
+          "rpm": 1000,
+          "expected": 0.15,
+          "result": 0.15,
+          "effectiveMaster": 0.15
+        },
+        {
+          "rpm": 3750,
+          "expected": 0.25,
+          "result": 0.25,
+          "effectiveMaster": 0.25
+        },
+        {
+          "rpm": 6500,
+          "expected": 0.55,
+          "result": 0.55,
+          "effectiveMaster": 0.55
+        },
+        {
+          "rpm": 8500,
+          "expected": 0.55,
+          "result": 0.55,
+          "effectiveMaster": 0.55
+        }
+      ],
+      "output": "node-example-rpm-gain",
+      "restored": {
+        "version": 3,
+        "nodes": [
+          {
+            "id": "node-example-rpm-normalized",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "mapRange",
+              "ports": {
+                "a": {
+                  "unit": "rpm",
+                  "quantity": "Rotational speed"
+                },
+                "fromLow": {
+                  "unit": "rpm",
+                  "quantity": "Rotational speed"
+                },
+                "fromHigh": {
+                  "unit": "rpm",
+                  "quantity": "Rotational speed"
+                },
+                "low": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "high": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "fromLow": 1000,
+                "fromHigh": 6500,
+                "low": 0,
+                "high": 1
+              },
+              "clamp": false
+            }
+          },
+          {
+            "id": "node-example-rpm-clamp",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "clamp",
+              "ports": {
+                "a": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "low": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "high": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "low": 0,
+                "high": 1
+              }
+            }
+          },
+          {
+            "id": "node-example-rpm-shape",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "power",
+              "ports": {
+                "a": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "b": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "b": 2
+              }
+            }
+          },
+          {
+            "id": "node-example-rpm-gain",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "mapRange",
+              "ports": {
+                "a": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "fromLow": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "fromHigh": {
+                  "unit": "scalar",
+                  "quantity": "Number"
+                },
+                "low": {
+                  "unit": "ratio",
+                  "quantity": "Amplitude gain"
+                },
+                "high": {
+                  "unit": "ratio",
+                  "quantity": "Amplitude gain"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "fromLow": 0,
+                "fromHigh": 1,
+                "low": 0.15,
+                "high": 0.55
+              },
+              "clamp": true
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "rpmRaw",
+            "target": "node-example-rpm-normalized",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-rpm-normalized",
+            "target": "node-example-rpm-clamp",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-rpm-clamp",
+            "target": "node-example-rpm-shape",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-rpm-shape",
+            "target": "node-example-rpm-gain",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-rpm-gain",
+            "target": "vol",
+            "port": "in",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          }
+        ]
+      },
+      "links": 5
+    },
+    "conditional": {
+      "samples": [
+        {
+          "rpm": 3900,
+          "throttle": 0.9,
+          "expected": 0.3,
+          "result": 0.3,
+          "effectiveMaster": 0.3
+        },
+        {
+          "rpm": 4000,
+          "throttle": 0.9,
+          "expected": 0.3,
+          "result": 0.3,
+          "effectiveMaster": 0.3
+        },
+        {
+          "rpm": 4800,
+          "throttle": 0.55,
+          "expected": 0.3,
+          "result": 0.3,
+          "effectiveMaster": 0.3
+        },
+        {
+          "rpm": 4800,
+          "throttle": 0.56,
+          "expected": 0.8,
+          "result": 0.8,
+          "effectiveMaster": 0.8
+        }
+      ],
+      "output": "node-example-gain-select",
+      "restored": {
+        "version": 3,
+        "nodes": [
+          {
+            "id": "node-example-rpm-high",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "gt",
+              "ports": {
+                "a": {
+                  "unit": "rpm",
+                  "quantity": "Rotational speed"
+                },
+                "b": {
+                  "unit": "rpm",
+                  "quantity": "Rotational speed"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "b": 4000
+              }
+            }
+          },
+          {
+            "id": "node-example-throttle-open",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "gt",
+              "ports": {
+                "a": {
+                  "unit": "ratio",
+                  "quantity": "Throttle opening"
+                },
+                "b": {
+                  "unit": "ratio",
+                  "quantity": "Throttle opening"
+                }
+              },
+              "defaults": {
+                "a": 0,
+                "b": 0.55
+              }
+            }
+          },
+          {
+            "id": "node-example-both",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "and",
+              "ports": {
+                "a": {
+                  "unit": "bool",
+                  "quantity": "Boolean"
+                },
+                "b": {
+                  "unit": "bool",
+                  "quantity": "Boolean"
+                }
+              },
+              "defaults": {
+                "a": false,
+                "b": false
+              }
+            }
+          },
+          {
+            "id": "node-example-gain-select",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "select",
+              "ports": {
+                "condition": {
+                  "unit": "bool",
+                  "quantity": "Boolean"
+                },
+                "yes": {
+                  "unit": "ratio",
+                  "quantity": "Amplitude gain"
+                },
+                "no": {
+                  "unit": "ratio",
+                  "quantity": "Amplitude gain"
+                }
+              },
+              "defaults": {
+                "condition": false,
+                "yes": 0.8,
+                "no": 0.3
+              }
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "rpmRaw",
+            "target": "node-example-rpm-high",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "throttle",
+            "target": "node-example-throttle-open",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-rpm-high",
+            "target": "node-example-both",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-throttle-open",
+            "target": "node-example-both",
+            "port": "b",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-both",
+            "target": "node-example-gain-select",
+            "port": "condition",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          },
+          {
+            "source": "node-example-gain-select",
+            "target": "vol",
+            "port": "in",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          }
+        ]
+      },
+      "links": 6
+    },
+    "cents": {
+      "samples": [
+        {
+          "rpm": 0,
+          "expected": 1.069917828900278,
+          "result": 1.069917828900278,
+          "effectiveMaster": null
+        }
+      ],
+      "output": "node-example-pitch-ratio",
+      "restored": {
+        "version": 3,
+        "nodes": [
+          {
+            "id": "node-example-pitch-interval",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "constant",
+              "ports": {},
+              "defaults": {},
+              "constant": {
+                "unit": "cents",
+                "quantity": "Pitch interval",
+                "value": 117
+              }
+            }
+          },
+          {
+            "id": "node-example-pitch-ratio",
+            "kind": "foundation",
+            "operation": {
+              "version": 1,
+              "op": "centsToRatio",
+              "ports": {
+                "a": {
+                  "unit": "cents",
+                  "quantity": "Pitch interval"
+                }
+              },
+              "defaults": {
+                "a": 0
+              }
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "node-example-pitch-interval",
+            "target": "node-example-pitch-ratio",
+            "port": "a",
+            "muted": false,
+            "binding": {
+              "version": 1,
+              "kind": "exact"
+            }
+          }
+        ]
+      },
+      "links": 1
+    }
+  },
+  "malformed": [
+    "Invalid typed constant",
+    "Unsupported Foundation operation version"
+  ],
+  "boolToMaster": "Boolean sockets only accept Boolean outputs",
+  "invalidOutput": {
+    "released": true,
+    "diagnostic": "Division by zero"
+  },
+  "editor": {
+    "add": true,
+    "connect": true,
+    "edit": true,
+    "reload": true,
+    "fileImport": true,
+    "conditionalBranch": true,
+    "errors": []
+  }
+}

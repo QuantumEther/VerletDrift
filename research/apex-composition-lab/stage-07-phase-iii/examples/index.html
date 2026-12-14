@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APEX · WIRE19 mathematical examples</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { background: #14191d; color: #e0e5e9; margin: 32px auto; padding: 0 22px; max-width: 960px; }
+    a { color: #f7b472; } a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #f7b472; }
+    p { color: #b9c2c9; max-width: 76ch; }
+    label { display: block; margin: 12px 0; }
+    select, input { font: inherit; color: inherit; }
+    input[type="number"], select { border: 1px solid #858d93; background: #1b232a; border-radius: 4px; padding: 4px 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #424a50; }
+    output { font: 1.125rem ui-monospace, monospace; color: #ffd5b3; }
+    #failure { color: #ff9595; }
+  </style>
+  <script src="../../stage-07/quantities.js" defer></script>
+  <script src="../../stage-07/operations.js" defer></script>
+  <script src="foundation-graphs.js" defer></script>
+  <script src="view.js" defer></script>
+</head>
+<body>
+  <nav><a href="../">Phase III research</a> · <a href="../../stage-07/">Stage 07 synthesizer</a></nav>
+  <h1>WIRE19 mathematical examples</h1>
+  <p>Change the input values to compare each graph with its direct calculation. This page uses the same scalar operation library as WIRE19 and does not open an audio context. In the synthesizer, use Load preset, then open Acoustic Studio and Patch Studio to inspect or edit the nodes. The two gain examples drive Master volume.</p>
+  <label>Example <select id="example">
+    <option value="rpmGain">A · RPM-dependent gain</option>
+    <option value="conditional">B · RPM and throttle condition</option>
+    <option value="cents">E · Cents to playback ratio</option>
+  </select></label>
+  <p id="description"></p>
+  <div id="inputs">
+    <label>RPM <input id="rpm" type="number" min="0" max="10000" value="3750"></label>
+    <label>Throttle opening (0–1) <input id="throttle" type="number" min="0" max="1" step=".01" value=".56"></label>
+    <label>Pitch interval (cents) <input id="cents" type="number" min="-4800" max="4800" step="any" value="117"></label>
+  </div>
+  <p><a id="download" download>Download the native preset</a> · <a href="wire-results.json">Chromium measurements</a></p>
+  <p><span>Graph </span><output id="observed">—</output> · <span>Direct </span><output id="expected">—</output> · <span>Difference </span><output id="difference">—</output></p>
+  <p id="failure" role="status"></p>
+  <table>
+    <thead><tr><th scope="col">Operation</th><th scope="col">Result</th><th scope="col">Quantity and unit</th></tr></thead>
+    <tbody id="nodes"></tbody>
+  </table>
+</body>
+</html>

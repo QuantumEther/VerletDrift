@@ -63,7 +63,7 @@
     function packageGroup(id){
       const set=leaves([id]),d=data();
       const links=d.links.filter(l=>set.has(l.source)&&set.has(l.target));
-      return {...empty(),version:links.some(l=>l.binding)||d.nodes.some(n=>set.has(n.id)&&n.kind==='magnitude')?5:4,name:group(id).name,
+      return {...empty(),version:d.nodes.some(n=>set.has(n.id)&&n.kind==='foundation')?6:links.some(l=>l.binding)||d.nodes.some(n=>set.has(n.id)&&n.kind==='magnitude')?5:4,name:group(id).name,
         nodes:d.nodes.filter(n=>set.has(n.id)),groups:d.groups.filter(g=>set.has(g.id)),links,
         positions:Object.fromEntries(Object.entries(d.positions).filter(([k])=>set.has(k))),
         banks:d.banks.filter(b=>d.nodes.some(n=>set.has(n.id)&&n.kind==='sample'&&n.params.bank===b.name))};
@@ -114,7 +114,7 @@
           check.onchange=handle(()=>{try{change(list,has?g[list].filter(x=>signature(x)!==signature(item)):[...g[list],item]);}catch(e){check.checked=has;throw e;}});
           exposed.append(labeled(name,check));
         }
-        for(const p of ports(n.kind))choice('In · '+p.name,'inputs',{id,port:p.key});
+        for(const p of ports(n))choice('In · '+p.name,'inputs',{id,port:p.key});
         if(types[n.kind].out)choice('Out · '+types[n.kind].out,'outputs',id);
         for(const k of Object.keys(n.params))if(fields[k])choice('Control · '+fields[k].label,'parameters',{id,key:k});
       }
@@ -133,7 +133,7 @@
         const name=btn(g.name,e=>pickOperand(g.id,e.shiftKey));name.className='wire-canvas-name';
         el.append(element('small','INSTRUMENT GROUP'),name,element('p',g.description||g.members.length+' components'),btn('Enter',()=>go(g.id)));
         for(const p of g.inputs){
-          const spec=ports(node(p.id).kind).find(x=>x.key===p.port),pin=socket(p.id,{...spec,name:label(p.id)+' · '+spec.name});
+          const spec=ports(node(p.id)).find(x=>x.key===p.port),pin=socket(p.id,{...spec,name:label(p.id)+' · '+spec.name});
           pin.dataset.studioType=spec.unit;el.append(pin);pins.set(key(p.id,p.port),pin);
         }
         for(const id of g.outputs){
@@ -151,7 +151,7 @@
         const virtual='boundary-'+k;
         card.dataset.endpoint=virtual;
         const marker=element('small',incoming?'FROM PARENT':'TO PARENT');
-        const spec=port?ports(outside.kind).find(x=>x.key===port):null;
+        const spec=port?ports(outside).find(x=>x.key===port):null;
         const pin=socket(id,spec);
         pin.dataset.studioType=spec?.unit??types[outside?.kind]?.out??'control';
         card.append(marker,element('strong',label(id)),pin);

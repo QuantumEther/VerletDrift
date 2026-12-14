@@ -2,9 +2,9 @@
   'use strict';
   const {classify,labels,apply,referenceUnits}=window.ApexQuantities;
   const formats={ratio:'fraction',scalar:'unitless number',factor:'multiplier',semitones:'st',degrees:'°',
-    percent:'%',inertia:'kg·m²'};
+    percent:'%',inertia:'kg·m²',bool:'Boolean'};
   const describeUnit=unit=>unit?formats[unit]??unit:'unit unverified';
-  const number=value=>typeof value==='number'&&Number.isFinite(value)?
+  const number=value=>typeof value==='boolean'?(value?'True':'False'):typeof value==='number'&&Number.isFinite(value)?
     value.toLocaleString('en',{maximumSignificantDigits:8}):value??'Unavailable';
   const valueLabel=(value,spec)=>typeof value==='number'?
     number(value)+(spec.unit?' '+describeUnit(spec.unit):''):number(value);
@@ -42,6 +42,10 @@
           n.toLow+'…'+n.toHigh+' '+describeUnit(n.unit)+' · clamps input · waits for signal';
       }
       if(n.kind==='units')return 'Map to units · fraction 0…1 → '+n.low+'…'+n.high+' '+describeUnit(n.unit);
+      if(n.kind==='foundation'){
+        const operation=n.operation??n.params?.operation;
+        return window.ApexOperations?.operations[operation?.op]?.label??'Typed operation';
+      }
       if(n.kind==='legacy')return 'Legacy offset · manual base plus combined signal';
       if(n.kind==='rate')return 'Rate of Change · '+n.mode+' derivative';
       if(n.kind==='smooth')return 'Smooth · attack '+n.attack+' ms, release '+n.release+' ms';
@@ -61,7 +65,8 @@
             saturated=!muted&&Number.isFinite(converted)&&target.params.outside!=='extend'&&Boolean(destination.range)&&
               (converted<Math.min(...destination.range)||converted>Math.max(...destination.range));
           }
-          return {raw,converted,applied,saturated,muted,mapOutput:edge.port==='value'&&target?.kind!=='magnitude',nodeOutput:target?.kind==='magnitude'};
+          return {raw,converted,applied,saturated,muted,mapOutput:edge.port==='value'&&target?.kind!=='magnitude',
+            nodeOutput:['magnitude','foundation'].includes(target?.kind)};
         }
         const raw=stock.values.get(edge.source),converted=apply(raw,edge.scale);
         const mapOutput=target?.kind==='map';

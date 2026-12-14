@@ -39,10 +39,19 @@
       const binding=window.ApexQuantities.author(from,to,referenceUnit);
       return {...link(source,target,port),...(binding?{binding}:{})};
     }
+    function foundationValue(node,snap){
+      const values={};
+      for(const key of Object.keys(node.foundation.inputs)){
+        const edge=graph.modulation.get(node.id+':'+key);
+        if(edge&&!edge.muted)values[key]=edgeValue(edge,snap);
+      }
+      return node.foundation.run(values);
+    }
     function numeric(source,snap){
       const n=graph.nodes.get(source);
       if(!n)return host.stockValue(source);
       if(n.muted)return undefined;
+      if(n.kind==='foundation')return foundationValue(n,snap).value;
       if(n.kind==='magnitude'){
         const value=edgeValue(graph.modulation.get(n.id+':value'),snap);
         return Number.isFinite(value)?value:undefined;
@@ -93,7 +102,7 @@
     }
     function connectionDraft(source,target,port,moveId,referenceUnit){
       const destination=graph.nodes.get(target);
-      const socket=destination&&ports(destination.kind).find(p=>p.key===port);
+      const socket=destination&&ports(destination).find(p=>p.key===port);
       if(!socket)throw Error('Choose a compatible input');
       const old=moveId&&graph.data.links.find(l=>edgeID(l)===moveId);
       if(moveId&&!old)throw Error('The cable is no longer available');
@@ -266,6 +275,28 @@
         }
         return false;
       }
+      if(n.kind==='foundation'){
+        const live=element('output',cardValue(id),{className:'studio-last'});
+        live.dataset.foundationStudioValue=id;
+        container.append(live);
+        window.ApexFoundationEditor.render(container,n.foundation,operation=>{
+          mutate(data=>{
+            const next=data.nodes.find(entry=>entry.id===n.id);
+            next.params.operation=operation;
+            for(const cable of data.links.filter(row=>row.target===n.id||row.source===n.id)){
+              const target=data.nodes.find(entry=>entry.id===cable.target);
+              const origin=data.nodes.find(entry=>entry.id===cable.source);
+              if(cable.target===n.id&&!ports(next).some(p=>p.key===cable.port))
+                throw Error('Disconnect '+cable.port+' before switching to an operation without that input');
+              const describe=window.ApexQuantities.studioPort,model=window.ApexStudioModel;
+              const from=origin?describe(model,origin):host.stockExists.quantity(cable.source);
+              const to=describe(model,target,cable.port);
+              cable.binding=window.ApexQuantities.author(from,to,cable.binding?.referenceUnit);
+            }
+          });
+        });
+        return true;
+      }
       const controls=element('div',undefined,{className:'studio-fields'});
       const more=element('details',undefined,{className:'v-param-fold'}),advanced=element('div',undefined,{className:'studio-fields'});
       const primary={resonator:['sound','intensity','decay','pitch'],sample:['sound','bank','pitch','play','sampleFile'],curve:['min','max','low','high'],filter:['mode','cutoff','q']};
@@ -298,6 +329,13 @@
     function cardValue(id){
       const n=graph.nodes.get(id),t=types[n.kind];
       if(t.out==='spectrum')return audio?.spectral.profiles.has(id)?'8 measured bands':'Waiting for profile';
+      if(n.kind==='foundation'){
+        if(n.muted)return 'Muted';
+        const result=foundationValue(n,host.snapshot());
+        const unit=n.foundation.output.unit;
+        return result.error??(typeof result.value==='boolean'?String(result.value):
+          Number.isFinite(result.value)?result.value.toLocaleString('en',{maximumSignificantDigits:8})+' '+unit:'Waiting for input');
+      }
       if(t.out==='control'){
         const value=numeric(id,host.snapshot());
         return Number.isFinite(value)?value.toLocaleString('en',{maximumFractionDigits:2})+(t.unit?' '+t.unit:''):n.kind==='magnitude'&&!n.muted?'Waiting for verified input':'Muted';
@@ -316,7 +354,12 @@
     function socketValue(id,key){
       const n=graph.nodes.get(id),edge=graph.modulation.get(id+':'+key);
       if(!edge||edge.muted)return '';
-      const snapshot=host.snapshot(), value=key==='value'?edgeValue(edge,snapshot):param(n,key,snapshot);
+      const snapshot=host.snapshot();
+      if(n.kind==='foundation'){
+        const value=edgeValue(edge,snapshot);
+        return value===undefined?'Invalid input':String(value);
+      }
+      const value=key==='value'?edgeValue(edge,snapshot):param(n,key,snapshot);
       return Number.isFinite(value)?value.toLocaleString('en',{maximumFractionDigits:2}):'—';
     }
 
@@ -329,6 +372,11 @@
       ui.drive.textContent=starting?'Loading fixture…':snap.mode==='off'?'Start fixture engine':'Stop engine';
       ui.extra.checked=snap.extended;
       ui.assist.checked=snap.assist;
+      const value=panel.querySelector('[data-foundation-studio-value]');
+      if(value&&graph.nodes.has(value.dataset.foundationStudioValue)){
+        const text=cardValue(value.dataset.foundationStudioValue);
+        if(value.textContent!==text)value.textContent=text;
+      }
       const current=panel.querySelector('[data-studio-last]');
       if(current&&lastVoice.has(current.dataset.studioLast))current.textContent=lastVoice.get(current.dataset.studioLast);
 
@@ -547,10 +595,17 @@
     replace(compile(window.ApexShowcase?.instruments[0]?.patch??demos[5].patch,host.stockExists));
     return {
       motionAudio:()=>audio,
+      readFoundation:id=>graph.nodes.get(id)?.kind==='foundation'?foundationValue(graph.nodes.get(id),host.snapshot()):null,
       signalMotion(route){
         const target=graph.nodes.get(route.target);
         if(!target||route.type!=='control')return null;
         const source=graph.nodes.get(route.source),state=host.snapshot(),value=numeric(route.source,state);
+        if(target.kind==='foundation'){
+          const adapted=edgeValue(route,state),descriptor=target.foundation.inputs[route.port];
+          const effective=foundationValue(target,state);
+          return {raw:value,value:adapted,applied:effective.value,lo:-1,hi:1,muted:source?.muted,
+            format:v=>String(v)+' '+(descriptor.displayUnit??descriptor.unit)};
+        }
         const spec=fields[route.port],isMap=route.port==='value',unit=
           isMap?(target.kind==='magnitude'?target.params.referenceUnit:types[source?.kind]?.unit??(source?'':host.stockUnit(route.source))):
           ({pitch:'st',bend:'st',cutoff:'Hz',drive:'×',time:'s',attack:'s',decay:'s',pan:'ratio',gain:'ratio',
@@ -582,10 +637,14 @@
         if(lost)replace(prepared);
       },
       nodes:()=>graph.nodes,links:()=>graph.links,
-      ports:id=>graph.nodes.has(id)?ports(graph.nodes.get(id).kind):null,
+      ports:id=>graph.nodes.has(id)?ports(graph.nodes.get(id)):null,
       position:id=>graph.data.positions[id]??[0,0],
       collapsed:id=>graph.data.collapsed.includes(id),
-      label:id=>desk.group(id)?.name??(graph.nodes.has(id)?graph.nodes.get(id).title??types[graph.nodes.get(id).kind].label:null),
+      label:id=>{
+        const node=graph.nodes.get(id);
+        return desk.group(id)?.name??node?.title??(node?.kind==='foundation'?
+          window.ApexOperations.operations[node.foundation.config.op].label+' · Studio':types[node?.kind]?.label??null);
+      },
       output:id=>graph.nodes.has(id)?types[graph.nodes.get(id).kind].out:'control',
       isCustom:(a,b)=>graph.nodes.has(a)||graph.nodes.has(b),
       catalog:()=>Object.entries(types).map(([id,t])=>({id,label:t.label,type:'Studio '+t.group})).concat(window.ApexBodies.catalog),

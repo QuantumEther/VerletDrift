@@ -5,6 +5,8 @@ import {studioModel,studioRuntime,studioEditor} from './runtime-build.mjs';
 import {addWireBindings} from './wire-build.mjs';
 import {soundLibraryBuild} from './sound-library-build.mjs';
 import {runtimeIntegrityBuild} from './runtime-integrity-build.mjs';
+import {foundationStudioModel,foundationStudioRuntime,foundationStudioEditor} from './foundation-studio-build.mjs';
+import {foundationWireBuild} from './foundation-wire-build.mjs';
 
 const path=name=>new URL(name,import.meta.url);
 let html=readFileSync(path('../stage-06/index.html'),'utf8');
@@ -17,10 +19,10 @@ function replace(source,from,to){
 function edit(from,to){html=replace(html,from,to);}
 
 const assets='../../../apex-composition-lab/stage-07/';
-edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stage 07 Quantity Inspector</title>');
+edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stage 07 Graph Foundations</title>');
 edit('<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>',
   '<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>\n'+
-  ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v=7.3"></script>').join('\n')+
+  ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v='+(name==='quantities'?'7.3':'7.6')+'"></script>').join('\n')+
   '\n<link rel="stylesheet" href="'+assets+'quantity-inspector.css?v=7.3">\n'+
   '<script src="'+assets+'graph-overview.js?v=7.5"></script>\n'+
   '<link rel="stylesheet" href="'+assets+'graph-overview.css?v=7.5">');
@@ -112,13 +114,15 @@ window.ApexGraphOverview.install({
 });
 histCommit();apexSessionSetup();apexWelcome();`.trimStart());
 edit('<script src="'+assets+'quantities.js?v=7.3"></script>','');
-const registry='<script src="'+assets+'quantities.js?v=7.5"></script>';
+const registry='<script src="'+assets+'quantities.js?v=7.6"></script>';
 const modelTag='<script src="../../../apex-composition-lab/stage-06/model.js?v=6.3"></script>';
-edit(modelTag,registry+'\n'+modelTag);
+edit(modelTag,registry+'\n'+['operations','foundation-editor'].map(name=>'<script src="'+assets+name+'.js?v=7.6"></script>').join('\n')+
+  '\n<link rel="stylesheet" href="'+assets+'foundation-editor.css?v=7.6">\n'+modelTag);
 html=addWireBindings(html,replace);
+html=foundationWireBuild(html,replace);
 for(const name of ['model','studio','editor']){
   const original='../../../apex-composition-lab/stage-06/'+name+'.js?v=6.3';
-  edit(original,assets+name+'.js?v=7.4');
+  edit(original,assets+name+'.js?v=7.6');
 }
 function write(name,value){
   if(process.argv.includes('--check'))assert.equal(readFileSync(path(name),'utf8'),value,'Stage 07 '+name+' is out of date');
@@ -126,9 +130,9 @@ function write(name,value){
 }
 html=soundLibraryBuild(html,replace);
 html=runtimeIntegrityBuild(html,replace);
-const generatedModel=studioModel(readFileSync(path('../stage-06/model.js'),'utf8'),replace);
-const generatedStudio=studioRuntime(readFileSync(path('../stage-06/studio.js'),'utf8'),replace);
-const generatedEditor=studioEditor(readFileSync(path('../stage-06/editor.js'),'utf8'),replace);
+const generatedModel=foundationStudioModel(studioModel(readFileSync(path('../stage-06/model.js'),'utf8'),replace),replace);
+const generatedStudio=foundationStudioRuntime(studioRuntime(readFileSync(path('../stage-06/studio.js'),'utf8'),replace),replace);
+const generatedEditor=foundationStudioEditor(studioEditor(readFileSync(path('../stage-06/editor.js'),'utf8'),replace),replace);
 write('index.html',html);
 write('model.js',generatedModel);
 write('studio.js',generatedStudio);

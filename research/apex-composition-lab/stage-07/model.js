@@ -69,11 +69,21 @@
   const quantity=window.ApexQuantities;
   types.magnitude={label:'MagnitudeIn · Studio',group:'Control',out:scalar,numeric:['value'],
     enums:{referenceUnit:quantity.magnitudeOptions},params:{referenceUnit:quantity.magnitudeDefault}};
+  types.foundation={label:'Typed operation · Studio',group:'Control',out:scalar,
+    params:{operation:window.ApexOperations.configure('constant')}};
   const own=(x,k)=>Object.hasOwn(x,k);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const idRule=/^e3-[A-Za-z0-9_-]{1,48}$/;
-  const ports=kind=>{
+  const ports=node=>{
+    const kind=typeof node==='string'?node:node.kind;
+    if(kind==='foundation'){
+      const compiled=node.foundation??window.ApexOperations.compile(node.params?.operation??types.foundation.params.operation);
+      return window.ApexOperations.operations[compiled.config.op].inputs.map(spec=>{
+        const input=compiled.inputs[spec.key];
+        return {key:spec.key,name:spec.label+' · '+(input.displayUnit??input.unit),unit:scalar};
+      });
+    }
     const t=types[kind], result=(t.numeric??[]).map(key=>({key,name:fields[key]?.label??(kind==='magnitude'?'Quantity input':'Value'),unit:scalar}));
     if(t.profile)result.unshift({key:'profile',name:'Band-energy profile',unit:'spectrum'});
     if(t.second)result.unshift({key:'wet',name:'B input',unit:'audio',many:true});
@@ -91,7 +101,7 @@
   const edgeID=({source,target,port})=>source+'>'+target+':'+port;
   const empty=()=>({version:4,name:'Untitled composition',nodes:[],links:[],positions:{},collapsed:[],groups:[],banks:[]});
   function compile(raw,stockExists) {
-    if(!object(raw)||![3,4,5].includes(raw.version)||typeof raw.name!=='string'||!raw.name.trim()||raw.name.length>64||
+    if(!object(raw)||![3,4,5,6].includes(raw.version)||typeof raw.name!=='string'||!raw.name.trim()||raw.name.length>64||
       !Array.isArray(raw.nodes)||raw.nodes.length>48||!Array.isArray(raw.links)||raw.links.length>120)throw Error('Invalid Stage III graph or graph limit exceeded');
     const nodes=new Map();
     const positions={},collapsed=[];
@@ -101,6 +111,10 @@
       const value=make(n.id,n.kind,{},n.muted);
       for(const [key,param] of Object.entries(n.params)){
         if(!own(value.params,key))throw Error('Unknown parameter '+key);
+        if(key==='operation'&&n.kind==='foundation'){
+          value.params.operation=window.ApexOperations.normalize(param);
+          continue;
+        }
         if(key==='points'){
           if(!Array.isArray(param)||param.length<2||param.length>16||param.some((p,i)=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>1)||i&&p[0]<=param[i-1][0])||param[0][0]!==0||param.at(-1)[0]!==1)throw Error('Curve points must span 0–1 in increasing order');
         }else if(key==='sampleFile'){
@@ -114,6 +128,11 @@
         value.params[key]=param;
       }
       if(['map','curve'].includes(n.kind)&&value.params.min===value.params.max)throw Error('Map Range endpoints must differ');
+      if(n.kind==='foundation'){
+        const compiled=window.ApexOperations.compile(value.params.operation);
+        value.params.operation=compiled.config;
+        Object.defineProperty(value,'foundation',{value:compiled});
+      }
       value.bypass=n.bypass===true;
       if(n.title!==undefined){if(!short(n.title,64))throw Error('Invalid node name');value.title=n.title;}
       nodes.set(n.id,value);
@@ -128,7 +147,7 @@
       if(!object(row)||typeof row.source!=='string'||typeof row.target!=='string'||typeof row.port!=='string'||
         (row.muted!==undefined&&typeof row.muted!=='boolean'))throw Error('Invalid connection');
       const {source,target,port,muted=false}=row,b=nodes.get(target);
-      const type=outputType(source),destination=b&&ports(b.kind).find(p=>p.key===port);
+      const type=outputType(source),destination=b&&ports(b).find(p=>p.key===port);
       if(!type||type!==destination?.unit||source===target)throw Error('Choose compatible sockets of the same signal type');
       const id=edgeID(row),inlet=target+':'+port;
       if(unique.has(id))throw Error('Cable is already connected');
@@ -142,10 +161,14 @@
       const level=row.level??1;
       if(!Number.isFinite(level)||level<0||level>1)throw Error('Branch gain must be between 0 and 1');
 
-      const prepared=row.binding===undefined&&b.kind!=='magnitude'?{}:window.ApexQuantities.prepare(row.binding,
+      const foundation=b.kind==='foundation'||nodes.get(source)?.kind==='foundation'||
+        (!nodes.has(source)&&stockExists.quantity?.(source)?.requiresQuantity===true);
+      const prepared=row.binding===undefined&&!foundation&&b.kind!=='magnitude'?{}:window.ApexQuantities.prepare(row.binding,
         nodes.has(source)?window.ApexQuantities.studioPort(window.ApexStudioModel,nodes.get(source)):
           stockExists.quantity?.(source)??window.ApexQuantities.port(),
         window.ApexQuantities.studioPort(window.ApexStudioModel,b,port));
+      if(foundation&&type===scalar&&row.binding===undefined)
+        throw Error('Typed operation cables need a saved, verified binding. Reconnect the sockets to author it.');
       const edge={id,source,target,port,type,muted,level,...prepared};
       links.push(edge);
       if(type===scalar)modulation.set(inlet,edge);
@@ -196,7 +219,7 @@
       }
       mechanisms[name]=values;
     }
-    return {nodes,links,modulation,routes,audioOutputs,data:{version:saved.some(e=>e.binding)||[...nodes.values()].some(n=>n.kind==="magnitude")?5:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(Object.keys(mechanisms).length?{mechanisms}:{}),...(score?{score}:{})}};
+    return {nodes,links,modulation,routes,audioOutputs,data:{version:[...nodes.values()].some(n=>n.kind==="foundation")?6:saved.some(e=>e.binding)||[...nodes.values()].some(n=>n.kind==="magnitude")?5:4,name:raw.name,nodes:[...nodes.values()],links:saved,positions,collapsed,groups,banks,frames,...(Object.keys(mechanisms).length?{mechanisms}:{}),...(score?{score}:{})}};
   }
   const short=(s,len)=>typeof s==='string'&&s.trim().length>0&&s.length<=len;
   const position=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=20000);
@@ -215,7 +238,7 @@
     for(const g of groups){
       const inside=id=>{for(let k=id;k;k=owner.get(k))if(owner.get(k)===g.id)return true;return false;};
       const valid=(a,test)=>Array.isArray(a)&&a.length<=120&&a.every(test);
-      if(!valid(g.inputs,x=>x&&inside(x.id)&&nodes.has(x.id)&&ports(nodes.get(x.id).kind).some(p=>p.key===x.port))||
+      if(!valid(g.inputs,x=>x&&inside(x.id)&&nodes.has(x.id)&&ports(nodes.get(x.id)).some(p=>p.key===x.port))||
         !valid(g.outputs,id=>inside(id)&&nodes.has(id)&&types[nodes.get(id).kind].out)||
         !valid(g.parameters,x=>x&&inside(x.id)&&nodes.has(x.id)&&own(nodes.get(x.id).params,x.key)))throw Error('Invalid group interface');
       for(const l of links){

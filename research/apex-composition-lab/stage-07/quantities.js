@@ -28,7 +28,8 @@
     cents:['scalar',.01,'pitch-interval','Pitch interval'],
     semitones:['scalar',1,'pitch-interval','Pitch interval'],
     octaves:['scalar',12,'pitch-interval','Pitch interval'],
-    Q:['scalar',1,'quality-factor','Filter quality factor']
+    Q:['scalar',1,'quality-factor','Filter quality factor'],
+    bool:['scalar',null,'boolean','Boolean']
   };
   const units=Object.freeze(Object.fromEntries(Object.entries(unitRows).map(([id,[dim,scale,representation,quantity]])=>
     [id,Object.freeze({dimension:dimensions[dim],scale,representation,quantity})])));
@@ -47,7 +48,7 @@
   };
   function port({signalClass='control',unit=null,quantity,displayUnit=unit,range=null,rate=null,temporal=null,magnitude=false}={}){
     const entry=units[unit];
-    return {signalClass,dataType:signalClass==='control'?'float64':signalClass==='audio'?'sample stream':
+    return {signalClass,dataType:signalClass==='control'?(unit==='bool'?'boolean':'float64'):signalClass==='audio'?'sample stream':
       signalClass==='event'?'event payload':'band-energy profile',
       dimension:entry?.dimension??null,quantity:quantity??entry?.quantity??null,unit,displayUnit,
       representation:entry?.representation??null,scale:entry?.scale??null,range,rate,temporal,magnitude};
@@ -55,7 +56,7 @@
   function classify(source,destination,{remap=false,legacy=false,saturated=false,sourceValue}={}){
     const tags=[];
     let compatibility;
-    if(source.signalClass!==destination.signalClass)compatibility='class';
+    if(source.signalClass!==destination.signalClass||booleanMismatch(source,destination))compatibility='class';
     else if(source.signalClass!=='control')compatibility=source.quantity&&source.quantity===destination.quantity?'exact':'unknown';
     else if(!source.dimension||!destination.dimension)compatibility='unknown';
     else if(destination.magnitude&&source.quantity&&source.dimension!==dimensions.scalar)compatibility='magnitude';
@@ -191,6 +192,10 @@
   }
   function studioPort(model,n,key){
     if(!n)return port();
+    if(n.kind==='foundation'){
+      const compiled=n.foundation??root.ApexOperations.compile(n.params.operation);
+      return key?compiled.inputs[key]??port():compiled.output;
+    }
     if(n.kind==='magnitude')return magnitudePort(n.params.referenceUnit,key);
     const type=model.types[n.kind],input=key?model.ports(n.kind).find(p=>p.key===key):null;
     const signalClass=input?.unit??type.out??'control';
@@ -215,8 +220,12 @@
   }
   // The serialized record captures intent. Coefficients are derived again
   // at compile time from the verified endpoints and this versioned contract.
+  function booleanMismatch(source,destination){
+    return (source.dataType==='boolean')!==(destination.dataType==='boolean');
+  }
   function author(source,destination,referenceUnit){
     if(source.signalClass!==destination.signalClass)throw Error('Choose compatible signal classes');
+    if(booleanMismatch(source,destination))throw Error('Boolean sockets only accept Boolean outputs');
     if(source.signalClass!=='control')return undefined;
     if(referenceUnit!==undefined){
       if(!referenceUnits(source,destination).includes(referenceUnit))
@@ -234,14 +243,15 @@
     return {version:1,kind:compatibility==='exact'?'exact':'raw'};
   }
   function prepare(saved,source,destination){
+    if(booleanMismatch(source,destination))throw Error('Boolean sockets only accept Boolean outputs');
     if(saved===undefined){
-      if(destination.requiresQuantity)throw Error('Connect the '+(destination.operator??'MagnitudeIn')+' input using a verified quantity binding');
+      if(source.requiresQuantity||destination.requiresQuantity)throw Error('Connect the '+(destination.operator??'MagnitudeIn')+' input using a verified quantity binding');
       return {};
     }
     if(!saved||saved.version!==1||source.signalClass!=='control'||destination.signalClass!=='control')
       throw Error('Unsupported scalar binding');
     // A historical raw binding records numeric intent even after metadata expands.
-    if(saved.kind==='raw'&&!destination.requiresQuantity&&Object.keys(saved).length===2)
+    if(saved.kind==='raw'&&!source.requiresQuantity&&!destination.requiresQuantity&&Object.keys(saved).length===2)
       return {binding:{version:1,kind:'raw'}};
     const expected=author(source,destination,saved.kind==='magnitude'?saved.referenceUnit:undefined);
     if(!expected||Object.keys(saved).length!==Object.keys(expected).length||

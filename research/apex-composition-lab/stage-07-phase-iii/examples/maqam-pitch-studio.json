@@ -1,0 +1,544 @@
+{
+  "version": 6,
+  "name": "Maqam pitch targets · isolated controls",
+  "nodes": [
+    {
+      "id": "e3-fixed-tonic",
+      "kind": "foundation",
+      "title": "fixed tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "constant",
+          "ports": {},
+          "defaults": {},
+          "constant": {
+            "unit": "Hz",
+            "quantity": "Frequency",
+            "value": 220
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-two-cylinder-tracked-tonic",
+      "kind": "foundation",
+      "title": "two cylinder tracked tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "mapRange",
+          "ports": {
+            "a": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromLow": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "fromHigh": {
+              "unit": "rpm",
+              "quantity": "Rotational speed"
+            },
+            "low": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "high": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 1800,
+            "fromLow": 0,
+            "fromHigh": 6000,
+            "low": 0,
+            "high": 100
+          },
+          "clamp": false
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-tonic-floor",
+      "kind": "foundation",
+      "title": "tonic floor",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "maximum",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 10
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-fixed-or-tracked",
+      "kind": "foundation",
+      "title": "fixed or tracked",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "select",
+          "ports": {
+            "condition": {
+              "unit": "bool",
+              "quantity": "Boolean"
+            },
+            "yes": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "no": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            }
+          },
+          "defaults": {
+            "condition": true,
+            "yes": 0,
+            "no": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-register-factor",
+      "kind": "foundation",
+      "title": "register factor",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "power",
+          "ports": {
+            "a": {
+              "unit": "scalar",
+              "quantity": "Number"
+            },
+            "b": {
+              "unit": "scalar",
+              "quantity": "Number"
+            }
+          },
+          "defaults": {
+            "a": 2,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-registered-tonic",
+      "kind": "foundation",
+      "title": "registered tonic",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "scalar",
+              "quantity": "Number"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-0-ratio",
+      "kind": "foundation",
+      "title": "degree 0 ratio",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "centsToRatio",
+          "ports": {
+            "a": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-voice-0-hz",
+      "kind": "foundation",
+      "title": "voice 0 hz",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "factor",
+              "quantity": "Frequency ratio"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-1-ratio",
+      "kind": "foundation",
+      "title": "degree 1 ratio",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "centsToRatio",
+          "ports": {
+            "a": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 117
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-voice-1-hz",
+      "kind": "foundation",
+      "title": "voice 1 hz",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "factor",
+              "quantity": "Frequency ratio"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-2-ratio",
+      "kind": "foundation",
+      "title": "degree 2 ratio",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "centsToRatio",
+          "ports": {
+            "a": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 471
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-voice-2-hz",
+      "kind": "foundation",
+      "title": "voice 2 hz",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "factor",
+              "quantity": "Frequency ratio"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-degree-3-ratio",
+      "kind": "foundation",
+      "title": "degree 3 ratio",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "centsToRatio",
+          "ports": {
+            "a": {
+              "unit": "cents",
+              "quantity": "Pitch interval"
+            }
+          },
+          "defaults": {
+            "a": 690
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-voice-3-hz",
+      "kind": "foundation",
+      "title": "voice 3 hz",
+      "params": {
+        "operation": {
+          "version": 1,
+          "op": "multiply",
+          "ports": {
+            "a": {
+              "unit": "Hz",
+              "quantity": "Frequency"
+            },
+            "b": {
+              "unit": "factor",
+              "quantity": "Frequency ratio"
+            }
+          },
+          "defaults": {
+            "a": 0,
+            "b": 0
+          }
+        }
+      },
+      "muted": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-two-cylinder-tracked-tonic",
+      "target": "e3-tonic-floor",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-fixed-tonic",
+      "target": "e3-fixed-or-tracked",
+      "port": "yes",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-tonic-floor",
+      "target": "e3-fixed-or-tracked",
+      "port": "no",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-fixed-or-tracked",
+      "target": "e3-registered-tonic",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-register-factor",
+      "target": "e3-registered-tonic",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-registered-tonic",
+      "target": "e3-voice-0-hz",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-0-ratio",
+      "target": "e3-voice-0-hz",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-registered-tonic",
+      "target": "e3-voice-1-hz",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-1-ratio",
+      "target": "e3-voice-1-hz",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-registered-tonic",
+      "target": "e3-voice-2-hz",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-2-ratio",
+      "target": "e3-voice-2-hz",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-registered-tonic",
+      "target": "e3-voice-3-hz",
+      "port": "a",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    },
+    {
+      "source": "e3-degree-3-ratio",
+      "target": "e3-voice-3-hz",
+      "port": "b",
+      "binding": {
+        "version": 1,
+        "kind": "exact"
+      }
+    }
+  ],
+  "positions": {
+    "e3-fixed-tonic": [
+      0,
+      0
+    ],
+    "e3-two-cylinder-tracked-tonic": [
+      0,
+      220
+    ],
+    "e3-tonic-floor": [
+      200,
+      220
+    ],
+    "e3-fixed-or-tracked": [
+      435,
+      0
+    ],
+    "e3-register-factor": [
+      220,
+      450
+    ],
+    "e3-registered-tonic": [
+      660,
+      0
+    ],
+    "e3-degree-0-ratio": [
+      660,
+      205
+    ],
+    "e3-voice-0-hz": [
+      990,
+      0
+    ],
+    "e3-degree-1-ratio": [
+      660,
+      365
+    ],
+    "e3-voice-1-hz": [
+      990,
+      160
+    ],
+    "e3-degree-2-ratio": [
+      660,
+      525
+    ],
+    "e3-voice-2-hz": [
+      990,
+      320
+    ],
+    "e3-degree-3-ratio": [
+      660,
+      685
+    ],
+    "e3-voice-3-hz": [
+      990,
+      480
+    ]
+  },
+  "collapsed": [],
+  "groups": [],
+  "banks": []
+}
