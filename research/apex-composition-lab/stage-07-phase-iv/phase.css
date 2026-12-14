@@ -1,0 +1,27 @@
+:root { color-scheme:dark; background:#0a121a; color:#e5edf4; font:15px/1.55 system-ui,sans-serif; --line:#314555; --panel:#121f2b; --accent:#6fe3ce; --muted:#a9bdcc; }
+* { box-sizing:border-box; }
+body { margin:0; }
+header { padding:14px max(18px,calc((100vw - 1100px)/2)); background:var(--panel); border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+header strong { color:var(--accent); }
+main { width:min(calc(100% - 36px),1100px); margin:30px auto 60px; }
+h1 { font-size:clamp(24px,4vw,44px); letter-spacing:-.035em; margin:0 0 .4em; line-height:1.15; }
+h2 { font-size:1.3rem; }
+a,code,output { color:var(--accent); text-underline-offset:.2em; }
+small,.muted { color:var(--muted); }
+button,select,input,textarea { font:inherit; color:inherit; accent-color:var(--accent); }
+button,select,input:not([type=checkbox]),textarea { background:#162633; padding:.35rem .55rem; border:1px solid var(--line); border-radius:3px; }
+button,select,summary { cursor:pointer; }
+:focus-visible { outline:2px solid #ffd18d; outline-offset:2px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin-bottom:12px; }
+.panel { padding:12px 14px; background:var(--panel); border:1px solid var(--line); }
+.link-list { padding:0; list-style:none; border-top:1px solid var(--line); }
+.link-list li { display:grid; grid-template-columns:minmax(190px,1fr) 2fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+table { border-collapse:collapse; width:100%; font-size:.91rem; }
+.table-frame,pre { overflow:auto; }
+th,td { padding:.55rem .65rem; text-align:left; border-bottom:1px solid var(--line); }
+th { color:var(--muted); }
+pre { padding:12px; background:var(--panel); border:1px solid var(--line); }
+article { margin-block:28px; }
+.report article { padding-top:10px;border-top:1px solid var(--line); }
+.report article h1 { font-size:1.7rem; }
+@media(max-width:650px){ .link-list li { display:block; } .link-list li span { display:block; } }

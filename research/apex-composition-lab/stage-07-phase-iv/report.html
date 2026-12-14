@@ -1,0 +1,546 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX Phase IV · Technical report</title><link rel="stylesheet" href="phase.css"></head><body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="coverage.html">Coverage</a></header><main class="report"><h1>Technical report</h1><nav class="actions"><a href="#architecture">Architecture and roadmap</a> <a href="#baseline">Baseline</a> <a href="#temporal">Temporal contracts</a> <a href="#blip">Recorded-blip experiment</a> <a href="#collections">Collections and Maqam</a> <a href="#groups">Reusable groups</a> <a href="#interface">Application interface</a> <a href="#performance">Prepared execution</a> <a href="#feedback">Feedback and publication</a> <a href="#ownership">Parameter audit</a> <a href="#workflow">Local workflow</a> <a href="#review">Independent review</a> <a href="#verification">Final verification</a></nav><article id="architecture"><h1 id="phase-iv-architecture-and-remaining-work">Phase IV architecture and remaining work</h1>
+<h2 id="production-capabilities">Production capabilities</h2>
+<p><strong>Time and events.</strong> The bounded journals distinguish observed DOM input transitions from sampled host control values. Independent readers retain sequence cursors. Equal timestamps have stable order, and forgotten or rejected events have counters. WIRE19 temporal nodes own isolated per-node state and editable contracts. The recorded-blip graph reads raw input and uses the common temporal primitives. Playback occurs through the existing engine context and mix path. The opt-in setting keeps the historic trigger path available when the new graph is disarmed. <a href="temporal.md">Temporal contracts</a> · <a href="blip.md">Recorded-blip verification</a></p>
+<p><strong>Collections and instruments.</strong> Studio has typed editable tables, typed collection and extraction nodes, and bounded transforms. The Maqam group combines scalar and collection nodes for fixed or engine-tracked tonic, register, tunable nearest degree, ratios and pitch outcomes. A native generated sample voice supplies the verified audition target. Real legacy sample banks, V7/V8 orchestration, sequencing, normalization and complete acoustic equivalence still require verification. Core results are divided into native typed operations, partial semantics, isolation and missing integer work. <a href="collections.md">Collections and Maqam</a></p>
+<p><strong>Groups and navigation.</strong> Use native groups to retain real graph routes and define typed ports. Saved copies get independent identities and parameters. Exposed Main controls write through validated Studio mutation. Native breadcrumbs, search and semantic detail help with dense compositional context. Editing and view limits remain explicit. <a href="groups.md">Groups and layout measurements</a></p>
+<p><strong>Application interface.</strong> The application API projects current mounted parameters and native state. Finder's Locate action reveals a target without activating it. Commands require an explicit execution action. The workspace projection owns no separate synthesis state. A narrow draft test edits one supported live field on an existing Studio node and uses the native commit path. A standalone spectral copy, arbitrary instrument staging and wider writes remain open. <a href="interface.md">Interface and ownership</a></p>
+<h2 id="execution-and-research">Execution and research</h2>
+<p>Studio's prepared-read mode is an opt-in cache for pure local dependencies within a synchronous periodic control pass. The same graph compiles before replacing the plan. The cache cannot cross an audio update, a dispatch, a graph edit or a state update. Effectful or clock-based control sources are conservatively excluded. The lab compares interpreter and prepared and optimized execution across virtual cadences, several graph sizes and collection lengths, repeated edits and monitoring. The optional native profiler reports aggregate and inclusive costs with clock domain, evaluation counts and event journal diagnostics. <a href="performance.md">Performance methods and numbers</a></p>
+<p>The feedback lab breaks every directed feedback cycle using explicit sample delay and bounds its coupling to a stable range. Reverse publication is an isolated proof using a single declared writer, typed conversion and one-evaluation delay. Production WIRE19 and Studio still use their original direction for the scalar bridge. <a href="feedback.md">Acoustic research and publication</a></p>
+<h2 id="ownership-and-personal-workflow">Ownership and personal workflow</h2>
+<p>Nine additional labour controls were verified at their native scheduled AudioParam target with preset restoration and WIRE19 overrides. This brings individually verified adjustments to 59 of 459. Source-traced and unresolved rows retain their evidence grades. The local workflow panel collects limited usage counts and durations only during opt-in tracking, and stores questionnaire choices independently from the instrument. Recommendations remain suggestions. <a href="ownership-audit.md">Control audit</a> · <a href="updated-inventory.json">Updated inventory</a></p>
+<p>The coverage model keeps the 64-behaviour ledger and the original 38 eligible reconstruction rows. Maqam root has new partial evidence. A demonstrated slice of events, collections or ownership is insufficient to mark an entire capability family complete. The ten-family optimum remains 15 scoped behaviours. <a href="coverage.html">Coverage evidence and optimizer</a></p>
+<h2 id="phase-v-priorities">Phase V priorities</h2>
+<ol type="1">
+<li>Verify physical pedal capture and the original historic WAV on target hardware. Compare matched input and recorded-versus-continuous transitions with a device loopback and actual audio scheduling. Use the journal's captured-event boundary to separate sampling losses from playback.</li>
+<li>Complete the Maqam composition incrementally. Add explicit transport, per-element state, deterministic integer variation where required and real bank/playback comparisons. Keep the current instrument available during evaluation.</li>
+<li>Profile the optional prepared path in equal native sessions before making it a default. Test audio continuity with broader graph edits, multiple voices and actual user recordings. Keep graph limits until draw, compile and scheduling costs justify expansion.</li>
+<li>Expand the parameter registry and consumer measurements with stable identity and explicit writer conflict policy. Promote selected instrument controls only after persistence and ownership checks. No present subsystem has sufficient evidence for retirement.</li>
+</ol>
+</article>
+<article id="baseline"><h1 id="baseline-and-compatibility">Baseline and compatibility</h1>
+<p>The working branch is <code>feature/apex-stage07-sound-library</code>. Its remote HEAD at the start matched the published Phase III commit <code>77e2a5ad50293e37884ce7c544a4866ca70501f2</code>. Work was integrated in a separate worktree from this commit. The preceding research reports and original Stage 06 files remain available at their existing locations.</p>
+<h2 id="entry-points-and-existing-contracts">Entry points and existing contracts</h2>
+<ul>
+<li><a href="../stage-07/">Stage 07 production host</a> loads Phase III WIRE19 and Studio from the same page. Its base URL resolves the original <code>apex-radio.js</code> in the variable-terrain directory.</li>
+<li>WIRE19 graph versions 1–3, Stage 07 Studio compositions through v6, and the historical preset parser remain baseline inputs. The shared scalar library has 48 choices. The native test suite checks legacy raw connections, versioned unit adapters, diagnostic traces and figures, keyboard authoring, generated recordings, gallery and bank flows, and the V6/V7 and Master repairs.</li>
+<li>WIRE19 executes a synchronized host control sweep. Studio reads host and graph-local values, periodically applies continuous parameters after at least 32 ms and uses its own event latching path. AudioContext and Worklet clocks remain authoritative for scheduled audio. Original caps are 160 custom WIRE19 nodes/240 cables and 48 Studio nodes/120 cables.</li>
+<li>File assignment, decode success, an eligible role, playback use and measured audible contribution are separate. Presets retain resource references. They cannot in general recover a missing local file.</li>
+<li>Reviewed Phase III measured contracts, existing adjustment evidence, modularity dependencies, and Proposal D scope. No additional Proposal E source or original review PDF was available in the inspected checkout. Its reported findings in the brief informed navigation and non-execution checks.</li>
+</ul>
+<h2 id="baseline-run">Baseline run</h2>
+<p>The build check passed. Fifteen of seventeen existing suites passed in the captured baseline run. Studio's existing strict browser test failed on a stale card paint while it was replacing a composition. An unchanged-assertion recheck with full exception stack reproduced the same read of a removed node. Phase IV checks that the card still has a live backing object before painting its input defaults.</p>
+<p>The inherited Stage 06 performance suite reached its controlled PCM, sample-accurate onset, polyphony and worker assertions. It then reported zero observed live benchmark blocks for at least one workload. The raw initial result is preserved without broadening the time or relaxing the assertion. Browser resource contention is plausible and was not established as the cause.</p>
+<p><a href="baseline-results.json">Baseline suite results</a> · <a href="candidate-results.json">Candidate results</a></p>
+</article>
+<article id="temporal"><h1 id="temporal-execution-and-timestamped-signals">Temporal execution and timestamped signals</h1>
+<p>Sixteen typed temporal operations are available through the WIRE19 Add catalog. These use ordinary graph connection validation, edit history, export and preset import. Existing Phase III Rate of Change, musical event dispatch and audio scheduling retain their contracts.</p>
+<h2 id="try-an-editable-graph">Try an editable graph</h2>
+<p>Import <a href="temporal-example-preset.json">the temporal preset</a> using the normal Stage 07 preset command. Raw throttle demand connects to Hysteresis, Rising Edge, Event Delay and Counter. Open WIRE19, inspect Counter, then press and release W. The delayed pulse reaches the counter on the first available control evaluation at or after its due time. Choose a temporal node to see its quantity, live output, sampling interval and clock. Event Delay also displays queue depth and dropped requests.</p>
+<p>The preset reads the latest raw demand on each control frame. A press and release between frames can be absent from that sampled graph. The independent recorder retains both input transitions. The recorded-blip instrument uses that event mechanism.</p>
+<h2 id="clocks-and-order">Clocks and order</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Time and ordering</th>
+<th>Consumers and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input callback</td>
+<td>Monotonic page elapsed milliseconds from the capture callback. Device time included where available.</td>
+<td>Captures raw keyboard/pointer-combined throttle demand and binary clutch/brake demand before the legacy throttle trigger. Input snapshots include the latest completed simulation state.</td>
+</tr>
+<tr class="even">
+<td>Simulation</td>
+<td>Existing per-frame step clipped to 50 ms, subdivided into steps no larger than 5 ms.</td>
+<td>Smoothed throttle, gearbox, brake, clutch, vehicle state and physics.</td>
+</tr>
+<tr class="odd">
+<td>WIRE19</td>
+<td>Existing evaluation after simulation. Temporal nodes use the actual frame timestamp. A zero-duration evaluation from an edit does not advance state.</td>
+<td>Typed scalar and Boolean transfer, previous values, queued pulses and effects. Temporal pulses also reach a bounded journal.</td>
+</tr>
+<tr class="even">
+<td>Studio</td>
+<td>Existing read bridge and a 32 ms guard for live audio-control target updates. Existing event/score paths have independent schedules.</td>
+<td>Selected scalar values cross the bridge. The new journal uses an explicit cursor or observer. Periodic Boolean snapshots lack event multiplicity.</td>
+</tr>
+<tr class="odd">
+<td>Transport</td>
+<td>Existing musical transport and AudioContext schedules.</td>
+<td>Audio-clock note and voice commands.</td>
+</tr>
+<tr class="even">
+<td>Audio</td>
+<td>AudioContext seconds and audio-thread blocks.</td>
+<td>A playback consumer must explicitly map page time to the running audio clock. The input journal remains live during audio suspension. A recorded event alone cannot establish playback.</td>
+</tr>
+<tr class="odd">
+<td>Monitoring</td>
+<td>Existing selected inspector refresh and view schedules.</td>
+<td>Sampling information updates when displayed. Rendering does not affect journal order.</td>
+</tr>
+</tbody>
+</table>
+<p>The Studio 32 ms guard limits repeated target updates. Production input capture is independent of that guard. The Chromium probe withheld every animation callback, then captured six real DOM transitions and observed them through two independent readers.</p>
+<h2 id="journal-contracts">Journal contracts</h2>
+<p><code>window.apexInputEvents</code> provides raw inputs and <code>window.apexTemporalEvents</code> provides temporal-node pulses. Each retains at most 512 immutable events, with independent sequence domains. <code>subscribe({replay:false})</code> starts after the newest event and <code>replay:true</code> begins at the earliest retained event. <code>read(cursor,max)</code> returns <code>{events,lost}</code> and advances only that cursor. Overflow reports loss to stalled readers. An explicit reset also reports a discontinuity through that mechanism. An observer can retain its own data with a separately justified bound.</p>
+<p>An event carries a global sequence, source, source sequence, capture time, type, typed value, direction and selected state. Equal page timestamps preserve publication order. Late timestamps and reentrant publications are rejected and counted. <code>on(listener)</code> is a synchronous observer with an explicit unsubscribe and 24-listener bound. Observer exceptions are isolated and counted. Use the cursor interface for deferred work.</p>
+<p>Delay can deliver more than one pulse in a frame. The journal preserves each pulse and its due time. The Boolean output is true for the delivery evaluation. Consume the journal to preserve event multiplicity. Loading a preset gives each node new transient state, including its source sequence. The page journal sequence remains distinct. Graph reconnect and preset loading do not replay old input events.</p>
+<h2 id="operation-semantics">Operation semantics</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Evaluation rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Previous Value</td>
+<td>Return the preceding sample or initial value, then consume current input.</td>
+</tr>
+<tr class="even">
+<td>Memory / Register</td>
+<td>Return stored value, then write the valid input when Write is true.</td>
+</tr>
+<tr class="odd">
+<td>Sample and Hold</td>
+<td>Capture and return a valid input when Capture is true.</td>
+</tr>
+<tr class="even">
+<td>Rising Edge, Trigger, Reset Pulse</td>
+<td>Pulse on false to true. First valid sample primes the history. Reset Pulse can drive another machine's Reset port.</td>
+</tr>
+<tr class="odd">
+<td>Falling Edge</td>
+<td>Pulse on true to false after a valid previous value.</td>
+</tr>
+<tr class="even">
+<td>Change Detection</td>
+<td>Pulse on a nonzero change at least as large as the absolute tolerance in configured units.</td>
+</tr>
+<tr class="odd">
+<td>Hysteresis</td>
+<td>Open at or above the upper bound. Close at or below the lower bound or upon missing input.</td>
+</tr>
+<tr class="even">
+<td>Cooldown</td>
+<td>Accept a true pulse after the interval expires. Place edge detection before it to prevent requests from sustained true values.</td>
+</tr>
+<tr class="odd">
+<td>Counter</td>
+<td>Count true pulse evaluations from a nonnegative integer, saturating at the safe integer limit.</td>
+</tr>
+<tr class="even">
+<td>Timer</td>
+<td>Report seconds since the first true sample. False resets the timer.</td>
+</tr>
+<tr class="odd">
+<td>Integrator</td>
+<td>Trapezoid over actual elapsed time. Pause across missing samples or a configured gap. Verified unit pairs include acceleration to velocity.</td>
+</tr>
+<tr class="even">
+<td>Event Gate</td>
+<td>Pass true pulse requests while Enable is true.</td>
+</tr>
+<tr class="odd">
+<td>Event Delay</td>
+<td>Queue up to 64 times per instance. On overflow drop the new request and count it.</td>
+</tr>
+<tr class="even">
+<td>Rate of Change · timed</td>
+<td>Signed difference per second. First, repeated-time, missing and rebased samples produce no rate.</td>
+</tr>
+</tbody>
+</table>
+<p>State belongs to the machine instance. Mute and an asserted Reset clear it. A disconnected input is missing and does not produce a new pulse. Recompile preserves a machine only when its stable ID and full upstream node and route configurations match. Preset loading and rebinding reinitialize the affected machine. Animation pauses leave pending delayed requests available on the next evaluation. A derivative rebases after gaps. Runtime state and queued events are transient.</p>
+<p>The timed derivative defines supported unit pairs including speed to acceleration, RPM to rotational acceleration and configured ratio demand to ratio per second. Brake and clutch currently expose binary demand and the latest available host state. Fine pedal travel, steering, force and unsampled positions remain outside this contract. Phase III's derivative still samples its original filtered signal. Filtering remains explicit, through the existing ratio Smooth operator where applicable.</p>
+<h2 id="verification">Verification</h2>
+<p>Run <code>node temporal.test.cjs</code> from Stage 07 for ordering, independent cursors and machines, clock gaps, duplicate and invalid timestamps, reset, gating, hold, hysteresis, dimensions, delayed delivery and overflow. Run <code>node temporal-browser.test.cjs</code> with Playwright and Chromium for native editor creation and graph execution. It expects the candidate checkout at port 3994, or accepts its full Stage 07 URL through <code>APEX_TEMPORAL_URL</code>. The test covers deferred delivery, multiple consumers, live changes, unchanged recompilation and clean restore. <a href="temporal-browser-results.json">Chromium result</a></p>
+</article>
+<article id="blip"><h1 id="recorded-throttle-blip-instrument">Recorded throttle-blip instrument</h1>
+<p><a href="../stage-07/index.html?phase4=blip">Native instrument</a> · <a href="blip.html">Fixture lab</a> · <a href="blip-factory.json">Editable graph</a> · <a href="blip-results.json">Scenario traces</a> · <a href="blip-browser-results.json">Chromium audio measurements</a></p>
+<p>Start with <strong>Explore recorded blip</strong>. Load your original engine WAV through Sound Library or use <strong>Start generated engine fixture</strong>. Choose the source explicitly, then enable the graph. With focus outside text fields, tap W. Open <strong>Edit graph</strong> to set sensitivity, derivative window, threshold, hysteresis, RPM bounds, cooldown, mix, pitch and clip selection. Select a node to edit inputs. Apply validates and swaps the draft. Export the version-1 file or import it into this instrument's graph editor. Reload recalls the last graph in the browser and begins with playback disabled.</p>
+<h2 id="historical-reference-and-resources">Historical reference and resources</h2>
+<p>The earlier V2 recording implementation extracts three regions using a 4 ms endpoint fade from the user's 92.107-second engine WAV. These cuts and approximate starting speeds remain in Stage 07.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Region</th>
+<th>Seconds</th>
+<th style="text-align: right;">Anchor RPM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Idle floor-throttle</td>
+<td>52.285–52.685</td>
+<td style="text-align: right;">960</td>
+</tr>
+<tr class="even">
+<td>Low-mid</td>
+<td>53.140–53.650</td>
+<td style="text-align: right;">1,290</td>
+</tr>
+<tr class="odd">
+<td>Upper-low</td>
+<td>53.975–54.415</td>
+<td style="text-align: right;">1,750</td>
+</tr>
+</tbody>
+</table>
+<p>The old trigger observes raw demand crossing 0.55, permits 700 through just below 2,000 RPM, enforces 75 ms between accepted onsets and chooses the least absolute log-RPM distance. It preserves recorded duration and pitch, ramps in over 18 ms and fades out over up to 75 ms. During the clip it lowers the legacy loop gain by 0.82 times shot strength and restores it with exponential smoothing. The one-shot enters the common FX chain. <a href="../../scientific-rebuild/fast-vehicle-poc/variable-terrain/engine-sim-recorded-v9-electrobayan-v2.html">Historic V2 source</a></p>
+<p>The repository and inspected workspace have no <code>Audacity_RPMs_01_original.wav</code>. The Sound Library can still decode a local copy. It supplies the original time cuts when a compatible base WAV is loaded. A duration check cannot authenticate the contents. The instrument labels imported assets accordingly. The bundled Stage 01 engine fixture and the new three synthesized clips are generated signals. The published 1-second comparison also uses a generated engine tone. No original WAV or private recordings were copied into this milestone.</p>
+<h2 id="state-and-timing">State and timing</h2>
+<p>The graph uses the shared native timestamped journal. The app executes the graph in each captured input callback. It observes key and pointer changes before the simulator and Studio sample their inputs. It uses a dimensionless demand and a signed rate in ratio/s as distinct from subsequent filtered throttle. The derivative estimates gesture speed from changes over at most the configured interval. A first digital edge after idle does not reveal human pedal travel time. Duplicate timestamps are processed in delivery order with a finite 0.1 ms denominator for the estimate. Positive slope, hysteresis and rising-edge logic are separate nodes. Cooldown is applied after the RPM gate. Continuous demand does not rearm the rising-edge node. Gear, load, clutch engagement and running/shift flags are available as input nodes for alternate graphs.</p>
+<p>Playback uses the existing host AudioContext and FX/loop buses. Legacy playback remains the default. A user opt-in with a usable bank replaces that trigger on the legacy renderer. R4 keeps its existing path because the graph's loop blend applies to the legacy loop bus. The sink ignores requests while stopped, stopping or suspended. It never queues them for later playback. Changing graph or bank releases the active voice. Apply, file import and enable reset transient state. New events retain their performance clock timestamps. The available audio clock is sampled at dispatch and used for scheduling without replaying past transients. The panel reports pre-FX peak observed by an analyser while it is open. An analyser readback is evidence of signal in that branch. It does not establish hardware-output onset or phase alignment between original takes.</p>
+<p>The graph editor compiles a bounded directed acyclic graph, supports typed links and one playback destination, and imports and exports its own schema. The WIRE19 browser editor exposes the shared temporal operations separately. The blip graph uses a specialized production editor because native Studio audio/event sockets and WIRE19 control evaluation still run on separate clocks. It does not add an independent audio engine.</p>
+<h2 id="verification">Verification</h2>
+<p>The Node suite passed 12 deterministic scenarios for slow opening, rapid opening, a short impulse between simulated frame snapshots, release, repeated pulses and cooldown, sustained hold, low and high RPM, gear and clutch transitions, irregular cadence, and suspension followed by a fresh press. It also checks graph canonicalization, a zero sensitivity edit, invalid link types and cycle rejection. Gear and clutch changes alone do not trigger the default graph. The factory's speed threshold deliberately differs from the version that triggered solely by demand crossing.</p>
+<p>The Chromium test started the generated Stage 01 engine, opted in and used actual keyboard input. It observed one scheduled low-RPM clip and a nonzero pre-FX peak with no legacy duplicate. In the recorded run, scheduling was at 15.221 audio seconds and the first observed nonzero poll was 15.232. System load stretched the delivered key-down/up interval in that run. The short-pulse claim therefore rests on the controlled input sequence and separate journal tests rather than treating a Playwright delay as an actual short host gesture.</p>
+<p>A controlled 24 kHz OfflineAudioContext render compared the graph scheduler to the legacy envelope over 24,000 samples. The render used identical generated buffers, loop tone, phase and ordinary one-shot parameters. Maximum sample difference was 0. Output peak was 0.16175 and RMS was 0.07212. The maximum adjacent-sample change was 0.00544. This verifies the held-boundary envelope and loop blend. It does not establish historical audio equivalence, overlapping-shot equivalence or seamless phase alignment on original recordings. The production instrument retains boundary fades and optional pitch. Those mechanisms are deliberate controls rather than a measured guarantee of phase matching.</p>
+<h3 id="repeat-the-checks">Repeat the checks</h3>
+<p>From this directory, run <code>node blip.test.cjs</code> to rebuild the deterministic fixtures. Serve the repository root on port 3994 and run <code>node blip-browser.test.cjs</code> with Playwright and Chromium. <code>APEX_BASE</code> overrides the repository's HTTP root. The browser suite also exports the generated comparison WAV and the observation and PCM results.</p>
+</article>
+<article id="collections"><h1 id="typed-collections-bounded-iteration-and-editable-maqam">Typed collections, bounded iteration and editable Maqam</h1>
+<p><a href="collections.html">Open the lab</a> · <a href="collection-results.json">Native browser results</a> · <a href="maqam-operation-comparison.csv">Operation comparison CSV</a></p>
+<p>Studio provides three node kinds in <strong>Collections</strong>. <strong>Editable Table</strong> creates a typed column. <strong>Collection Transform</strong> emits a collection and <strong>Collection Value</strong> extracts or reduces it to a scalar. Collection cables have versioned element bindings. The compiler rejects missing or forged bindings and mixed units, even when their quantities match. Use a Map body with an explicit output representation to convert units. Old presets keep their existing schemas. Presets with a collection node export schema 7.</p>
+<h2 id="author-a-table-and-connect-it">Author a table and connect it</h2>
+<ol type="1">
+<li>Add <strong>Editable Table</strong>, select an element unit and semantic quantity, then edit the rows. Apply commits through Studio history. The arrow, Copy and Remove actions operate on the row draft. The text field supports comma-separated or whitespace-separated copy and paste. Native preset and group export preserve the column.</li>
+<li>Add a <strong>Collection Value</strong> node. Choose <strong>At · index</strong> or <strong>Nearest value</strong>, configure its element type to match the table, and apply. Connect the table output to Collection through the usual sockets. Use zero-based integer indices. <strong>Optional period</strong> is zero for a finite list. A positive period searches adjacent wraps.</li>
+<li>Add <strong>Collection Transform</strong> for iteration. In <strong>Loop body</strong>, select an ordinary Phase III typed operation. The current element comes from the Collection port and the other body inputs have scalar sockets and defaults. Apply operation stages the body, then Apply collection commits the edited node. Use <strong>Bounded Repeat</strong> for a zero-based index without a collection, or use <strong>Range</strong> and <strong>Map</strong> for an arbitrary start and step.</li>
+<li>Add <strong>Reduce</strong> with a binary body when a native min, max, sum, average or argmin would not express the reduction. The accumulator moves through the body in index order. The initial accumulator is a typed input and becomes the result on an empty list.</li>
+</ol>
+<p>Tables preserve numeric or Boolean values and their declared semantics. The unit selector changes the draft type and numeric label. Physical conversion belongs in an explicit operation. Collection transforms preserve each instance’s storage and reuse it at the next synchronous control read. Work per operation is limited to 128 elements, or up to 384 bounded comparisons for the three-octave nearest. Inspector readouts show element and loop counts. The present body executes one prevalidated stateless scalar operation per element. Nested bodies, escaping closures, per-element state, audio-rate iteration, mixed records and FlatMap remain outside the production contract. This also keeps lifetime and resource use clear.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Bounds and semantics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Length, Slice and Reverse</td>
+<td>Empty is valid. Slice uses nonnegative integer half-open bounds clamped to current length.</td>
+</tr>
+<tr class="even">
+<td>At</td>
+<td>A negative, fractional or unavailable index has no output and reports an error.</td>
+</tr>
+<tr class="odd">
+<td>Range, Repeat and Concatenate</td>
+<td>Output length cannot exceed 128. Repeat emits the body result at index 0 through count minus one.</td>
+</tr>
+<tr class="even">
+<td>Nearest and Argmin or Argmax</td>
+<td>First occurrence wins ties in scan order. Periodic nearest visits previous, current, then next period, with values in table order. Periodic entries must be in [0, period).</td>
+</tr>
+<tr class="odd">
+<td>Lookup</td>
+<td>Parallel key and value tables must have equal lengths. Exact match returns the first key’s value. A missing key has no output.</td>
+</tr>
+<tr class="even">
+<td>Interpolate Table</td>
+<td>Key and result columns must have equal lengths and ascending unique keys. Linear interpolation clamps to end values.</td>
+</tr>
+<tr class="odd">
+<td>Map and Filter</td>
+<td>One pure typed body. Filter retains the original element if the body produces true.</td>
+</tr>
+<tr class="even">
+<td>Sum, Average and Reduce</td>
+<td>Native aggregates require a nonempty numeric list. Reduce uses the supplied initial state, even on an empty list.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="factory-graphs">Factory graphs</h2>
+<p>The three importable Maqam compositions use the same visible graph and different editable tables. Enter <strong>Editable Maqam tuning</strong> to inspect the degree list, tonic selection, relative cents, periodic nearest, register, and two maps. The first map converts the table’s degrees to frequency ratios. The second multiplies those ratios by the tonic. A checked index chooses the degree for audition. The generated Workshop Bronze A4 voice uses the resulting pitch ratio and its gain is exposed on Main. The manual trigger starts the native Studio sample voice. Pitch is latched at strike. To hear edited pitches, strike again.</p>
+<p><a href="examples/maqam-custom.json">Custom · 0, 117, 471, 690</a> · <a href="examples/maqam-rast.json">Rast</a> · <a href="examples/maqam-hijaz.json">Hijaz</a></p>
+<p>Use <strong>Load group</strong> in Studio to instantiate the <a href="examples/maqam-reusable-group.json">independent Maqam group</a>, then connect <strong>Audition audio</strong> to a patch output. For immediate audition use a full composition above.</p>
+<p>The graph reproduces the V7 fixed and speed-tracked tonic equations and first-tie periodic quantization with fixed two-cylinder settings. It shares the authoritative production RPM input and sends pitch to the existing native sample voice. The Studio sample pitch limit still applies to the audition voice, independently of the Hz output. The full V7 and V8 implementation also owns phrase progression, per-voice variation, normalization, room routing and timbre. Those paths stay separate. The generated sample is audible output for graph verification. It does not establish parity with acoustic Maqam recordings.</p>
+<p>The native browser test ran fixed, tracked and quantized tonic against the original <code>eb7RootTarget</code> and <code>eb7Ratio</code> on three tables, three registers and eight RPM samples. Across 1,296 pitch targets, maximum error was <strong>2.84 × 10⁻¹⁴ Hz</strong>. An offline render through the native Studio DSP produced 44,100 PCM samples from the generated Workshop Bronze A4 at 44.1 kHz, with peak 0.0331 and RMS 0.00398. The live native voice’s actual buffer playback rate matched the requested degree. Editing the table’s second row from 117 to 173.64 cents updated the target to 243.2102 Hz, and the next strike scheduled the corresponding playback rate. The test also exercises native table editing, undo/redo, serialization and rejecting an invalid binding. It does not rerun the complete 32,148-case Maqam fixture through the new patch, since that fixture covers paths beyond the implemented tone model.</p>
+<p>Two additional editable examples demonstrate iteration on other data. <a href="examples/harmonics.json">Harmonics and reduction</a> constructs an eight-element frequency series and weights via Range, bounded Map, Power and Divide, then reduces the weights. <a href="examples/nearest-rods.json">Nearest rod and attenuation</a> uses editable rod positions on one dimension and maps signed distance, absolute distance and a linear gain curve, then finds the nearest index. Three-dimensional vectors, coupled rod audio, and per-rod state remain separate work.</p>
+<h2 id="operation-reconciliation">Operation reconciliation</h2>
+<p>The comparison script recounted the operation occurrences directly from the pinned v6 and v7 experimental JSON graphs and cross-checked them against the Phase III matrix. Excluding the organizational Group identifier, V7 contained 38 computational identifiers. The Phase III distribution was 21 native scalar, five partial scalar, nine isolated and three unsupported. In Phase IV, nine identifiers now have scoped native collection equivalents, including bounded numeric Sum. Four remain partial scalar, FlatMap is isolated, and the three unsupported integer hash operations remain distinct. This is capability coverage per identifier, with each scope recorded in the machine-readable ledger. Boolean XOR does not substitute for integer XOR, and sequential sample allocation is outside the scalar and collection catalogue.</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>From <code>stage-07</code>, run <code>node collections.test.cjs</code> and <code>node collections-browser.test.cjs</code>. The browser test uses Playwright and Chromium. Set <code>CHROMIUM_PATH</code> for another installed browser. Run <code>node examples/build-collection-examples.cjs</code> and <code>node examples/reconcile-maqam.cjs</code> from this research directory to regenerate native patches and comparative data. The comparison script uses the pinned prior graphs from the full repository.</p>
+</article>
+<article id="groups"><h1 id="reusable-studio-groups-and-graph-navigation">Reusable Studio groups and graph navigation</h1>
+<p>Studio's existing groups are executable collections of ordinary nodes. The engine evaluates their underlying links. The group card presents named boundary sockets, while source and target identifiers continue to name the real endpoints. Group selection preserves the three kinds of cable: incoming, internal and outgoing. Native validation rejects recursive membership and a cross-group connection without the corresponding exposed interface.</p>
+<h2 id="construct-and-reuse-an-instrument">Construct and reuse an instrument</h2>
+<p>Try the <a href="stereo-color-group.json">Stereo color chain</a> through <strong>Graph tools → Load group</strong>. Its named audio input passes a tap or oscillator through native gain, low-pass filter and stereo panner nodes. Connect the named output to Patch output to hear it.</p>
+<ol type="1">
+<li>Open Patch Studio. Shift-click at least two node or group titles at the same level.</li>
+<li>Open <strong>Graph tools → Group selection</strong>. Select the group card to see its inspector. <strong>Enter group</strong> opens its contents.</li>
+<li><strong>Edit exposed sockets and controls</strong> adds optional ports or parameters. Connected boundary ports must remain exposed. <strong>Rename exposed ports</strong> attaches a display name to an existing endpoint.</li>
+<li><strong>New instance</strong> creates independent node and group IDs and copies internal links. External links still belong to the original. Connect the copy through its exposed sockets when needed.</li>
+<li><strong>Reusable group library</strong> saves the self-contained group in this browser. The library is local to the site, holds up to 12 groups and has a combined 1 MiB budget. Export group creates a JSON file. Load group and Instantiate saved group validate before adding nodes. Original sample-bank references can require local resource recovery.</li>
+</ol>
+<p>The normal Studio evaluator owns all instance history. Groups do not run a second evaluator. Copies have their own node IDs and parameters. They can share immutable resources such as loaded recordings. There is no linked-template update feature in this release. Active voices and runtime temporal state are transient across preset restoration.</p>
+<h2 id="expose-a-main-control">Expose a Main control</h2>
+<p>Add a numeric parameter to <strong>Edit exposed sockets and controls</strong>. Open its inspector row and select <strong>Show on Main</strong>. Set a display name, description, category and number or slider presentation. Range, step and default come from the node's verified field. Applicable quantity metadata comes from the shared registry. The <strong>Exposed instrument controls</strong> disclosure below the cockpit header shows the base editor, effective readback and writer status. <strong>Open node</strong> navigates to the original node. The editing transaction goes through Studio's graph compiler and history. Automation can continue to drive the effective value while the manual base changes. Collection-valued and nested operation configuration fields are edited in their node inspectors.</p>
+<h2 id="navigate">Navigate</h2>
+<p>Breadcrumbs return to enclosing groups. New group contexts fit on first entry and remember pan, zoom and selection while the editor is open. Find accepts a node name, operation, unit or destination and can enter a nested group. <strong>Previous selection</strong> returns to the prior group context. <strong>Trace connections</strong> lists boundary cables and selects an actual cable. The existing minimap, Compact switch, Focus and bookmarks remain available.</p>
+<p>Below 50% zoom the canvas lowers the contrast of secondary details on unselected cards. Nearer zoom restores ports and values. Selecting or focusing a card retains full detail. The implementation preserves the existing 35%–150% canvas range, card coordinates, socket hit areas and cable routing. This first semantic zoom pass intentionally keeps geometry stable. It is a legibility aid, with no claim of rendering-cost improvement or text readability at the furthest zoom.</p>
+<h2 id="verify">Verify</h2>
+<p>Run <code>NODE_PATH=/path/to/node_modules node groups.test.cjs</code> from Stage 07 with Chromium and Playwright installed. The browser fixture exercises native group selection, nested levels, connection retention, copy independence, zoom restoration, shared base editing and history, and valid and invalid group metadata. Remaining design questions include linked-template updates, arbitrary subgraphs as iteration bodies, immutable resource versioning across saved groups and a more compact low-zoom layout.</p>
+<h2 id="measured-canvas-checks">Measured canvas checks</h2>
+<p>With <code>APEX_GROUP_BENCH=1</code>, the same Chromium test measures patch preparation, synchronous graph restore and canvas rebuild, then reads the actual fit and detail level. The full <a href="groups-layout-results.json">layout observations</a> report width and height. Requiem's 45 nodes and 47 links appear as two top-level group cards across all four tested viewport sizes. They fit at 100% in that collapsed context. At 1280 × 800, the six-node patch fit at about 91% and the flat 48-node / 120-link stress graph reached the 35% zoom floor, with topology detail active. The dense rebuild took about 179 ms in that trial. These single-run rebuild observations include routing and presentation work. The prepared-execution benchmark covers evaluation separately. Graphs beyond production limits remain in the experimental benchmark.</p>
+</article>
+<article id="interface"><h1 id="production-interface-integration">Production interface integration</h1>
+<p>Open <a href="../stage-07/index.html?phase4=workspace">the native production projection</a> and choose <strong>Explore without samples</strong>. This enters the optional workspace panel after the native welcome screen. In Classic, <strong>Workspaces</strong> opens the same panel. Both presentations share the same running instance. The panel reads the current host RPM, gear, raw and simulated throttle, listener geometry, master, Primary Bayan, Studio voice count, library readiness, and the existing analyser's latest data. If a renderer, AudioContext, voice count or analysis frame is unavailable, the panel reports that explicitly. Freeze holds a local observation while production continues to run.</p>
+<h2 id="production-finder">Production Finder</h2>
+<p>Open <strong>Find controls</strong> or press Ctrl+K / Command+K from Classic or Studio. Search accepts names, aliases, IDs and filters such as <code>type:parameter</code>, <code>unit:Hz</code>, <code>owner:session</code>, <code>status:missing</code>, <code>status:clamped</code>, <code>connected:false</code> and <code>group:Maqam</code>. The live result list includes mounted host settings, native graph components, cables, groups, operations, exposed group controls, factory instruments, sample bank references, resource status, units and workspaces.</p>
+<p>Selecting a result only changes Finder selection. <strong>Locate</strong> reveals and focuses the native item. It can open the owning native workspace or disclosure. A setting gated by an unavailable native dialog or host mode stays gated. <strong>Inspect ownership</strong> opens the Phase III inspector for a registered stock control. The dependency view shows upstream and downstream edges. <strong>Execute</strong> appears as a separate button for reviewed commands. Finding Engine power never starts or stops it. The same contextual key route works while Studio has focus. The Finder releases held driving inputs through the host and captures corresponding raw release transitions. It leaves an unrelated modal open and returns focus when dismissed. Search text stays out of session presets. The Finder emits optional local action milestones with duration, without carrying the query text.</p>
+<h2 id="application-api">Application API</h2>
+<p><code>ApexApplication.version</code> is <strong>1</strong>. It provides the following observation calls. Graph and workspace locators explicitly change UI context. Reviewed command execution is a separate method.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Calls</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Navigation</td>
+<td><code>navigation.current()</code>, <code>navigation.open(workspace)</code></td>
+</tr>
+<tr class="even">
+<td>Parameters</td>
+<td><code>parameters.list()</code>, <code>parameters.inspect(id)</code></td>
+</tr>
+<tr class="odd">
+<td>Graph</td>
+<td><code>graph.list()</code>, <code>graph.locateNode(id)</code>, <code>graph.trace(id)</code></td>
+</tr>
+<tr class="even">
+<td>Session</td>
+<td><code>session.getActiveInstrument()</code>, <code>session.snapshot()</code></td>
+</tr>
+<tr class="odd">
+<td>Library</td>
+<td><code>library.getReadiness()</code></td>
+</tr>
+<tr class="even">
+<td>Monitoring</td>
+<td><code>monitoring.getState()</code></td>
+</tr>
+<tr class="odd">
+<td>Finder</td>
+<td><code>search.query(text)</code>, <code>search.open(text)</code></td>
+</tr>
+<tr class="even">
+<td>Reviewed authoring commands</td>
+<td><code>commands.execute(id)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The live parameter list uses native settings, the WIRE19 registry and promoted group bindings. Graph nodes, cables and commands live in distinct records. Stock base and effective values come from the host owners. Audio readback is exposed for the supported Phase III consumers. An unknown dimension or application value remains unset. The unloaded test exposed 443 live host settings. This is a count of distinct returned IDs at that sampled state. Generic mounted settings have verified presentation and owner but may lack a measured computation path. Directory assignment detail, decoded bank availability, engine startup readiness and live contribution are separate facts. Engine readiness verifies the current recorded base and startup trim. A decoded optional recording does not imply an active voice using it. Embedded child values remain owned by that renderer.</p>
+<h2 id="draft-and-monitoring-state">Draft and monitoring state</h2>
+<p>The current production patch, historical preset and audio voices remain session state. The prototype stages one unmodulated live Studio field outside the graph. In the Workspaces panel open <strong>Draft one live instrument field</strong>. Activate Studio audio and start a sounding patch before selecting Audition. An audition uses Studio's existing transient macro read. Discard restores the previous read, and Apply commits the validated field by native Studio mutation and history. Closing or navigating away discards the preview. A draft refuses application after graph replacement. Draft values and frozen monitor snapshots are local to this interaction and never enter stored presets. This proof is a single live-field variation, with native Save Preset after Apply. Full graph draft audition across independent execution plans remains open.</p>
+<h2 id="existing-ownership-findings">Existing ownership findings</h2>
+<p>The unloaded native test measured Primary Bayan base/effective <strong>0.35</strong>, Right-hand level <strong>0.50</strong>, Right-hand imprint <strong>0.00</strong>, and Right-hand sympathetic resonance <strong>0.65</strong>. Selecting combined coupling and setting amplitude to <strong>0.40</strong> yielded <strong>0.20</strong> each for imprint and resonance. Primary and right level stayed fixed. No bank or audible contribution was inferred from these numeric readouts.</p>
+<p>Browser inspection found the six embedded R4 controls preserved. Open is available and delegates to the parent library when present. Start and Stop are hidden and disabled in the integrated child. RPM and operating state are visible and disabled. The parent retains simulation authority and sends them through <code>APEX_R4_LINK.sync</code>. The child volume remains editable and separate from host Master. The DG carrier pack was unavailable in the test, leaving its audible gain relationship unverified. The child limiter remained disabled. The production base URL also resolved <code>apex-radio.js</code> to the existing variable-terrain asset. An extra copy was unnecessary.</p>
+<p><a href="interface-ownership-results.json">Measured native ownership and dependency resolution</a></p>
+<h2 id="verification">Verification</h2>
+<p>Run <code>node interface.test.cjs</code> with Playwright and Chromium installed and the repository root served on port 3994. Set <code>PHASE4_HOST</code> to an alternate origin. The test uses one native page at each requested viewport and an in-memory inspection adapter for the existing host. It checks actual focus, state, key release, modal isolation, navigation, single-field audition and native undo. It does not model playback based on UI status text or introduce a second production instance.</p>
+<p>The short native draft run observed one generated resonator voice at launch. During the subsequent modal interaction its tail ended. The actual GainNode scheduled <strong>0.28</strong> during preview while the saved field remained <strong>0.72</strong>. Discard rescheduled <strong>0.72</strong>, Apply saved <strong>0.43</strong>, and native Undo restored <strong>0.72</strong>. The instantaneous GainNode read immediately after scheduling remained approximately <strong>0.72</strong>. These are target and ownership measurements. They do not establish an audible A/B comparison of a sustained voice.</p>
+<p><a href="interface-results.json">Interaction and draft evidence</a> · <a href="interface-layout-results.json">Finder layout and focus at all four requested sizes</a></p>
+</article>
+<article id="performance"><h1 id="prepared-control-execution-and-cadence-benchmark">Prepared control execution and cadence benchmark</h1>
+<h2 id="two-measured-boundaries">Two measured boundaries</h2>
+<p>The native Studio trial is a per-pass memo of pure local control reads. It uses a prepared dependency check against the validated composition and a reusable map capped by the graph's current nodes. It is off by default. Only the synchronous <code>audio.update</code> control pass is affected. Timed dispatch, LFO, external bridge values and scopes with an excluded dependency are left on the original read path. The map clears after every pass. Preparation and diagnostics remain separate from voice allocation and Worklet scheduling.</p>
+<p>The native fan-out trial measures the existing Studio path and the same path with memo enabled. It uses a 41-node, 40-link typed graph and 70 output reads per batch pass. An outlying case with repeated long upstream paths makes cache reuse visible. The exact outputs are compared. A typical sparse patch can see a smaller benefit or an overhead. Profiling is optional and inclusive per-node time double-counts recursive descendants. It makes the work visible but changes its cost. Use the non-profiled comparison to compare costs, and the profiler to see what is being evaluated.</p>
+<p>The browser lab uses repeatable virtual 60, 120, 144 and 240 Hz timestamps, plus irregular steps. It measures the work for interpreting and evaluating equivalent prepared and optimized scalar plans with multiple instruments, bounded nearest lookup, optional monitor writes and repeated edits. The reported budget comparisons measure CPU work against the chosen interval. A fast row cannot establish an actual browser's ability to sustain that display or audio rate. Plan-array bytes exclude VM structures. JS heap telemetry is approximate and may be unavailable. Cold and warm review results are included in machine-readable files.</p>
+<h2 id="reproduce-on-target-hardware">Reproduce on target hardware</h2>
+<p>Open <a href="performance.html">the benchmark</a> on the Core Ultra 9 275HX and Apple M4. Run each configured cadence with the same graph size, instrument count and collection length. Repeat the most demanding trial with monitor and edits both on, then both off. Export JSON and record browser, CPU power mode and display setting. Keep the active window visible. Compare medians and tails, and check maximum numerical discrepancy before comparing speed. Run the native Studio <strong>Prepared reads trial</strong> independently with an audible fixture and reproduce the same editing gesture before comparing the reported totals.</p>
+<p>In the measured native fan-out fixture, the median control pass moved from <strong>1,475 µs to 25 µs</strong> and P95 from <strong>7,525 µs to 150 µs</strong>. These values are per pass, measured in four-pass timing batches against 70 recursive reads. All end values matched exactly. The measurement favors repeat reads. A missing shareable subtree, timer quantization and CPU contention substantially change the ratio.</p>
+<p>With eight synthetic 1,000-node instruments at the virtual 240 Hz cadence, P95 fell from <strong>10,600 µs</strong> interpreted to <strong>200 µs</strong> prepared and <strong>100 µs</strong> optimized. Seven of 300 prepared and optimized frames still crossed the virtual budget under repeated edits and concurrent browser load. Full execution and edit timing distributions and the actual retained arrays are in the results.</p>
+<p><a href="performance-results.json">Machine-readable results</a></p>
+<p>The optional <a href="graph-scale.html">topology drawing trial</a> measured 100, 250 and 500 synthetic operations. On the tested canvas at 500 operations, median draw times were about <strong>175 µs</strong> at topology detail and <strong>13,950 µs</strong> at full labels. This separates drawing density from computation and reinforces using navigation, groups and lower detail before expanding native graph size. It excludes DOM layout and production geometry. <a href="graph-scale-results.json">Topology measurements</a></p>
+<h2 id="real-time-continuity">Real-time continuity</h2>
+<p>The dedicated Chromium test observes consecutive one-second blocks in a worklet tap connected to the existing mixed output. It uses the generated Stage I fixture and follows actual host simulation state while changing presentation. Initial orchestration, phase changes and actual output are distinct. Quiet windows, sample-frame gaps, individual sample steps, engine mode changes and AudioContext progress are reported. Without a loopback the test cannot measure OS or speaker underruns. Partial wall-clock coverage and feature builds used by the run are recorded explicitly.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Serve the full checkout over loopback, then run from stage-07-phase-iv.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NODE_PATH</span><span class="op">=</span>/path/to/node_modules</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APEX_PHASE4_URL</span><span class="op">=</span>http://127.0.0.1:3994/research/apex-composition-lab/stage-07/</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">APEX_CONTINUITY_SECONDS</span><span class="op">=</span>600 <span class="ex">node</span> continuity.test.cjs</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> phase4-browser.test.cjs</span></code></pre></div>
+</article>
+<article id="feedback"><h1 id="delayed-modal-feedback-and-signal-publication">Delayed modal feedback and signal publication</h1>
+<p><a href="feedback.html">Hear the coupled-resonator lab</a> · <a href="bridge.html">Run the publication demo</a></p>
+<p>Both experiments are scoped to this research directory. The feedback audio is a deterministic synthesis fixture built without vehicle, instrument or user recordings. A native browser proof of publication extends the loopback server response in memory. It uses the real Studio and WIRE19 evaluators, with its own explicit bridge source.</p>
+<h2 id="delayed-feedback">Delayed feedback</h2>
+<p>Each resonator stores a complex mode z. For sample n, the processor rotates the prior state, converging contributions and optional impulse as follows.</p>
+<pre class="text"><code>z_i[n] = rotate(2 π f_i / Fs) ×
+         (self_i × z_i[n−1] + Σ gain_ij × z_j[n−delay_ij] + impulse_i[n])
+r_i = exp(−1 / (Fs × decaySeconds_i))
+couplingFraction = 1 − exp(−couplingRate / Fs)
+self_i = r_i × (1 − couplingFraction), or r_i when there are no incoming edges
+gain_ij = r_i × couplingFraction × weight_ij / Σ incoming weights</code></pre>
+<p>Rotation conserves the complex magnitude and the nonnegative coefficient sum for each row is r_i &lt; 1. The triangle inequality bounds the maximum mode amplitude over a finite render with zero initial state by the sum of absolute injected impulses. This restricted contract excludes arbitrary signed high-gain feedback. Audio playback applies a soft output constraint at ±0.24 full scale plus a short start fade. Observation distance attenuates the mix by 1/(1+d²) without changing the network.</p>
+<p>Removing explicit delayed edges yields the instantaneous dependency graph. It must topologically sort. A zero-sample edge can appear in an acyclic part of a patch. A loop of zero-sample edges is rejected with its concrete path. Delayed edges that have a return path appear as causal witnesses in the topology panel. Positive delays round to the nearest sample and are at least one sample. Each accepted graph has at most 12 modes, 48 edges, 250 ms of delay, 16 impulses and eight seconds of rendered audio. The interactive example has three modes and six independently enabled routes.</p>
+<p>Each successful Apply or Strike with edits validates the graph, allocates the bounded ring and resets its memory. The old immutable buffer continues until a successful render or Stop. A failed edit leaves an audible take already in progress. New playback is gated until validation passes. Changing sample rate rebuilds the delay in physical time and restarts state. The UI exposes a graph export and generated WAV download. Event recursion is outside the experiment.</p>
+<h3 id="distinguishing-delays">Distinguishing delays</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Delay</th>
+<th>Domain and guarantee</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Previous simulation step</td>
+<td>One completed physics evaluation. State can advance several substeps during a rendered frame.</td>
+</tr>
+<tr class="even">
+<td>Previous control evaluation</td>
+<td>One completed control transaction, with a variable real-time interval. Duplicate wall timestamps still require a newer sequence.</td>
+</tr>
+<tr class="odd">
+<td>Explicit sample delay</td>
+<td>One or more PCM samples on a stable sample clock. The lab uses this guarantee in the audio model.</td>
+</tr>
+<tr class="even">
+<td>Audio-block delay</td>
+<td>One completed audio block, with latency dependent on the audio scheduler and configured block size.</td>
+</tr>
+<tr class="odd">
+<td>Event-domain feedback</td>
+<td>A scheduled event with explicit time or sequence, bounded queue and event-storm handling. Both experiments leave event feedback out of the execution path.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="measured-reference">Measured reference</h3>
+<p>The 48 kHz reference renders 192,000 mono PCM samples and one impulse. It measured 0.103738 peak and 0.006187 RMS. The peak modal magnitudes were 0.580, 0.099 and 0.105. Both neighbours measured zero with coupling off. At 2 ms instead of 19 ms, the neighbour peaks were 0.084 and 0.087. Reducing each decay to 75 ms reduced late energy. The FFT peak was 216.797 Hz, with FFT bins spaced 5.859 Hz. These are digital measurements in uncalibrated units.</p>
+<p>Nine stress cases across 44.1, 48 and 96 kHz each used 16 impulses and three delay settings. All samples were finite, the largest measured modal magnitude was 1.5172 and the protected PCM peak did not exceed 0.2281. The analytical bound was 16 for each stress case. The default three-mode delay memory used 43,824 bytes of Float64 ring storage. The evidence covers this restricted feedback model, independent of hardware audio timing or arbitrary physical coupling.</p>
+<p>Chromium at 1280 × 800 scheduled the 192,000-sample buffer in a running audio context. The browser exported a valid mono 48 kHz PCM WAV, rendered four plots and rejected an all-zero-delay loop. At 768 × 790 the lab fit the viewport width.</p>
+<p><a href="feedback-results.json">Feedback measurements</a> · <a href="feedback-browser-results.json">Browser evidence</a> · <a href="feedback-example.json">Experiment graph</a> · <a href="feedback-reference.wav">Reference WAV</a></p>
+<h2 id="signal-publication">Signal publication</h2>
+<p>For each control evaluation, the subscriber reads one previous committed value. Studio can stage a publication during the evaluation. A read after staging still sees the previous committed value. A commit atomically exposes the staged sample to the next evaluation. An omitted publication clears the mailbox and reveals the manual base on the following evaluation. Storage holds at most one committed sample and one staged sample. An increasing sequence and nondecreasing millisecond clock determine delivery. The control interval can vary. Audio-clock conversion belongs in the consumer when it schedules a value.</p>
+<p>The version-one contract declares a stable publication ID, an authorized writer, a consumer ID, matching semantic quantities and the two units. The shared quantity registry validates and scales the percent representation to a ratio. Only the declared writer can stage a sample, once per evaluation. Competing writers produce explicit diagnostics. Applying or undoing a configuration resets publication history and starts at the manual base. Undo restores settings only. An absent publication, inactive route or reset clears the prior write.</p>
+<pre class="text"><code>WIRE19 current effective Master
+    → existing Studio stock-control read
+    → Studio multiply and addition
+    → publish in percent
+    → committed mailbox available on next evaluation
+    → WIRE19 subscribes in ratio
+    → effective Master</code></pre>
+<p>The Chromium fixture registers a synthetic input in the served copy and connects it to the real WIRE19 Master target. Native Studio reads Master, applies a 0.25 multiplier and 0.30 intercept, and publishes the typed result. With a base of 0.80, the effective results were 0.80, 0.50, 0.425 and 0.40625 over the first four evaluations. The Master AudioParam targets agreed with the host multiplier of 0.65, including 0.52, 0.325 and 0.27625. The ten-evaluation test includes an equal timestamp, variable cadence, a declined writer, missed publication and a native connection conflict. It verifies scheduled values and connection semantics. Audible device output remains unmeasured.</p>
+<p>The next production step should use explicit, registered publisher and subscriber operations with the same one-transaction boundary. An optional instantaneous route would need combined cross-runtime graph validation and a shared execution order. The research contract exposes a delayed reverse route, with no event replay, consumer arbitration or automatic conversion between unrelated physical quantities.</p>
+<p><a href="bridge-results.json">Native publication trace</a> · <a href="bridge-example.json">Channel definition</a></p>
+<h2 id="repeat-the-experiments">Repeat the experiments</h2>
+<p>Run these from this directory. The native test requires a checkout with Stage 07 and its baseline resources, Playwright and a Chromium executable identified by CHROMIUM_PATH. The browser pages can be served independently when the shared Stage 07 quantities.js is present at its relative URL.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> feedback.test.cjs</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> bridge-native.test.cjs</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> feedback-browser.test.cjs</span></code></pre></div>
+</article>
+<article id="ownership"><h1 id="phase-iv-individual-ownership-audit">Phase IV individual ownership audit</h1>
+<p>The Phase III inventory identified 459 adjustable parameters and 50 individual high-confidence investigations. Phase IV added nine previously unverified Labour adjustments, bringing the current coverage to <strong>59 of 459</strong>, or <strong>12.85%</strong>. The other 400 retain their prior classification. This update leaves the original evidence intact. Apply the <a href="ownership-inventory-delta.json">inventory delta</a> by stable record ID to the <a href="../stage-07-phase-iii/updated-inventory.json">Phase III inventory</a>.</p>
+<h2 id="method-and-result">Method and result</h2>
+<p>A temporary browser-only test hook calls the native <code>updateLabour</code> consumer against a controlled driving snapshot. It uses an actual Chromium AudioContext at 44,100 Hz and captures the last <code>setTargetAtTime</code> command per physical AudioParam. RPM is fixed at 1,700 in second gear with throttle 0.75 and an effective load of 0.64. The test holds the extra gear lug term at zero. The 50 ms control interval and the initial envelope state are fixed for the comparison. The release scenario starts with an envelope above its target.</p>
+<p>The independent calculation derives the clamped low-RPM window, exponent of 1.15, intensity, asymmetric exponential envelope and consumer-specific gain or filter mapping. In all nine cases the manual edit changed the observed scheduled target, the preset restored the same base and target, and an active WIRE19 cable replaced the effective value while preserving the base. The AudioParam targets matched the formulas within an absolute tolerance of 1e-9. The probe also verifies 25 ms AudioParam smoothing and finite instantaneous readbacks.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>Observed native consumer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Labour intensity</td>
+<td>Envelope multiplier followed by low shelf gain</td>
+</tr>
+<tr class="even">
+<td>Low-RPM threshold</td>
+<td>RPM window followed by low shelf gain</td>
+</tr>
+<tr class="odd">
+<td>Boost</td>
+<td>Low shelf gain</td>
+</tr>
+<tr class="even">
+<td>Boom frequency</td>
+<td>Peaking-filter frequency</td>
+</tr>
+<tr class="odd">
+<td>Boom gain</td>
+<td>Peaking-filter gain</td>
+</tr>
+<tr class="even">
+<td>Resonance Q</td>
+<td>Peaking-filter Q</td>
+</tr>
+<tr class="odd">
+<td>Pulse roughness</td>
+<td>Control oscillator depth scheduled as gain</td>
+</tr>
+<tr class="even">
+<td>Attack</td>
+<td>Rising envelope followed by low shelf gain</td>
+</tr>
+<tr class="odd">
+<td>Release</td>
+<td>Falling envelope followed by low shelf gain</td>
+</tr>
+</tbody>
+</table>
+<p>These are controlled target traces. They do not establish perceived output, sample-library readiness or vehicle response across a drive. The original graph rules, oscillator phase and hardware clocks were not replaced. Preset and macro interactions outside this tested owner set retain their earlier evidence. The unresolved R4 controls need direct resource-specific observation.</p>
+<p><a href="ownership-audit-results.json">Full observations</a> · <a href="ownership-inventory-delta.json">Inventory delta</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">NODE_PATH</span><span class="op">=</span>/path/to/node_modules <span class="ex">node</span> ownership-audit.cjs</span></code></pre></div>
+</article>
+<article id="workflow"><h1 id="local-workflow-and-questionnaire">Local workflow and questionnaire</h1>
+<p>Open the native <a href="../stage-07/index.html?phase4=workflow">Workflow panel</a>. Tracking starts only after <strong>Start local tracking</strong>. It is scoped to this page and pauses when you ask. The listener stores IDs, counts and durations locally. It avoids recording value contents, query text, filenames and audio. The panel can exclude a control and remove its prior usage and pair counts. Reset clears usage while keeping placement decisions. Export produces a local JSON file.</p>
+<p>The questionnaire reads current entries from the application parameter registry. You can search the name, ID and category, then select a display location or leave it undecided. The chosen presentation is separate from graph and preset state. Opening this panel does not move any controls or assign a new writer. This pass does not merge earlier audit decisions into production preferences automatically.</p>
+<p>Suggestions rank commonly changed controls and recurring pairs. Workspace visits are sampled at one-second intervals. Finder counts visits and locate delays when available. Undo measures the native button click. Knob handlers that synthesize input updates, keyboard Undo, detailed pin activity, graph navigation gestures and visits shorter than one sampling interval can be under-represented. Use the output to guide a design review. It is not an exhaustive replay of your session.</p>
+<p><a href="performance-results.json">Browser workflow and local persistence smoke</a></p>
+</article>
+<article id="review"><h1 id="independent-integration-review">Independent integration review</h1>
+<p>The review covered the production application and isolated labs. The browser test used the built candidate on loopback and did not replace the production input or navigation handlers.</p>
+<h2 id="native-interface">Native interface</h2>
+<p>Chromium checked 1280 × 800, 1440 × 960, 1920 × 1080 and 2560 × 1440.</p>
+<ul>
+<li>Searched for right-hand imprint by ID, selected the result and used Locate. The actual control was revealed and focused within the viewport. Selected instrument and value remained the same.</li>
+<li>Searched for Engine power. Selection and Locate left engine mode and undo history unchanged. Locate focused the native power control.</li>
+<li>Located Map Range through the global operation index. The normal Patch Studio Add search opened at the matching query. No graph node was created by Locate.</li>
+<li>The original <code>apex-radio.js</code> request resolved once through the application's existing HTML base, with HTTP 200 under <code>research/scientific-rebuild/fast-vehicle-poc/variable-terrain/</code>.</li>
+<li>All four smoke-tested research routes opened without missing assets, page exceptions or horizontal page overflow at the tested lab viewport. The routes were recorded blip, coupled resonators, graph publication and performance benchmarks.</li>
+</ul>
+<p><a href="independent-review-results.json">Independent browser results</a></p>
+<p>The initial review found that native preset enumeration included the Finder's search input. This could add undo entries during navigation and store search text in a preset. The integration now excludes that field. The four native retests check the history index across Locate. The review also found that the Finder's held-input release needed to emit clutch and brake transitions alongside throttle release. The integrated release callback now emits those transitions. The native interface suite checks the three input paths.</p>
+<h2 id="boundaries-of-the-evidence">Boundaries of the evidence</h2>
+<ul>
+<li>The raw journal can preserve transitions that occur between animation frames. The test with held animation callbacks supplies separate evidence from a wall-clock playback gesture. A timed WIRE19 graph reading only snapshots can still miss the same gesture.</li>
+<li>The blip graph uses captured input and the existing AudioContext. Original recordings were unavailable. A generated fixture and controlled PCM establish the graph's scheduling and branch behaviour on those inputs. They leave phase matching on original recordings open.</li>
+<li>The Maqam group verifies fixed, tracked and quantized pitch, arbitrary bounded tables, and a generated audition voice. Timing, phrase state and full legacy timbre are separate tests. The full earlier reference workload covers functions beyond this patch.</li>
+<li>Group copies use independent native IDs and parameters. They do not imply shared updates from a library template. Temporal control state currently belongs to WIRE19, while groups are authored in Studio.</li>
+<li>The production projection reads supported native controls, resources and observations. It is not a second runtime. Its draft demonstration is a single unmodulated live field. It does not establish safe topology changes or complete instrument draft semantics under playback.</li>
+<li>Prepared Studio execution is an opt-in pure-read memoization trial. Delayed feedback and reverse publication use research paths. The independent browser smoke does not approve either path for production instruments.</li>
+<li>Large graph fitting still trades text readability against coverage. Context retention and semantic detail help navigation. The solver and synthetic execution ranges do not increase either native graph-size limit.</li>
+</ul>
+<p>To repeat the independent browser checks, serve the repository root and run <code>node independent-review.test.cjs</code> from this directory with Playwright installed. <code>PHASE4_HOST</code> defaults to <a href="http://127.0.0.1:3994">http://127.0.0.1:3994</a>.</p>
+</article>
+<article id="verification"><h1 id="verification-and-scope">Verification and scope</h1>
+<p>Dedicated native tests cover event order and independent readers, actual input transitions with frame delivery held, malformed typed collection bindings, native table editing and undo, group copies and released source aliases, supported Finder navigation and ownership. The independent review used all four requested viewports. The feedback lab also tests deterministic output and stability.</p>
+<p>The <a href="interface-results.json">draft test</a> measured a scheduled gain of 0.28 with the saved value still at 0.72. Discard returned the schedule to 0.72. Apply saved 0.43, and normal Undo restored 0.72. The fixture voice had ended by the time the modal preview was exercised. These results establish scheduling and state isolation. Sustained audible A/B is unverified.</p>
+<h2 id="sustained-generated-engine-trial">Sustained generated-engine trial</h2>
+<p>The integrated browser ran for <strong>600.059 wall seconds</strong> with 210 navigation observations across all six workspace IDs and three live graph additions. It logged no engine stops or JavaScript exceptions. Its final-output worklet measured 19,165,440 sample frames at 44.1 kHz, equivalent to <strong>434.590 audio seconds</strong>. Within the captured blocks there were no sample-clock gaps, clips or silent stretches above the test's threshold. Minimum measured one-second RMS was 0.02239 and the maximum adjacent-sample step was 0.000228.</p>
+<p>The trial <strong>failed</strong> its 90%-of-wall-clock render coverage assertion at <strong>72.4%</strong>. It exercised the generated fixture while other cloud tests were running. The comparison does not prove the cause of the wall-clock deficit, full ten-minute audio continuity, device output stability, memory growth over a full real-time playback or absence of missed audible events. Script hashes identify the exact integrated candidate loaded for this test. The later Finder and draft refinements have their own independent browser results.</p>
+<p><a href="continuity-results.json">Ten-minute wall-clock measurements</a> · <a href="continuity-smoke-results.json">Early harness smoke</a></p>
+<h2 id="original-recordings-and-regressions">Original recordings and regressions</h2>
+<p>The historical throttle-blip WAV and original sampled Maqam banks were unavailable. Matched original-recording phase, blend and orchestration remain open. The three isolated resonators use generated audio and the reverse-publication proof uses an explicitly delayed typed channel.</p>
+<p><a href="baseline-results.json">Baseline regression record</a> · <a href="candidate-results.json">Candidate regression record</a> · <a href="independent-review.md">Independent review</a></p>
+<h2 id="regression-outcomes">Regression outcomes</h2>
+<p>All fourteen existing Stage 07 application suites passed. The inherited quality and performance suites passed in the serial run. The original inherited transport test timed out while waiting for resumed MIDI voices during the parallel attempt and the first serial run. A diagnostic captured 28 active voices after resume. The unchanged full transport suite then passed in isolation. All seventeen existing suites passed across the recorded candidate runs. The initial timing failures and exact reproduction commands remain part of the report.</p>
+<p>The baseline repeated stale-card exception no longer appears in the candidate's unchanged Studio assertion. The baseline live benchmark recorded a no-block failure. The candidate serial inherited performance suite returned a controlled PCM maximum difference of zero and nonzero live benchmark blocks. Direct production playback comparisons still depend on the user's actual hardware and recordings.</p>
+<p><a href="parallel-regression-attempts.json">Initial parallel attempts</a> · <a href="transport-resume-observations.txt">Resume observations</a> · <a href="transport-resume-probe.cjs">Diagnostic probe</a></p>
+<p>The extracted research pages passed the independent Chromium smoke with external requests blocked. The historical V2 source link found in that preliminary package now points to its online source. The final package builder checks ZIP CRC, relative files and HTML anchors.</p>
+</article></main></body></html>
