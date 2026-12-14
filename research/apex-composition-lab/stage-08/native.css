@@ -1,0 +1,86 @@
+@import url('tokens.css');
+#wire19Panel[open] {
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  transform: none !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+#wire19Panel :is(button, select),
+dialog.apex4-dialog,
+#soundLibrary,
+#soundLibrary button {
+  border-radius: var(--radius) !important;
+}
+#wire19Panel button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+#wire19Panel .ac-nav {
+  background: var(--panel);
+}
+/* The full transport and the old workspace switcher remain available in Classic. */
+html[data-desk='editor'] #wire19Panel[data-view='patch'] {
+  --rack: var(--bg);
+  --surface: var(--panel);
+  --copper: var(--amber);
+  --primary: var(--text);
+  --edge: var(--line);
+  --cyan: var(--accent);
+}
+html[data-desk='editor']
+  #wire19Panel[data-view='patch']
+  :is(
+    .v-brand,
+    .ac-nav,
+    #phase4Prepared,
+    .v6-transport,
+    #studioPatchName,
+    #studioMeter,
+    .studio-tools > .studio-guide
+  ) {
+  display: none !important;
+}
+html[data-desk='editor'] #wire19Panel[data-view='patch'] > header {
+  padding: 4px 14px;
+  background: var(--panel);
+}
+html[data-desk='editor'] #wire19Panel #wire19Title {
+  font: 600 13px system-ui;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+html[data-desk='editor'] #wire19Panel .v-title {
+  margin-right: auto;
+}
+html[data-desk='editor'] #wire19Panel .studio-tools {
+  padding: 5px 14px;
+}
+html[data-desk='editor'] #wire19Panel .studio-tools > .studio-toolbar {
+  gap: 5px;
+}
+html[data-desk='editor'] #wire19Panel #studioLive {
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-desk='editor'] #wire19Panel #wireToolbarAdd {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #10231e;
+  font-weight: 650;
+}
+html[data-desk='editor'] #wire19Panel .wire-toolbar {
+  padding: 5px 14px;
+}
+html[data-desk='editor'] #wire19Panel #acHear {
+  background: var(--amber);
+}
+html[data-desk='editor'] #wire19Panel .v-settings[open] {
+  max-height: 75vh;
+  overflow: auto;
+}

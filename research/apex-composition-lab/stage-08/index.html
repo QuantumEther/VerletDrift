@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>APEX · Stage 08</title>
+    <link rel="stylesheet" href="system.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <strong class="brand"><i>///</i> APEX</strong>
+      <button id="project" title="Open project">Untitled project</button>
+      <button
+        id="recover"
+        title="A saved session is available. Recovery writes pause until you choose."
+        hidden
+      >
+        Recover</button
+      ><button id="open">Open</button><button id="save">Save</button>
+      <button id="undo" title="Undo · Ctrl Z">↶ Undo</button
+      ><button id="redo" title="Redo · Ctrl Shift Z">↷ Redo</button>
+      <span class="space"></span>
+      <button id="finder">Find <kbd>Ctrl K</kbd></button>
+      <button id="settings">Settings</button><button id="help">Help</button>
+    </header>
+    <nav aria-label="Workspaces">
+      <button data-page="cockpit">Cockpit</button><button data-page="library">Library</button>
+      <button data-page="instruments">Instruments</button><button data-page="mixer">Mixer</button>
+      <button data-page="editor">Node Editor</button><button data-page="analysis">Analysis</button>
+      <span class="space"></span
+      ><button data-page="classic" title="Full legacy controls in this session">Classic</button>
+    </nav>
+    <main>
+      <section id="cockpit" hidden>
+        <div class="drive pane">
+          <div class="strip">
+            <h2>Powertrain</h2>
+            <span id="mode">Off</span>
+          </div>
+          <canvas id="tach" aria-label="Engine tachometer"></canvas>
+          <div class="readouts">
+            <div><small>RPM</small><strong id="rpm">0</strong></div>
+            <div><small>km/h</small><strong id="speed">0</strong></div>
+            <div><small>Gear</small><strong id="gear">N</strong></div>
+          </div>
+          <div class="ignition">
+            <button id="power" class="primary">Start engine</button
+            ><button id="source" data-page="library">Choose recording</button>
+          </div>
+          <small id="origin"></small>
+        </div>
+        <div class="listen pane">
+          <div class="strip">
+            <h2>Mix monitor</h2>
+            <output id="peak">— dBFS</output><button data-page="analysis">Inspect</button>
+          </div>
+          <canvas id="monitor" aria-label="Live output spectrum"></canvas>
+          <div class="strip">
+            <label for="listen">Listen</label
+            ><select id="listen"></select
+            ><span class="space"></span><small id="playing"></small><span id="voices"></span>
+          </div>
+          <div id="master"></div>
+        </div>
+        <div class="pedals pane">
+          <div class="strip">
+            <h2>Drive</h2>
+            <small>Hold or drag to play</small>
+          </div>
+          <div id="gears"></div>
+          <div class="pads">
+            <button data-pad="clutch">Clutch <kbd>A</kbd></button
+            ><button data-pad="brake">Brake <kbd>S</kbd></button
+            ><button data-pad="throttle">Throttle <kbd>W</kbd></button>
+          </div>
+        </div>
+        <div class="perform pane">
+          <div class="strip">
+            <h2>Instrument</h2>
+            <button data-page="instruments">Browse</button><button data-page="editor">Edit graph</button>
+          </div>
+          <div class="strip">
+            <strong id="sound"></strong><button id="hear" class="primary">Audition</button
+            ><button id="silence">Stop voices</button>
+          </div>
+          <div id="signals"></div>
+          <div id="macros"></div>
+        </div>
+      </section>
+      <section id="library" hidden></section>
+      <section id="instruments" hidden></section>
+      <section id="mixer" hidden></section>
+      <section id="analysis" hidden></section>
+      <iframe id="engine" title="APEX native workspace" allow="autoplay" inert></iframe>
+      <div id="loading" role="status">Opening APEX…</div>
+    </main>
+    <footer>
+      <button data-page="instruments" id="active">Instrument</button><span id="path"></span
+      ><span class="space"></span><button id="audio">Enable audio</button
+      ><button data-page="library" id="ready">Resources</button><span>STAGE 08</span>
+    </footer>
+    <dialog id="info">
+      <form method="dialog"><button>Close</button></form>
+      <div id="copy"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
