@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
+import {Script} from 'node:vm';
 import {studioModel,studioRuntime,studioEditor} from './runtime-build.mjs';
 import {addWireBindings} from './wire-build.mjs';
 import {soundLibraryBuild} from './sound-library-build.mjs';
 import {runtimeIntegrityBuild} from './runtime-integrity-build.mjs';
 import {foundationStudioModel,foundationStudioRuntime,foundationStudioEditor} from './foundation-studio-build.mjs';
 import {foundationWireBuild} from './foundation-wire-build.mjs';
+import {temporalBuild} from './temporal-build.mjs';
+import {blipBuild} from './blip-build.mjs';
+import {collectionHostBuild,collectionStudioModel,collectionStudioRuntime,collectionStudioEditor} from './collection-studio-build.mjs';
+import {groupsModel,groupsRuntime,groupsEditor,groupsHost} from './groups-build.mjs';
+import {applicationBuild,applicationStudioRuntime} from './application-build.mjs';
+import {preparedStudioRuntime} from './prepared-build.mjs';
+import {workflowBuild} from './workflow-build.mjs';
+import {phase4IntegrityBuild} from './phase4-integrity-build.mjs';
 
 const path=name=>new URL(name,import.meta.url);
 let html=readFileSync(path('../stage-06/index.html'),'utf8');
@@ -19,7 +28,7 @@ function replace(source,from,to){
 function edit(from,to){html=replace(html,from,to);}
 
 const assets='../../../apex-composition-lab/stage-07/';
-edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stage 07 Graph Foundations</title>');
+edit('<title>APEX · Spectral &amp; Musical Studio</title>','<title>APEX · Stage 07 Phase IV</title>');
 edit('<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>',
   '<script src="../../../apex-composition-lab/stage-06/editor.js?v=6.3"></script>\n'+
   ['quantities','quantity-inspector'].map(name=>'<script src="'+assets+name+'.js?v='+(name==='quantities'?'7.3':'7.6')+'"></script>').join('\n')+
@@ -120,6 +129,7 @@ edit(modelTag,registry+'\n'+['operations','foundation-editor'].map(name=>'<scrip
   '\n<link rel="stylesheet" href="'+assets+'foundation-editor.css?v=7.6">\n'+modelTag);
 html=addWireBindings(html,replace);
 html=foundationWireBuild(html,replace);
+html=temporalBuild(html,replace);
 for(const name of ['model','studio','editor']){
   const original='../../../apex-composition-lab/stage-06/'+name+'.js?v=6.3';
   edit(original,assets+name+'.js?v=7.6');
@@ -130,9 +140,15 @@ function write(name,value){
 }
 html=soundLibraryBuild(html,replace);
 html=runtimeIntegrityBuild(html,replace);
-const generatedModel=foundationStudioModel(studioModel(readFileSync(path('../stage-06/model.js'),'utf8'),replace),replace);
-const generatedStudio=foundationStudioRuntime(studioRuntime(readFileSync(path('../stage-06/studio.js'),'utf8'),replace),replace);
-const generatedEditor=foundationStudioEditor(studioEditor(readFileSync(path('../stage-06/editor.js'),'utf8'),replace),replace);
+for(const build of [blipBuild,collectionHostBuild,groupsHost,applicationBuild,workflowBuild,phase4IntegrityBuild])html=build(html,replace);
+const generate=(name,builds)=>builds.reduce((source,build)=>build(source,replace),readFileSync(path('../stage-06/'+name+'.js'),'utf8'));
+const generatedModel=generate('model',[studioModel,foundationStudioModel,collectionStudioModel,groupsModel]);
+const generatedStudio=generate('studio',[studioRuntime,foundationStudioRuntime,collectionStudioRuntime,groupsRuntime,applicationStudioRuntime,preparedStudioRuntime]);
+const generatedEditor=generate('editor',[studioEditor,foundationStudioEditor,collectionStudioEditor,groupsEditor]);
+for(const name of ['quantities','model','studio','editor'])html=html.replace(assets+name+'.js?v=7.6',assets+name+'.js?v=7.7');
+for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)){
+  if(match[1].trim())new Script(match[1],{filename:'Stage 07 inline script'});
+}
 write('index.html',html);
 write('model.js',generatedModel);
 write('studio.js',generatedStudio);

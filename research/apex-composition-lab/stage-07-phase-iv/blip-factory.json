@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "name": "Recorded throttle blip",
+  "nodes": [
+    {
+      "id": "pedal",
+      "kind": "input",
+      "params": {
+        "signal": "demand"
+      },
+      "links": {}
+    },
+    {
+      "id": "rpm",
+      "kind": "input",
+      "params": {
+        "signal": "rpm"
+      },
+      "links": {}
+    },
+    {
+      "id": "slope",
+      "kind": "derivative",
+      "params": {
+        "interval": 40,
+        "sensitivity": 1
+      },
+      "links": {
+        "value": "pedal"
+      }
+    },
+    {
+      "id": "fast",
+      "kind": "threshold",
+      "params": {
+        "threshold": 5
+      },
+      "links": {
+        "value": "slope"
+      }
+    },
+    {
+      "id": "held",
+      "kind": "hysteresis",
+      "params": {
+        "low": 0.35,
+        "high": 0.55
+      },
+      "links": {
+        "value": "pedal"
+      }
+    },
+    {
+      "id": "open",
+      "kind": "rising",
+      "params": {},
+      "links": {
+        "value": "held"
+      }
+    },
+    {
+      "id": "gesture",
+      "kind": "and",
+      "params": {},
+      "links": {
+        "a": "fast",
+        "b": "open"
+      }
+    },
+    {
+      "id": "rpm-range",
+      "kind": "range",
+      "params": {
+        "low": 700,
+        "high": 2000
+      },
+      "links": {
+        "value": "rpm"
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "and",
+      "params": {},
+      "links": {
+        "a": "gesture",
+        "b": "rpm-range"
+      }
+    },
+    {
+      "id": "rearm",
+      "kind": "cooldown",
+      "params": {
+        "seconds": 0.075
+      },
+      "links": {
+        "value": "gate"
+      }
+    },
+    {
+      "id": "clip",
+      "kind": "nearest",
+      "params": {
+        "selection": "nearest"
+      },
+      "links": {
+        "value": "rpm"
+      }
+    },
+    {
+      "id": "output",
+      "kind": "play",
+      "params": {
+        "gain": 1,
+        "pitch": 0,
+        "blend": 1
+      },
+      "links": {
+        "trigger": "rearm",
+        "source": "clip",
+        "demand": "pedal"
+      }
+    }
+  ]
+}

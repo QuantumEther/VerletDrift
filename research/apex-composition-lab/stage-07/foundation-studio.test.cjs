@@ -29,7 +29,7 @@ const server = http.createServer((request,response) => {
   try {
     const page = await browser.newPage({viewport:{width:1440,height:960}});
     const errors=[];
-    page.on('pageerror',error=>errors.push(error.message));
+    page.on('pageerror',error=>errors.push(error.stack));
     await page.goto('http://127.0.0.1:'+server.address().port+route);
     await page.waitForFunction(()=>window.phase3Test?.studio);
     await page.locator('#studioWelcome').click();

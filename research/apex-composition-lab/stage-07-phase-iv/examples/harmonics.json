@@ -1,0 +1,229 @@
+{
+  "version": 7,
+  "name": "Bounded harmonics and reductions",
+  "nodes": [
+    {
+      "id": "e3-index",
+      "kind": "collection",
+      "title": "Harmonic index (1 to 8)",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "scalar",
+            "quantity": "Number"
+          },
+          "op": "range",
+          "defaults": {
+            "start": 1,
+            "step": 1,
+            "count": 8
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-frequency",
+      "kind": "collection",
+      "title": "For each index: index × fundamental",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "scalar",
+            "quantity": "Number"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "multiply",
+            "ports": {
+              "a": {
+                "unit": "scalar",
+                "quantity": "Number"
+              },
+              "b": {
+                "unit": "Hz",
+                "quantity": "Frequency"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "b": 0
+            }
+          },
+          "elementPort": "a",
+          "defaults": {
+            "b": 110
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-attenuate",
+      "kind": "collection",
+      "title": "For each index: i ^ decay",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "scalar",
+            "quantity": "Number"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "power",
+            "ports": {
+              "a": {
+                "unit": "scalar",
+                "quantity": "Number"
+              },
+              "b": {
+                "unit": "scalar",
+                "quantity": "Number"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          "elementPort": "a",
+          "defaults": {
+            "b": 1.2
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-reciprocal",
+      "kind": "collection",
+      "title": "For each power: 1 / i ^ decay",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "scalar",
+            "quantity": "Number"
+          },
+          "op": "map",
+          "kernel": {
+            "version": 1,
+            "op": "divide",
+            "ports": {
+              "a": {
+                "unit": "scalar",
+                "quantity": "Number"
+              },
+              "b": {
+                "unit": "scalar",
+                "quantity": "Number"
+              }
+            },
+            "defaults": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          "elementPort": "b",
+          "defaults": {
+            "a": 1
+          }
+        }
+      },
+      "muted": false
+    },
+    {
+      "id": "e3-sum",
+      "kind": "collectionValue",
+      "title": "Bounded reduction · total weight",
+      "params": {
+        "collection": {
+          "version": 1,
+          "element": {
+            "unit": "ratio",
+            "quantity": "Proportion"
+          },
+          "op": "sum",
+          "defaults": {}
+        }
+      },
+      "muted": false
+    }
+  ],
+  "links": [
+    {
+      "source": "e3-index",
+      "target": "e3-frequency",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "scalar",
+        "quantity": "Number"
+      }
+    },
+    {
+      "source": "e3-index",
+      "target": "e3-attenuate",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "scalar",
+        "quantity": "Number"
+      }
+    },
+    {
+      "source": "e3-attenuate",
+      "target": "e3-reciprocal",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "scalar",
+        "quantity": "Number"
+      }
+    },
+    {
+      "source": "e3-reciprocal",
+      "target": "e3-sum",
+      "port": "values",
+      "binding": {
+        "version": 1,
+        "kind": "collection",
+        "unit": "ratio",
+        "quantity": "Proportion"
+      }
+    }
+  ],
+  "positions": {
+    "e3-index": [
+      0,
+      0
+    ],
+    "e3-frequency": [
+      228,
+      0
+    ],
+    "e3-attenuate": [
+      456,
+      0
+    ],
+    "e3-reciprocal": [
+      684,
+      0
+    ],
+    "e3-sum": [
+      912,
+      0
+    ]
+  },
+  "groups": [],
+  "collapsed": [],
+  "banks": []
+}

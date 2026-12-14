@@ -23,7 +23,11 @@
     const panel=host.panel, ui={};let desk,macroPreview=null,quality;const events=new Map(),lastToll=new Map();
     const announce=message=>{ui.status.textContent=message;};
     const handle=action=>async e=>{try{await action(e);}catch(error){announce(error.message);}};
-    const manual=(n,key)=>macroPreview?.id===n.id&&macroPreview.key===key?macroPreview.value:n.params[key];
+    let applicationPreview=null;
+    const manual=(n,key)=>{
+      const preview=applicationPreview??macroPreview;
+      return preview?.id===n.id&&preview.key===key?preview.value:n.params[key];
+    };
     function previewMacro(id,key,value){
       macroPreview=Number.isFinite(value)?{id,key,value}:null;
       updateAudio();
@@ -47,10 +51,84 @@
       }
       return node.foundation.run(values);
     }
+    function collectionValue(node,snap){
+      const values=node.collectionScratch,plan=node.collectionPlan,cache=node.collectionCache;
+      if(cache.snapshot===snap)return cache.result;
+      for(const key of plan.keys){
+        const edge=graph.modulation.get(node.id+':'+key);
+        if(edge&&!edge.muted)values[key]=edgeValue(edge,snap);
+        else delete values[key];
+      }
+      const result=plan.run(values);
+      cache.snapshot=snap;cache.result=result;
+      return result;
+    }
+    const pureControls=new Set(['rpm','torque','load','throttle','speed','foundation','map','curve','magnitude','editableTable','collection','collectionValue']);
+    let preparedEnabled=false,capturePerformance=false,activeControlPass=null;
+    const controlMemo=new Map();
+    function prepareControlReads(candidate){
+      const safe=new Map(),sources=new Map();
+      for(const edge of candidate.links){
+        if(edge.muted||!['control','collection'].includes(edge.type))continue;
+        if(!sources.has(edge.target))sources.set(edge.target,[]);
+        sources.get(edge.target).push(edge.source);
+      }
+      function pure(id){
+        if(safe.has(id))return safe.get(id);
+        const node=candidate.nodes.get(id);
+        if(!node||!pureControls.has(node.kind)){safe.set(id,false);return false;}
+        const result=(sources.get(id)??[]).every(pure);
+        safe.set(id,result);
+        return result;
+      }
+      for(const id of candidate.nodes.keys())pure(id);
+      return safe;
+    }
+    let pureReads=prepareControlReads(graph);
+    const controlStats={passes:0,reads:0,hits:0,totalMs:0,maxMs:0,prepareMs:0};
+    const controlCost=new Map();
+    function controlPass(usePlan,profile,run){
+      if(activeControlPass||(!usePlan&&!profile))return run();
+      activeControlPass={usePlan,profile};
+      const start=profile?performance.now():0;
+      try{return run();}
+      finally{
+        if(profile){
+          const elapsed=performance.now()-start;
+          controlStats.passes++;
+          controlStats.totalMs+=elapsed;
+          controlStats.maxMs=Math.max(controlStats.maxMs,elapsed);
+        }
+        activeControlPass=null;
+        controlMemo.clear();
+      }
+    }
     function numeric(source,snap){
+      const pass=activeControlPass;
+      if(!pass)return numericUncached(source,snap);
+      if(pass.profile)controlStats.reads++;
+      const cache=pass.usePlan&&pureReads.get(source);
+      if(cache&&controlMemo.has(source)){
+        if(pass.profile)controlStats.hits++;
+        return controlMemo.get(source);
+      }
+      // Aggregate optional profiler costs; recursive reads make parent timings inclusive.
+      const start=pass.profile?performance.now():0;
+      const value=numericUncached(source,snap);
+      if(cache)controlMemo.set(source,value);
+      if(pass.profile&&graph.nodes.has(source)){
+        let row=controlCost.get(source);
+        if(!row){row={id:source,calls:0,inclusiveMs:0};controlCost.set(source,row);}
+        row.calls++;
+        row.inclusiveMs+=performance.now()-start;
+      }
+      return value;
+    }
+    function numericUncached(source,snap){
       const n=graph.nodes.get(source);
       if(!n)return host.stockValue(source);
       if(n.muted)return undefined;
+      if(window.ApexCollections.isKind(n.kind))return collectionValue(n,snap);
       if(n.kind==='foundation')return foundationValue(n,snap).value;
       if(n.kind==='magnitude'){
         const value=edgeValue(graph.modulation.get(n.id+':value'),snap);
@@ -71,11 +149,16 @@
     }
     function updateAudio(){
       const state=host.snapshot();
-      audio?.update(graph,(n,key)=>param(n,key,state));
+      if(audio)controlPass(preparedEnabled,capturePerformance,()=>audio.update(graph,(n,key)=>param(n,key,state)));
     }
     function replace(prepared){
       const previous=graph;
-      graph=prepared;quality?.sync();lastToll.clear();macroPreview=null;phrase=graph.data.score??score;desk?.changed();
+      const start=capturePerformance?performance.now():0;
+      const nextPure=prepareControlReads(prepared);
+      if(capturePerformance)controlStats.prepareMs=performance.now()-start;
+      pureReads=nextPure;
+      for(const id of controlCost.keys())if(!prepared.nodes.has(id))controlCost.delete(id);
+      graph=prepared;quality?.sync();lastToll.clear();macroPreview=applicationPreview=null;phrase=graph.data.score??score;desk?.changed();
       for(const id of events.keys())if(!graph.links.some(l=>l.id===id))events.delete(id);
       for(const id of lastVoice.keys())if(!graph.nodes.has(id)||previous.nodes.get(id)?.kind!==graph.nodes.get(id).kind)lastVoice.delete(id);
       audio?.reconcile(graph);
@@ -275,6 +358,28 @@
         }
         return false;
       }
+      if(window.ApexCollections.isKind(n.kind)){
+        const live=element('output',cardValue(id),{className:'studio-last'});
+        live.dataset.collectionStudioValue=id;
+        container.append(live);
+        window.ApexCollectionEditor.render(container,n,configuration=>{
+          mutate(data=>{
+            const next=data.nodes.find(entry=>entry.id===n.id);
+            next.params.collection=configuration;
+            for(const cable of data.links.filter(row=>row.target===n.id||row.source===n.id)){
+              const target=data.nodes.find(entry=>entry.id===cable.target);
+              const origin=data.nodes.find(entry=>entry.id===cable.source);
+              if(cable.target===n.id&&!ports(next).some(p=>p.key===cable.port))
+                throw Error('Disconnect '+cable.port+' before selecting an operation without that input.');
+              const describe=window.ApexQuantities.studioPort,model=window.ApexStudioModel;
+              const from=origin?describe(model,origin):host.stockExists.quantity(cable.source);
+              const to=describe(model,target,cable.port);
+              cable.binding=window.ApexQuantities.author(from,to,cable.binding?.referenceUnit);
+            }
+          });
+        });
+        return true;
+      }
       if(n.kind==='foundation'){
         const live=element('output',cardValue(id),{className:'studio-last'});
         live.dataset.foundationStudioValue=id;
@@ -328,6 +433,14 @@
 
     function cardValue(id){
       const n=graph.nodes.get(id),t=types[n.kind];
+      if(window.ApexCollections.isKind(n.kind)){
+        if(n.muted)return 'Muted';
+        const result=numeric(id,host.snapshot()),plan=n.collectionPlan;
+        const text=plan.error||(result?.array?
+          result.length+' elements · '+plan.output.unit+(result.length?' · '+result.array.slice(0,4).join(', ')+(result.length>4?' …':''):''):
+          result===undefined?'No current value':result+' '+plan.output.unit);
+        return text+(plan.steps?' · '+plan.steps+' bounded steps':'');
+      }
       if(t.out==='spectrum')return audio?.spectral.profiles.has(id)?'8 measured bands':'Waiting for profile';
       if(n.kind==='foundation'){
         if(n.muted)return 'Muted';
@@ -355,6 +468,10 @@
       const n=graph.nodes.get(id),edge=graph.modulation.get(id+':'+key);
       if(!edge||edge.muted)return '';
       const snapshot=host.snapshot();
+      if(window.ApexCollections.isKind(n.kind)){
+        const value=edgeValue(edge,snapshot);
+        return value?.array?value.length+' elements':value===undefined?'Invalid input':String(value);
+      }
       if(n.kind==='foundation'){
         const value=edgeValue(edge,snapshot);
         return value===undefined?'Invalid input':String(value);
@@ -372,6 +489,11 @@
       ui.drive.textContent=starting?'Loading fixture…':snap.mode==='off'?'Start fixture engine':'Stop engine';
       ui.extra.checked=snap.extended;
       ui.assist.checked=snap.assist;
+      const collection=panel.querySelector('[data-collection-studio-value]');
+      if(collection&&graph.nodes.has(collection.dataset.collectionStudioValue)){
+        const text=cardValue(collection.dataset.collectionStudioValue);
+        if(collection.textContent!==text)collection.textContent=text;
+      }
       const value=panel.querySelector('[data-foundation-studio-value]');
       if(value&&graph.nodes.has(value.dataset.foundationStudioValue)){
         const text=cardValue(value.dataset.foundationStudioValue);
@@ -386,6 +508,24 @@
       const tools=element('section',undefined,{className:'studio-tools'});
       const row=()=>{const line=element('div',undefined,{className:'studio-toolbar'});tools.append(line);return line;};
       const top=row();
+      const trial=element('details',undefined,{id:'phase4Prepared'});
+      const memo=element('input',undefined,{type:'checkbox',onchange:()=>{preparedEnabled=memo.checked;}});
+      const profile=element('input',undefined,{type:'checkbox',onchange:()=>{capturePerformance=trial.open&&profile.checked;}});
+      const result=element('pre','No measurements yet',{id:'phase4PreparedResult'});
+      const reset=button('Reset measurements',()=>{
+        for(const key of Object.keys(controlStats))controlStats[key]=0;
+        controlCost.clear();
+        result.textContent='No measurements yet';
+      });
+      const refresh=button('Read sampled totals',()=>{
+        const rows=[...controlCost.values()].sort((a,b)=>b.inclusiveMs-a.inclusiveMs).slice(0,5);
+        result.textContent=JSON.stringify({domain:'Studio control · synchronous pass',pureSources:[...pureReads.values()].filter(Boolean).length,
+          ...controlStats,inputJournal:window.apexInputEvents?.diagnostics?.(),slowestInclusive:rows},null,2);
+      });
+      trial.ontoggle=()=>{capturePerformance=trial.open&&profile.checked;};
+      trial.append(element('summary','Prepared reads trial'),labeled('Reuse pure reads within an audio-control pass',memo),
+        labeled('Profile control passes',profile),refresh,reset,result);
+      tools.append(trial);
       ui.name=element('strong',graph.data.name,{id:'studioPatchName'});
       const demoList=choices();demoList.id='studioDemos';
       for(const [title,indices] of [['Construction instruments',[5,8,9,10,11,6,7]],['Stage III instruments',[0,1,2,3,4]]]){
@@ -594,12 +734,77 @@
     const perf=window.ApexPerformance.install({panel,element,button,labeled,audio:()=>audio});
     replace(compile(window.ApexShowcase?.instruments[0]?.patch??demos[5].patch,host.stockExists));
     return {
+      draftFields(){
+        return [...graph.nodes.values()].flatMap(n=>(types[n.kind].numeric??[])
+          .filter(key=>fields[key]?.live&&!n.muted&&!graph.modulation.get(n.id+':'+key))
+          .map(key=>({id:n.id,key,name:label(n.id)+' · '+fields[key].label,
+            base:n.params[key],min:fields[key].min,max:fields[key].max})));
+      },
+      draftLiveField(id,key){
+        const original=graph,target=graph.nodes.get(id),previous=applicationPreview;
+        if(!target||target.muted||!fields[key]?.live||!types[target.kind].numeric?.includes(key)||
+          graph.modulation.get(id+':'+key))throw Error('Choose an unmodulated live field');
+        function validate(value){
+          if(original!==graph)throw Error('The patch changed. Start a new draft.');
+          if(!Number.isFinite(value)||value<fields[key].min||value>fields[key].max)
+            throw Error('Use a value within the field range');
+        }
+        function discard(){
+          if(original===graph){applicationPreview=previous;updateAudio();}
+        }
+        return {
+          audition(value){
+            validate(value);
+            if(audio?.context.state!=='running')throw Error('Activate audio in Studio before auditioning this field');
+            applicationPreview={id,key,value};
+            updateAudio();
+          },
+          apply(value){
+            validate(value);
+            discard();
+            mutate(data=>{data.nodes.find(n=>n.id===id).params[key]=value;});
+          },
+          discard
+        };
+      },
       motionAudio:()=>audio,
+      compareControlReads(ids,repeats=100){
+        const length=Math.min(120,ids.length);
+        const iterations=Math.max(1,Math.min(500,Math.trunc(repeats)));
+        if(!Number.isFinite(iterations))throw Error('Choose a finite repetition count');
+        const state=host.snapshot();
+        const passesPerBatch=4;
+        const measure=(planned)=>{
+          const times=[],values=[];
+          for(let step=0;step<iterations;step++){
+            const start=performance.now();
+            for(let pass=0;pass<passesPerBatch;pass++)controlPass(planned,false,()=>{
+              for(let index=0;index<length;index++)values[index]=numeric(ids[index],state);
+            });
+            times.push((performance.now()-start)*1000/passesPerBatch);
+          }
+          times.sort((a,b)=>a-b);
+          const p=q=>times[Math.min(times.length-1,Math.floor(times.length*q))];
+          return {values,median:p(.5),p95:p(.95),p99:p(.99),max:times.at(-1)};
+        };
+        return {evaluations:iterations*passesPerBatch,passesPerBatch,reads:length,baseline:measure(false),prepared:measure(true)};
+      },
+      readCollection:id=>{
+        const node=graph.nodes.get(id);
+        if(!node?.collectionPlan)return null;
+        const value=numeric(id,host.snapshot()),plan=node.collectionPlan;
+        return {value:value?.array?value.array.slice(0,value.length):value,error:node.muted?'Muted':plan.error,steps:plan.steps};
+      },
       readFoundation:id=>graph.nodes.get(id)?.kind==='foundation'?foundationValue(graph.nodes.get(id),host.snapshot()):null,
       signalMotion(route){
         const target=graph.nodes.get(route.target);
         if(!target||route.type!=='control')return null;
         const source=graph.nodes.get(route.source),state=host.snapshot(),value=numeric(route.source,state);
+        if(window.ApexCollections.isKind(target.kind)){
+          const descriptor=target.collectionPlan.inputs[route.port],adapted=edgeValue(route,state);
+          return {raw:value,value:adapted,applied:adapted,lo:-1,hi:1,muted:route.muted||source?.muted,
+            format:v=>String(v)+' '+descriptor.displayUnit};
+        }
         if(target.kind==='foundation'){
           const adapted=edgeValue(route,state),descriptor=target.foundation.inputs[route.port];
           const effective=foundationValue(target,state);
@@ -617,6 +822,8 @@
       },
       data:()=>graph.data,open:()=>{quality?.endSolo();host.native();host.fit();quality?.sync();},group:id=>desk.group(id),location:()=>desk.location(),
       revealGroup:id=>{if(desk.location()!==id)desk.enter(id);},
+      revealComponent:id=>desk.reveal(id),
+      groupControls:()=>desk.controls(),
       frames:()=>graph.data.frames??[],
       arrangeCableInspector(box){
         const moves=box.querySelector('.stage5-cable-ends');

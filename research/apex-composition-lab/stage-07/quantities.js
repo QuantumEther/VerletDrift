@@ -57,6 +57,7 @@
     const tags=[];
     let compatibility;
     if(source.signalClass!==destination.signalClass||booleanMismatch(source,destination))compatibility='class';
+    else if(source.signalClass==='collection')compatibility=source.unit===destination.unit&&source.quantity===destination.quantity?'exact':'semantic';
     else if(source.signalClass!=='control')compatibility=source.quantity&&source.quantity===destination.quantity?'exact':'unknown';
     else if(!source.dimension||!destination.dimension)compatibility='unknown';
     else if(destination.magnitude&&source.quantity&&source.dimension!==dimensions.scalar)compatibility='magnitude';
@@ -192,6 +193,7 @@
   }
   function studioPort(model,n,key){
     if(!n)return port();
+    const collection=root.ApexCollections?.portFor(n,key);if(collection)return collection;
     if(n.kind==='foundation'){
       const compiled=n.foundation??root.ApexOperations.compile(n.params.operation);
       return key?compiled.inputs[key]??port():compiled.output;
@@ -224,6 +226,7 @@
     return (source.dataType==='boolean')!==(destination.dataType==='boolean');
   }
   function author(source,destination,referenceUnit){
+    if(source.signalClass==='collection'||destination.signalClass==='collection')return root.ApexCollections.binding(source,destination,referenceUnit);
     if(source.signalClass!==destination.signalClass)throw Error('Choose compatible signal classes');
     if(booleanMismatch(source,destination))throw Error('Boolean sockets only accept Boolean outputs');
     if(source.signalClass!=='control')return undefined;
@@ -243,6 +246,7 @@
     return {version:1,kind:compatibility==='exact'?'exact':'raw'};
   }
   function prepare(saved,source,destination){
+    if(source.signalClass==='collection'||destination.signalClass==='collection')return root.ApexCollections.prepare(saved,source,destination);
     if(booleanMismatch(source,destination))throw Error('Boolean sockets only accept Boolean outputs');
     if(saved===undefined){
       if(source.requiresQuantity||destination.requiresQuantity)throw Error('Connect the '+(destination.operator??'MagnitudeIn')+' input using a verified quantity binding');

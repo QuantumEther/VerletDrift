@@ -15,7 +15,57 @@
     const selection=()=>host.selection();
     const tools=panel.querySelector('.studio-tools');
     const nav=element('nav',undefined,{className:'ac-nav'});
-    const crumb=element('div',undefined,{className:'ac-crumb'});
+    const crumb=element('div',undefined,{className:'ac-crumb',ariaLabel:'Group path'});
+    const views=new Map();
+    let viewRequest=0,selectedBefore=null;
+    function saveView(){
+      if(!panel.open||!host.canvasView)return;
+      if(views.size>=48&&!views.has(location))views.delete(views.keys().next().value);
+      views.set(location,host.canvasView());
+    }
+    function navigate(id,reveal){
+      if(id!==null&&!group(id))throw Error('This group is no longer available');
+      saveView();
+      location=id;drawCrumbs();host.native();
+      if(panel.dataset.view!=='patch'&&panel.dataset.view!=='lab')panel.querySelector('.ac-nav [data-view=patch]')?.click();
+      const request=++viewRequest,view=views.get(id);
+      if(!view)host.fit();
+      requestAnimationFrame(()=>{
+        if(request!==viewRequest||location!==id||!panel.open)return;
+        if(view)host.restoreCanvasView(view);
+        if(reveal){
+          host.select(reveal);
+          geometry?.boxes.get(reveal)?.scrollIntoView({block:'nearest',inline:'center'});
+        }
+      });
+    }
+    function reveal(id){
+      if(!node(id)&&!group(id))return false;
+      if(panel.open)selectedBefore={context:location,node:selection().at(-1)??null};
+      navigate(parent(id)??null,id);
+      return true;
+    }
+    function controls(mainOnly=false){
+      const snapshot=[];
+      for(const g of data().groups)for(const p of g.parameters){
+        const n=node(p.id),spec=fields[p.key];if(!n||!spec||(mainOnly&&!p.main))continue;
+        const info=window.ApexQuantities.studioPort(window.ApexStudioModel,n,p.key);
+        const writer=graph().modulation.get(n.id+':'+p.key);
+        snapshot.push({id:'group:'+g.id+':'+n.id+':'+p.key,groupId:g.id,nodeId:n.id,group:g.name,
+          name:p.name||spec.label,description:p.description||'',category:p.category||'Instrument',
+          main:p.main===true,control:p.control||'number',parameter:p.key,
+          base:n.params[p.key],effective:api.param(n,p.key),quantity:info.quantity,unit:info.unit,
+          default:spec.value,range:[spec.min,spec.max],step:spec.step,
+          writer:writer&&!writer.muted?writer.source:null});
+      }
+      return snapshot;
+    }
+    const groupDock=window.ApexGroupControls.dock({read:()=>controls(true),reveal,write(id,value){
+      const address=controls().find(p=>p.id===id&&p.main);
+      if(!address)throw Error('This parameter is no longer exposed on Main');
+      mutate(d=>{d.nodes.find(n=>n.id===address.nodeId).params[address.parameter]=value});
+    }});
+    ($('v12Header')??$('wire19Open')).after(groupDock.element);
     const bench=element('div',undefined,{className:'ac-bench'});
     const mode=element('select',undefined,{id:'acListen'});
     for(const [id,name] of [['original','Cockpit + instruments'],['dry','Original cockpit only'],['patch','Patch only'],['parallel','Cockpit + wet returns']])mode.add(new Option(name,id));
@@ -32,8 +82,12 @@
       if(location&&!group(location))location=null;
       if(probe&&!graph().links.some(l=>l.id===probe.edge.id))suspend();
       drawCrumbs();
+      groupDock.update();
     }
-    function go(id){location=id;drawCrumbs();host.native();host.fit();}
+    function go(id){
+      if(panel.open)selectedBefore={context:location,node:selection().at(-1)??null};
+      navigate(id);
+    }
     function drawCrumbs(){
       const path=[];for(let id=location;id;id=parent(id))path.unshift(id);
       crumb.replaceChildren(btn('Patch',()=>go(null)));
@@ -45,6 +99,8 @@
       ids.forEach(visit);return out;
     }
     const uid=prefix=>prefix+crypto.randomUUID().slice(0,12);
+    const remapOutputNames=(group,map)=>group.outputNames?Object.fromEntries(
+      Object.entries(group.outputNames).map(([id,name])=>[map(id),name])):undefined;
     function encapsulate(){
       const ids=selection().filter(id=>(node(id)||group(id))&&parent(id)===(location??undefined));
       if(ids.length<2)throw Error('Shift-click at least two studio nodes or groups in this level');
@@ -63,12 +119,13 @@
     function packageGroup(id){
       const set=leaves([id]),d=data();
       const links=d.links.filter(l=>set.has(l.source)&&set.has(l.target));
-      return {...empty(),version:d.nodes.some(n=>set.has(n.id)&&n.kind==='foundation')?6:links.some(l=>l.binding)||d.nodes.some(n=>set.has(n.id)&&n.kind==='magnitude')?5:4,name:group(id).name,
+      return {...empty(),version:d.nodes.some(n=>set.has(n.id)&&window.ApexCollections.isKind(n.kind))?7:d.nodes.some(n=>set.has(n.id)&&n.kind==='foundation')?6:links.some(l=>l.binding)||d.nodes.some(n=>set.has(n.id)&&n.kind==='magnitude')?5:4,name:group(id).name,
         nodes:d.nodes.filter(n=>set.has(n.id)),groups:d.groups.filter(g=>set.has(g.id)),links,
         positions:Object.fromEntries(Object.entries(d.positions).filter(([k])=>set.has(k))),
         banks:d.banks.filter(b=>d.nodes.some(n=>set.has(n.id)&&n.kind==='sample'&&n.params.bank===b.name))};
     }
     function instantiate(raw,container){
+      const selectedPosition=(id,pos)=>[Math.min(2000,pos[0]+28),Math.min(2000,pos[1]+22)];
       const d=compile(raw,()=>false).data,root=d.groups.filter(g=>!d.groups.some(other=>other.members.includes(g.id)));
       if(root.length!==1||d.nodes.some(n=>!d.groups.some(g=>g.members.includes(n.id))))throw Error('Choose a self-contained instrument group');
       const ids=new Map([...d.nodes,...d.groups].map(o=>[o.id,uid(o.members?'grp-':'e3-')]));
@@ -76,9 +133,9 @@
       mutate(target=>{
         target.nodes.push(...d.nodes.map(n=>({...n,id:remap(n.id)})));
         target.links.push(...d.links.map(l=>({...l,source:remap(l.source),target:remap(l.target)})));
-        for(const [id,pos] of Object.entries(d.positions))target.positions[remap(id)]=pos.slice();
+        for(const [id,pos] of Object.entries(d.positions))target.positions[remap(id)]=selectedPosition(id,pos);
         target.groups.push(...d.groups.map(g=>({...g,id:remap(g.id),members:g.members.map(remap),outputs:g.outputs.map(remap),
-          inputs:g.inputs.map(x=>({...x,id:remap(x.id)})),parameters:g.parameters.map(x=>({...x,id:remap(x.id)}))})));
+          inputs:g.inputs.map(x=>({...x,id:remap(x.id)})),parameters:g.parameters.map(x=>({...x,id:remap(x.id)})),outputNames:remapOutputNames(g,remap)})));
         target.groups.find(g=>g.id===container)?.members.push(remap(root[0].id));
         for(const b of d.banks)if(!target.banks.some(x=>x.name===b.name))target.banks.push(b);
       });host.select(remap(root[0].id));
@@ -97,8 +154,33 @@
     function groupInspector(g,box){
       const change=(key,value)=>mutate(d=>{d.groups.find(row=>row.id===g.id)[key]=value;});
       const text=(key,max)=>element('input',undefined,{value:g[key],maxLength:max,onchange:handle(e=>change(key,e.target.value))});
-      box.append(btn('Enter group',()=>go(g.id)));
-      for(const {id,key} of g.parameters)box.append(element('small',label(id)),field(node(id),key));
+      box.append(btn('Enter group',()=>go(g.id)),element('small','Instances are independent copies. Edits affect only this group.'));
+      const library=element('details',undefined,{className:'v-param-fold'});
+      library.append(element('summary','Reusable group library'));
+      const selectSaved=element('select',undefined,{ariaLabel:'Saved group'});
+      const scan=()=>selectSaved.replaceChildren(...window.ApexGroupControls.library.list().map(row=>new Option(row.name,row.id)));
+      scan();
+      library.append(selectSaved,btn('Save group to library',()=>{window.ApexGroupControls.library.save(g.name,packageGroup(g.id));scan();}),
+        btn('Instantiate saved group',()=>instantiate(window.ApexGroupControls.library.get(selectSaved.value),location)),
+        btn('Remove saved group',()=>{window.ApexGroupControls.library.remove(selectSaved.value);scan();}));
+      box.append(library);
+      for(const parameter of g.parameters){
+        const {id,key}=parameter,spec=fields[key];
+        if(!spec)continue;
+        const editParam=(property,value)=>change('parameters',g.parameters.map(p=>
+          p.id===id&&p.key===key?{...p,[property]:value}:p));
+        const row=element('details',undefined,{className:'v-param-fold'});
+        row.append(element('summary',(parameter.name||spec.label)+' · '+label(id)),field(node(id),key));
+        const name=element('input',undefined,{value:parameter.name||spec.label,maxLength:64,onchange:handle(e=>editParam('name',e.target.value.trim()||spec.label))});
+        const description=element('input',undefined,{value:parameter.description||'',maxLength:240,onchange:handle(e=>editParam('description',e.target.value))});
+        const category=element('input',undefined,{value:parameter.category||'Instrument',maxLength:40,onchange:handle(e=>editParam('category',e.target.value.trim()||'Instrument'))});
+        const pin=element('input',undefined,{type:'checkbox',checked:parameter.main===true,onchange:handle(e=>editParam('main',e.target.checked))});
+        const presentation=element('select');presentation.append(new Option('Number','number'),new Option('Slider','slider'));
+        presentation.value=parameter.control||'number';presentation.onchange=handle(e=>editParam('control',e.target.value));
+        row.append(labeled('Display name',name),labeled('Description',description),labeled('Category',category),
+          labeled('Show on Main',pin),labeled('Main control style',presentation));
+        box.append(row);
+      }
       const manage=element('details',undefined,{className:'v-param-fold'});
       manage.append(element('summary','Manage group'),labeled('Name',text('name',64)),labeled('Description',text('description',400)));
       box.append(manage,btn('New instance',()=>instantiate(packageGroup(g.id),parent(g.id))),
@@ -108,10 +190,17 @@
         const n=node(id);if(!n)continue;
         exposed.append(element('strong',label(id)));
         function choice(name,list,item){
-          const signature=x=>typeof x==='string'?x:JSON.stringify(x);
+          const signature=x=>typeof x==='string'?x:x.id+':'+(x.port??x.key);
           const has=g[list].some(x=>signature(x)===signature(item));
           const check=element('input',undefined,{type:'checkbox',checked:has});
-          check.onchange=handle(()=>{try{change(list,has?g[list].filter(x=>signature(x)!==signature(item)):[...g[list],item]);}catch(e){check.checked=has;throw e;}});
+          check.onchange=handle(()=>{try{
+            if(has&&list==='outputs'){
+              mutate(d=>{
+                const saved=d.groups.find(row=>row.id===g.id);saved.outputs=saved.outputs.filter(x=>x!==item);
+                if(saved.outputNames)delete saved.outputNames[item];
+              });
+            }else change(list,has?g[list].filter(x=>signature(x)!==signature(item)):[...g[list],item]);
+          }catch(e){check.checked=has;throw e;}});
           exposed.append(labeled(name,check));
         }
         for(const p of ports(n))choice('In · '+p.name,'inputs',{id,port:p.key});
@@ -119,6 +208,20 @@
         for(const k of Object.keys(n.params))if(fields[k])choice('Control · '+fields[k].label,'parameters',{id,key:k});
       }
       box.append(exposed);
+      const aliases=element('details',undefined,{className:'v-param-fold'});
+      aliases.append(element('summary','Rename exposed ports'));
+      for(const input of g.inputs){
+        const fallback=ports(node(input.id)).find(p=>p.key===input.port).name;
+        aliases.append(labeled('Input · '+label(input.id)+' · '+fallback,element('input',undefined,{
+          value:input.name||fallback,maxLength:64,onchange:handle(e=>change('inputs',g.inputs.map(p=>
+            p.id===input.id&&p.port===input.port?{...p,name:e.target.value.trim()||fallback}:p)))
+        })));
+      }
+      for(const id of g.outputs)aliases.append(labeled('Output · '+label(id),element('input',undefined,{
+        value:g.outputNames?.[id]||label(id),maxLength:64,
+        onchange:handle(e=>change('outputNames',{...g.outputNames,[id]:e.target.value.trim()||label(id)}))
+      })));
+      if(g.inputs.length||g.outputs.length)box.append(aliases);
     }
     function project({cards,graph:boardGraph,board,unused,all,ids,socket,pickOperand}){
       const boxes=new Map(),pins=new Map();
@@ -133,11 +236,11 @@
         const name=btn(g.name,e=>pickOperand(g.id,e.shiftKey));name.className='wire-canvas-name';
         el.append(element('small','INSTRUMENT GROUP'),name,element('p',g.description||g.members.length+' components'),btn('Enter',()=>go(g.id)));
         for(const p of g.inputs){
-          const spec=ports(node(p.id)).find(x=>x.key===p.port),pin=socket(p.id,{...spec,name:label(p.id)+' · '+spec.name});
+          const spec=ports(node(p.id)).find(x=>x.key===p.port),pin=socket(p.id,{...spec,name:p.name||label(p.id)+' · '+spec.name});
           pin.dataset.studioType=spec.unit;el.append(pin);pins.set(key(p.id,p.port),pin);
         }
         for(const id of g.outputs){
-          const pin=socket(id);pin.append(document.createTextNode(label(id)));pin.dataset.studioType=types[node(id).kind].out;
+          const pin=socket(id);pin.append(document.createTextNode(g.outputNames?.[id]||label(id)));pin.dataset.studioType=types[node(id).kind].out;
           el.append(pin);pins.set(key(id),pin);
         }
         const [x,y]=data().positions[g.id]??[0,0];el.style.translate=x+'px '+y+'px';boxes.set(g.id,el);
@@ -196,7 +299,8 @@
           d.nodes.push(...d.nodes.filter(n=>set.has(n.id)).map(n=>({...clone(n),id:map.get(n.id)})));
           d.links.push(...d.links.filter(l=>set.has(l.source)&&set.has(l.target)).map(l=>({...clone(l),source:map.get(l.source),target:map.get(l.target)})));
           d.groups.push(...d.groups.filter(g=>set.has(g.id)).map(g=>({...clone(g),id:map.get(g.id),members:g.members.map(k=>map.get(k)),
-            inputs:g.inputs.map(x=>({...x,id:map.get(x.id)})),outputs:g.outputs.map(k=>map.get(k)),parameters:g.parameters.map(x=>({...x,id:map.get(x.id)}))})));
+            inputs:g.inputs.map(x=>({...x,id:map.get(x.id)})),outputs:g.outputs.map(k=>map.get(k)),parameters:g.parameters.map(x=>({...x,id:map.get(x.id)})),outputNames:remapOutputNames(g,id=>map.get(id))})));
+          for(const [id,pos] of Object.entries(d.positions))if(map.has(id))d.positions[map.get(id)]=pos.map(v=>clamp(v+24,-2000,2000));
           d.groups.find(g=>g.id===location)?.members.push(...roots.map(k=>map.get(k)));
         });host.select(map.get(roots[0]));return true;
       }
@@ -210,6 +314,7 @@
           d.groups=d.groups.filter(g=>!set.has(g.id));
           for(const g of d.groups){
             g.members=g.members.filter(k=>!set.has(k));g.outputs=g.outputs.filter(k=>!set.has(k));
+            if(g.outputNames)for(const id of Object.keys(g.outputNames))if(set.has(id))delete g.outputNames[id];
             g.inputs=g.inputs.filter(x=>!set.has(x.id));g.parameters=g.parameters.filter(x=>!set.has(x.id));
           }
           if(d.groups.some(g=>!g.members.length))throw Error('Ungroup the last component first');
@@ -384,12 +489,21 @@
     }
     const frameName=element('input',undefined,{type:'text',placeholder:'Frame name',maxLength:64});
     const organize=element('details',undefined,{className:'ac-tools'}),commands=element('div');
-    const search=element('input',undefined,{type:'search',placeholder:'Find a node',size:15});
+    const search=element('input',undefined,{type:'search',placeholder:'Find name, operation or unit',ariaLabel:'Find node, operation or unit',size:24});
     const marks=element('select'),saved=new Map();
     function findNode(){
-      const match=[...geometry?.boxes??[]].find(([id])=>label(id).toLowerCase().includes(search.value.toLowerCase()));
-      if(!match)throw Error('No matching node in this level');
-      match[1].scrollIntoView({block:'nearest',inline:'center'});host.select(match[0]);
+      const query=search.value.normalize('NFKD').toLowerCase().replaceAll('-', ' ').trim();
+      if(!query)throw Error('Enter a node name, operation or unit');
+      const ids=[...leaves(location?group(location).members:[...data().groups.map(g=>g.id),...data().nodes.map(n=>n.id)])];
+      const match=ids.find(id=>{
+        const n=node(id),q=n?window.ApexQuantities.studioPort(window.ApexStudioModel,n):null;
+        const destinations=graph().links.filter(edge=>edge.source===id).map(e=>label(e.target)+' '+e.port);
+        const terms=[label(id),id,n?.kind,n?.params?.operation?.op,q?.quantity,q?.unit,...destinations]
+          .filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replaceAll('-', ' ');
+        return query.split(/\s+/).every(term=>terms.includes(term));
+      });
+      if(!match)throw Error('No matching node in this group');
+      reveal(match);
     }
     search.onkeydown=handle(e=>{if(e.key==='Enter')findNode();});
     organize.append(element('summary','Canvas tools'),commands);
@@ -397,6 +511,25 @@
       btn('Remove intersecting frames',()=>{const ids=new Set(selection());if(ids.size)mutate(d=>{d.frames=d.frames.filter(f=>!f.members.some(id=>ids.has(id)));});}),btn('Align left',()=>arrange(false)),btn('Distribute vertically',()=>arrange(true)),
       btn('Bookmark view',()=>{const board=$('wireCanvasBoard'),v=board.parentElement,name=(group(location)?.name??'Patch')+' '+(saved.size+1);
         saved.set(name,[location,v.scrollLeft,v.scrollTop]);marks.add(new Option(name,name));marks.value=name;}),marks,
+      btn('Previous selection',()=>{const old=selectedBefore;if(old)navigate(old.context&&group(old.context)?old.context:null,old.node);}),
+      btn('Trace connections',()=>{
+        const id=selection().at(-1);
+        if(!id)throw Error('Select a node or group to trace');
+        const inside=leaves([id]),edges=graph().links;
+        const incoming=edges.filter(e=>inside.has(e.target)&&!inside.has(e.source));
+        const outgoing=edges.filter(e=>inside.has(e.source)&&!inside.has(e.target));
+        const trace=element('dialog',undefined,{className:'phase4-trace',ariaLabel:'Group connection trace'});
+        trace.append(element('h2','Connections · '+label(id)));
+        for(const [title,list] of [['Incoming',incoming],['Outgoing',outgoing]]){
+          trace.append(element('h3',title+' · '+list.length));
+          for(const e of list)trace.append(btn(label(e.source)+' → '+label(e.target),()=>{
+            trace.close();if(!reveal(e.target)&&!reveal(e.source))host.inspectCable(e);
+            else requestAnimationFrame(()=>host.inspectCable(e));
+          }));
+        }
+        trace.append(btn('Close',()=>trace.close()));trace.addEventListener('close',()=>trace.remove(),{once:true});
+        panel.append(trace);trace.showModal();
+      }),
       btn('Recall',()=>{const m=saved.get(marks.value);if(!m)return;location=group(m[0])?m[0]:null;drawCrumbs();host.native();requestAnimationFrame(()=>$('wireCanvasBoard').parentElement.scrollTo(m[1],m[2]));}));
     const extra=element('details',undefined,{className:'ac-tools'});
     extra.append(element('summary','z1 patch tools and shortcuts'));
@@ -429,7 +562,7 @@
     });
     $('wireInspector').addEventListener('toggle',()=>{if(!$('wireInspector').open&&!probe?.pinned)suspend();else if(panel.open)host.render();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(panel.open)host.render();});
-    drawCrumbs();return {setMode,mapDraw,group,monitor,visibleCables:links=>geometry?links.filter(l=>geometry.routes.some(r=>r.id===l.id)):links,home(){location=null;drawCrumbs();},enter:go,location:()=>location,mode:()=>listen,changed,inspect,project,edit,tick,suspend,missing};
+    drawCrumbs();return {setMode,mapDraw,group,monitor,visibleCables:links=>geometry?links.filter(l=>geometry.routes.some(r=>r.id===l.id)):links,home(){location=null;drawCrumbs();},enter:go,location:()=>location,mode:()=>listen,reveal,controls,changed,inspect,project,edit,tick,suspend,missing};
   }
   window.AcousticDesk={install};
 })();

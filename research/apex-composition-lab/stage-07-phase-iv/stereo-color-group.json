@@ -1,0 +1,32 @@
+{
+  "version": 4,
+  "name": "Stereo color chain",
+  "nodes": [
+    { "id": "e3-color-trim", "kind": "gain", "params": { "gain": 0.7 } },
+    { "id": "e3-color-filter", "kind": "lowpass", "params": { "cutoff": 1600 } },
+    { "id": "e3-color-place", "kind": "panner", "params": { "pan": 0 } }
+  ],
+  "links": [
+    { "source": "e3-color-trim", "target": "e3-color-filter", "port": "audio" },
+    { "source": "e3-color-filter", "target": "e3-color-place", "port": "audio" }
+  ],
+  "groups": [
+    {
+      "id": "grp-stereo-color",
+      "name": "Stereo color chain",
+      "description": "Input trim, low-pass color and stereo placement using native Studio processors.",
+      "members": ["e3-color-trim", "e3-color-filter", "e3-color-place"],
+      "inputs": [{ "id": "e3-color-trim", "port": "audio", "name": "Dry signal" }],
+      "outputs": ["e3-color-place"],
+      "outputNames": { "e3-color-place": "Treated signal" },
+      "parameters": [
+        { "id": "e3-color-trim", "key": "gain", "name": "Color trim", "description": "Gain before the filter", "category": "Mix", "main": true, "control": "slider" },
+        { "id": "e3-color-filter", "key": "cutoff", "name": "Cutoff", "category": "Filter" },
+        { "id": "e3-color-place", "key": "pan", "name": "Stereo placement", "category": "Placement" }
+      ]
+    }
+  ],
+  "positions": {},
+  "banks": [],
+  "collapsed": []
+}

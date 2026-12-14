@@ -1,0 +1,16 @@
+.phase4-group-dock { display:block; margin:8px 0; padding:.5rem .65rem; border:1px solid var(--line-2); border-radius:6px; }
+.phase4-group-dock[hidden] { display:none; }
+.phase4-group-dock summary { cursor:pointer; color:var(--cyan); }
+.phase4-group-control-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:8px; margin:.5rem 0; }
+.phase4-exposed-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:.45rem; background:var(--panel-2); }
+.phase4-exposed-row small { flex-basis:100%; }
+.phase4-exposed-row label { display:flex; align-items:center; gap:6px; }
+.phase4-exposed-row input { width:8rem; color:inherit; }
+.phase4-exposed-row output { color:var(--cyan); font-variant-numeric:tabular-nums; }
+.phase4-exposed-row button { margin-left:auto; }
+.phase4-group-dock p:empty { display:none; }
+.phase4-trace { max-width:min(90vw,600px); max-height:75vh; overflow:auto; color:var(--text); background:var(--panel); border:1px solid var(--line-2); }
+.phase4-trace button { display:block; margin:5px 0; }
+#wireCanvasBoard[data-detail="topology"] .wire-canvas-card:not([data-focus="true"],[data-selected="true"]) :is(.wire-card-value,.wire-unit,.wire-node-mini) { opacity:.18; }
+#wireCanvasBoard[data-detail="ports"] .wire-canvas-card:not([data-focus="true"],[data-selected="true"]) .wire-node-mini { opacity:.35; }
+#wireCanvasBoard[data-detail="diagnostics"] .wire-canvas-card[data-focus="true"] .wire-card-value { outline:1px solid var(--line-2); }
