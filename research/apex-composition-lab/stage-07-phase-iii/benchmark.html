@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Graph execution lab</title>
+<link rel="stylesheet" href="execution.css">
+</head>
+<body>
+<a href="index.html">APEX Phase III</a>
+<main>
+<h1>Graph execution lab</h1>
+<p>Measure the same graph with an interpreted value table, a prepared numeric tape and a tape that removes dead work, folds constants and merges identical pure operations. Maqam replays the original modal study and two prepared plans.</p>
+<div class="panel controls">
+<label for="size">Nodes <select id="size"><option value="all">All sizes</option></select></label>
+<label for="shape">Graph <select id="shape"><option value="all">All topologies</option></select></label>
+<button id="synthetic">Run scalar graphs</button>
+<button id="modal">Run Maqam</button>
+<button id="download" disabled>Export JSON</button>
+<output id="status" role="status">Ready</output>
+</div>
+<p class="muted">Results measure microseconds per evaluation from batch averages. P95, P99 and worst are batch statistics. The benchmark pauses between workloads so the page can update. Keep this tab in the foreground and run both machines with the same browser and power configuration.</p>
+<div class="table-box">
+<table>
+<caption>Scalar execution and preparation</caption>
+<thead><tr><th scope="col">Fixture</th><th scope="col">Variant</th><th scope="col">Median μs</th><th scope="col">P95</th><th scope="col">P99</th><th scope="col">Worst</th><th scope="col">Setup μs</th><th scope="col">Max error</th><th scope="col">Plan</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+</div>
+<p><a href="execution-results.json">Cloud measurements and host metadata</a> · <a href="execution.md">Methods and findings</a> · <a href="iteration.html">State and iteration lab</a></p>
+</main>
+<script src="execution.js"></script>
+<script src="execution-fixtures.js"></script>
+<script src="modal-plan.js"></script>
+<script src="execution-run.js"></script>
+<script src="benchmark-page.js"></script>
+</body>
+</html>
