@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX · Parameter ownership demonstration</title>
+<link rel="stylesheet" href="phase.css">
+</head>
+<body>
+<header><strong>APEX / Stage 07</strong><a href="index.html">Phase III</a><a href="report.html">Report</a></header>
+<main>
+<h1>Parameter ownership</h1>
+<p>Master gain illustrates a different base, effective value and scheduled AudioParam target. The inspector shows the current source and binding when a cable drives a parameter. It also records the intentional gain factor and smoothing time.</p>
+<section class="callout">
+<p><a href="../stage-07/index.html?phase3=diagnostics">Open the live synthesizer and inspector →</a></p>
+<p>Select <strong>Parameter ownership</strong> near the Patch Studio entry. You can also open ownership details for a registered parameter or selected cable in the editor. Choose Master and a second parameter, freeze the comparison, or copy the trace.</p>
+</section>
+<section>
+<h2>Master example</h2>
+<table>
+<thead><tr><th>Base</th><th>Expected effective</th><th>Scheduled target</th><th>Consumer</th></tr></thead>
+<tbody>
+<tr><td><code>0.80</code></td><td><code>0.80</code></td><td><code>0.52</code></td><td>Master GainNode</td></tr>
+<tr><td><code>0.40</code></td><td><code>0.40</code></td><td><code>0.26</code></td><td>Master GainNode</td></tr>
+<tr><td><code>0.30</code></td><td><code>0.30</code></td><td><code>0.195</code></td><td>Master GainNode</td></tr>
+</tbody>
+</table>
+</section>
+<ol>
+<li>In WIRE19, connect Master as the source of Primary Bayan level. Leave Master’s input free.</li>
+<li>Change Master through the three values above. With the audio context initialized, the scheduled target follows each edit and the 25 ms gain smoothing remains visible.</li>
+<li>Detach the cable or drive Master from a constant, then compare effective value and base. An inactive bus may have no observable AudioParam. The inspector labels it accordingly.</li>
+</ol>
+</main>
+</body>
+</html>
