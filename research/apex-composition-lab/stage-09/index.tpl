@@ -6,7 +6,7 @@
   <button id="new" class="blue" title="Build a new instrument"><i data-i="plus"></i>Build</button>
   <div class="flex"></div>
   <button id="undo" title="Undo (Ctrl / Cmd Z)" aria-label="Undo"><i data-i="undo"></i></button><button id="redo" title="Redo" aria-label="Redo"><i data-i="redo"></i></button><b class="sep"></b>
-  <button id="open"><i data-i="folder"></i>Open</button><button id="save"><i data-i="save"></i>Save</button><button id="help" title="Help" aria-label="Help"><i data-i="help"></i></button>
+  <button id="library" title="Sound Library"><i data-i="bank"></i>Library</button><button id="open" title="Open patch JSON" aria-label="Open patch"><i data-i="folder"></i>Open</button><button id="save"><i data-i="save"></i>Save</button><button id="help" title="Help" aria-label="Help"><i data-i="help"></i></button>
 </header>
 <main>
 <section id="play">
@@ -27,6 +27,11 @@
 <footer><div id="led"></div><div id="status" aria-live="polite"></div><div class="flex"></div><button id="unsolo" hidden>Return to mix</button><span class="small">MASTER</span><input id="vol" type="range" min="0" max="100" value="55" aria-label="Master volume"><output id="volval">55%</output><canvas width="138" height="14" id="meter"></canvas><span id="db">−∞ dBFS</span></footer>
 <dialog id="modal"><div class="split caption"><strong id="heading"></strong><button id="close" aria-label="Close">✕</button></div><div id="dialogbody"></div></dialog>
 <input id="engineFile" type="file" accept=".wav,audio/wav" hidden><input id="file" hidden type="file" accept=".json,application/json"><input id="samplefile" hidden type="file" accept="audio/*,.wav,.mp3,.flac">
+<input id="masterFolder" type="file" webkitdirectory multiple hidden>
+<input id="bankFolder" type="file" webkitdirectory multiple hidden>
+<input id="bankFiles" type="file" accept="audio/*,.wav,.mp3,.flac,.json" multiple hidden>
+<input id="libraryEngine" type="file" accept=".wav,audio/wav" hidden>
+<input id="libraryClip" type="file" accept="audio/*,.wav,.mp3,.flac" hidden>
 <script>/*NATIVE*/</script><script>
 'use strict';
 const assets=/*DATA*/;

@@ -466,8 +466,9 @@ function compile(G) {
     if (n.k === 'map' && p.min === p.max) fail('Input endpoints must differ.');
     if (n.k === 'osc' && !['sine', 'triangle', 'square', 'sawtooth'].includes(p.wave))
       fail('Unsupported oscillator.');
-    if (n.k === 'voice' && !['Authority', 'Natural', 'Blip', 'Local'].includes(p.sound))
+    if (n.k === 'voice' && !['Authority', 'Natural', 'Blip', 'Local', 'Bank'].includes(p.sound))
       fail('Unknown sound.');
+    if (isBank(n) && !validateBank(p)) fail('Invalid bank reference or sample settings.');
     if (n.k === 'scale') {
       if (
         !Array.isArray(p.cents) ||

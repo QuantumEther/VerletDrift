@@ -53,6 +53,23 @@ def production():
     return pack(html.encode())
 
 
+def bank_dsp():
+    source = (host/'index.html').read_text()
+    def section(start, end):
+        assert source.count(start) == 1 and source.count(end) == 1
+        return source[source.index(start):source.index(end)]
+    left = section('const EB_DEFS=[', 'const EB={')
+    left += section('function ebMakeLoop(decoded,def)', 'function ebStopVoice(v)')
+    left = left.replace('AC.createBuffer', 'ctx.createBuffer')
+    left += section('function rbRMS(b)', 'function rbInit()')
+    rail = section('const R16_FILES={', 'const R16_NAMES=')
+    left += rail + 'const railNames = new Set(Object.values(R16_FILES).map(n => n.toLowerCase()));'
+    worker = 'const clamp = (x, a, b) => Math.min(b, Math.max(a, x));\n'
+    worker += section('function eb5Rng(seed)', 'function eb5Texture(')
+    worker += section('function rightTexturePCM(', 'function rightTextureBuffer(')
+    return left, worker + (here/'bank-worker.js').read_text()
+
+
 def build():
     parser = argparse.ArgumentParser()
     parser.add_argument('--recordings', type=Path, help='Private prototype directory, never inferred')
@@ -62,7 +79,8 @@ def build():
     with wave.open(str(lab/'stage-07-phase-iv/blip-generated-comparison.wav')) as wav:
         assert wav.getparams()[:3] == (1, 2, 24000)
         blip = encoded(wav.readframes(wav.getnframes()))
-    data = dict(patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
+    dsp, worker = bank_dsp()
+    data = dict(bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
                 sounds={'Blip': blip}, private=False, host=production(),
                 fixture=pack((lab/'stage-01/fixture/base.wav').read_bytes()))
     if args.recordings:
@@ -81,7 +99,9 @@ def build():
         fonts += f'@font-face{{font-family:{family};font-weight:{weight};src:url(data:font/woff;base64,{font}) format("woff")}}\n'
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
-    js = [(here/(k+'.js')).read_text() for k in ('graph','audio','vehicle','ui','inspector','app')]
+    js = [dsp] + [(here/(k+'.js')).read_text() for k in (
+        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','app'
+    )]
     html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
     html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())
     html = html.replace('/*DATA*/',json.dumps(data,separators=(',',':'))).replace('/*CODE*/','\n'.join(js))

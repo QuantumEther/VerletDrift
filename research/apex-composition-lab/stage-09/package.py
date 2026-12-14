@@ -34,16 +34,22 @@ out.parent.mkdir(parents=True,exist_ok=True)
 with ZipFile(out,'w',compression=ZIP_DEFLATED) as z:
     z.writestr(entry,html)
     z.writestr('START.txt',('Private copy. Do not redistribute.\n' if args.personal_player else 'Generated reeds.\n')+
-        'Open '+entry+' in a desktop browser. Press Play scale or choose Instruments > Live drive > Start engine.\n'
+        'Open '+entry+' in a desktop browser. Press Play scale, or choose Library > Add sample bank and select demo-bank.\n'
         'If local files are blocked, open Terminal in this folder and run\n'
         'python3 -m http.server 3000 --bind 127.0.0.1\n'
         'Open http://127.0.0.1:3000/'+entry+'\n'
-        'Source and tests at https://github.com/QuantumEther/VerletDrift/tree/feature/apex-stage09-live-drive/research/apex-composition-lab/stage-09/\n')
+        'Source and tests at https://github.com/QuantumEther/VerletDrift/tree/feature/apex-stage09-sound-library/research/apex-composition-lab/stage-09/\n')
     for file in ('README.md','MIGRATION.md','SpaceGrotesk-OFL.txt','Inter-OFL.txt'):
         z.write(root/file,file)
     for name in ('layout-before', 'layout-after', 'reference', 'operator', 'sustained'):
         file = 'verification/' + name + '.json'
         z.write(root/file,file)
+    for file in ('SOUND-LIBRARY.md','MILESTONE-2-RESULTS.md'):
+        z.write(root/file,file)
+    for result in sorted((root/'verification/milestone2').glob('*.json')):
+        z.write(result,'verification/milestone2/'+result.name)
+    for sample in sorted((root/'demo-bank').glob('*.wav')):
+        z.write(sample,'demo-bank/'+sample.name)
     if args.original:
         z.write(args.original,'Original-prototype.html')
     if args.screens:

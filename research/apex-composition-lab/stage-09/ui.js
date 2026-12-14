@@ -3,6 +3,8 @@ const icons = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   down: 'm6 9 6 6 6-6',
   plus: 'M5 12h14M12 5v14',
+  bank: 'M4 4h16v16H4z M7 9h2v6H7z M12 7v10 M16 9v6',
+  record: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 13h6 M9 16h6',
   undo: 'M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4',
   redo: 'M16 4l5 5-5 5M21 9H9a6 6 0 0 0 0 12h4',
   folder: 'M2 6q0-2 2-2h6l2 3h8q2 0 2 2v10H2zM3 11h18',
@@ -196,7 +198,7 @@ function graphTitle(n) {
     : n.k === 'voice'
       ? n.p.sound === 'Blip'
         ? 'Blip sample'
-        : n.p.sound === 'Local'
+        : n.p.sound === 'Local' || bankFor(n)?.kind === 'recording'
           ? 'Local sample'
           : 'Bayan'
       : spec[n.k][0];
@@ -456,7 +458,9 @@ function dispInfo() {
       ? (assets.private ? 'ElectroBayan   /   ' : 'Generated reed   /   ') + v.p.sound
       : v.p.sound === 'Blip'
         ? 'Generated   /   Blip'
-        : 'Sample   /   Local'
+        : isBank(v)
+          ? 'Bank   /   ' + v.p.bankRef.name
+          : 'Sample   /   Local'
     : a
       ? spec[a.k][0] + '   /   Synth'
       : 'Stage 09   /   Workbench';
@@ -549,7 +553,11 @@ function paint() {
   }
   dispInfo();
   let s = first('voice')?.p.sound,
-    arr = running ? finalMeter?.buf : pcm[s];
+    arr = running
+      ? finalMeter?.buf
+      : s === 'Bank'
+        ? bankFor(first('voice'))?.entries[0]?.raw.getChannelData(0)
+        : pcm[s];
   $('plotlabel').textContent = running ? 'Live output' : arr ? 'Source waveform' : 'Output · idle';
   if (!running && arr) {
     if (plot !== arr) {

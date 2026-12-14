@@ -135,7 +135,7 @@ function inspect() {
         (running || busy
           ? '<p>Stop to change the recording.</p>'
           : '<button id="chooseEngine" class="wide">' +
-            icon('folder') +
+            icon('record') +
             (missing() ? 'Relink WAV' : 'Load engine WAV') +
             '</button><p>Original 92.107 s WAV · stays on this device.</p>' +
             (p.source.kind === 'file'
@@ -240,12 +240,39 @@ function inspect() {
           Authority: (assets.private ? 'Bayan' : 'Generated') + ' · Authority',
           Natural: (assets.private ? 'Bayan' : 'Generated') + ' · Natural',
           Blip: 'Demo · engine blip',
-          ...(userSample ? { Local: userSample.name } : {})
+          ...(userSample ? { Local: userSample.name } : {}),
+          ...(isBank(n) ? { Bank: n.p.bankRef.name } : {})
         },
         p.sound
       );
-      h += '<button id="importAudio" class="wide">' + icon('folder') + 'Load my recording</button>';
-      if (p.sound !== 'Local') h += diag('Sample root', fmt(p.root, 3) + ' Hz');
+      h +=
+        '<div class="row"><button id="chooseBank">' +
+        icon('bank') +
+        'Choose bank</button>' +
+        '<button id="importAudio" title="One audio clip from 25 ms to 30 s">' +
+        icon('record') +
+        'Load one sample</button></div>';
+      if (isBank(n)) {
+        const b = bankFor(n);
+        h +=
+          '<p id="bankReading" class="bank-reading">' +
+          esc(bankReading(n)) +
+          '</p><details><summary>Advanced</summary>' +
+          dropdown(
+            'bankMode',
+            'Playback',
+            {
+              sustain: 'Prepared sustain',
+              once: 'One shot',
+              ...(b && ['left', 'right'].includes(b.kind) ? { original: 'Original loop' } : {})
+            },
+            p.bankMode
+          ) +
+          field('bankSpan', 'Max shift · cents', p.bankSpan, 0, 2400, 1) +
+          field('bankVelocity', 'Sample velocity', p.bankVelocity, 1, 127, 1) +
+          '</details>';
+      }
+      if (p.sound !== 'Local' && !isBank(n)) h += diag('Sample root', fmt(p.root, 3) + ' Hz');
       if (p.sound === 'Local') h += param('root', 'Sample root · Hz', 0.01);
       h += param('hz', 'Pitch · Hz', 0.1, 'Pitch') + param('level', 'Amplitude');
     } else if (k === 'filter') h += param('cut', 'Cutoff · Hz', 1, 'Cutoff') + param('q', 'Resonance', 0.05);
@@ -309,7 +336,18 @@ function inspect() {
   const bind = (id, fn) => {
     if ($(id)) $(id).onchange = (e) => change(() => fn(e.target.value));
   };
+  if ($('chooseBank')) $('chooseBank').onclick = () => openLibrary('choose', n);
+  bind('bankMode', (x) => {
+    p.bankMode = x;
+  });
   bind('sound', (x) => {
+    if (x === 'Bank') return;
+    delete p.bankRef;
+    delete p.bankRoots;
+    delete p.bankPitch;
+    delete p.bankMode;
+    delete p.bankSpan;
+    delete p.bankVelocity;
     p.sound = x;
     p.root = x === 'Local' ? userSample.root : C1;
   });
@@ -350,7 +388,7 @@ function inspect() {
     }
     if (final) {
       if (k === 'scale') render();
-      else inspect();
+      else if (!['bankSpan', 'bankVelocity'].includes(key)) inspect();
     }
   });
   $('del').onclick = remove;
@@ -378,6 +416,7 @@ function updateInspector() {
   let n = by(selected);
   if (!n || !$('numeric')) return;
   $('numeric').textContent = val(n);
+  if ($('bankReading')) $('bankReading').textContent = bankReading(n);
   let route = plan.paths.has(wireSel?.b ?? n.id);
   const issue = pathIssue(n, wireSel);
   if ($('actualRpm')) {
@@ -464,7 +503,7 @@ function pathIssue(n, wire) {
   if (ctx?.state === 'suspended') return 'Audio suspended';
   if (n.k === 'motor' && missing()) return 'Relink WAV';
   if (n.k === 'motor' && !running) return 'Start engine';
-  if (n.k === 'voice' && n.p.sound === 'Local' && !bank.Local) return 'Load recording';
+  if (n.k === 'voice' && samplerIssue(n)) return samplerIssue(n);
   if (n.k === 'voice' && srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) return 'Waiting for trigger';
   function walk(a, edge) {
     if (a.mute) return 'Unmute ' + graphTitle(a);

@@ -46,7 +46,7 @@ def segment():
  const records=window.samples=[];
  const start=window.startTime09=performance.now();
  node.port.onmessage=e=>records.push({...e.data,elapsed:performance.now()-start,rpm:vehicle.rpm,
- voice:!!rack.get('reed')?.voice,a:peak(rack.get('sum')?.aMeter),b:peak(rack.get('sum')?.bMeter)});
+ voice:!!rack.get('reed')?.voice,voices:rack.get('reed')?.bankVoices?.size??1,a:peak(rack.get('sum')?.aMeter),b:peak(rack.get('sum')?.bMeter)});
  finalMeter.connect(node);
  node.connect(ctx.destination);
  }""",probe)
@@ -78,12 +78,20 @@ def segment():
              simultaneous=sum(1 for x in rows if x['voice'] and x['a']>1e-5 and x['b']>1e-5),
              maxSilence=last['longest']/last['rate'])
  data['checks']={'coverage': 0.9<=data['coverage']<=1.01,'clock':last['gaps']==0,'noClip':last['clips']==0,
-    'silence':data['maxSilence']<=.120,'branches':data['simultaneous']==len(rows),
+    'silence':data['maxSilence']<=.120,'branches':data['simultaneous']==len(rows),'voiceBound':max(x['voices'] for x in rows)<=4,
     'edits':edits>=2,'rpm':max(x['rpm'] for x in rows)-min(x['rpm'] for x in rows)>100}
  report['segments'].append(data)
  print({k:v for k,v in data.items() if k!='samples'},last,flush=True)
 
 try:
+ if os.getenv('APEX_SUSTAIN_BANK'):
+  click('#library')
+  with p.expect_file_chooser() as picker:
+   click('#bankPick')
+  picker.value.set_files(os.getenv('APEX_SUSTAIN_BANK'))
+  p.wait_for_function('libraryBanks.size===1 && !libraryTask')
+  p.locator('#preferBank').check()
+  click('#close')
  begin=time.monotonic()
  switch('live');segment()
  switch('drive');click('#go');wait(520)

@@ -56,7 +56,7 @@ function presetMenu() {
   );
   choose((id) => {
     closeModal();
-    replaceGraph(factory(id));
+    replaceGraph(applyPreferred(factory(id), id));
   });
 }
 function builder() {
@@ -283,7 +283,7 @@ function pack() {
   const withSample = g.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local');
   return {
     format: 'APEX09',
-    version: 2,
+    version: g.nodes.some(isBank) ? 3 : 2,
     graph: g,
     degree,
     drive: live() ? null : drive,
@@ -369,7 +369,7 @@ function loadPatch(obj) {
     warn(msg, false);
     return;
   }
-  if (![1, 2].includes(obj.version)) throw Error('Unsupported patch version.');
+  if (![1, 2, 3].includes(obj.version)) throw Error('Unsupported patch version.');
   let G = obj.graph;
   compile(G);
   if (obj.reedSet !== undefined && !['generated', 'recorded'].includes(obj.reedSet))
@@ -382,6 +382,7 @@ function loadPatch(obj) {
     obj.volume > 1
   )
     throw Error('Missing or invalid patch controls.');
+  if (obj.version !== 3 && G.nodes.some(isBank)) throw Error('Sample bank patches require version 3.');
   if (obj.version === 1 && G.nodes.some((n) => ['motor', 'mix'].includes(n.k)))
     throw Error('Use version 2 for Live drive.');
   if (G.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local')) {
@@ -396,12 +397,14 @@ function loadPatch(obj) {
     if (Number.isFinite(obj.drive?.[k])) setDrive(k, clamp(obj.drive[k], ...ranges[spec[k][1]]));
   render(true);
   warn(
-    missing()
-      ? 'Relink ' + choiceSource().name + ' to start.'
-      : (obj.reedSet || 'recorded') !== (assets.private ? 'recorded' : 'generated')
-        ? 'This copy uses different built-in reeds. Select the sampler to check the source.'
-        : 'Restored ' + G.name + '. Press ' + (live() ? 'Start engine' : 'Play') + ' to listen.',
-    missing()
+    G.nodes.some((n) => isBank(n) && !bankFor(n))
+      ? 'Open Library and select the folder again to relink missing banks.'
+      : missing()
+        ? 'Relink ' + choiceSource().name + ' to start.'
+        : (obj.reedSet || 'recorded') !== (assets.private ? 'recorded' : 'generated')
+          ? 'This copy uses different built-in reeds. Select the sampler to check the source.'
+          : 'Restored ' + G.name + '. Press ' + (live() ? 'Start engine' : 'Play') + ' to listen.',
+    missing() || G.nodes.some((n) => isBank(n) && !bankFor(n))
   );
 }
 $('file').onchange = async (e) => {
@@ -430,22 +433,21 @@ $('samplefile').onchange = async (e) => {
   try {
     if (f.size > 40000000) throw Error('Select an audio file under 40 MB.');
     audioOn();
-    let b = await ctx.decodeAudioData(await f.arrayBuffer());
-    if (b.duration > 30 || b.duration < 0.025)
-      throw Error('Choose a clip from 25 milliseconds to 30 seconds.');
-    let a = new Float32Array(b.length);
-    for (let c = 0; c < b.numberOfChannels; c++) {
-      let t = b.getChannelData(c);
-      for (let j = 0; j < a.length; j++) a[j] += t[j] / b.numberOfChannels;
+    const task = { cancelled: false, report: { errors: [] } };
+    if (libraryTask) throw Error('Wait for the current import to finish.');
+    libraryTask = task;
+    try {
+      const b = await ordinaryBank([{ file: f, path: f.name }], f.name.slice(0, 160), task, true);
+      if (by(n.id) !== n) throw Error('Select the sampler and try again.');
+      change(() => applyBank(b, n));
+      warn(
+        b.entries[0].root ? 'Recording ready.' : 'Recording loaded. Choose bank to confirm the sample root.',
+        false
+      );
+    } finally {
+      task.worker?.terminate();
+      libraryTask = null;
     }
-    if (by(n.id) !== n) throw Error('Select the sampler and try again.');
-    useLocal({ pcm: encodePCM(a), sr: b.sampleRate, root: 220, name: f.name.slice(0, 72) });
-    rackKey = null;
-    change(() => {
-      n.p.sound = 'Local';
-      n.p.root = 220;
-    });
-    warn('Recording loaded in the shared local slot. Set its original pitch under Sample root.', false);
   } catch (err) {
     show('Could not load recording', '<p>' + esc(err.message) + '</p>');
   }
@@ -494,7 +496,7 @@ function help() {
       section('03   /   Wire it yourself') +
       '<p>Build → Start empty. Add Oscillator and Output. Drag from Audio to In, or click the two sockets in order. Add Engine RPM and connect it to Pitch. A Map Range appears. Press Play, then move the RPM fader.</p><p>Drag a cable into empty space to choose a compatible node. Select a cable to disconnect it. Drag blank space to pan. Scroll to zoom. Arrange resets positions. Press Esc to stop or cancel a connection.</p>' +
       section('04   /   Files & scope') +
-      '<p>Save downloads a JSON file. Open restores it. Changes live in this tab until saved. One shared recording slot accepts up to 30 seconds, downmixed to mono. Loading another recording replaces that slot.</p><p>Stage 09 is an offline workbench. Live drive uses the production vehicle and recording player. Choose Recorded engine for a local WAV. W revs, S brakes, A disengages the clutch and N or 1–6 shifts. The other instruments use free faders and Engine tone is synthesized. Studio template transfer covers Maqam tuning and the throttle filter. Use Stage 08 for full vehicle sessions and legacy projects.</p>'
+      '<p>Save downloads a JSON file. Open restores it. Changes live in this tab until saved. Use Library to load your master folder or note banks. Samplers keep independent bank assignments. Reopen files by choosing the folder again.</p><p>Stage 09 is an offline workbench. Live drive uses the production vehicle and recording player. Choose Recorded engine for a local WAV. W revs, S brakes, A disengages the clutch and N or 1–6 shifts. The other instruments use free faders and Engine tone is synthesized. Studio template transfer covers Maqam tuning and the throttle filter. Use Stage 08 for full vehicle sessions and legacy projects.</p>'
   );
 }
 $('sweep').onclick = () => {
@@ -536,6 +538,7 @@ const actions = {
   }
 };
 for (const [id, f] of Object.entries(actions)) $(id).onclick = f;
+initLibrary();
 let keyDrive = null;
 function release() {
   if (g && live()) driveRelease();

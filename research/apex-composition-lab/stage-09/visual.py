@@ -41,6 +41,14 @@ report={}
 try:
  for w,h in [(1280,800),(1440,900),(1920,1080)]:
   p.set_viewport_size(dict(width=w,height=h));report[str(w)]=screen('Rast-'+str(w))
+  if ev('!!document.getElementById("library")'):
+   patch=ev('[g,selected,zoom]')
+   click('#library')
+   assert all(p.is_visible('#'+id) for id in ('masterPick','bankPick','recordPick'))
+   assert ev('modal.getBoundingClientRect().bottom<=innerHeight')
+   p.screenshot(path=str(outdir/('Library-'+str(w)+'.png')))
+   click('#close')
+   assert ev('[g,selected,zoom]')==patch
  p.set_viewport_size(dict(width=1440,height=900));wait(500)
  click('#go');wait(500);report['dragMs']=drag('c');click('#stop')
  open_factory('drive')

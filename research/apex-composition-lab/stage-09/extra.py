@@ -15,11 +15,25 @@ def extra():
  buf=io.BytesIO()
  with wave.open(buf,'wb') as w:
   w.setparams((1,2,32000,0,'NONE','NONE'));w.writeframes(bytes(ev('Array.from(new Uint8Array(Int16Array.from(pcm.Natural,x=>Math.round(x*32767)).buffer))')))
- p.set_input_files('#samplefile',dict(name='Reed test.wav',mimeType='audio/wav',buffer=buf.getvalue()))
- p.wait_for_function('first("voice").p.sound==="Local"',timeout=12000)
+ # New clips retain their own file identity, and old v2 embedded
+ # clips still reopen without a library or file picker.
+ wav=buf.getvalue()
+ p.set_input_files('#samplefile',dict(name='C1 Reed test.wav',mimeType='audio/wav',buffer=wav))
+ p.wait_for_function('isBank(first("voice"))',timeout=12000)
  click('#go');wait(650);ok('WAV import',peak()>.001)
  with tempfile.TemporaryDirectory() as d:
-  f=d+'/local.json';save('download',f);p.reload();wait(220);restore(f);p.wait_for_function('!!bank.Local',timeout=10000);click('#go');wait(740);ok('embedded sample after reload',peak()>.002)
+  f=d+'/local.json'
+  save('download',f)
+  assert json.load(open(f))['version']==3
+  open_factory('rast')
+  legacy=ev('pack()')
+  import base64
+  legacy['sample']=dict(name='Legacy reed',root=440*2**(-45/12),sr=32000,
+      pcm=base64.b64encode(wav[44:]).decode())
+  next(n for n in legacy['graph']['nodes'] if n['k']=='voice')['p']['sound']='Local'
+  Path(f).write_text(json.dumps(legacy))
+  p.reload();wait(220);restore(f);p.wait_for_function('!!bank.Local',timeout=10000)
+  click('#go');wait(740);ok('embedded sample after reload',peak()>.002)
  open_factory('rast');click('#go')
  ok('sustain loop seams',ev("""['Authority','Natural'].every(k=>{let a=bank[k].getChannelData(0);return Math.abs(a[36800]-a[sustainEnd[k]-1])<.02})"""))
  open_factory('blank');click('#starter')

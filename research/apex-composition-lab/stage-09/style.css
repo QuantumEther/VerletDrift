@@ -1011,3 +1011,34 @@ body.full #play {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.library-choices {
+  display: grid;
+  gap: 5px;
+}
+#dialogbody details {
+  margin: 12px 0;
+  color: var(--text);
+}
+#dialogbody summary,
+#inside summary {
+  cursor: pointer;
+  color: var(--a);
+  margin: 8px 0;
+}
+#dialogbody li {
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+#dialogbody select,
+#inside select {
+  max-width: 100%;
+}
+#chooseBank,
+#importAudio {
+  justify-content: center;
+  white-space: normal;
+}
+.bank-reading {
+  overflow-wrap: anywhere;
+}

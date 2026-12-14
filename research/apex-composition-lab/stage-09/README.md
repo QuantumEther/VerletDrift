@@ -1,4 +1,6 @@
-# APEX 09 · Live drive
+# APEX 09 · Live drive and Sound Library
+
+[Milestone 2 Sound Library operator guide](SOUND-LIBRARY.md)
 
 Open **index.html** in a current desktop browser. This public build uses generated C1 reeds and the generated Stage I engine recording. Personal samples are excluded. The private download opens as **APEX-Stage09.html** and includes the two supplied C1 recordings. Start at a low volume.
 
@@ -16,7 +18,7 @@ Open [the local player](http://127.0.0.1:3000/) or [the private file](http://127
 2. **Instruments → Live drive → Start engine** plays the original startup sequence. Wait for Running. Hold W and watch RPM select notes. The slider requests pedal position. Opening follows with the vehicle's normal lag. A disengages the clutch, S brakes, N selects neutral and 1–6 shift. Gear also offers reverse. Release keys or move focus away to lift. These keys take priority over pads in a vehicle patch.
 3. Switch between **Engine**, **Bayan** and **Both**. On the top Map Range, lower High from 7,000 to 600 Hz and rev again. Select its short cable into Cutoff, disconnect it and listen with the local cutoff of 2,200 Hz. Reconnect by dragging Map Range's right socket to Cutoff. For a more obvious pitch change, select Bayan, set throttle to full with the slider and change High on the lower Map Range from 7 to 2. Undo and Redo stop transport, as in the original. Press Start engine to replay. Use the Mix card to balance the two branches. **Stop** ends both.
 4. Choose **Recorded engine** while stopped to supply the original 92.107 second WAV. Duration and format are checked. The loader cannot authenticate the original recording. Unsupported lengths leave the working asset in place.
-5. **Save → Download Stage 09 patch** writes JSON. Check your browser downloads. **Open** restores stopped. A local engine file travels as a name and SHA-256 reference. Relink it on a fresh machine. Choose the demo explicitly to change sources. The shared local sampler slot embeds up to 30 seconds in a saved patch using it. Keep those files private. Built-in reeds resolve in the receiving build. Keep the matching player with the patch.
+5. **Save → Download Stage 09 patch** writes JSON. Check your browser downloads. **Open** restores stopped. A local engine file travels as a name and SHA-256 reference. Relink it on a fresh machine. Choose the demo explicitly to change sources. New samples and banks are referenced by content identity. Earlier embedded local samples remain readable. See the Sound Library guide for relinking. Built-in reeds resolve in the receiving build. Keep the matching player with the patch.
 6. **Bayan drive** retains the free faders and timed phrase. **Build → Start empty** starts another graph. Add Oscillator, drag Audio into space and choose Output. Add Engine RPM, then click its output and Pitch. Edit the inserted Map Range. Adding Recorded engine binds the whole patch's vehicle inputs to real telemetry and stops the previous transport.
 
 ## Build and verification
@@ -32,6 +34,8 @@ python3 extra.py
 python3 drive_test.py
 python3 transfer.py
 python3 live_test.py
+python3 bank_test.py
+python3 bank_controls_test.py
 python3 pitch_test.py
 python3 reference.py
 python3 migration_test.py

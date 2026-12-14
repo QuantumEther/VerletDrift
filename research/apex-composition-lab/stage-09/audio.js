@@ -161,8 +161,24 @@ function compute(now = performance.now()) {
     if (!r || !running) continue;
     target(r.exit.gain, n.mute ? 0 : 1, 0.006);
     if (k === 'voice') {
-      if (from(n, 'Strike', false)) strike(n);
-      if (r.voice) target(r.voice.playbackRate, playback(n), 0.008);
+      if (r.sound !== p.sound) {
+        if (r.bankCurrent) releaseBankVoice(r, r.bankCurrent);
+        else if (r.voice) {
+          r.env.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+          try {
+            r.voice.stop(ctx.currentTime + 0.12);
+          } catch {}
+        }
+        r.voice = null;
+        r.bankHeld = null;
+        r.sound = p.sound;
+        if (!isBank(n) && !srcOf(n.id, 'Strike')) strike(n);
+      }
+      if (isBank(n)) bankTick(n, r, !!from(n, 'Strike', false));
+      else {
+        if (from(n, 'Strike', false)) strike(n);
+        if (r.voice) target(r.voice.playbackRate, playback(n), 0.008);
+      }
       target(r.input.gain, p.level);
     }
     if (k === 'osc') {
@@ -195,6 +211,10 @@ function strike(n) {
   const r = rack.get(n.id),
     p = n.p;
   if (!r) return;
+  if (isBank(n)) {
+    bankTick(n, r, true);
+    return;
+  }
   let b = bank[p.sound];
   if (!b) return;
   let now = ctx.currentTime;
@@ -230,7 +250,7 @@ function strike(n) {
 let rackKey;
 function topology() {
   return JSON.stringify([
-    g.nodes.filter((n) => cls(out(n)) === 'ac').map((n) => [n.id, n.k, n.p.sound, srcOf(n.id, 'Strike')?.id]),
+    g.nodes.filter((n) => cls(out(n)) === 'ac').map((n) => [n.id, n.k, srcOf(n.id, 'Strike')?.id]),
     g.links.filter((l) => ins(by(l.b))[l.i] === 'Audio')
   ]);
 }
@@ -261,6 +281,7 @@ function haltRack() {
   b.gain.cancelScheduledValues(ctx.currentTime);
   b.gain.setTargetAtTime(0, ctx.currentTime, 0.009);
   for (const r of old.values()) {
+    for (const v of r.bankVoices || []) releaseBankVoice(r, v);
     for (const s of [r.gen, r.voice])
       if (s)
         try {
@@ -289,7 +310,7 @@ function rebuild() {
   for (const n of plan.order) {
     let { k, id, p } = n;
     if (cls(out(n)) !== 'ac') continue;
-    const r = { exit: ctx.createGain(), meter: meter() };
+    const r = { exit: ctx.createGain(), meter: meter(), sound: p.sound };
     rack.set(id, r);
     r.exit.gain.value = n.mute ? 0 : 1;
     r.input =
@@ -338,7 +359,7 @@ function rebuild() {
       r.input.frequency.value = values.get(id);
       r.input.Q.value = p.q;
     }
-    if (k === 'voice' && !srcOf(id, 'Strike')) strike(n);
+    if (k === 'voice' && !isBank(n) && !srcOf(id, 'Strike')) strike(n);
   }
   for (const l of g.links)
     if (ins(by(l.b))[l.i] === 'Audio') {
@@ -349,6 +370,7 @@ function rebuild() {
   compute();
 }
 function stop() {
+  stopAudition();
   release();
   if (live() || busy) stopMotor();
   driveStart = null;
@@ -387,6 +409,8 @@ function pad(i) {
   degree = clamp(i, 0, t.p.cents.length);
   compute();
   play();
+  for (const n of g.nodes)
+    if (isBank(n) && n.p.bankMode === 'once' && !srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) strike(n);
   buttons();
 }
 function one(i) {
@@ -435,8 +459,7 @@ function silence() {
     if (n.k === 'gain' && values.get(n.id) === 0) return 'Gain is zero. Raise the level or its controller.';
     if (sounds.includes(n.k)) {
       if (n.p.level === 0) return spec[n.k][0] + ' level is zero.';
-      if (n.k === 'voice' && n.p.sound === 'Local' && !bank.Local)
-        return 'Load the missing recording in Sampler.';
+      if (n.k === 'voice' && samplerIssue(n)) return samplerIssue(n);
       if (n.k === 'voice' && srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) {
         let edge = srcOf(n.id, 'Strike'),
           rate = srcOf(edge.id, 'Rate');
@@ -459,6 +482,7 @@ function applied(n) {
   if (n.k === 'motor') return vehicle.mode + ' · ' + backend;
   if (n.k === 'mix') return fmt(r.a.gain.value, 2) + ' / ' + fmt(r.b.gain.value, 2);
   if (n.k === 'filter') return fmt(r.input.frequency.value) + ' Hz';
+  if (isBank(n)) return bankReading(n);
   if (n.k === 'voice') return r.voice ? fmt(r.voice.playbackRate.value, 3) + '× speed' : 'Waiting';
   if (n.k === 'osc' || n.k === 'engine') return fmt(r.gen.frequency.value, 2) + ' Hz';
   if (n.k === 'gain') return fmt(r.input.gain.value, 3);

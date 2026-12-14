@@ -23,9 +23,11 @@ let engineAsset = null,
   sourceInfo = null;
 const demoSource = { kind: 'fixture', name: 'Generated demo' };
 const choiceSource = () => first('motor')?.p.source;
-const sameSource = (a, b) => a && b && a.kind === b.kind && a.name === b.name && a.digest === b.digest;
-const missing = () =>
-  live() && choiceSource().kind === 'file' && !sameSource(choiceSource(), engineAsset?.ref);
+const sameSource = (a, b) =>
+  a && b && a.kind === b.kind && (a.kind === 'file' ? a.digest === b.digest : a.name === b.name);
+const engineFor = (ref) =>
+  libraryEngines.get(ref.digest) || (sameSource(ref, engineAsset?.ref) ? engineAsset : null);
+const missing = () => live() && choiceSource().kind === 'file' && !engineFor(choiceSource());
 const shortcuts = { KeyW: 'throttle', KeyS: 'brake', KeyA: 'clutch' };
 const heldDrive = new Set();
 const decoded = async (value) => {
@@ -93,7 +95,7 @@ async function prepareEngine(ticket) {
   await decodeQueue;
   if (ticket !== attempt) return;
   if (!sameSource(ref, decodedAsset)) {
-    const file = ref.kind === 'fixture' ? await (await decoded(assets.fixture)).blob() : engineAsset.file;
+    const file = ref.kind === 'fixture' ? await (await decoded(assets.fixture)).blob() : engineFor(ref).file;
     if (ticket === attempt) await acceptSource(api, file, ref);
   }
   return api;
@@ -115,6 +117,10 @@ function stopMotor() {
   if (live()) Object.assign(drive, { rpm: 0, speed: 0, throttle: 0, brake: 0, clutch: 0 });
 }
 async function startMotor() {
+  if (libraryTask) {
+    warn('Wait for the library scan or cancel it.');
+    return;
+  }
   if (busy || running) return;
   if (missing()) {
     select(first('motor').id);
@@ -161,7 +167,7 @@ async function loadEngineFile(e) {
   const file = e.target.files[0];
   e.target.value = '';
   const n = first('motor');
-  if (!file || !n || busy || running) return;
+  if (!file || !n || busy || running || libraryTask) return;
   const token = ++attempt;
   try {
     busy = 'Checking WAV…';
@@ -184,6 +190,7 @@ async function loadEngineFile(e) {
     const info = await acceptSource(api, file, ref);
     if (token !== attempt || n !== first('motor')) return;
     engineAsset = { ref, file };
+    libraryEngines.set(ref.digest, engineAsset);
     decodedAsset = ref;
     sourceInfo = info;
     change(() => (n.p.source = ref));
