@@ -1,0 +1,365 @@
+[
+  {
+    "from": "Control:throttle",
+    "to": "Node:units",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Map to units · Signal · No cables · percentage (0–1 signal) · compatible · control · ratio · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "in",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Control:throttle",
+    "to": "Node:map",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Map Range · Signal · No cables · percentage (0–1 signal) · compatible · control · ratio · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "in",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Control:throttle",
+    "to": "WIRE19 operators:mapRange",
+    "key": "a",
+    "state": "compatible",
+    "title": "IN to Map Range · WIRE19 · Value A · ratio · No cables · percentage (0–1 signal) · compatible · Proportion · ratio · Stateless · Shift+Enter for suggestions",
+    "approval": "Map Range",
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "a",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Control:throttle",
+    "to": "Studio Control:map",
+    "key": "value",
+    "state": "compatible",
+    "title": "IN to Event Map Range · Value · control · No cables · control · scalar · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "throttle",
+        "e3-in",
+        "value",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Vehicle:throttle",
+    "to": "Node:units",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Map to units · Signal · No cables · percentage (0–1 signal) · compatible · control · ratio · Shift+Enter for suggestions",
+    "approval": "Use vehicle signal",
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "in",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Studio Vehicle:throttle",
+    "to": "Node:map",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Map Range · Signal · No cables · percentage (0–1 signal) · compatible · control · ratio · Shift+Enter for suggestions",
+    "approval": "Use vehicle signal",
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "in",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Studio Vehicle:throttle",
+    "to": "WIRE19 operators:mapRange",
+    "key": "a",
+    "state": "compatible",
+    "title": "IN to Map Range · WIRE19 · Value A · ratio · No cables · percentage (0–1 signal) · compatible · Proportion · ratio · Stateless · Shift+Enter for suggestions",
+    "approval": "Map Range",
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "a",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Studio Vehicle:throttle",
+    "to": "Studio Control:map",
+    "key": "value",
+    "state": "compatible",
+    "title": "IN to Event Map Range · Value · control · No cables · control · scalar · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "value",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Node:constant@ms",
+    "to": "Node:map@seconds",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Map Range · Signal · No cables · s · compatible · Duration · s · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "node-out",
+        "node-in",
+        "in",
+        "unit"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0.25
+  },
+  {
+    "from": "Control:rpmRaw",
+    "to": "Node:map",
+    "key": "in",
+    "state": "mappable",
+    "title": "IN to Map Range · Signal · No cables · percentage (0–1 signal) · Map Range available · control · ratio · Shift+Enter for suggestions",
+    "approval": "Explicit map",
+    "edges": [
+      [
+        "rpmRaw",
+        "node-map-1",
+        "in",
+        "exact"
+      ],
+      [
+        "node-map-1",
+        "node-in",
+        "in",
+        "raw"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Control:throttle",
+    "to": "WIRE19 operators:mapRange@pedal",
+    "key": "a",
+    "state": "compatible",
+    "title": "IN to Map Range · WIRE19 · Value A · ratio · No cables · percentage (0–1 signal) · compatible · Throttle opening · ratio · Stateless · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "throttle",
+        "node-in",
+        "a",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 220
+  },
+  {
+    "from": "Studio Vehicle:throttle",
+    "to": "Studio Control:foundation@pedal",
+    "key": "a",
+    "state": "compatible",
+    "title": "IN to Map Range · Studio · Value A · ratio · control · No cables · Throttle opening · ratio · Stateless · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "a",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Events:manual",
+    "to": "Studio Voices:sample",
+    "key": "trigger",
+    "state": "compatible",
+    "title": "IN to Sample playback · Trigger · event · No cables · Acoustic trigger event · Discrete messages · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "trigger",
+        null
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Voices:sample",
+    "to": "Studio Audio:output",
+    "key": "audio",
+    "state": "compatible",
+    "title": "IN to Patch output · Audio in · audio · No cables · PCM audio · Continuous stream · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "audio",
+        null
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Spectral:analyzer",
+    "to": "Studio Spectral:imprint",
+    "key": "profile",
+    "state": "compatible",
+    "title": "IN to Spectral imprint · Band-energy profile · spectrum · No cables · Octave-band energy profile · Sampled band energies · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "profile",
+        null
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Audio:gain",
+    "to": "Studio Control:map",
+    "key": "value",
+    "state": "incompatible",
+    "title": "IN to Event Map Range · Value · control · No cables · Gain (PCM audio) → Event Map Range / value (control · scalar). Choose matching signal types. Boolean pulses and musical triggers use distinct clocks. Audio needs an audio input. · control · scalar · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Collections:collection",
+    "to": "Studio Collections:collectionValue",
+    "key": "values",
+    "state": "compatible",
+    "title": "IN to Collection Value · Collection · scalar · No cables · scalar · compatible · Number · scalar · Immutable during a control read · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "e3-out",
+        "e3-in",
+        "values",
+        "collection"
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Studio Control:lfo",
+    "to": "Node:units",
+    "key": "in",
+    "state": "incompatible",
+    "title": "IN to Map to units · Signal · No cables · percentage (0–1 signal) · Sine LFO (LFO position · ratio) → Map to units / in (control · ratio). This instrument output cannot drive a global control. Use instrument math or a global source. · control · ratio · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [],
+    "roundTrip": true,
+    "value": 0
+  },
+  {
+    "from": "Control:boomQ",
+    "to": "Node:magnitude@Q",
+    "key": "in",
+    "state": "incompatible",
+    "title": "IN to MagnitudeIn · WIRE19 · Quantity input · No cables · scalar · Resonance Q (Filter quality factor · Q) → MagnitudeIn / in (Filter quality factor · Q). The global source stores Q as a scalar. Choose MagnitudeIn · instrument and select Q there. · Filter quality factor · Q · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Control:boomQ",
+    "to": "Studio Control:magnitude@Q",
+    "key": "value",
+    "state": "compatible",
+    "title": "IN to MagnitudeIn · Studio · Quantity input · control · No cables · Filter quality factor · Q · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "boomQ",
+        "e3-in",
+        "value",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": null
+  },
+  {
+    "from": "Node:constant@ms",
+    "to": "Node:rate",
+    "key": "in",
+    "state": "compatible",
+    "title": "IN to Rate of Change · Signal · No cables · RPM · compatible · Rotational speed · rpm · Stateful derivative · Shift+Enter for suggestions",
+    "approval": null,
+    "edges": [
+      [
+        "node-out",
+        "node-in",
+        "in",
+        "exact"
+      ]
+    ],
+    "roundTrip": true,
+    "value": 0
+  }
+]

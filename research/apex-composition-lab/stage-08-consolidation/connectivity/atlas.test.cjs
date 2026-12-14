@@ -1,0 +1,22 @@
+'use strict';
+const run=require('./browser.cjs');
+const assert=require('node:assert/strict');
+run('atlas',async frame=>{
+  const counter=frame.locator('#counts');
+  await counter.waitFor({state:'visible'});
+  assert.equal(await frame.locator('#rows tr').count(),8);
+  assert.match(await counter.textContent(),/4 offered in Stage 07 · 8 offered in Stage 08/);
+  await frame.locator('#reset').click();
+  assert.match(await counter.textContent(),/276,581 pairs/);
+  await frame.locator('#changed').click();
+  const changes=require('./successor.json');
+  assert.match(await counter.textContent(),new RegExp(changes.length.toLocaleString('en')+' pairs'));
+  await frame.locator('#verified').click();
+  assert.match(await counter.textContent(),/21 pairs/);
+  await frame.locator('#from').fill('Control:boomQ');
+  await frame.locator('#unit').selectOption('Q');
+  assert.equal(await frame.locator('#rows tr').count(),2);
+  await frame.locator('#rows button').first().click();
+  assert.match(await frame.locator('#detail').textContent(),/MagnitudeIn/);
+  console.log(await frame.locator('#summary').textContent());
+}).catch(error=>{console.error(error);process.exitCode=1;});

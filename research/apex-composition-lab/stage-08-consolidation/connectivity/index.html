@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connection atlas · APEX</title>
+<style>
+:root{color-scheme:dark;--line:#32414c;--ink:#eaf1f5;--muted:#a6b4c1;--brand:#ff9751;--mint:#79ddc3}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1500px;padding:24px;font:15px/1.55 system-ui;background:#10161c;color:var(--ink)}
+h1{font-size:2.2rem;margin:12px 0 0;letter-spacing:-.04em}h2{margin:0 0 12px;font-size:1.2rem}p{max-width:80ch;color:var(--muted)}
+a{color:var(--brand)}nav,header,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+button,select,input{padding:8px 10px;border:1px solid #465563;border-radius:5px;background:#202c36;color:var(--ink);font:inherit;cursor:pointer;min-width:0;max-width:100%}
+button:hover,button[aria-pressed=true],tr:hover{background:#283e4a}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brand)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:10px;margin:16px 0}label{display:grid;gap:4px;color:var(--muted)}
+section{border:1px solid var(--line);padding:16px;border-radius:8px;background:#151e26;margin:14px 0}
+.split{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}.split>*{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 4px}
+th{color:var(--muted)}td button{border:none;background:transparent;text-align:left;padding:3px}
+strong,summary{color:var(--mint)}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}small{color:var(--muted);display:block}
+#rows tr{cursor:pointer}#rows .picked{background:#293943}#detail{align-self:start;position:sticky;top:8px;max-height:95vh;overflow:auto}#counts{font-variant-numeric:tabular-nums}
+@media(max-width:870px){.split{display:flex;flex-direction:column-reverse}#detail{position:static;max-height:none}body{padding:12px}section{padding:12px}}
+</style>
+</head>
+<body>
+<nav><a href="../">Phase V</a><a href="../../stage-08/">Open APEX</a><a href="README.md">Method</a><a href="inventory.json">Catalogue &amp; ports</a><a href="matrix.json">Baseline matrix</a><a href="successor.json">Stage 08 changes</a><a href="menu-08.json">Stage 08 menu</a><a href="examples.json">Examples</a></nav>
+<h1>Connection atlas</h1>
+<p id="summary" role="status">Reading the catalogue…</p>
+<section>
+<div class="actions"><button id="pedal">Throttle → Map Range</button><button id="changed">New Stage 08 options</button><button id="verified">Socket trials</button><button id="reset">Reset</button></div>
+<div class="filters" id="filters"></div>
+<strong id="counts"></strong>
+<details><summary>How to read the results</summary>
+<p>Grades describe the Stage 07 draft and compiler. The Stage 08 column measures whether its canvas offers a direct or assisted connection. An offer can still need confirmation and validation. Raw transfer carries no verified unit promise. A saved draft has passed a JSON round trip through its compiler. Only marked socket trials exercised the rendered buttons and full preset restore.</p><div id="grades"></div></details>
+</section>
+<div class="split">
+<section>
+<div class="actions"><button id="prev">Previous</button><span id="number"></span><button id="next">Next</button></div>
+<table><thead><tr><th>Source</th><th>Destination</th><th>07</th><th>08</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<section id="detail" aria-live="polite"></section>
+</div>
+<script src="matrix.js"></script>
+</body>
+</html>
