@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capability coverage · APEX Phase III</title>
+<link rel="stylesheet" href="coverage.css">
+<script defer src="coverage-data.js"></script>
+<script defer src="coverage-solver.js"></script>
+<script defer src="coverage-view.js"></script>
+</head>
+<body>
+<header><a href="index.html">← Phase III</a><h1>Capability coverage</h1><p class="muted">Optimize an implementation budget against 38 eligible behaviours from the original audit.</p></header>
+<main>
+  <form id="scenario">
+    <label>Model<select name="scenario">
+      <option value="original">Original audit</option>
+      <option value="phase">Arithmetic, comparison and logic granted</option>
+    </select></label>
+    <label>Budget unit<select name="unit">
+      <option value="families">Capability families</option>
+      <option value="effort">Relative engineering effort</option>
+      <option value="complexity">Relative complexity points</option>
+    </select></label>
+    <label>Budget<input name="budget" type="number" min="0" max="999" value="10" required></label>
+    <button type="submit">Find optimum</button>
+  </form>
+  <p id="model-note" class="muted"></p>
+  <details><summary>Pin required families for the search</summary><fieldset id="family-pins"><legend>Required capabilities</legend></fieldset><button id="clear-pins">Clear pins</button></details>
+  <section aria-labelledby="solution-heading">
+    <h2 id="solution-heading">Optimal bundle</h2>
+    <p id="result" role="status" aria-live="polite"></p><ul id="solution"></ul>
+    <details><summary>Projected behaviours</summary><ul id="behaviours"></ul></details>
+  </section>
+  <section aria-labelledby="metrics-heading">
+    <h2 id="metrics-heading">Capability metrics</h2>
+    <p class="muted">Immediate and bundled coverage measure gain from the chosen model and pinned families. Centrality counts other families that transitively depend on this one. Linked adjustments are inventory references and may overlap across rows.</p>
+    <div class="table-wrap"><table>
+      <caption class="visually-hidden">Dependency frequency and scenario gain by capability</caption>
+      <thead><tr><th>Capability</th><th>Direct</th><th>Transitive</th><th>Immediate gain</th><th>Gain with requirements</th><th>Effort</th><th>Complexity</th><th>Linked adjustments</th><th>Subsystems</th><th>Centrality</th><th>Runtime estimate</th><th>Reuse</th></tr></thead>
+      <tbody id="metrics"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer><a href="coverage-results.json">Search evidence JSON</a><a href="coverage-metrics.csv">Original metrics CSV</a><a href="coverage-and-inventory.md">Methods and evidence</a></footer>
+</body>
+</html>

@@ -1,0 +1,3145 @@
+{
+  "summary": {
+    "inventory": 1052,
+    "adjustments": 459,
+    "tested": 35,
+    "appliedVerified": 35,
+    "additionalTargetTraces": 35,
+    "newHighConfidence": 31,
+    "restoreVerified": 35,
+    "graphVerified": 32,
+    "unresolved": [],
+    "chromium": "156.0.8078.79",
+    "sampleRate": 44100
+  },
+  "rows": [
+    {
+      "id": "bass",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0
+        }
+      },
+      "modified": {
+        "base": 4,
+        "effective": 4,
+        "applied": {
+          "value": 4,
+          "schedule": {
+            "value": 4,
+            "start": 1.6253968253968254,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 4,
+        "effective": 4,
+        "applied": {
+          "value": 4,
+          "schedule": {
+            "value": 4,
+            "start": 1.8140589569160999,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 4,
+        "effective": 5,
+        "applied": {
+          "value": 5,
+          "schedule": {
+            "value": 5,
+            "start": 1.8924263038548752,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "dB",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          -12,
+          12
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "dB"
+      },
+      "consumer": "applyFX → FX.bass.gain",
+      "indirect": "Engine FX processed route, bypass leaves the target prepared",
+      "persistedField": "4",
+      "expected": 4,
+      "graphExpected": 5,
+      "inventoryId": "param-bass",
+      "name": "Bass · 120 Hz",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source bass (dB).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "mid",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 2.028843537414966,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": -5,
+        "effective": -5,
+        "applied": {
+          "value": -5,
+          "schedule": {
+            "value": -5,
+            "start": 2.0607709750566894,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": -5,
+        "effective": -5,
+        "applied": {
+          "value": -5,
+          "schedule": {
+            "value": -5,
+            "start": 2.1507482993197278,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": -5,
+        "effective": -4,
+        "applied": {
+          "value": -4,
+          "schedule": {
+            "value": -4,
+            "start": 2.1507482993197278,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "dB",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          -12,
+          12
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "dB"
+      },
+      "consumer": "applyFX → FX.mid.gain",
+      "indirect": "Engine FX processed route, bypass leaves the target prepared",
+      "persistedField": "-5",
+      "expected": -5,
+      "graphExpected": -4,
+      "inventoryId": "param-mid",
+      "name": "Mid · 900 Hz",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source mid (dB).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "treble",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 2.255238095238095,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 6,
+        "effective": 6,
+        "applied": {
+          "value": 6,
+          "schedule": {
+            "value": 6,
+            "start": 2.281360544217687,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 6,
+        "effective": 6,
+        "applied": {
+          "value": 6,
+          "schedule": {
+            "value": 6,
+            "start": 2.4700226757369617,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 6,
+        "effective": 7,
+        "applied": {
+          "value": 7,
+          "schedule": {
+            "value": 7,
+            "start": 2.48453514739229,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "dB",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          -12,
+          12
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "dB"
+      },
+      "consumer": "applyFX → FX.treble.gain",
+      "indirect": "Engine FX processed route, bypass leaves the target prepared",
+      "persistedField": "6",
+      "expected": 6,
+      "graphExpected": 7,
+      "inventoryId": "param-treble",
+      "name": "Treble · 4 kHz",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source treble (dB).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "hp",
+      "original": {
+        "base": 20,
+        "effective": 20,
+        "applied": {
+          "value": 20,
+          "schedule": {
+            "value": 20,
+            "start": 2.5048526077097506,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 300,
+        "effective": 300,
+        "applied": {
+          "value": 300,
+          "schedule": {
+            "value": 300,
+            "start": 2.5251700680272107,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 300,
+        "effective": 300,
+        "applied": {
+          "value": 300,
+          "schedule": {
+            "value": 300,
+            "start": 2.6122448979591835,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 300,
+        "effective": 240,
+        "applied": {
+          "value": 240,
+          "schedule": {
+            "value": 240,
+            "start": 2.6267573696145123,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "Hz",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "T^-1",
+        "quantity": "Filter cutoff",
+        "unit": "Hz",
+        "displayUnit": "Hz",
+        "representation": "linear",
+        "scale": 1,
+        "range": [
+          20,
+          500
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "Hz"
+      },
+      "consumer": "applyFX → FX.hp.frequency",
+      "indirect": "High-pass corner in processed engine chain",
+      "persistedField": "300",
+      "expected": 300,
+      "graphExpected": 240,
+      "inventoryId": "param-hp",
+      "name": "High-pass",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source hp (Hz).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "lp",
+      "original": {
+        "base": 22000,
+        "effective": 22000,
+        "applied": {
+          "value": 21168,
+          "schedule": {
+            "value": 21168,
+            "start": 2.728344671201814,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 2600,
+        "effective": 2600,
+        "applied": {
+          "value": 2600,
+          "schedule": {
+            "value": 2600,
+            "start": 2.7573696145124718,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 2600,
+        "effective": 2600,
+        "applied": {
+          "value": 2600,
+          "schedule": {
+            "value": 2600,
+            "start": 2.92281179138322,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 2600,
+        "effective": 3500,
+        "applied": {
+          "value": 3500,
+          "schedule": {
+            "value": 3500,
+            "start": 2.948934240362812,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "Hz",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "T^-1",
+        "quantity": "Filter cutoff",
+        "unit": "Hz",
+        "displayUnit": "Hz",
+        "representation": "linear",
+        "scale": 1,
+        "range": [
+          1000,
+          22000
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "Hz"
+      },
+      "consumer": "applyFX → FX.lp.frequency",
+      "indirect": "Low-pass in processed chain, limited by 0.48 × sample rate",
+      "persistedField": "2600",
+      "expected": 2600,
+      "graphExpected": 3500,
+      "inventoryId": "param-lp",
+      "name": "Low-pass",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source lp (Hz).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "wet",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 2.995374149659864,
+            "tau": 0.025
+          },
+          "other": 1
+        }
+      },
+      "modified": {
+        "base": 0.35,
+        "effective": 0.35,
+        "applied": {
+          "value": 0.35,
+          "schedule": {
+            "value": 0.35,
+            "start": 3.0214965986394557,
+            "tau": 0.025
+          },
+          "other": 0.65
+        }
+      },
+      "restored": {
+        "base": 0.35,
+        "effective": 0.35,
+        "applied": {
+          "value": 0.35,
+          "schedule": {
+            "value": 0.35,
+            "start": 3.2188662131519274,
+            "tau": 0.025
+          },
+          "other": 0.65
+        }
+      },
+      "graph": {
+        "base": 0.35,
+        "effective": 0.4,
+        "applied": {
+          "value": 0.4,
+          "schedule": {
+            "value": 0.4,
+            "start": 3.2420861678004536,
+            "tau": 0.025
+          },
+          "other": 0.6
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "1",
+        "quantity": "Wet balance",
+        "unit": "ratio",
+        "displayUnit": "percent",
+        "representation": "fraction",
+        "scale": 1,
+        "range": [
+          0,
+          0.65
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "applyFX → FX.wet.gain and FX.dry.gain",
+      "indirect": "Complementary engine convolver blend",
+      "persistedField": "0.35",
+      "expected": 0.35,
+      "expectedOther": 0.65,
+      "graphExpected": 0.4,
+      "graphExpectedOther": 0.6,
+      "inventoryId": "param-wet",
+      "name": "Engine convolution mix",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 target and source wet (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "decay",
+      "original": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 28665
+        }
+      },
+      "modified": {
+        "base": 1.1,
+        "effective": 1.1,
+        "applied": {
+          "value": 48510
+        }
+      },
+      "restored": {
+        "base": 1.1,
+        "effective": 1.1,
+        "applied": {
+          "value": 48510
+        }
+      },
+      "graph": null,
+      "unit": "s",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0.15,
+          3
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": false,
+        "unit": "s"
+      },
+      "consumer": "makeRoom → FX.conv.buffer",
+      "indirect": "Length of generated deterministic engine impulse response",
+      "persistedField": "1.1",
+      "expected": 48510,
+      "graphExpected": null,
+      "inventoryId": "param-decay",
+      "name": "Engine convolution decay",
+      "behavior": "engine-fx",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio filters, gains, mixer and reverb can build a parallel approximation. Existing room generator, insertion point and bypass paths need equivalence tests. Stock WIRE19 source only decay (s).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Unverified route"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "envPreset",
+      "original": {
+        "base": "dry",
+        "effective": "dry",
+        "applied": {
+          "value": 21168,
+          "schedule": {
+            "value": 21168,
+            "start": 3.5816780045351475,
+            "tau": 0.04
+          }
+        }
+      },
+      "modified": {
+        "base": "cabin",
+        "effective": "cabin",
+        "applied": {
+          "value": 4600,
+          "schedule": {
+            "value": 4600,
+            "start": 3.683265306122449,
+            "tau": 0.04
+          }
+        }
+      },
+      "restored": {
+        "base": "cabin",
+        "effective": "cabin",
+        "applied": {
+          "value": 4600,
+          "schedule": {
+            "value": 4600,
+            "start": 3.8022675736961453,
+            "tau": 0.04
+          }
+        }
+      },
+      "graph": null,
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": null,
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": null,
+      "consumer": "applyEnvironment → ENV_FX.low.frequency",
+      "indirect": "Preset also requests a shelf gain and reflection delay tap set",
+      "persistedField": "cabin",
+      "expected": 4600,
+      "graphExpected": null,
+      "inventoryId": "param-envPreset",
+      "name": "Environment",
+      "behavior": "environment",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Static fixtures can be wired from gain/filter/delay/pan/mixer. No general dynamic power node and no default production insert ownership.",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Unverified route"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "envDistance",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 3.8806349206349204,
+            "tau": 0.04
+          }
+        }
+      },
+      "modified": {
+        "base": 5,
+        "effective": 5,
+        "applied": {
+          "value": 0.2546100231092847,
+          "schedule": {
+            "value": 0.2546100231092847,
+            "start": 3.8951473922902493,
+            "tau": 0.04
+          }
+        }
+      },
+      "restored": {
+        "base": 5,
+        "effective": 5,
+        "applied": {
+          "value": 0.2546100231092847,
+          "schedule": {
+            "value": 0.2546100231092847,
+            "start": 3.9502947845804988,
+            "tau": 0.04
+          }
+        }
+      },
+      "graph": {
+        "base": 5,
+        "effective": 8,
+        "applied": {
+          "value": 0.17075503209429946,
+          "schedule": {
+            "value": 0.17075503209429946,
+            "start": 3.961904761904762,
+            "tau": 0.04
+          }
+        }
+      },
+      "unit": "m",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "L",
+        "quantity": "Distance",
+        "unit": "m",
+        "displayUnit": "m",
+        "representation": "linear",
+        "scale": 1,
+        "range": [
+          1,
+          20
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "m"
+      },
+      "consumer": "applyEnvironment → ENV_FX.distance.gain",
+      "indirect": "Shared direct and reflection injection level",
+      "persistedField": "5",
+      "expected": 0.2546100231092847,
+      "graphExpected": 0.17075503209429946,
+      "inventoryId": "param-envDistance",
+      "name": "Distance",
+      "behavior": "environment",
+      "previousConfidence": "High (specific source trace)",
+      "previousEquivalent": "Static fixtures can be wired from gain/filter/delay/pan/mixer. No general dynamic power node and no default production insert ownership. Stock WIRE19 target and source envDistance (m).",
+      "remaining": "Per-control source trace. Device playback and musical equivalence unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "envPan",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 4.025759637188209,
+            "tau": 0.04
+          }
+        }
+      },
+      "modified": {
+        "base": -0.55,
+        "effective": -0.55,
+        "applied": {
+          "value": -0.55,
+          "schedule": {
+            "value": -0.55,
+            "start": 4.0344671201814055,
+            "tau": 0.04
+          }
+        }
+      },
+      "restored": {
+        "base": -0.55,
+        "effective": -0.55,
+        "applied": {
+          "value": -0.55,
+          "schedule": {
+            "value": -0.55,
+            "start": 4.101224489795919,
+            "tau": 0.04
+          }
+        }
+      },
+      "graph": {
+        "base": -0.55,
+        "effective": 0.35,
+        "applied": {
+          "value": 0.35,
+          "schedule": {
+            "value": 0.35,
+            "start": 4.124444444444444,
+            "tau": 0.04
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "1",
+        "quantity": "Stereo position",
+        "unit": "ratio",
+        "displayUnit": "percent",
+        "representation": "fraction",
+        "scale": 1,
+        "range": [
+          -1,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "applyEnvironment → ENV_FX.pan.pan",
+      "indirect": "Direct engine path; reflection taps retain their own pan",
+      "persistedField": "-0.55",
+      "expected": -0.55,
+      "graphExpected": 0.35,
+      "inventoryId": "param-envPan",
+      "name": "Listener pan",
+      "behavior": "environment",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Static fixtures can be wired from gain/filter/delay/pan/mixer. No general dynamic power node and no default production insert ownership. Stock WIRE19 target and source envPan (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "envAmount",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 0.16,
+          "schedule": {
+            "value": 0.16,
+            "start": 4.156371882086168,
+            "tau": 0.04
+          },
+          "other": 0.892
+        }
+      },
+      "modified": {
+        "base": 0.5,
+        "effective": 0.5,
+        "applied": {
+          "value": 0.08,
+          "schedule": {
+            "value": 0.08,
+            "start": 4.167981859410431,
+            "tau": 0.04
+          },
+          "other": 0.946
+        }
+      },
+      "restored": {
+        "base": 0.5,
+        "effective": 0.5,
+        "applied": {
+          "value": 0.08,
+          "schedule": {
+            "value": 0.08,
+            "start": 4.249251700680272,
+            "tau": 0.04
+          },
+          "other": 0.946
+        }
+      },
+      "graph": {
+        "base": 0.5,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.10400000000000001,
+          "schedule": {
+            "value": 0.10400000000000001,
+            "start": 4.269569160997732,
+            "tau": 0.04
+          },
+          "other": 0.9298
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "1",
+        "quantity": "Reflection strength",
+        "unit": "ratio",
+        "displayUnit": "percent",
+        "representation": "fraction",
+        "scale": 1,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "applyEnvironment → ENV_FX.taps[0].g.gain",
+      "indirect": "All reflection gains and direct signal trim use environment amount",
+      "persistedField": "0.5",
+      "expected": 0.08,
+      "expectedOther": 0.946,
+      "graphExpected": 0.10400000000000001,
+      "graphExpectedOther": 0.9298,
+      "inventoryId": "param-envAmount",
+      "name": "Reflection strength",
+      "behavior": "environment",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Static fixtures can be wired from gain/filter/delay/pan/mixer. No general dynamic power node and no default production insert ownership. Stock WIRE19 target and source envAmount (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Engine",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 4.440816326530612,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.62,
+        "effective": 0.62,
+        "applied": {
+          "value": 0.62,
+          "schedule": {
+            "value": 0.62,
+            "start": 4.458231292517007,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.62,
+        "effective": 0.62,
+        "applied": {
+          "value": 0.62,
+          "schedule": {
+            "value": 0.62,
+            "start": 4.609160997732427,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.62,
+        "effective": 0.42,
+        "applied": {
+          "value": 0.42,
+          "schedule": {
+            "value": 0.42,
+            "start": 4.635283446712018,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Mixer → EB7.b.Engine.gain",
+      "indirect": "V7 cross-bus mix. V7 enable and solo decide use",
+      "persistedField": "0.62",
+      "expected": 0.62,
+      "graphExpected": 0.42,
+      "inventoryId": "param-eb7Engine",
+      "name": "V7 engine bus level",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Engine (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Primary",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 4.780408163265306,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.63,
+        "effective": 0.63,
+        "applied": {
+          "value": 0.63,
+          "schedule": {
+            "value": 0.63,
+            "start": 4.812335600907029,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.63,
+        "effective": 0.63,
+        "applied": {
+          "value": 0.63,
+          "schedule": {
+            "value": 0.63,
+            "start": 4.940045351473923,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.63,
+        "effective": 0.43,
+        "applied": {
+          "value": 0.43,
+          "schedule": {
+            "value": 0.43,
+            "start": 4.94875283446712,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Mixer → EB7.b.Primary.gain",
+      "indirect": "V7 cross-bus mix. V7 enable and solo decide use",
+      "persistedField": "0.63",
+      "expected": 0.63,
+      "graphExpected": 0.43,
+      "inventoryId": "param-eb7Primary",
+      "name": "V7 primary Bayan bus level",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Primary (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Legacy",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 5.0416326530612245,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.69,
+        "effective": 0.69,
+        "applied": {
+          "value": 0.69,
+          "schedule": {
+            "value": 0.69,
+            "start": 5.056145124716553,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.69,
+        "effective": 0.69,
+        "applied": {
+          "value": 0.69,
+          "schedule": {
+            "value": 0.69,
+            "start": 5.157732426303855,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.69,
+        "effective": 0.48999999999999994,
+        "applied": {
+          "value": 0.48999999999999994,
+          "schedule": {
+            "value": 0.48999999999999994,
+            "start": 5.198367346938776,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Mixer → EB7.b.Legacy.gain",
+      "indirect": "V7 cross-bus mix. V7 enable and solo decide use",
+      "persistedField": "0.69",
+      "expected": 0.69,
+      "graphExpected": 0.48999999999999994,
+      "inventoryId": "param-eb7Legacy",
+      "name": "V7 additional Bayan bus level",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Legacy (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Room",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 5.401541950113379,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.51,
+        "effective": 0.51,
+        "applied": {
+          "value": 0.51,
+          "schedule": {
+            "value": 0.51,
+            "start": 5.424761904761905,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.51,
+        "effective": 0.51,
+        "applied": {
+          "value": 0.51,
+          "schedule": {
+            "value": 0.51,
+            "start": 5.543764172335601,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.51,
+        "effective": 0.31,
+        "applied": {
+          "value": 0.31,
+          "schedule": {
+            "value": 0.31,
+            "start": 5.5698866213151925,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Mixer → EB7.b.Room.gain",
+      "indirect": "V7 cross-bus mix. V7 enable and solo decide use",
+      "persistedField": "0.51",
+      "expected": 0.51,
+      "graphExpected": 0.31,
+      "inventoryId": "param-eb7Room",
+      "name": "V7 legacy room return level",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Room (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Harmony",
+      "original": {
+        "base": 0.7,
+        "effective": 0.7,
+        "applied": {
+          "value": 0.7,
+          "schedule": {
+            "value": 0.7,
+            "start": 5.7411337868480725,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.52,
+        "effective": 0.52,
+        "applied": {
+          "value": 0.52,
+          "schedule": {
+            "value": 0.52,
+            "start": 5.7817687074829935,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.52,
+        "effective": 0.52,
+        "applied": {
+          "value": 0.52,
+          "schedule": {
+            "value": 0.52,
+            "start": 5.839818594104308,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.52,
+        "effective": 0.32,
+        "applied": {
+          "value": 0.32,
+          "schedule": {
+            "value": 0.32,
+            "start": 5.848526077097506,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Mixer → EB7.b.Harmony.gain",
+      "indirect": "V7 cross-bus mix. V7 enable and solo decide use",
+      "persistedField": "0.52",
+      "expected": 0.52,
+      "graphExpected": 0.32,
+      "inventoryId": "param-eb7Harmony",
+      "name": "V7 harmony bus level",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Harmony (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Tonic",
+      "original": {
+        "base": 220,
+        "effective": 220,
+        "applied": {
+          "value": 269.2917795270242,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 6.03718820861678,
+            "tau": 0.03166666666666667
+          },
+          "other": 220
+        }
+      },
+      "modified": {
+        "base": 275,
+        "effective": 275,
+        "applied": {
+          "value": 336.6147244087802,
+          "schedule": {
+            "value": 336.6147244087802,
+            "start": 6.048798185941043,
+            "tau": 0.03166666666666667
+          },
+          "other": 275
+        }
+      },
+      "restored": {
+        "base": 275,
+        "effective": 275,
+        "applied": {
+          "value": 336.6147244087802,
+          "schedule": {
+            "value": 336.6147244087802,
+            "start": 6.144580498866213,
+            "tau": 0.03166666666666667
+          },
+          "other": 275
+        }
+      },
+      "graph": {
+        "base": 275,
+        "effective": 310,
+        "applied": {
+          "value": 379.45659842444314,
+          "schedule": {
+            "value": 379.45659842444314,
+            "start": 6.150385487528345,
+            "tau": 0.03166666666666667
+          },
+          "other": 310
+        }
+      },
+      "unit": "Hz",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          55,
+          440
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "Hz"
+      },
+      "consumer": "eb7RootTarget → EB7.root and voice-2 oscillator target",
+      "indirect": "Shared tonic is available separately in V7-sync mode",
+      "persistedField": "275",
+      "expected": 336.6147244087802,
+      "expectedOther": 275,
+      "graphExpected": 379.45659842444314,
+      "graphExpectedOther": 310,
+      "inventoryId": "param-eb7Tonic",
+      "name": "Fixed tonic Hz",
+      "behavior": "maqam-root",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Tonic (Hz).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Register",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 269.2917795270242,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 6.347755102040816,
+            "tau": 0.03166666666666667
+          },
+          "other": 220
+        }
+      },
+      "modified": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 538.5835590540484,
+          "schedule": {
+            "value": 538.5835590540484,
+            "start": 6.388390022675737,
+            "tau": 0.03166666666666667
+          },
+          "other": 440
+        }
+      },
+      "restored": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 538.5835590540484,
+          "schedule": {
+            "value": 538.5835590540484,
+            "start": 6.533514739229025,
+            "tau": 0.03166666666666667
+          },
+          "other": 440
+        }
+      },
+      "graph": {
+        "base": 1,
+        "effective": -1,
+        "applied": {
+          "value": 134.6458897635121,
+          "schedule": {
+            "value": 134.6458897635121,
+            "start": 6.6321995464852606,
+            "tau": 0.03166666666666667
+          },
+          "other": 110
+        }
+      },
+      "unit": "octaves",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          -2,
+          2
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "octaves"
+      },
+      "consumer": "eb7RootTarget → EB7.root and voice-2 oscillator target",
+      "indirect": "Octave transposition applies to whole V7 root",
+      "persistedField": "1",
+      "expected": 538.5835590540484,
+      "expectedOther": 440,
+      "graphExpected": 134.6458897635121,
+      "graphExpectedOther": 110,
+      "inventoryId": "param-eb7Register",
+      "name": "Register shift (octaves)",
+      "behavior": "maqam-root",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Register (octaves).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Ratio",
+      "original": {
+        "base": 4,
+        "effective": 4,
+        "applied": {
+          "value": 151.78263936977726,
+          "schedule": {
+            "value": 151.78263936977726,
+            "start": 6.928253968253968,
+            "tau": 0.03166666666666667
+          },
+          "other": 124
+        }
+      },
+      "modified": {
+        "base": 5.5,
+        "effective": 5.5,
+        "applied": {
+          "value": 208.70112913344374,
+          "schedule": {
+            "value": 208.70112913344374,
+            "start": 6.942766439909297,
+            "tau": 0.03166666666666667
+          },
+          "other": 170.5
+        }
+      },
+      "restored": {
+        "base": 5.5,
+        "effective": 5.5,
+        "applied": {
+          "value": 208.70112913344374,
+          "schedule": {
+            "value": 208.70112913344374,
+            "start": 7.096598639455783,
+            "tau": 0.03166666666666667
+          },
+          "other": 170.5
+        }
+      },
+      "graph": {
+        "base": 5.5,
+        "effective": 3.5,
+        "applied": {
+          "value": 132.80980944855511,
+          "schedule": {
+            "value": 132.80980944855511,
+            "start": 7.119818594104308,
+            "tau": 0.03166666666666667
+          },
+          "other": 108.5
+        }
+      },
+      "unit": "factor",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0.5,
+          8
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "factor"
+      },
+      "consumer": "eb7RootTarget → EB7.root and voice-2 oscillator target",
+      "indirect": "Engine-root mode uses the 930 rpm stopped fallback and selected cylinder count",
+      "persistedField": "5.5",
+      "expected": 208.70112913344374,
+      "expectedOther": 170.5,
+      "graphExpected": 132.80980944855511,
+      "graphExpectedOther": 108.5,
+      "inventoryId": "param-eb7Ratio",
+      "name": "Engine-to-tonic ratio",
+      "behavior": "maqam-root",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Ratio (factor).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Cents1",
+      "original": {
+        "base": 350,
+        "effective": 350,
+        "applied": {
+          "value": 269.2917795270242,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 7.259138321995465,
+            "tau": 0.03166666666666667
+          }
+        }
+      },
+      "modified": {
+        "base": 137.25,
+        "effective": 137.25,
+        "applied": {
+          "value": 238.15131646874548,
+          "schedule": {
+            "value": 238.15131646874548,
+            "start": 7.291065759637188,
+            "tau": 0.03166666666666667
+          }
+        }
+      },
+      "restored": {
+        "base": 137.25,
+        "effective": 137.25,
+        "applied": {
+          "value": 238.15131646874548,
+          "schedule": {
+            "value": 238.15131646874548,
+            "start": 7.3317006802721085,
+            "tau": 0.03166666666666667
+          }
+        }
+      },
+      "graph": null,
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": null,
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": null,
+      "consumer": "eb7Update → EB7.v[1].osc[0].frequency",
+      "indirect": "Cents offsets multiply the fixed V7 root and preserve fractional pitch values",
+      "persistedField": "137.25",
+      "expected": 238.15131646874548,
+      "graphExpected": null,
+      "inventoryId": "param-eb7Cents1",
+      "name": "Voice 2 interval cents",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities.",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Unverified route"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Glide",
+      "original": {
+        "base": 95,
+        "effective": 95,
+        "applied": {
+          "value": 0.03166666666666667,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 7.4681179138322,
+            "tau": 0.03166666666666667
+          }
+        }
+      },
+      "modified": {
+        "base": 135,
+        "effective": 135,
+        "applied": {
+          "value": 0.045,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 7.511655328798186,
+            "tau": 0.045
+          }
+        }
+      },
+      "restored": {
+        "base": 135,
+        "effective": 135,
+        "applied": {
+          "value": 0.045,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 7.65968253968254,
+            "tau": 0.045
+          }
+        }
+      },
+      "graph": {
+        "base": 135,
+        "effective": 190,
+        "applied": {
+          "value": 0.06333333333333334,
+          "schedule": {
+            "value": 269.2917795270242,
+            "start": 7.665487528344671,
+            "tau": 0.06333333333333334
+          }
+        }
+      },
+      "unit": "ms",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          15,
+          500
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ms"
+      },
+      "consumer": "eb7Update → EB7.v[1].osc[0].frequency scheduling τ",
+      "indirect": "Same portamento τ applies to synth oscillators, sample playback uses τ when compatible",
+      "persistedField": "135",
+      "expected": 0.045,
+      "graphExpected": 0.06333333333333334,
+      "inventoryId": "param-eb7Glide",
+      "name": "Portamento ms",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Glide (ms).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Gain1",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 0.19675925925925924,
+          "schedule": {
+            "value": 0.19675925925925924,
+            "start": 7.915102040816326,
+            "tau": 0.025
+          }
+        }
+      },
+      "modified": {
+        "base": 0.55,
+        "effective": 0.55,
+        "applied": {
+          "value": 0.12080103359173128,
+          "schedule": {
+            "value": 0.12080103359173128,
+            "start": 7.9412244897959186,
+            "tau": 0.025
+          }
+        }
+      },
+      "restored": {
+        "base": 0.55,
+        "effective": 0.55,
+        "applied": {
+          "value": 0.12080103359173128,
+          "schedule": {
+            "value": 0.12080103359173128,
+            "start": 8.08344671201814,
+            "tau": 0.025
+          }
+        }
+      },
+      "graph": {
+        "base": 0.55,
+        "effective": 0.8,
+        "applied": {
+          "value": 0.16504854368932037,
+          "schedule": {
+            "value": 0.16504854368932037,
+            "start": 8.132789115646258,
+            "tau": 0.025
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Update → EB7.v[1].out.gain",
+      "indirect": "Per-voice gain shares denominator with other active voices and the drone",
+      "persistedField": "0.55",
+      "expected": 0.12080103359173128,
+      "graphExpected": 0.16504854368932037,
+      "inventoryId": "param-eb7Gain1",
+      "name": "Voice 2 gain",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Gain1 (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "eb7Morph",
+      "original": {
+        "base": 1,
+        "effective": 1,
+        "applied": {
+          "value": 1,
+          "schedule": {
+            "value": 1,
+            "start": 8.402721088435374,
+            "tau": 0.03
+          },
+          "other": 0
+        }
+      },
+      "modified": {
+        "base": 0.52,
+        "effective": 0.52,
+        "applied": {
+          "value": 0.52,
+          "schedule": {
+            "value": 0.52,
+            "start": 8.420136054421768,
+            "tau": 0.03
+          },
+          "other": 0.48
+        }
+      },
+      "restored": {
+        "base": 0.52,
+        "effective": 0.52,
+        "applied": {
+          "value": 0.52,
+          "schedule": {
+            "value": 0.52,
+            "start": 8.579773242630386,
+            "tau": 0.03
+          },
+          "other": 0.48
+        }
+      },
+      "graph": {
+        "base": 0.52,
+        "effective": 0.35,
+        "applied": {
+          "value": 0.35,
+          "schedule": {
+            "value": 0.35,
+            "start": 8.61170068027211,
+            "tau": 0.03
+          },
+          "other": 0.65
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "eb7Update → EB7.v[1].g[1..2].gain",
+      "indirect": "Complementary additive blend. Sine or sampled voices bypass this blend",
+      "persistedField": "0.52",
+      "expected": 0.52,
+      "expectedOther": 0.48,
+      "graphExpected": 0.35,
+      "graphExpectedOther": 0.65,
+      "inventoryId": "param-eb7Morph",
+      "name": "Engine → bayan partial timbre",
+      "behavior": "maqam-voice",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Basic oscillator/sample playback and scalar math exist. Exact modal tables, clocks, stateful selection and normalized polyphonic allocation need reusable capabilities. Stock WIRE19 target and source eb7Morph (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "coastLevel",
+      "original": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.199383889210054,
+          "schedule": {
+            "value": 0.199383889210054,
+            "start": 8.658140589569161,
+            "tau": 0.045
+          }
+        }
+      },
+      "modified": {
+        "base": 0.45,
+        "effective": 0.45,
+        "applied": {
+          "value": 0.13803500022234508,
+          "schedule": {
+            "value": 0.13803500022234508,
+            "start": 8.681360544217688,
+            "tau": 0.045
+          }
+        }
+      },
+      "restored": {
+        "base": 0.45,
+        "effective": 0.45,
+        "applied": {
+          "value": 0.13803500022234508,
+          "schedule": {
+            "value": 0.13803500022234508,
+            "start": 8.811972789115647,
+            "tau": 0.045
+          }
+        }
+      },
+      "graph": {
+        "base": 0.45,
+        "effective": 0.58,
+        "applied": {
+          "value": 0.17791177806435587,
+          "schedule": {
+            "value": 0.17791177806435587,
+            "start": 8.861315192743763,
+            "tau": 0.045
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": "1",
+        "quantity": "Road texture blend",
+        "unit": "ratio",
+        "displayUnit": "percent",
+        "representation": "fraction",
+        "scale": 1,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "coastUpdate → COAST.g.gain",
+      "indirect": "Blend × calibrated recording gain reaches the road spatial bus, bypassing engine FX",
+      "persistedField": "0.45",
+      "expected": 0.13803500022234508,
+      "graphExpected": 0.17791177806435587,
+      "inventoryId": "param-coastLevel",
+      "name": "Road texture level",
+      "behavior": "road-blend",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Sample playback and scalar modulation approximate the bed. Exact context signals and transfer/enable behavior require additional access. Stock WIRE19 target and source coastLevel (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spImmersion",
+      "original": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.5680999999999999,
+          "schedule": {
+            "value": 0.5680999999999999,
+            "start": 8.919365079365079,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": 0.7,
+        "effective": 0.7,
+        "applied": {
+          "value": 0.6118,
+          "schedule": {
+            "value": 0.6118,
+            "start": 8.92517006802721,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": 0.7,
+        "effective": 0.7,
+        "applied": {
+          "value": 0.6118,
+          "schedule": {
+            "value": 0.6118,
+            "start": 8.98031746031746,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": 0.7,
+        "effective": 0.45,
+        "applied": {
+          "value": 0.3933,
+          "schedule": {
+            "value": 0.3933,
+            "start": 8.99482993197279,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road wet.gain",
+      "indirect": "Spatial matrix depends on width and output mode",
+      "persistedField": "0.7",
+      "expected": 0.6118,
+      "graphExpected": 0.3933,
+      "inventoryId": "param-spImmersion",
+      "name": "Immersion",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spImmersion (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spWidth_road",
+      "original": {
+        "base": 0.95,
+        "effective": 0.95,
+        "applied": {
+          "value": 0.5680999999999999,
+          "schedule": {
+            "value": 0.5680999999999999,
+            "start": 9.073197278911564,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": 0.8,
+        "effective": 0.8,
+        "applied": {
+          "value": 0.47840000000000005,
+          "schedule": {
+            "value": 0.47840000000000005,
+            "start": 9.087709750566894,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": 0.8,
+        "effective": 0.8,
+        "applied": {
+          "value": 0.47840000000000005,
+          "schedule": {
+            "value": 0.47840000000000005,
+            "start": 9.244444444444444,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": 0.8,
+        "effective": 0.34,
+        "applied": {
+          "value": 0.20332000000000003,
+          "schedule": {
+            "value": 0.20332000000000003,
+            "start": 9.261859410430839,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road wet.gain",
+      "indirect": "Also sets leg pan and direct gain",
+      "persistedField": "0.8",
+      "expected": 0.4784000000000001,
+      "graphExpected": 0.20332000000000006,
+      "inventoryId": "param-spWidth_road",
+      "name": "road width",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spWidth_road (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spPan_road",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 9.299591836734693,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": -0.4,
+        "effective": -0.4,
+        "applied": {
+          "value": -0.9216220873638744,
+          "schedule": {
+            "value": -0.9216220873638744,
+            "start": 9.311201814058958,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": -0.4,
+        "effective": -0.4,
+        "applied": {
+          "value": -0.9216220873638744,
+          "schedule": {
+            "value": -0.9216220873638744,
+            "start": 9.375056689342404,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": -0.4,
+        "effective": 0.3,
+        "applied": {
+          "value": 0.7078046968007872,
+          "schedule": {
+            "value": 0.7078046968007872,
+            "start": 9.386666666666667,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          -1,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road PannerNode.positionX",
+      "indirect": "Projects angle onto depth-scaled distance; also offsets reflection pan",
+      "persistedField": "-0.4",
+      "expected": -0.9216220873638744,
+      "graphExpected": 0.7078046968007872,
+      "inventoryId": "param-spPan_road",
+      "name": "road pan",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spPan_road (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spDist_road",
+      "original": {
+        "base": 0.8,
+        "effective": 0.8,
+        "applied": {
+          "value": -1.7200000000000002,
+          "schedule": {
+            "value": -1.7200000000000002,
+            "start": 9.430204081632652,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": 0.75,
+        "effective": 0.75,
+        "applied": {
+          "value": -1.675,
+          "schedule": {
+            "value": -1.675,
+            "start": 9.438911564625851,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": 0.75,
+        "effective": 0.75,
+        "applied": {
+          "value": -1.675,
+          "schedule": {
+            "value": -1.675,
+            "start": 9.47374149659864,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": 0.75,
+        "effective": 0.35,
+        "applied": {
+          "value": -1.315,
+          "schedule": {
+            "value": -1.315,
+            "start": 9.491156462585034,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road PannerNode.positionZ",
+      "indirect": "Depth multiplies per-road distance before HRTF calculation",
+      "persistedField": "0.75",
+      "expected": -1.675,
+      "graphExpected": -1.315,
+      "inventoryId": "param-spDist_road",
+      "name": "road distance",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spDist_road (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spDiffuse",
+      "original": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.26249999999999996,
+          "schedule": {
+            "value": 0.26249999999999996,
+            "start": 9.520181405895691,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": 0.75,
+        "effective": 0.75,
+        "applied": {
+          "value": 0.1875,
+          "schedule": {
+            "value": 0.1875,
+            "start": 9.525986394557822,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": 0.75,
+        "effective": 0.75,
+        "applied": {
+          "value": 0.1875,
+          "schedule": {
+            "value": 0.1875,
+            "start": 9.607256235827665,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": 0.75,
+        "effective": 0.45,
+        "applied": {
+          "value": 0.41250000000000003,
+          "schedule": {
+            "value": 0.41250000000000003,
+            "start": 9.630476190476191,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road PannerNode direct branch gain",
+      "indirect": "Diffuse level also changes the reflection path",
+      "persistedField": "0.75",
+      "expected": 0.1875,
+      "graphExpected": 0.41250000000000003,
+      "inventoryId": "param-spDiffuse",
+      "name": "Diffusion / envelopment",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spDiffuse (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "spReflections",
+      "original": {
+        "base": 0.3,
+        "effective": 0.3,
+        "applied": {
+          "value": 0.49452500000000005,
+          "schedule": {
+            "value": 0.49452500000000005,
+            "start": 9.682721088435374,
+            "tau": 0.06
+          }
+        }
+      },
+      "modified": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.5747625,
+          "schedule": {
+            "value": 0.5747625,
+            "start": 9.703038548752835,
+            "tau": 0.06
+          }
+        }
+      },
+      "restored": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.5747625,
+          "schedule": {
+            "value": 0.5747625,
+            "start": 9.787210884353742,
+            "tau": 0.06
+          }
+        }
+      },
+      "graph": {
+        "base": 0.65,
+        "effective": 0.4,
+        "applied": {
+          "value": 0.5174500000000001,
+          "schedule": {
+            "value": 0.5174500000000001,
+            "start": 9.793015873015873,
+            "tau": 0.06
+          }
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "spatialUpdate → road diffuse branch gain",
+      "indirect": "Also scales late reflection legs",
+      "persistedField": "0.65",
+      "expected": 0.5747625,
+      "graphExpected": 0.5174500000000001,
+      "inventoryId": "param-spReflections",
+      "name": "Early reflections",
+      "behavior": "spatial-output",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Studio Tap, gain, pan and delay allow parallel processing. No equivalent cabin coordinate or listener-frame transform. Stock WIRE19 target and source spReflections (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "rbLevel",
+      "original": {
+        "base": 0.5,
+        "effective": 0.5,
+        "applied": {
+          "value": 0.08464654501280582,
+          "schedule": {
+            "value": 0.08464654501280582,
+            "start": 9.810430839002267,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "modified": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.06941016691050077,
+          "schedule": {
+            "value": 0.06941016691050077,
+            "start": 9.813333333333333,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "restored": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.06941016691050077,
+          "schedule": {
+            "value": 0.06941016691050077,
+            "start": 9.865578231292517,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "graph": {
+        "base": 0.41,
+        "effective": 0.6,
+        "applied": {
+          "value": 0.10157585401536698,
+          "schedule": {
+            "value": 0.10157585401536698,
+            "start": 9.874285714285714,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "rbUpdate → right-hand Level gain",
+      "indirect": "Voice rank and filtered path are separate gates; test keeps a synthetic reed loaded",
+      "persistedField": "0.41",
+      "expected": 0.06941016691050077,
+      "graphExpected": 0.10157585401536698,
+      "inventoryId": "param-rbLevel",
+      "name": "Right-hand bayan level",
+      "behavior": "bayan-right",
+      "previousConfidence": "High (specific source trace)",
+      "previousEquivalent": "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators. Stock WIRE19 target and source rbLevel (ratio).",
+      "remaining": "Per-control source trace. Device playback and musical equivalence unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "rbImprint",
+      "original": {
+        "base": 0,
+        "effective": 0,
+        "applied": {
+          "value": 0,
+          "schedule": {
+            "value": 0,
+            "start": 9.900408163265306,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "modified": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.03701875568560041,
+          "schedule": {
+            "value": 0.03701875568560041,
+            "start": 9.906213151927437,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "restored": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.03701875568560041,
+          "schedule": {
+            "value": 0.03701875568560041,
+            "start": 9.958458049886621,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "graph": {
+        "base": 0.41,
+        "effective": 0.6,
+        "applied": {
+          "value": 0.05417378880819571,
+          "schedule": {
+            "value": 0.05417378880819571,
+            "start": 9.978775510204082,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "rbUpdate → right-hand Imprint gain",
+      "indirect": "Voice rank and filtered path are separate gates; test keeps a synthetic reed loaded",
+      "persistedField": "0.41",
+      "expected": 0.0370187556856004,
+      "graphExpected": 0.05417378880819572,
+      "inventoryId": "param-rbImprint",
+      "name": "Spectral imprint",
+      "behavior": "bayan-right",
+      "previousConfidence": "High (specific source trace)",
+      "previousEquivalent": "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators. Stock WIRE19 target and source rbImprint (ratio).",
+      "remaining": "Per-control source trace. Device playback and musical equivalence unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "rbResonance",
+      "original": {
+        "base": 0.65,
+        "effective": 0.65,
+        "applied": {
+          "value": 0.07947370059535658,
+          "schedule": {
+            "value": 0.07947370059535658,
+            "start": 10.00780045351474,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "modified": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.050129564990917225,
+          "schedule": {
+            "value": 0.050129564990917225,
+            "start": 10.019410430839002,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "restored": {
+        "base": 0.41,
+        "effective": 0.41,
+        "applied": {
+          "value": 0.050129564990917225,
+          "schedule": {
+            "value": 0.050129564990917225,
+            "start": 10.091972789115646,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "graph": {
+        "base": 0.41,
+        "effective": 0.6,
+        "applied": {
+          "value": 0.07336033901109837,
+          "schedule": {
+            "value": 0.07336033901109837,
+            "start": 10.120997732426304,
+            "tau": 0.045
+          },
+          "pressure": 0.1881034333617907
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "rbUpdate → right-hand Resonance gain",
+      "indirect": "Voice rank and filtered path are separate gates; test keeps a synthetic reed loaded",
+      "persistedField": "0.41",
+      "expected": 0.05012956499091722,
+      "graphExpected": 0.07336033901109837,
+      "inventoryId": "param-rbResonance",
+      "name": "Sympathetic resonance",
+      "behavior": "bayan-right",
+      "previousConfidence": "High (specific source trace)",
+      "previousEquivalent": "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators. Stock WIRE19 target and source rbResonance (ratio).",
+      "remaining": "Per-control source trace. Device playback and musical equivalence unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "rbInertia",
+      "original": {
+        "base": 0.45,
+        "effective": 0.45,
+        "applied": {
+          "value": 0.1881034333617907
+        }
+      },
+      "modified": {
+        "base": 0.72,
+        "effective": 0.72,
+        "applied": {
+          "value": 0.17645294263529976
+        }
+      },
+      "restored": {
+        "base": 0.72,
+        "effective": 0.72,
+        "applied": {
+          "value": 0.17645294263529976
+        }
+      },
+      "graph": {
+        "base": 0.72,
+        "effective": 0.32,
+        "applied": {
+          "value": 0.19829524694677572
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "rbUpdate → RB.pressure",
+      "indirect": "Attack pressure controls right-hand levels",
+      "persistedField": "0.72",
+      "expected": 0.17645294263529976,
+      "graphExpected": 0.1982952469467757,
+      "inventoryId": "param-rbInertia",
+      "name": "Bayan inertia",
+      "behavior": "bayan-right",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators. Stock WIRE19 target and source rbInertia (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    },
+    {
+      "id": "rbShift",
+      "original": {
+        "base": 0.2,
+        "effective": 0.2,
+        "applied": {
+          "value": 0.1881034333617907
+        }
+      },
+      "modified": {
+        "base": 0.5,
+        "effective": 0.5,
+        "applied": {
+          "value": 0.19147612645338244
+        }
+      },
+      "restored": {
+        "base": 0.5,
+        "effective": 0.5,
+        "applied": {
+          "value": 0.19147612645338244
+        }
+      },
+      "graph": {
+        "base": 0.5,
+        "effective": 0.7,
+        "applied": {
+          "value": 0.1937245885144436
+        }
+      },
+      "unit": "ratio",
+      "quantity": {
+        "signalClass": "control",
+        "dataType": "float64",
+        "dimension": null,
+        "quantity": null,
+        "unit": null,
+        "displayUnit": null,
+        "representation": null,
+        "scale": null,
+        "range": [
+          0,
+          1
+        ],
+        "rate": "WIRE19 frame",
+        "temporal": null,
+        "magnitude": false
+      },
+      "control": {
+        "target": true,
+        "unit": "ratio"
+      },
+      "consumer": "rbUpdate → RB.pressure under a prepared shift pulse",
+      "indirect": "Gear-change pulse contributes pressure before voice and resonance gains",
+      "persistedField": "0.5",
+      "expected": 0.1914761264533824,
+      "graphExpected": 0.1937245885144436,
+      "inventoryId": "param-rbShift",
+      "name": "Gear-change pressure",
+      "behavior": "bayan-right",
+      "previousConfidence": "Medium (family trace)",
+      "previousEquivalent": "Control targets exist for several inputs. Studio can render a different sampled bank but cannot reconstruct this ranked, stateful selector with shipped generic operators. Stock WIRE19 target and source rbShift (ratio).",
+      "remaining": "Operation and consequence are at family level. Undo, assets and audio equivalence require per-control verification. Present in DOM, but not CSS-visible during snapshots. Applicability unverified.",
+      "tests": {
+        "changed": true,
+        "mainApplied": true,
+        "restored": true,
+        "graph": "Verified"
+      },
+      "confidence": "High (controlled binding and scheduled target)"
+    }
+  ]
+}
