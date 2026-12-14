@@ -1,0 +1,17 @@
+@import url("../stage-08/tokens.css");
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{width:min(1100px,92%);margin:30px auto 80px}
+header,nav{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+header{padding:12px 0;border-bottom:1px solid var(--line)}
+header strong{margin-right:auto;letter-spacing:.08em}
+h1{font-size:clamp(24px,3vw,36px);line-height:1.2;margin-top:40px}
+h2{margin:34px 0 8px;font-size:20px;color:var(--amber)}
+a{color:var(--accent);text-underline-offset:4px}
+p,li{max-width:84ch;color:#becbd6}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+section a,nav a{background:var(--panel);display:block;padding:13px 16px;text-decoration:none}
+section a:hover,nav a:hover{background:#283640}a.start{background:var(--accent);color:#11251d;font-weight:700}
+.shots{grid-template-columns:1fr 1fr}img{width:100%}article{overflow:auto;margin-top:48px;border-top:1px solid var(--line)}
+table{border-collapse:collapse;font-size:14px}td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+pre,code{overflow-wrap:anywhere;white-space:pre-wrap;color:#abd7ef}
+summary{cursor:pointer}
