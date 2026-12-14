@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>APEX · Phase IV capability coverage</title><link rel="stylesheet" href="phase.css"></head>
+<body><header><strong>APEX / Phase IV</strong><a href="index.html">Dashboard</a><a href="coverage-results.json">Results JSON</a><a href="coverage-evidence.csv">Evidence CSV</a></header>
+<main><h1>Capability coverage</h1>
+<p>Compare the original 64-behaviour ledger and scoped Phase IV evidence. Recalculate prerequisite bundles for the residual reconstruction problem. Whole-family requirements remain until their full contracts hold.</p>
+<form class="actions"><label>Budget <input id="budget" type="number" value="10" min="0" max="80"></label>
+<label>Budget unit <select id="metric"><option value="families">Families</option><option value="effort">Relative effort</option><option value="complexity">Relative complexity</option></select></label>
+<button>Find best bundle</button></form><p id="optimum" role="status"></p><p class="muted" id="covered"></p>
+<h2>Before and after</h2><label><input type="checkbox" id="showAll"> Show all 64 behaviours</label>
+<div class="table-frame"><table><thead><tr><th>Behaviour</th><th>Prior</th><th>Phase IV</th><th>Evidence scope</th><th>Remaining dependency</th></tr></thead><tbody id="records"></tbody></table></div>
+<details><summary>Direct and transitive frequencies</summary><div class="table-frame"><table><thead><tr><th>Family</th><th>Direct before → after</th><th>Transitive before → after</th><th>Immediate gain</th><th>With prerequisites</th></tr></thead><tbody id="frequencies"></tbody></table></div></details>
+</main><script src="../stage-07-phase-iii/coverage-solver.js"></script><script src="coverage-data.js"></script><script src="coverage-page.js"></script></body></html>

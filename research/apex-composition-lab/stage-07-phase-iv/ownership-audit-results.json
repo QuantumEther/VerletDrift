@@ -1,0 +1,551 @@
+{
+  "browser": "156.0.8078.79",
+  "newlyVerified": 9,
+  "verifiedGraphOverrides": 9,
+  "highConfidenceAdjustmentTotal": 59,
+  "auditedAdjustments": 459,
+  "sampleRate": 44100,
+  "records": [
+    {
+      "id": "labourAmount",
+      "manual": {
+        "displayed": 0.38,
+        "base": 0.38,
+        "effective": 0.38,
+        "schedule": {
+          "value": 0.20820979924511404,
+          "time": 2.4206802721088434,
+          "tau": 0.025
+        },
+        "instantaneous": 0.2773447334766388,
+        "expected": 0.20820979924511404
+      },
+      "drive": 0.82,
+      "output": "bass",
+      "consumer": "Envelope multiplier → LABOUR_FX.bass.gain",
+      "equivalent": "Typed gain multiply before attack/release",
+      "unit": "ratio",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 0.65,
+        "base": 0.65,
+        "effective": 0.65,
+        "schedule": {
+          "value": 0.3561483408140109,
+          "time": 2.382947845804989,
+          "tau": 0.025
+        },
+        "instantaneous": 0,
+        "expected": 0.3561483408140109
+      },
+      "restored": {
+        "displayed": 0.38,
+        "base": 0.38,
+        "effective": 0.38,
+        "schedule": {
+          "value": 0.20820979924511404,
+          "time": 14.625668934240363,
+          "tau": 0.025
+        },
+        "instantaneous": 0.2082097977399826,
+        "expected": 0.20820979924511404
+      },
+      "graph": {
+        "displayed": 0.38,
+        "base": 0.38,
+        "effective": 0.82,
+        "schedule": {
+          "value": 0.44929482994998293,
+          "time": 14.651791383219955,
+          "tau": 0.025
+        },
+        "instantaneous": 0.2082097977399826,
+        "expected": 0.44929482994998293
+      },
+      "persistence": "0.38",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "labourThreshold",
+      "manual": {
+        "displayed": 1950,
+        "base": 1950,
+        "effective": 1950,
+        "schedule": {
+          "value": 0.15349804661924304,
+          "time": 14.680816326530612,
+          "tau": 0.025
+        },
+        "instantaneous": 0.32569074630737305,
+        "expected": 0.15349804661924304
+      },
+      "drive": 3100,
+      "output": "bass",
+      "consumer": "Low-RPM window → envelope → LABOUR_FX.bass.gain",
+      "equivalent": "Clamped RPM mapping and Power with explicit units",
+      "unit": "rpm",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 2500,
+        "base": 2500,
+        "effective": 2500,
+        "schedule": {
+          "value": 0.3561483408140109,
+          "time": 14.660498866213151,
+          "tau": 0.025
+        },
+        "instantaneous": 0.2789614796638489,
+        "expected": 0.3561483408140109
+      },
+      "restored": {
+        "displayed": 1950,
+        "base": 1950,
+        "effective": 1950,
+        "schedule": {
+          "value": 0.15349804661924304,
+          "time": 30.226575963718822,
+          "tau": 0.025
+        },
+        "instantaneous": 0.15349805355072021,
+        "expected": 0.15349804661924304
+      },
+      "graph": {
+        "displayed": 1950,
+        "base": 1950,
+        "effective": 3100,
+        "schedule": {
+          "value": 0.4671760687285409,
+          "time": 30.26140589569161,
+          "tau": 0.025
+        },
+        "instantaneous": 0.15349805355072021,
+        "expected": 0.4671760687285409
+      },
+      "persistence": "1950",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "labourBass",
+      "manual": {
+        "displayed": 2,
+        "base": 2,
+        "effective": 2,
+        "schedule": {
+          "value": 0.17807417040700546,
+          "time": 30.30204081632653,
+          "tau": 0.025
+        },
+        "instantaneous": 0.3564966917037964,
+        "expected": 0.17807417040700546
+      },
+      "drive": 7,
+      "output": "bass",
+      "consumer": "Envelope × dB magnitude → LABOUR_FX.bass.gain",
+      "equivalent": "Scaled filter-gain command; dB magnitude is an intentional mapping",
+      "unit": "dB",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 4,
+        "base": 4,
+        "effective": 4,
+        "schedule": {
+          "value": 0.3561483408140109,
+          "time": 30.284625850340134,
+          "tau": 0.025
+        },
+        "instantaneous": 0.3567468225955963,
+        "expected": 0.3561483408140109
+      },
+      "restored": {
+        "displayed": 2,
+        "base": 2,
+        "effective": 2,
+        "schedule": {
+          "value": 0.17807417040700546,
+          "time": 46.09160997732426,
+          "tau": 0.025
+        },
+        "instantaneous": 0.1780741661787033,
+        "expected": 0.17807417040700546
+      },
+      "graph": {
+        "displayed": 2,
+        "base": 2,
+        "effective": 7,
+        "schedule": {
+          "value": 0.6232595964245191,
+          "time": 46.14095238095238,
+          "tau": 0.025
+        },
+        "instantaneous": 0.1780741661787033,
+        "expected": 0.6232595964245191
+      },
+      "persistence": "2",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "boomHz",
+      "manual": {
+        "displayed": 85,
+        "base": 85,
+        "effective": 85,
+        "schedule": {
+          "value": 85,
+          "time": 46.187392290249434,
+          "tau": 0.025
+        },
+        "instantaneous": 105,
+        "expected": 85
+      },
+      "drive": 160,
+      "output": "hz",
+      "consumer": "LABOUR_FX.boom.frequency",
+      "equivalent": "Typed frequency constant or calculated Hz",
+      "unit": "Hz",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 105,
+        "base": 105,
+        "effective": 105,
+        "schedule": {
+          "value": 105,
+          "time": 46.16997732426304,
+          "tau": 0.025
+        },
+        "instantaneous": 105,
+        "expected": 105
+      },
+      "restored": {
+        "displayed": 85,
+        "base": 85,
+        "effective": 85,
+        "schedule": {
+          "value": 85,
+          "time": 62.33106575963719,
+          "tau": 0.025
+        },
+        "instantaneous": 85,
+        "expected": 85
+      },
+      "graph": {
+        "displayed": 85,
+        "base": 85,
+        "effective": 160,
+        "schedule": {
+          "value": 160,
+          "time": 62.36589569160998,
+          "tau": 0.025
+        },
+        "instantaneous": 85,
+        "expected": 160
+      },
+      "persistence": "85",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "boomGain",
+      "manual": {
+        "displayed": 3,
+        "base": 3,
+        "effective": 3,
+        "schedule": {
+          "value": 0.2671112556105082,
+          "time": 62.43555555555555,
+          "tau": 0.025
+        },
+        "instantaneous": 0.5342224836349487,
+        "expected": 0.2671112556105082
+      },
+      "drive": 10,
+      "output": "boom",
+      "consumer": "Envelope × dB magnitude → LABOUR_FX.boom.gain",
+      "equivalent": "Scaled peak gain",
+      "unit": "dB",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 6,
+        "base": 6,
+        "effective": 6,
+        "schedule": {
+          "value": 0.5342225112210164,
+          "time": 62.400725623582765,
+          "tau": 0.025
+        },
+        "instantaneous": 0.5342224836349487,
+        "expected": 0.5342225112210164
+      },
+      "restored": {
+        "displayed": 3,
+        "base": 3,
+        "effective": 3,
+        "schedule": {
+          "value": 0.2671112556105082,
+          "time": 81.82131519274377,
+          "tau": 0.025
+        },
+        "instantaneous": 0.26711124181747437,
+        "expected": 0.2671112556105082
+      },
+      "graph": {
+        "displayed": 3,
+        "base": 3,
+        "effective": 10,
+        "schedule": {
+          "value": 0.8903708520350273,
+          "time": 81.90258503401361,
+          "tau": 0.025
+        },
+        "instantaneous": 0.26711124181747437,
+        "expected": 0.8903708520350273
+      },
+      "persistence": "3",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "boomQ",
+      "manual": {
+        "displayed": 0.8,
+        "base": 0.8,
+        "effective": 0.8,
+        "schedule": {
+          "value": 0.8,
+          "time": 81.99256235827664,
+          "tau": 0.025
+        },
+        "instantaneous": 1.2000000476837158,
+        "expected": 0.8
+      },
+      "drive": 2,
+      "output": "q",
+      "consumer": "LABOUR_FX.boom.Q",
+      "equivalent": "Classified filter Q input",
+      "unit": "scalar",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 1.2,
+        "base": 1.2,
+        "effective": 1.2,
+        "schedule": {
+          "value": 1.2,
+          "time": 81.95192743764173,
+          "tau": 0.025
+        },
+        "instantaneous": 1.2000000476837158,
+        "expected": 1.2
+      },
+      "restored": {
+        "displayed": 0.8,
+        "base": 0.8,
+        "effective": 0.8,
+        "schedule": {
+          "value": 0.8,
+          "time": 96.15092970521542,
+          "tau": 0.025
+        },
+        "instantaneous": 0.800000011920929,
+        "expected": 0.8
+      },
+      "graph": {
+        "displayed": 0.8,
+        "base": 0.8,
+        "effective": 2,
+        "schedule": {
+          "value": 2,
+          "time": 96.17414965986394,
+          "tau": 0.025
+        },
+        "instantaneous": 0.800000011920929,
+        "expected": 2
+      },
+      "persistence": "0.8",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "rough",
+      "manual": {
+        "displayed": 0.08,
+        "base": 0.08,
+        "effective": 0.08,
+        "schedule": {
+          "value": 0.0071229668162802184,
+          "time": 96.26122448979592,
+          "tau": 0.025
+        },
+        "instantaneous": 0.010684450156986713,
+        "expected": 0.0071229668162802184
+      },
+      "drive": 0.3,
+      "output": "depth",
+      "consumer": "Envelope × roughness → LABOUR_FX.depth.gain and complementary pulse",
+      "equivalent": "Clamped gain multiply with complementary amplitude",
+      "unit": "ratio",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 0.12,
+        "base": 0.12,
+        "effective": 0.12,
+        "schedule": {
+          "value": 0.010684450224420328,
+          "time": 96.22058956916099,
+          "tau": 0.025
+        },
+        "instantaneous": 0.010684450156986713,
+        "expected": 0.010684450224420328
+      },
+      "restored": {
+        "displayed": 0.08,
+        "base": 0.08,
+        "effective": 0.08,
+        "schedule": {
+          "value": 0.0071229668162802184,
+          "time": 111.801179138322,
+          "tau": 0.025
+        },
+        "instantaneous": 0.007122966926544905,
+        "expected": 0.0071229668162802184
+      },
+      "graph": {
+        "displayed": 0.08,
+        "base": 0.08,
+        "effective": 0.3,
+        "schedule": {
+          "value": 0.02671112556105082,
+          "time": 111.83020408163266,
+          "tau": 0.025
+        },
+        "instantaneous": 0.007122966926544905,
+        "expected": 0.02671112556105082
+      },
+      "persistence": "0.08",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "labourAttack",
+      "manual": {
+        "displayed": 0.05,
+        "base": 0.05,
+        "effective": 0.05,
+        "schedule": {
+          "value": 0.48442006331384413,
+          "time": 111.88244897959184,
+          "tau": 0.025
+        },
+        "instantaneous": 0.3561483323574066,
+        "expected": 0.48442006331384413
+      },
+      "drive": 0.19,
+      "output": "bass",
+      "consumer": "Asymmetric envelope rise → LABOUR_FX.bass.gain",
+      "equivalent": "Temporal attack/release smoothing with verified seconds",
+      "unit": "s",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 0.08,
+        "base": 0.08,
+        "effective": 0.08,
+        "schedule": {
+          "value": 0.3561483408140109,
+          "time": 111.87083900226757,
+          "tau": 0.025
+        },
+        "instantaneous": 0.3561483323574066,
+        "expected": 0.3561483408140109
+      },
+      "restored": {
+        "displayed": 0.05,
+        "base": 0.05,
+        "effective": 0.05,
+        "schedule": {
+          "value": 0.48442006331384413,
+          "time": 132.26086167800455,
+          "tau": 0.025
+        },
+        "instantaneous": 0.4844200611114502,
+        "expected": 0.48442006331384413
+      },
+      "graph": {
+        "displayed": 0.05,
+        "base": 0.05,
+        "effective": 0.19,
+        "schedule": {
+          "value": 0.17731563637908163,
+          "time": 132.26086167800455,
+          "tau": 0.025
+        },
+        "instantaneous": 0.4844200611114502,
+        "expected": 0.17731563637908163
+      },
+      "persistence": "0.05",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    },
+    {
+      "id": "labourRelease",
+      "manual": {
+        "displayed": 0.11,
+        "base": 0.11,
+        "effective": 0.11,
+        "schedule": {
+          "value": 1.8540628706358668,
+          "time": 132.2898866213152,
+          "tau": 0.025
+        },
+        "instantaneous": 1.569128155708313,
+        "expected": 1.8540628706358668
+      },
+      "drive": 0.4,
+      "output": "bass",
+      "initial": 0.62,
+      "consumer": "Asymmetric envelope fall → LABOUR_FX.bass.gain",
+      "equivalent": "Temporal attack/release smoothing with verified seconds",
+      "unit": "s",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "original": {
+        "displayed": 0.18,
+        "base": 0.18,
+        "effective": 0.18,
+        "schedule": {
+          "value": 2.064377996674458,
+          "time": 132.26086167800455,
+          "tau": 0.025
+        },
+        "instantaneous": 0.4844200611114502,
+        "expected": 2.064377996674458
+      },
+      "restored": {
+        "displayed": 0.11,
+        "base": 0.11,
+        "effective": 0.11,
+        "schedule": {
+          "value": 1.8540628706358668,
+          "time": 143.88825396825396,
+          "tau": 0.025
+        },
+        "instantaneous": 1.8540629148483276,
+        "expected": 1.8540628706358668
+      },
+      "graph": {
+        "displayed": 0.11,
+        "base": 0.11,
+        "effective": 0.4,
+        "schedule": {
+          "value": 2.278639789726073,
+          "time": 143.89986394557823,
+          "tau": 0.025
+        },
+        "instantaneous": 1.8540629148483276,
+        "expected": 2.278639789726073
+      },
+      "persistence": "0.11",
+      "indirect": "Labour filter and blended engine path",
+      "confidence": "Controlled native AudioParam scheduling"
+    }
+  ]
+}

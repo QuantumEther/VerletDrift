@@ -1,0 +1,188 @@
+{
+  "baseline": "stage-07-phase-iii/updated-inventory.json",
+  "newlyVerified": 9,
+  "highConfidenceAdjustmentTotal": 59,
+  "auditedAdjustments": 459,
+  "rows": [
+    {
+      "id": "param-labourAmount",
+      "key": "labourAmount",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Envelope multiplier → LABOUR_FX.bass.gain",
+      "equivalent": "Typed gain multiply before attack/release",
+      "unit": "ratio",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 0.38,
+      "effective": 0.82,
+      "schedule": {
+        "value": 0.44929482994998293,
+        "time": 18.381496598639455,
+        "tau": 0.025
+      },
+      "restored": 0.38
+    },
+    {
+      "id": "param-labourThreshold",
+      "key": "labourThreshold",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Low-RPM window → envelope → LABOUR_FX.bass.gain",
+      "equivalent": "Clamped RPM mapping and Power with explicit units",
+      "unit": "rpm",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 1950,
+      "effective": 3100,
+      "schedule": {
+        "value": 0.4671760687285409,
+        "time": 31.4659410430839,
+        "tau": 0.025
+      },
+      "restored": 1950
+    },
+    {
+      "id": "param-labourBass",
+      "key": "labourBass",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Envelope × dB magnitude → LABOUR_FX.bass.gain",
+      "equivalent": "Scaled filter-gain command; dB magnitude is an intentional mapping",
+      "unit": "dB",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 2,
+      "effective": 7,
+      "schedule": {
+        "value": 0.6232595964245191,
+        "time": 39.970249433106574,
+        "tau": 0.025
+      },
+      "restored": 2
+    },
+    {
+      "id": "param-boomHz",
+      "key": "boomHz",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "LABOUR_FX.boom.frequency",
+      "equivalent": "Typed frequency constant or calculated Hz",
+      "unit": "Hz",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 85,
+      "effective": 160,
+      "schedule": {
+        "value": 160,
+        "time": 43.82185941043084,
+        "tau": 0.025
+      },
+      "restored": 85
+    },
+    {
+      "id": "param-boomGain",
+      "key": "boomGain",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Envelope × dB magnitude → LABOUR_FX.boom.gain",
+      "equivalent": "Scaled peak gain",
+      "unit": "dB",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 3,
+      "effective": 10,
+      "schedule": {
+        "value": 0.8903708520350273,
+        "time": 47.73151927437642,
+        "tau": 0.025
+      },
+      "restored": 3
+    },
+    {
+      "id": "param-boomQ",
+      "key": "boomQ",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "LABOUR_FX.boom.Q",
+      "equivalent": "Classified filter Q input",
+      "unit": "scalar",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 0.8,
+      "effective": 2,
+      "schedule": {
+        "value": 2,
+        "time": 52.34068027210884,
+        "tau": 0.025
+      },
+      "restored": 0.8
+    },
+    {
+      "id": "param-rough",
+      "key": "rough",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Envelope × roughness → LABOUR_FX.depth.gain and complementary pulse",
+      "equivalent": "Clamped gain multiply with complementary amplitude",
+      "unit": "ratio",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 0.08,
+      "effective": 0.3,
+      "schedule": {
+        "value": 0.02671112556105082,
+        "time": 58.020861678004536,
+        "tau": 0.025
+      },
+      "restored": 0.08
+    },
+    {
+      "id": "param-labourAttack",
+      "key": "labourAttack",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Asymmetric envelope rise → LABOUR_FX.bass.gain",
+      "equivalent": "Temporal attack/release smoothing with verified seconds",
+      "unit": "s",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 0.05,
+      "effective": 0.19,
+      "schedule": {
+        "value": 0.17731563637908163,
+        "time": 70.99210884353741,
+        "tau": 0.025
+      },
+      "restored": 0.05
+    },
+    {
+      "id": "param-labourRelease",
+      "key": "labourRelease",
+      "confidence": "High (individual controlled native AudioParam observation)",
+      "verification": "Manual edit, preset restore and active WIRE19 override match independent target calculation.",
+      "evidence": "ownership-audit-results.json",
+      "owner": "Native LABOUR_FX / WIRE19 effective control",
+      "consumer": "Asymmetric envelope fall → LABOUR_FX.bass.gain",
+      "equivalent": "Temporal attack/release smoothing with verified seconds",
+      "unit": "s",
+      "scope": "Controlled target at 1700 RPM in second gear. Audio output and private recordings still unverified.",
+      "base": 0.11,
+      "effective": 0.4,
+      "schedule": {
+        "value": 2.278639789726073,
+        "time": 82.0215873015873,
+        "tau": 0.025
+      },
+      "restored": 0.11
+    }
+  ]
+}
