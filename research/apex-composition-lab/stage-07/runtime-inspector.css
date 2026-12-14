@@ -1,0 +1,36 @@
+.runtime-ownership {
+  width: min(960px, calc(100vw - 28px));
+  color: var(--text, #e7f0f7);
+  background: #121e28;
+  border: 1px solid #557487;
+  border-radius: 8px;
+  padding: 14px;
+  font: 13px/1.4 system-ui;
+  color-scheme: dark;
+}
+.runtime-ownership::backdrop { background: #09141db0; }
+.runtime-ownership header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.runtime-ownership header strong { flex: 1; font-size: 16px; }
+.runtime-ownership button, .runtime-ownership select, .runtime-ownership textarea {
+  font: inherit;
+  min-width: 0;
+  color: inherit;
+  background: #192632;
+  border: 1px solid #486073;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+.runtime-ownership :focus-visible { outline: 2px solid #9de5ef; }
+.runtime-ownership-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.runtime-ownership-columns select { max-width: 100%; }
+.runtime-ownership dl { display: grid; grid-template-columns: minmax(90px, 33%) 1fr; margin: 8px 0; }
+.runtime-ownership dt, .runtime-ownership dd { padding: 3px 5px; border-bottom: 1px solid #263b48; }
+.runtime-ownership dd { margin: 0; overflow-wrap: anywhere; }
+.runtime-ownership dt { color: #b6ccd9; }
+.runtime-ownership .ownership-different { color: #ffbb87; }
+.runtime-ownership summary { cursor: pointer; color: #9de5ef; }
+.runtime-ownership th, .runtime-ownership td { text-align: left; padding: 3px 4px; }
+.runtime-ownership textarea { width: 100%; min-height: 90px; }
+.runtime-ownership [hidden] { display: none !important; }
+.ownership-history { max-height: 150px; overflow: auto; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .runtime-ownership-columns { grid-template-columns: 1fr; } }
