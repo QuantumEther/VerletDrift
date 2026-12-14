@@ -1,0 +1,126 @@
+{
+  "first": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "rise": [
+    10,
+    3333.3333333333335,
+    1000,
+    3.3333333333333335,
+    1000
+  ],
+  "bridgeRise": 1000,
+  "timeBefore": 0.03,
+  "fall": [
+    -10,
+    -6000,
+    -1000,
+    -6,
+    -1000
+  ],
+  "bridgeFall": -1000,
+  "afterZero": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "afterGap": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "afterMissing": [
+    null,
+    100,
+    null,
+    0.1,
+    null
+  ],
+  "afterResume": [
+    0,
+    100,
+    0,
+    0.1,
+    0
+  ],
+  "cableResumed": 0,
+  "nodeResumed": 0,
+  "reconnected": 0,
+  "changed": 0,
+  "undone": 0,
+  "redone": 0,
+  "roundTrip": true,
+  "restored": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "rejected": {
+    "raw": "Connect the Typed Rate of Change input using a verified quantity binding",
+    "unverified": "Typed Rate of Change needs a verified input matching its configured quantity",
+    "version": "Unsupported typed derivative version or input quantity"
+  },
+  "metadata": [
+    {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Throttle opening rate",
+      "unit": "ratio/s",
+      "displayUnit": "ratio/s",
+      "representation": "fraction rate",
+      "scale": 1,
+      "range": null,
+      "rate": "WIRE19 frame",
+      "temporal": "Signed backward difference · elapsed seconds",
+      "magnitude": false
+    },
+    {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-1",
+      "quantity": "Throttle opening rate",
+      "unit": "pp/s",
+      "displayUnit": "pp/s",
+      "representation": "percentage-point rate",
+      "scale": 0.01,
+      "range": null,
+      "rate": "WIRE19 frame",
+      "temporal": "Signed backward difference · elapsed seconds",
+      "magnitude": false
+    },
+    {
+      "signalClass": "control",
+      "dataType": "float64",
+      "dimension": "T^-2",
+      "quantity": "Rotational acceleration",
+      "unit": "rpm/s",
+      "displayUnit": "rpm/s",
+      "representation": "linear",
+      "scale": 0.016666666666666666,
+      "range": null,
+      "rate": "WIRE19 frame",
+      "temporal": "Signed backward difference · elapsed seconds",
+      "magnitude": false
+    }
+  ],
+  "live": {
+    "clock": "Controlled host RAF",
+    "frames": 12,
+    "moving": 6,
+    "minFrameMs": 12,
+    "maxFrameMs": 230,
+    "positive": 18.56483387610168,
+    "negative": -22.975692017910124
+  }
+}

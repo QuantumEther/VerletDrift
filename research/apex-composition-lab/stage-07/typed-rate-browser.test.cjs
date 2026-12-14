@@ -7,8 +7,18 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../../..');
 const stage='research/apex-composition-lab/stage-07/';
 const anchor='histCommit();apexSessionSetup();apexWelcome();';
-const api=`window.testHost={WIRE19,studio,wireStockScope,wirePrepareGraph,wireApply,wireEvaluate,
- wireSignals,wireReadouts,studioRoutes,wireExportGraph,wireChange,wireQuantity,presetSnapshot,presetApply,histMove};`;
+const api=`
+let testControlsFrameTime=false;
+const requestRealFrame=window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame=callback=>callback===tick
+ ?requestRealFrame(time=>{if(!testControlsFrameTime)callback(time);})
+ :requestRealFrame(callback);
+window.testHost={WIRE19,studio,wireStockScope,wirePrepareGraph,wireApply,wireEvaluate,
+ wireSignals,wireReadouts,studioRoutes,wireExportGraph,wireChange,wireQuantity,presetSnapshot,presetApply,histMove,
+ throttleDemand,
+ beginTestFrames(){testControlsFrameTime=true;},
+ advanceTestFrames(gaps){for(const gap of gaps)tick(lastFrame+gap);}
+};`;
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const file=path.resolve(root,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
@@ -177,29 +187,62 @@ async function run(){
     }
     await live.locator('#studioDrive').click();
     await live.waitForFunction(()=>Number(document.querySelector('#studioLive').textContent.replaceAll(',','').match(/^(\d+) RPM/)?.[1])>500);
-    await live.evaluate(()=>{
+    const realClock=process.env.APEX_RATE_REALTIME==='1';
+    await live.evaluate(useRealClock=>{
       const {WIRE19:w,studio}=testHost;
+      if(!useRealClock)testHost.beginTestFrames();
       const pass=studio.frame;
       const edge=studio.links().find(l=>l.target==='e3-magnitude');
       window.liveSamples=[];
       studio.frame=function(ts){
         const node=w.nodes.get(edge.source);
         liveSamples.push({ts,elapsed:node.sampleElapsed,raw:w.values.get(edge.source),
+          demand:testHost.throttleDemand(),opening:w.values.get('throttle'),status:node.sampleStatus,
           applied:studio.signalMotion(studio.links().find(l=>l.target==='e3-signed')).raw});
         return pass.call(this,ts);
       };
-    });
+    },realClock);
     await live.locator('#e4Throttle').hover();
+    if(!realClock)await live.evaluate(()=>testHost.advanceTestFrames([16.7,16.7]));
     await live.mouse.down();
-    await live.waitForFunction(()=>liveSamples.some(s=>s.raw>1));
-    await live.mouse.up();
-    await live.waitForFunction(()=>liveSamples.some(s=>s.raw< -1));
+    try{
+      if(realClock)await live.waitForFunction(()=>liveSamples.some(s=>s.raw>1));
+      else await live.evaluate(()=>testHost.advanceTestFrames([16.7,12,29,130]));
+    }finally{await live.mouse.up();}
+    if(realClock){
+      try{await live.waitForFunction(()=>liveSamples.some(s=>s.raw< -1));}
+      catch(error){
+        // Preserve the actual failure and the measured time intervals for a later comparison.
+        const trace=await live.evaluate(()=>liveSamples);
+        console.error(JSON.stringify({realtimeReleaseMiss:true,samples:trace},null,2));
+        throw error;
+      }
+    }else await live.evaluate(()=>testHost.advanceTestFrames([25,230,0,280,14,17]));
     const samples=await live.evaluate(()=>liveSamples);
+    if(!realClock){
+      assert(samples.some(row=>row.status==='Rebased after frame gap'));
+      assert(samples.some(row=>row.demand===1));
+      assert.equal(samples.at(-1).demand,0);
+      for(let i=1;i<samples.length;i++){
+        const current=samples[i],previous=samples[i-1],gap=(current.ts-previous.ts)/1000;
+        const dt=Math.min(.05,gap),tau=current.demand>previous.opening?.045:.025;
+        const expectedOpening=current.demand+(previous.opening-current.demand)*Math.exp(-dt/tau);
+        close(current.opening,expectedOpening,1e-9);
+        if(gap===0){
+          close(current.raw,previous.raw);
+          close(current.elapsed,previous.elapsed);
+          continue;
+        }
+        close(current.raw,gap>.25?0:(expectedOpening-previous.opening)/gap);
+        close(current.elapsed,gap);
+        close(current.applied,current.raw*100);
+      }
+    }
     const moving=samples.map((s,i)=>({...s,gap:(s.ts-samples[i-1]?.ts)/1000})).filter(s=>s.gap>0&&Math.abs(s.raw)>1);
     assert(moving.some(s=>s.raw>1)&&moving.some(s=>s.raw< -1));
     for(const s of moving){close(s.applied,s.raw*100);close(s.elapsed,s.gap);}
     assert.deepEqual(errors,[]);
-    data.live={frames:samples.length,moving:moving.length,
+    data.live={clock:realClock?'Chromium RAF':'Controlled host RAF',frames:samples.length,moving:moving.length,
       minFrameMs:Math.min(...moving.map(s=>s.elapsed))*1000,maxFrameMs:Math.max(...moving.map(s=>s.elapsed))*1000,
       positive:Math.max(...moving.map(s=>s.raw)),negative:Math.min(...moving.map(s=>s.raw))};
     delete data.example;

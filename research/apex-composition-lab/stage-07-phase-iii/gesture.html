@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX Stage 07 · Throttle gesture</title>
+<style>
+  :root{color-scheme:dark;--ink:#e0e9f1;--muted:#98aec1;--panel:#121a22;--edge:#334b60;--teal:#6aefdb;--rose:#ff9da0;--amber:#ffd48e}
+  body{background:#0a1016;color:var(--ink);font:15px/1.6 system-ui,sans-serif;margin:0}
+  main{max-width:1080px;margin:auto;padding:clamp(18px,4vw,44px)}
+  h1{font-size:clamp(25px,3.8vw,44px);line-height:1.1}
+  h2{font-size:19px}
+  a{color:var(--teal)}
+  p{max-width:78ch}
+  small,.muted{color:var(--muted)}
+  .control-panel,.result-panel{padding:1em;background:var(--panel);border:1px solid var(--edge);border-radius:8px}
+  .control-panel{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+  label{display:grid;gap:4px;font-size:13px}
+  select,input:not([type=checkbox]){padding:.55em;background:#0a1016;border:1px solid var(--edge);border-radius:4px;color:var(--ink);font:inherit}
+  input[type=number]{width:7ch}
+  .toggle{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+  .result-panel{margin-top:16px}
+  .chart{width:100%;height:clamp(220px,39vw,360px);display:block}
+  .legend{display:flex;gap:1em;flex-wrap:wrap;font:13px/1.5 ui-monospace,monospace;margin:.4em 0}
+  .rate{color:var(--teal)}.demand{color:var(--muted)}.falling{color:var(--rose)}.event{color:var(--amber)}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:.35em .65em;border-bottom:1px solid var(--edge);text-align:left}
+</style>
+</head>
+<body><main>
+<nav><a href="index.html">Phase III research</a></nav>
+<h1>Throttle gesture</h1>
+<p>A signed derivative shows motion in the pedal signal. Compare and AND report continuous flags on each sample. The isolated one-shot detector waits for a sufficient release inside its opening window. No sound is triggered by this page.</p>
+<div class="control-panel">
+ <label>Input trace <select id="scenario"></select></label>
+ <label>Frame cadence <select id="cadence"><option value="steady">60 Hz</option><option value="slow">34 ms</option><option value="variable">Irregular (14–220 ms)</option><option value="gap">265 ms gap</option></select></label>
+ <label>Rise threshold · ratio/s <input id="rise" type="number" min="0.1" max="100" step="0.1" value="4"></label>
+ <label>Lift threshold · ratio/s <input id="lift" type="number" min="-100" max="-0.1" step="0.1" value="-4"></label>
+ <label class="toggle"><input id="enable" type="checkbox" checked> Enable detector</label>
+</div>
+<section class="result-panel">
+ <h2>Frame samples</h2>
+ <canvas id="chart" class="chart" aria-label="Signed throttle rate, pedal demand, and detected one-shot events over time"></canvas>
+ <p class="legend"><span class="rate">● signed rate</span> <span class="demand">● demand</span> <span class="falling">● threshold</span> <span class="event">● event</span></p>
+ <p id="status" role="status"></p>
+ <table id="events"><caption>One-shot events in the isolated detector</caption><thead><tr><th>Time (ms)</th><th>Duration (ms)</th><th>Rise (ratio/s)</th><th>Lift (ratio/s)</th></tr></thead><tbody></tbody></table>
+</section>
+<p>The preset exposes the rate and gated flags in WIRE19. Open Patch Studio, import the preset, start the fixture engine, then hold and release throttle. The stateful event rule runs only in this laboratory.</p>
+<p><a href="gesture-native-preset.json" download>Importable WIRE19 preset</a> · <a href="gesture-results.json">Measured traces</a> · <a href="timing.md">Timing and detector semantics</a></p>
+</main>
+<script src="../stage-07/quantities.js"></script>
+<script src="../stage-07/operations.js"></script>
+<script src="gesture.js"></script>
+<script src="gesture-view.js"></script>
+</body></html>

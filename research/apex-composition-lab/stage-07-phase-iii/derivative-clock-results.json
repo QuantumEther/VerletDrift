@@ -1,0 +1,236 @@
+{
+  "source": "Phase III modeled host filter, no audio scheduling",
+  "fps": [
+    240,
+    120,
+    60,
+    30
+  ],
+  "tests": [
+    "constant",
+    "linear up/down",
+    "step",
+    "rapid reversal",
+    "duplicate and invalid time",
+    "1 µs interval",
+    "265 ms RAF gap",
+    "250 ms boundary",
+    "overflow",
+    "missing signal",
+    "unobserved pulse"
+  ],
+  "modeledThresholdMiss": {
+    "peak": 10.819467938582168,
+    "trough": -0.39779326087597006,
+    "records": [
+      {
+        "time": 0,
+        "demand": 0,
+        "opening": 0,
+        "rate": 0,
+        "rising": false,
+        "falling": false
+      },
+      {
+        "time": 62,
+        "demand": 1,
+        "opening": 0.6708070121920944,
+        "rate": 10.819467938582168,
+        "rising": true,
+        "falling": false
+      },
+      {
+        "time": 74,
+        "demand": 1,
+        "opening": 0.7478617618469968,
+        "rate": 6.421229137908536,
+        "rising": true,
+        "falling": false
+      },
+      {
+        "time": 339,
+        "demand": 0,
+        "opening": 0.10121208336139553,
+        "rate": 0,
+        "rising": false,
+        "falling": false
+      },
+      {
+        "time": 559,
+        "demand": 0,
+        "opening": 0.013697565968682116,
+        "rate": -0.39779326087597006,
+        "rising": false,
+        "falling": false
+      },
+      {
+        "time": 779,
+        "demand": 0,
+        "opening": 0.0018537639700237814,
+        "rate": -0.05383546363026515,
+        "rising": false,
+        "falling": false
+      },
+      {
+        "time": 841,
+        "demand": 0,
+        "opening": 0.00025087967193699614,
+        "rate": -0.02585297254978686,
+        "rising": false,
+        "falling": false
+      },
+      {
+        "time": 853,
+        "demand": 0,
+        "opening": 0.00015524017433638638,
+        "rate": -0.007969958133384147,
+        "rising": false,
+        "falling": false
+      }
+    ]
+  },
+  "priorAudit": {
+    "length": 37,
+    "maxRaw": 2.8752979519592423,
+    "minRaw": -0.5216922840588478,
+    "tail": [
+      {
+        "ts": 17609.3,
+        "elapsed": 0.1,
+        "raw": -0.0003500165291336896,
+        "applied": -0.03500165291336896
+      },
+      {
+        "ts": 17792.6,
+        "elapsed": 0.18329999999999927,
+        "raw": -0.00002584265472329742,
+        "applied": -0.002584265472329742
+      },
+      {
+        "ts": 17959.3,
+        "elapsed": 0.16670000000000074,
+        "raw": -0.0000038456966722859855,
+        "applied": -0.00038456966722859857
+      },
+      {
+        "ts": 18092.6,
+        "elapsed": 0.13329999999999928,
+        "raw": -6.508658915673984e-7,
+        "applied": -0.00006508658915673984
+      },
+      {
+        "ts": 18209.3,
+        "elapsed": 0.11670000000000073,
+        "raw": -1.0061479406384144e-7,
+        "applied": -0.000010061479406384144
+      },
+      {
+        "ts": 18359.3,
+        "elapsed": 0.15,
+        "raw": -1.0593817225585507e-8,
+        "applied": -0.0000010593817225585506
+      },
+      {
+        "ts": 18492.6,
+        "elapsed": 0.13329999999999928,
+        "raw": -1.6133352454405795e-9,
+        "applied": -1.6133352454405795e-7
+      },
+      {
+        "ts": 18592.6,
+        "elapsed": 0.1,
+        "raw": -2.910487961356138e-10,
+        "applied": -2.9104879613561378e-8
+      },
+      {
+        "ts": 18692.6,
+        "elapsed": 0.1,
+        "raw": -3.938917126068843e-11,
+        "applied": -3.938917126068843e-9
+      },
+      {
+        "ts": 18842.6,
+        "elapsed": 0.15,
+        "raw": -3.55382976601381e-12,
+        "applied": -3.5538297660138096e-10
+      },
+      {
+        "ts": 19075.9,
+        "elapsed": 0.23330000000000292,
+        "raw": -3.092318203760252e-13,
+        "applied": -3.092318203760252e-11
+      },
+      {
+        "ts": 19176,
+        "elapsed": 0.10009999999999855,
+        "raw": -9.753845554397292e-14,
+        "applied": -9.753845554397292e-12
+      },
+      {
+        "ts": 19275.9,
+        "elapsed": 0.09990000000000146,
+        "raw": -1.3226821723736188e-14,
+        "applied": -1.3226821723736188e-12
+      },
+      {
+        "ts": 19392.6,
+        "elapsed": 0.11669999999999708,
+        "raw": -1.5323612756107855e-15,
+        "applied": -1.5323612756107855e-13
+      },
+      {
+        "ts": 19492.6,
+        "elapsed": 0.1,
+        "raw": -2.4201543264728237e-16,
+        "applied": -2.4201543264728237e-14
+      },
+      {
+        "ts": 19609.3,
+        "elapsed": 0.11670000000000073,
+        "raw": -2.806617577116634e-17,
+        "applied": -2.806617577116634e-15
+      },
+      {
+        "ts": 19692.6,
+        "elapsed": 0.08329999999999928,
+        "raw": -5.3213292555443374e-18,
+        "applied": -5.321329255544337e-16
+      },
+      {
+        "ts": 19792.5,
+        "elapsed": 0.09990000000000146,
+        "raw": -6.004967772385321e-19,
+        "applied": -6.004967772385322e-17
+      },
+      {
+        "ts": 19892.5,
+        "elapsed": 0.1,
+        "raw": -8.118713302882079e-20,
+        "applied": -8.118713302882078e-18
+      },
+      {
+        "ts": 20025.8,
+        "elapsed": 0.13329999999999928,
+        "raw": -8.242673401068327e-21,
+        "applied": -8.2426734010683265e-19
+      }
+    ],
+    "throttle": 1.71973503965054e-22,
+    "node": {
+      "id": "node-typedRate-1",
+      "kind": "typedRate",
+      "operatorVersion": 1,
+      "profile": "throttle-ratio",
+      "inputUnit": "ratio",
+      "unit": "ratio/s",
+      "inputs": {},
+      "terms": [],
+      "sampleMode": "running",
+      "sampleStatus": "Sampling",
+      "sampleElapsed": 0.13329999999999928,
+      "output": -8.242673401068327e-21,
+      "previous": 1.71973503965054e-22
+    }
+  },
+  "realClockTest": "APEX_RATE_REALTIME=1 node typed-rate-browser.test.cjs"
+}
