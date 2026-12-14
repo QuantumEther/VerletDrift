@@ -1,0 +1,157 @@
+{
+  "format": "APEX09-Instrument",
+  "version": 1,
+  "graph": {
+    "name": "Bayan",
+    "nodes": [
+      {
+        "id": "n10",
+        "k": "keys",
+        "p": {
+          "degree": 2
+        },
+        "x": -670,
+        "y": 1702,
+        "mute": false
+      },
+      {
+        "id": "n11",
+        "k": "scale",
+        "p": {
+          "name": "Hijaz",
+          "root": 65.40639132514966,
+          "cents": [
+            0,
+            100,
+            400,
+            500,
+            700,
+            800,
+            1000
+          ]
+        },
+        "x": -446,
+        "y": 1702,
+        "mute": false
+      },
+      {
+        "id": "n12",
+        "k": "voice",
+        "p": {
+          "sound": "Bank",
+          "hz": 65.40639132514966,
+          "root": 32.70319566257483,
+          "level": 0.51,
+          "bankRef": {
+            "id": "cecd07f42a60e57f7babe65a8f106109f2f8b43a9d677c8efec1c738b1182e02",
+            "name": "Demo reeds",
+            "path": "Master/Demo reeds/Bb1 bass.wav"
+          },
+          "bankRoots": {},
+          "bankPitch": {
+            "ea5e3e6a2a0fa7826fc16545b89121ee862bfd405cb93aab79729b164e4e32e8": [
+              58.2712567787379,
+              58.27047018976124,
+              null,
+              0
+            ],
+            "60ebc26b5aacb873a334616312595b13eda09d1032057d048adff55907652747": [
+              16.35161598156317,
+              16.351597831287414,
+              null,
+              0
+            ],
+            "11bbef2c53f2bc107a688ec0c6a9e768e7a82bcd54dc99e0145bfc7379ff0585": [
+              65.40814898148035,
+              65.40639132514966,
+              null,
+              0
+            ],
+            "17f9a9724cb6424bcd97be5cbc2d9a5a96e8e6a649864e99131e749be794d72f": [
+              130.82321544031026,
+              130.8127826502993,
+              null,
+              0
+            ],
+            "7ec8761beb2c53c828e68a95c0bed00c4551b713c041f938830c9cbad5728fef": [
+              82.41058719749742,
+              82.4068892282175,
+              null,
+              0
+            ]
+          },
+          "bankVelocity": 96,
+          "bankMode": "sustain",
+          "bankSpan": 1200
+        },
+        "x": 452,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "n13",
+        "k": "filter",
+        "p": {
+          "cut": 4800,
+          "q": 0.65
+        },
+        "x": 678,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "n16",
+        "k": "out",
+        "p": {},
+        "x": 0,
+        "y": 0,
+        "mute": false
+      }
+    ],
+    "links": [
+      {
+        "a": "n10",
+        "b": "n11",
+        "i": "Degree"
+      },
+      {
+        "a": "n11",
+        "b": "n12",
+        "i": "Pitch"
+      },
+      {
+        "a": "n12",
+        "b": "n13",
+        "i": "In"
+      },
+      {
+        "a": "n13",
+        "b": "n16",
+        "i": "In"
+      }
+    ],
+    "groups": [
+      {
+        "id": "n14",
+        "name": "Bayan",
+        "icon": "wave",
+        "members": [
+          "n12",
+          "n13"
+        ],
+        "exposed": [
+          {
+            "id": "n12",
+            "key": "level"
+          },
+          {
+            "id": "n13",
+            "key": "cut"
+          }
+        ],
+        "x": -222,
+        "y": 1702
+      }
+    ]
+  }
+}

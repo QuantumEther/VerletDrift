@@ -16,7 +16,7 @@ for (const [k, v] of Object.entries(assets.patches)) templates[k] = ApexStudioMo
 const scales = {};
 for (let k of ['rast', 'hijaz', 'custom'])
   scales[k] = templates['maqam-' + k].nodes.get('e3-degree-table').collectionPlan.run({}).array.slice();
-const notes = 'A S D F G H J K L'.split(' '),
+const notes = 'Z X C V B H J K L'.split(' '),
   names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 function note(hz) {
   let m = Math.round(69 + 12 * Math.log2(hz / 440));
@@ -28,7 +28,7 @@ const spec = {
     'Audio',
     {},
     'engine',
-    'Vehicle simulation with the original engine playback chain. Uses measured driving signals throughout this patch.'
+    'Original engine playback chain. Driving continues when this source is muted or removed.'
   ],
   mix: [
     'Mix',
@@ -44,6 +44,8 @@ const spec = {
     'keys',
     'Select a degree with the pads or computer keys. Play scale steps through the full table.'
   ],
+  demand: ['Pedal demand', 'Ratio', {}, 'pedal', 'Requested throttle before the vehicle response.'],
+  gear: ['Gear', 'Gear', {}, 'mix', 'Selected physical gear. Reverse is −1 and neutral is 0.'],
   throttle: [
     'Throttle',
     'Ratio',
@@ -51,7 +53,7 @@ const spec = {
     'pedal',
     'A continuous pedal from 0 to 100%. Hold W for full throttle.'
   ],
-  rpm: ['Engine RPM', 'RPM', {}, 'dial', 'Simulated rev input from 930 to 6,500 RPM. Hold W to rev.'],
+  rpm: ['Engine RPM', 'RPM', {}, 'dial', 'Measured engine speed. Use Test to supply a manual RPM.'],
   speed: [
     'Road speed',
     'km/h',
@@ -141,6 +143,7 @@ const spec = {
 };
 const ranges = {
   Ratio: [0, 1],
+  Gear: [-1, 6],
   RPM: [930, 6500],
   'km/h': [0, 200],
   Degree: [0, 7],
@@ -150,10 +153,10 @@ const ranges = {
   Auto: [0, 1]
 };
 const kinds = Object.keys(spec),
-  pedals = ['throttle', 'rpm', 'speed', 'brake', 'clutch'],
+  pedals = ['throttle', 'rpm', 'speed', 'brake', 'clutch', 'gear', 'demand'],
   sounds = ['voice', 'engine', 'osc', 'motor'];
 const defaults = {
-  motor: { source: { kind: 'fixture', name: 'Generated demo' } },
+  motor: { level: 1, source: { kind: 'fixture', name: 'Generated demo' } },
   mix: { a: 0.92, b: 0.23, listen: '' },
   scale: { name: 'Rast', root: C1 * 2, cents: scales.rast },
   map: { lo: 0, hi: 1, min: 0, max: 1 },
@@ -314,7 +317,7 @@ const recipes = {
   hijaz: ['Maqam Hijaz', 'Compare a different second and third on the same voice.', 'keys'],
   custom: ['Maqam Custom', 'Explore the four-degree Phase IV tuning.', 'keys'],
   filter: ['Throttle filter', 'Open a low-pass filter as the engine revs.', 'throttle', 'filter', 200, 8000],
-  pitch: ['RPM oscillator', 'Sweep an oscillator in hertz with the RPM fader.', 'rpm', 'pitch', 90, 740],
+  pitch: ['RPM oscillator', 'Map measured RPM to a 90–740 Hz oscillator.', 'rpm', 'pitch', 90, 740],
   steps: ['RPM Maqam', 'Climb the Rast scale using engine RPM.', 'rpm', 'steps', 0, 7],
   blip: [
     'Pedal strike',
@@ -406,13 +409,13 @@ function compile(G) {
     !G ||
     !Array.isArray(G.nodes) ||
     !Array.isArray(G.links) ||
-    G.nodes.length > 32 ||
-    G.links.length > 80 ||
+    G.nodes.length > 96 ||
+    G.links.length > 192 ||
     typeof G.name !== 'string' ||
     G.name.length > 72 ||
     !G.name.trim()
   )
-    fail('Choose a valid Stage 09 patch with up to 32 nodes.');
+    fail('Choose a valid Stage 09 patch with up to 96 nodes.');
   const index = new Map(),
     ports = new Set(),
     order = [],
@@ -422,11 +425,7 @@ function compile(G) {
     ops = new Map(),
     types = new Map();
   for (const n of G.nodes) {
-    if (
-      n &&
-      ['keys', 'scale', 'motor', ...pedals].includes(n.k) &&
-      [...index.values()].some((a) => a.k === n.k)
-    )
+    if (n && ['motor', ...pedals].includes(n.k) && [...index.values()].some((a) => a.k === n.k))
       fail('This instrument supports one ' + n.k + ' source.');
     if (
       !n ||
@@ -442,6 +441,11 @@ function compile(G) {
     if (n.k === 'out' && order.includes('out')) fail('One master output per patch.');
     if (n.k === 'out') order.push('out');
     index.set(n.id, n);
+    if (typeof n.p !== 'object' || Array.isArray(n.p)) fail('Invalid parameters.');
+    if (pedals.includes(n.k) && n.p.test !== undefined) {
+      const [lo, hi] = testRange(n);
+      if (!Number.isFinite(n.p.test) || n.p.test < lo || n.p.test > hi) fail('Invalid Test value.');
+    }
     for (const k of Object.keys(defaults[n.k] || {})) {
       const v = n.p[k];
       if (limits[k] && (!Number.isFinite(v) || v < limits[k][0] || v > limits[k][1]))
@@ -533,6 +537,7 @@ function compile(G) {
     for (const id of seen) paths.add(id);
   }
   G.nodes.forEach(visit);
+  validateAssemblies(G, index);
   return { order, index, paths, ops, types, master };
 }
 function arrange(G) {
@@ -552,7 +557,7 @@ function arrange(G) {
   );
 }
 function snapshot() {
-  return JSON.stringify({ g, selected, degree, drive: live() ? {} : drive, loop });
+  return JSON.stringify({ g, selected, loop, room });
 }
 function push(before) {
   if (before === snapshot()) return;
@@ -567,61 +572,85 @@ function undo(redo = false) {
   if (!a.length) return;
   b.push(snapshot());
   let t = JSON.parse(a.pop());
-  stop();
+  const previous = g;
   g = t.g;
   selected = t.selected;
-  plan = compile(g);
-  resetControls();
-  degree = t.degree;
-  if (!live()) drive = t.drive;
+  if (t.room !== room) {
+    room = t.room;
+    rootView = null;
+  }
   loop = t.loop;
+  installGraph(compile(g), previous, true);
+}
+// Preserve the temporal state only when the entire upstream input is identical.
+function installGraph(next, old, fit) {
+  function signature(G, id) {
+    const n = sourceBy(G, id);
+    if (!n) return '';
+    return JSON.stringify([
+      n.id,
+      n.k,
+      n.p,
+      G.links.filter((l) => l.b === id).map((l) => [l.i, signature(G, l.a)])
+    ]);
+  }
+  for (const n of next.order)
+    if (['edge', 'rate'].includes(n.k)) {
+      if (plan.ops.has(n.id) && signature(old, n.id) === signature(g, n.id))
+        next.ops.set(n.id, plan.ops.get(n.id));
+      else gates.delete(n.id);
+    }
+  plan = next;
+  if (!by(solo)) solo = null;
   wireSel = pending = null;
-  render(true);
+  selection.clear();
+  if (!assembly(room)) room = null;
+  if (room && !assembly(room).members.includes(selected)) selected = assembly(room).members[0];
+  if (!by(selected) && !assembly(selected)) selected = visibleNodes()[0]?.id;
+  if (!room && containerOf(selected)) selected = containerOf(selected).id;
+  values.clear();
+  syncRack();
+  render(fit);
 }
 function change(fn, fit = false) {
-  let prev = snapshot(),
-    wasLive = live();
-  driveStart = null;
+  const before = snapshot(),
+    prev = JSON.parse(before);
+  let next;
   try {
     fn();
-    let next = compile(g);
-    if (wasLive !== live()) {
-      stop();
-      drive = { throttle: 0, rpm: live() ? 0 : 930, speed: 0, clutch: 0, brake: 0 };
-    }
-    push(prev);
-    plan = next;
-    wireSel = null;
-    pending = null;
-    solo = null;
-    syncRack();
-    render(fit);
-    return true;
+    if (first('motor')) g.engine = copy(first('motor').p.source);
+    next = compile(g);
   } catch (e) {
-    let t = JSON.parse(prev);
-    g = t.g;
-    selected = t.selected;
-    plan = compile(g);
-    wireSel = null;
-    pending = null;
-    render();
+    g = prev.g;
+    selected = prev.selected;
+    room = prev.room;
+    installGraph(compile(g), prev.g, false);
     warn(e.message);
     return false;
   }
+  push(before);
+  installGraph(next, prev.g, fit);
+  return true;
 }
 function replaceGraph(G) {
   alertTime = 0;
   let p = compile(G);
   if (G.nodes.every((n) => !n.x && !n.y)) arrange(G);
-  const old = g ? snapshot() : null;
   stop();
+  history9 = [];
+  future = [];
   g = G;
   plan = p;
-  selected = (first('motor') || first('scale') || first('map') || first('edge') || g.nodes[0])?.id;
+  if (first('motor')) g.engine = copy(first('motor').p.source);
+  room = rootView = null;
+  selection.clear();
+  tray = '';
+  document.body.classList.remove('full', 'fold');
+  selected = (first('motor') || activeScale() || first('map') || first('edge') || g.nodes[0])?.id;
+  if (containerOf(selected)) selected = containerOf(selected).id;
   wireSel = pending = null;
   resetControls();
   render(true);
-  if (old) push(old);
 }
 function rangeOf(n) {
   return ranges[plan.types.get(n.id)] || [0, 1];
@@ -655,7 +684,10 @@ function connect(a, b, i) {
       g.nodes.push(node('map', id, { min, max, lo, hi }));
       g.links.push(link(a, id, 'Value'), link(id, b, i));
       selected = id;
-      arrange(g);
+      const m = by(id);
+      m.x = (A.x + B.x) / 2;
+      m.y = Math.max(A.y, B.y) + 170;
+      if (room) assembly(room).members.push(id);
     } else {
       if (B.k === 'map') [B.p.min, B.p.max] = rangeOf(A);
       if (A.k === 'map' && from === 'Auto' && A.p.lo === 0 && A.p.hi === 1)
@@ -671,6 +703,6 @@ function newid() {
   let id;
   do {
     id = 'n' + ++uid;
-  } while (by(id));
+  } while (by(id) || assembly(id));
   return id;
 }

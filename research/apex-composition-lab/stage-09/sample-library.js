@@ -2,7 +2,7 @@
 // settings. Two sampler instances can share these buffers without sharing voices.
 const libraryBanks = new Map(),
   libraryEngines = new Map();
-const libraryBudget = 256 * 1024 * 1024;
+let libraryBudget = 256 * 1024 * 1024;
 let preferredBank = null,
   preferredEngine = null,
   libraryTask = null,
@@ -125,6 +125,7 @@ async function readRecording(file, task, maxBytes = 40000000) {
   if (file.size > maxBytes || file.size < 16) throw Error('Recording exceeds size limit or is empty.');
   const bytes = await file.arrayBuffer();
   const id = await BankFormat.digest(bytes);
+  rememberHash(file, id);
   const pitch = BankFormat.embedded(bytes);
   checkImport(task);
   return { id, pitch, bytes };
@@ -141,7 +142,8 @@ async function identity(kind, keys) {
 }
 function installBank(bank) {
   if (!libraryBanks.has(bank.id)) {
-    if (libraryBytes() + bank.bytes > libraryBudget) throw Error('Library memory limit reached (256 MiB).');
+    if (libraryBytes() + bank.bytes > libraryBudget)
+      throw Error('Library memory limit reached. Enable large collections and rescan.');
     libraryBanks.set(bank.id, bank);
   }
   return libraryBanks.get(bank.id);
@@ -160,11 +162,11 @@ function reportBank(task, bank) {
 async function ordinaryBank(items, label, task, single = false) {
   if (!items.length || items.length > 512) throw Error('Choose from 1 to 512 recordings per bank.');
   const sources = [];
-  for (const { file, path } of items) {
+  for (const { file, path, reference } of items) {
     checkImport(task);
     progressLibrary('Reading ' + file.name);
     try {
-      sources.push({ file, path, source: await readRecording(file, task) });
+      sources.push({ file, path, reference, source: await readRecording(file, task) });
     } catch (e) {
       task.report.errors.push(file.name + ' · ' + e.message);
     }
@@ -176,7 +178,7 @@ async function ordinaryBank(items, label, task, single = false) {
   if (libraryBanks.has(id)) return libraryBanks.get(id);
   const bank = { id, kind: single ? 'recording' : 'ordinary', name: label, entries: [], bytes: 0 };
   const seen = new Set();
-  for (const { file, path, source } of sources.sort((a, b) => BankFormat.order(a.path, b.path))) {
+  for (const { file, path, reference, source } of sources.sort((a, b) => BankFormat.order(a.path, b.path))) {
     checkImport(task);
     if (seen.has(source.id)) continue;
     seen.add(source.id);
@@ -185,8 +187,18 @@ async function ordinaryBank(items, label, task, single = false) {
       source.bytes = await file.arrayBuffer();
       const raw = await decodeRecording(source, task);
       if (raw.duration > 30) throw Error('Choose ordinary samples up to 30 seconds.');
-      const info = await inspectPitch(raw, source.pitch, file.name, task);
-      const sustain = ordinaryLoop(raw, info.root);
+      const info =
+        reference && source.pitch === null
+          ? {
+              root: reference.root,
+              nominal: reference.root,
+              source: reference.partial ? 'Reference partial · one shot' : 'Note table',
+              measured: null,
+              confidence: null
+            }
+          : await inspectPitch(raw, source.pitch, file.name, task);
+      if (reference?.partial) bank.oneShot = true;
+      const sustain = reference?.partial ? null : ordinaryLoop(raw, info.root);
       const bytes = bytesOf(raw) + (sustain ? bytesOf(sustain.buffer) : 0);
       if (libraryBytes() + bank.bytes + bytes > libraryBudget) throw Error('Library memory limit reached.');
       bank.bytes += bytes;
@@ -231,6 +243,7 @@ async function leftBank(item, task) {
     bank.bytes += bytesOf(buffer);
     bank.entries.push({
       key: await BankFormat.hashText(source.id + ':' + def.t),
+      sourceKeys: [source.id],
       name: item.file.name.slice(0, 160) + ' · ' + def.t + ' s',
       path: item.path.slice(0, 320),
       root: def.f,
@@ -311,6 +324,7 @@ async function rightBank(item, paths, task) {
       bank.bytes += bytes;
       bank.entries.push({
         key: id,
+        sourceKeys: [l.id, p.id],
         name: loop.name.slice(0, 160),
         path: (BankFormat.parent(item.path) + n.selected_loop).slice(0, 320),
         root,
@@ -348,7 +362,7 @@ function applyBank(b, n) {
       .map((e) => [e.key, [e.root, e.nominal || e.root, e.velocity ?? null, e.variation ?? 0]])
   );
   n.p.bankVelocity = 96;
-  n.p.bankMode = b.kind === 'recording' ? 'once' : 'sustain';
+  n.p.bankMode = b.kind === 'recording' || b.oneShot ? 'once' : 'sustain';
   n.p.bankSpan = b.kind === 'left' || b.kind === 'right' ? 1200 * Math.log2(2.2) : 1200;
 }
 function validateBank(p) {
@@ -393,6 +407,10 @@ function validateBank(p) {
 }
 function entriesFor(n, b, r) {
   if (r.mappedBank === b && r.mappedPitch === n.p.bankPitch) return r.mappedEntries;
+  if (r.mappedBank === b && JSON.stringify(r.mappedPitch) === JSON.stringify(n.p.bankPitch)) {
+    r.mappedPitch = n.p.bankPitch;
+    return r.mappedEntries;
+  }
   r.mappedBank = b;
   r.mappedPitch = n.p.bankPitch;
   r.mappedEntries = b.entries.map((e) => {
@@ -422,7 +440,7 @@ function fittedTonic(b, tonic, degrees) {
   return best;
 }
 function applyPreferred(G, id) {
-  if (['rast', 'hijaz', 'custom', 'live', 'drive'].includes(id) && preferredBank) {
+  if (['rast', 'hijaz', 'custom', 'live', 'drive'].includes(id) && libraryBanks.has(preferredBank)) {
     const n = G.nodes.find((n) => n.k === 'voice');
     if (n) {
       const b = libraryBanks.get(preferredBank),
@@ -432,6 +450,6 @@ function applyPreferred(G, id) {
     }
   }
   const m = G.nodes.find((n) => n.k === 'motor');
-  if (m && preferredEngine) m.p.source = libraryEngines.get(preferredEngine).ref;
+  if (m && libraryEngines.has(preferredEngine)) m.p.source = libraryEngines.get(preferredEngine).ref;
   return G;
 }

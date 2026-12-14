@@ -1,4 +1,5 @@
 const icons = {
+  pin: 'M7 3h10l-2 2v5l4 4v1H5v-1l4-4V5ZM12 15v7',
   mix: 'M5 3v9m0 4v5M12 3v3m0 4v11M19 3v11m0 4v3M2 12h6v4H2zM9 6h6v4H9zM16 14h6v4h-6z',
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   down: 'm6 9 6 6 6-6',
@@ -61,39 +62,34 @@ function warn(msg, bad = true) {
 }
 function buttons() {
   if (!g) return;
-  $('sweep').hidden = live() || !(first('rpm') && first('speed') && first('throttle'));
-  $('sweep').textContent = driveStart === null ? 'Drive phrase' : 'Take control';
-  $('sweep').classList.toggle('on', driveStart !== null);
   $('undo').disabled = !history9.length;
   $('redo').disabled = !future.length;
-  $('go').innerHTML =
-    icon('go') +
-    (running
-      ? eventVoice()
-        ? 'Test hit'
-        : first('scale')
-          ? 'Play note'
-          : 'Restart'
-      : eventVoice()
-        ? 'Arm'
-        : 'Play' + (first('scale') ? ' note' : ''));
-  $('go').disabled = !g?.nodes.length || !!busy;
-  if (live())
-    $('go').innerHTML =
-      icon('engine') + (busy || (running ? 'Engine details' : missing() ? 'Relink WAV' : 'Start engine'));
-  $('go').classList.toggle('mint', !keyable() || live());
+  $('go').innerHTML = icon('engine') + (busy || (live() ? 'Stop engine' : 'Start engine'));
+  $('go').disabled = !!busy;
+  $('go').classList.toggle('mint', !live());
+  $('noteStop').innerHTML =
+    icon(running && !notesStopped ? 'stop' : 'go') + (running && !notesStopped ? 'Stop notes' : 'Play notes');
+  $('noteStop').hidden = !g.nodes.some((n) => sounds.includes(n.k) && n.k !== 'motor');
+  $('padToggle').hidden = !keyable();
+  $('mixToggle').hidden = !g.nodes.some((n) => sounds.includes(n.k));
   $('sequence').classList.toggle('mint', keyable() && !playing);
   $('sequence').classList.toggle('on', playing);
   $('loop').classList.toggle('on', loop);
   $('unsolo').hidden = !solo;
 }
 function keyable() {
-  if (live()) return false;
-  let s = first('scale');
-  return !!s && (!srcOf(s.id, 'Degree') || srcOf(s.id, 'Degree').k === 'keys');
+  return !!activeScale();
 }
 function renderedKeys() {
-  const n = first('scale');
+  const n = activeScale();
+  $('target').innerHTML = playableScales()
+    .map((s, i) => '<option value="' + s.id + '">' + (i + 1) + ' · ' + esc(s.p.name) + '</option>')
+    .join('');
+  $('target').hidden = playableScales().length < 2;
+  if (n) {
+    $('target').value = n.id;
+    $('editScale').innerHTML = icon('tune') + 'Maqam · ' + esc(n.p.name);
+  }
   $('keys').innerHTML = !keyable()
     ? ''
     : [...n.p.cents, 1200]
@@ -118,56 +114,15 @@ function renderedKeys() {
 function render(fit = false) {
   compute();
   $('patchname').textContent = g.name;
-  $('title').textContent = g.name;
-  $('counter').textContent = g.nodes.length + ' nodes';
   renderedKeys();
-  const sources = pedals.filter((k) => first(k));
-  $('controls').innerHTML = sources
-    .map((k) => {
-      let [min, max] = ranges[out(first(k))];
-      return (
-        '<label><div class="split">' +
-        spec[k][0] +
-        '<output id="dv-' +
-        k +
-        '"></output></div><input type="range" aria-label="' +
-        spec[k][0] +
-        '" id="d-' +
-        k +
-        '" min="' +
-        min +
-        '" max="' +
-        max +
-        '" step="' +
-        (max === 1 ? 0.001 : 1) +
-        '" value="' +
-        drive[k] +
-        '"></label>'
-      );
-    })
-    .join('');
-  for (let k of sources) {
-    let el = $('d-' + k);
-    progress(el);
-    el.oninput = () => setDrive(k, +el.value);
-  }
-  $('hint').textContent =
-    first('rpm') && first('throttle') && first('speed')
-      ? 'Move a fader to take control'
-      : keyable()
-        ? 'A – ' +
-          notes[first('scale').p.cents.length] +
-          '  ·  Play pads  /  ' +
-          (first('throttle') || first('rpm') ? 'W  ·  Rev' : 'Space  ·  Play / stop')
-        : first('throttle') || first('rpm')
-          ? 'Hold W to rev  ·  Space to play or stop'
-          : 'Space  ·  Play / stop';
-  if (live()) driverPanel();
+  driverPanel();
+  renderPerformance();
   if (!keyable()) {
     clearTimeout(seq);
     playing = false;
   }
   drawGraph();
+  artwork();
   inspect();
   buttons();
   if (fit) fitGraph();
@@ -182,6 +137,7 @@ function val(n) {
   if (n.k === 'out') return levelDB(peaks.get(n.id));
   if (t === 'Trigger') return performance.now() - (lastPulse.get(n.id) ?? -1000) < 200 ? 'Hit' : 'Ready';
   if (v === undefined) return 'No input';
+  if (t === 'Gear') return v === -1 ? 'Reverse' : v ? 'Gear ' + v : 'Neutral';
   if (t === 'Degree') return 'Degree ' + (v + 1);
   if (t === 'Ratio' || n.k === 'gain') return fmt(v * 100, 1) + '%';
   if (t === 'Rate') return fmt(v, 2) + ' /s';
@@ -228,8 +184,9 @@ function jack(n, i) {
   );
 }
 function drawGraph() {
-  $('nodes').innerHTML = g.nodes
+  $('nodes').innerHTML = visibleNodes()
     .map((n) => {
+      if (!n.k) return groupCard(n);
       let ports = Object.keys(ins(n));
       if (!ports.length) ports = [''];
       return (
@@ -270,10 +227,6 @@ function drawGraph() {
   if ($('starter')) $('starter').onclick = () => addNode('osc');
   drawLines();
 }
-function coord(id, i) {
-  const n = by(id);
-  return [n.x + (i === 'out' ? 168 : 0), n.y + 56 + (i === 'out' ? 0 : 30 * Object.keys(ins(n)).indexOf(i))];
-}
 function curvePath([a, b], [c, d]) {
   let dx = Math.max(28, Math.abs(c - a) * 0.51);
   return 'M' + a + ',' + b + ' C' + (a + dx) + ',' + b + ' ' + (c - dx) + ',' + d + ' ' + c + ',' + d;
@@ -282,7 +235,7 @@ function drawLines() {
   $('lines').innerHTML =
     g.links
       .map((l, i) => {
-        let path = curvePath(coord(l.a, 'out'), coord(l.b, l.i));
+        let path = routePath(l);
         return (
           '<path class="hit" data-wire="' +
           i +
@@ -301,8 +254,8 @@ function drawLines() {
 function moveCables(id) {
   const paths = $('lines').children;
   g.links.forEach((l, i) => {
-    if (l.a !== id && l.b !== id) return;
-    const d = curvePath(coord(l.a, 'out'), coord(l.b, l.i));
+    if (viewId(l.a) !== id && viewId(l.b) !== id) return;
+    const d = routePath(l);
     paths[2 * i].setAttribute('d', d);
     paths[2 * i + 1].setAttribute('d', d);
   });
@@ -311,18 +264,29 @@ function transform() {
   $('world').style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + zoom + ')';
 }
 function fitGraph() {
-  if (!g.nodes.length) return;
+  const items = visibleNodes();
+  if (!items.length || document.body.classList.contains('fold')) return;
   const blocks = all('.node'),
-    xs = g.nodes.map((n) => n.x),
-    ys = g.nodes.map((n) => n.y),
+    xs = items.map((n) => n.x),
+    ys = items.map((n) => n.y),
     x = Math.min(...xs),
     y = Math.min(...ys);
   const w = Math.max(...xs) + 168 - x,
-    h = Math.max(...g.nodes.map((n, i) => n.y + blocks[i].offsetHeight)) - y;
+    h = Math.max(...items.map((n, i) => n.y + blocks[i].offsetHeight)) - y;
   const area = $('viewport');
-  zoom = clamp(Math.min((area.clientWidth - 54) / w, (area.clientHeight - 32) / h), 0.28, 1.22);
+  zoom = clamp(Math.min((area.clientWidth - 54) / w, (area.clientHeight - 32) / h), 0.16, 1.22);
   ox = (area.clientWidth - w * zoom) / 2 - x * zoom;
   oy = (area.clientHeight - h * zoom) / 2 - y * zoom;
+  transform();
+}
+// Keep additions large enough to manipulate. Fit and Arrange still show
+// the full patch. No existing node coordinates are moved by insertion.
+function focusAddition() {
+  if (zoom >= 0.61 || !viewBy(selected)) return;
+  const n = viewBy(selected);
+  zoom = Math.min(0.83, Math.max(0.5, (viewport.clientHeight - 20) / 225));
+  ox = viewport.clientWidth * 0.53 - (n.x + 84) * zoom;
+  oy = viewport.clientHeight * 0.51 - (n.y + 77) * zoom;
   transform();
 }
 function select(id, w = null) {
@@ -370,7 +334,14 @@ viewport.onpointerdown = (e) => {
     return;
   }
   cancelLink();
-  let item = n ? by(n.dataset.node) : null;
+  let item = n ? viewBy(n.dataset.node) : null;
+  if (item && e.shiftKey) {
+    toggleMember(item.id);
+    return;
+  }
+
+  selection.clear();
+  artwork();
   if (item) select(item.id);
   drag = {
     item,
@@ -381,10 +352,17 @@ viewport.onpointerdown = (e) => {
     y: item?.y ?? oy,
     el: n
   };
-  viewport.setPointerCapture(e.pointerId);
+  (n || viewport).setPointerCapture(e.pointerId);
+};
+viewport.ondblclick = (e) => {
+  const id = e.target.closest('.instrument')?.dataset.node;
+  if (id && !e.target.closest('.jack')) enterGroup(id);
 };
 viewport.onkeydown = (e) => {
-  if (e.key === 'Enter' && e.target.dataset.node) select(e.target.dataset.node);
+  if (e.key === 'Enter' && e.target.dataset.node) {
+    const id = e.target.dataset.node;
+    assembly(id) ? enterGroup(id) : select(id);
+  }
 };
 viewport.onclick = (e) => {
   let b = e.target.closest('.jack');
@@ -444,41 +422,6 @@ viewport.addEventListener(
   },
   { passive: false }
 );
-function dispInfo() {
-  if (live()) {
-    refreshDriver();
-    return;
-  }
-  let s = first('scale'),
-    v = first('voice'),
-    a = v || first('osc') || first('engine'),
-    f = first('filter');
-  $('tag').textContent = v
-    ? ['Natural', 'Authority'].includes(v.p.sound)
-      ? (assets.private ? 'ElectroBayan   /   ' : 'Generated reed   /   ') + v.p.sound
-      : v.p.sound === 'Blip'
-        ? 'Generated   /   Blip'
-        : isBank(v)
-          ? 'Bank   /   ' + v.p.bankRef.name
-          : 'Sample   /   Local'
-    : a
-      ? spec[a.k][0] + '   /   Synth'
-      : 'Stage 09   /   Workbench';
-  $('desc').textContent = !$('sweep').hidden
-    ? 'RPM → degree   /   Throttle → filter   /   Speed → pan'
-    : s
-      ? note(s.p.root) + ' root · ' + fmt(s.p.root, 2) + ' Hz   /   ' + s.p.cents.length + ' degrees'
-      : a
-        ? first('edge')
-          ? 'Trigger a sample with a fast pedal gesture.'
-          : first('map')
-            ? 'Move the ' +
-              spec[pedals.find((k) => first(k)) || 'throttle'][0].toLowerCase() +
-              ' control while playing.'
-            : 'Select a node to adjust its sound.'
-        : 'Build a signal path below.';
-  $('readout').textContent = s ? val(s) : f ? val(f) : a ? val(a) : '';
-}
 function plotWave(canvas, samples, colour, wide) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2),
     w = canvas.clientWidth,
@@ -491,7 +434,7 @@ function plotWave(canvas, samples, colour, wide) {
   const c = canvas.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
-  let x0 = wide ? w * (w < 600 ? 0.64 : 0.43) : 0,
+  let x0 = wide ? Math.min(w - 20, $('displayInfo').offsetWidth) : 0,
     width = w - x0 - (wide ? 18 : 0),
     mid = h / 2;
   c.strokeStyle = '#89ecd316';
@@ -537,26 +480,32 @@ function paint() {
     peakMaster = peak(finalMeter);
   for (let n of g.nodes) {
     let x = $('v-' + n.id);
-    if (x) x.textContent = val(n);
+    if (x) x.textContent = (pedals.includes(n.k) && n.p.test !== undefined ? 'Test · ' : '') + val(n);
     let bar = $('m-' + n.id);
-    if (bar) {
+    if (bar || rack.has(n.id)) {
       let p = peak(rack.get(n.id)?.meter);
       peaks.set(n.id, p);
-      bar.style.width = clamp(p * 220, 0, 100) + '%';
+      if (bar) bar.style.width = clamp(p * 220, 0, 100) + '%';
     }
     if ($('dv-' + n.k)) $('dv-' + n.k).textContent = val(n);
   }
   for (let el of all('.pad')) {
-    let active = +el.dataset.pad === degree;
+    let active = +el.dataset.pad === (srcOf(activeScale()?.id, 'Degree')?.p.degree ?? degree);
     el.classList.toggle('sel', active);
-    el.classList.toggle('sounding', active && running);
+    el.classList.toggle('sounding', active && running && !notesStopped);
   }
-  dispInfo();
-  let s = first('voice')?.p.sound,
+  refreshDriver();
+  const voice =
+    by(selected)?.k === 'voice'
+      ? by(selected)
+      : assembly(selected)
+          ?.members.map(by)
+          .find((n) => n.k === 'voice');
+  let s = voice?.p.sound,
     arr = running
       ? finalMeter?.buf
       : s === 'Bank'
-        ? bankFor(first('voice'))?.entries[0]?.raw.getChannelData(0)
+        ? bankFor(voice)?.entries[0]?.raw.getChannelData(0)
         : pcm[s];
   $('plotlabel').textContent = running ? 'Live output' : arr ? 'Source waveform' : 'Output · idle';
   if (!running && arr) {
@@ -573,7 +522,7 @@ function paint() {
       ? 'Master muted · raise the volume.'
       : issue ||
         (!running
-          ? 'Ready · ' + (keyable() ? 'press Play scale or a pad.' : 'press Play to listen.')
+          ? 'Ready · Start engine to drive.'
           : ctx.state !== 'running'
             ? 'Audio suspended · click Play.'
             : peakMaster < 0.0001
@@ -600,22 +549,15 @@ function paint() {
     $('guidance').classList.remove('alert');
     $('guidance').textContent = pending
       ? 'Choose the opposite socket, or press Esc to cancel.'
-      : 'Select a node to edit  ·  Drag between sockets to connect  ·  Click a cable to inspect  ·  Scroll to zoom';
+      : room
+        ? 'Editing inside · Connected ports also accept cables on the parent patch.'
+        : 'Drag sockets to connect  ·  Shift-click nodes to create an instrument  ·  Scroll to zoom';
   }
   updateInspector();
 }
 function animate(now) {
   if (now - frame > 40 && g) {
     frame = now;
-    if (driveStart !== null) {
-      let u = clamp((now - driveStart) / 8600, 0, 1);
-      let demand = clamp(0.18 + 0.7 * Math.sin(Math.PI * u) + 0.17 * Math.sin(8 * Math.PI * u), 0, 1);
-      let rise = clamp(u < 0.55 ? u / 0.55 : (1 - u) / 0.45, 0, 1);
-      setDrive('throttle', demand, true);
-      setDrive('rpm', 930 + 5570 * rise, true);
-      setDrive('speed', 100 - 92 * Math.cos(2 * Math.PI * u), true);
-      if (u === 1) stop();
-    }
     if (!live() || !running) compute(now < prevTime ? performance.now() : now);
     paint();
   }

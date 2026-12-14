@@ -1,4 +1,5 @@
-let driveStart = null;
+let notesStopped = false;
+const endedScales = new Set();
 let ctx,
   master,
   limiter,
@@ -88,6 +89,7 @@ function target(param, v, t = 0.013) {
 function audioOn() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    engineFeed = ctx.createGain();
     master = ctx.createGain();
     master.gain.value = volume;
     limiter = ctx.createDynamicsCompressor();
@@ -103,8 +105,9 @@ function audioOn() {
   if (ctx.state !== 'running') ctx.resume().catch((e) => warn(e.message));
 }
 function resetControls() {
-  drive = { throttle: 0, speed: 0, rpm: live() ? 0 : 930, brake: 0, clutch: 0 };
+  drive = { throttle: 0, speed: 0, gear: 0, demand: 0, rpm: 0, brake: 0, clutch: 0 };
   degree = 0;
+  endedScales.clear();
   prevTime = 0;
   values.clear();
   lastPulse.clear();
@@ -121,8 +124,8 @@ function compute(now = performance.now()) {
   for (const n of plan.order) {
     const { id, k, p } = n;
     let v;
-    if (pedals.includes(k)) v = drive[k];
-    if (k === 'keys') v = degree;
+    if (pedals.includes(k)) v = p.test ?? drive[k];
+    if (k === 'keys') v = n.p.degree ?? degree;
     if (k === 'motor') v = vehicle.rpm;
     if (k === 'mix') v = p.listen || 'both';
     if (k === 'map') {
@@ -159,7 +162,12 @@ function compute(now = performance.now()) {
     values.set(id, v);
     const r = rack.get(id);
     if (!r || !running) continue;
-    target(r.exit.gain, n.mute ? 0 : 1, 0.006);
+    const quiet =
+      (notesStopped && k !== 'motor' && sounds.includes(k)) ||
+      (['voice', 'osc'].includes(k) && endedScales.has(srcOf(n.id, 'Pitch')?.id));
+    target(r.exit.gain, n.mute || quiet ? 0 : 1, 0.006);
+    if (k === 'motor') target(r.input.gain, live() && sameSource(renderingRef, p.source) ? p.level : 0);
+    if (quiet) continue;
     if (k === 'voice') {
       if (r.sound !== p.sound) {
         if (r.bankCurrent) releaseBankVoice(r, r.bankCurrent);
@@ -265,7 +273,7 @@ function monitorNode() {
 }
 function syncRack() {
   if (!running) return;
-  if (topology() !== rackKey) rebuild();
+  if (!currentBus || topology() !== rackKey) rebuild();
   else {
     values.clear();
     compute();
@@ -296,21 +304,46 @@ function haltRack() {
     }
   }, 140);
 }
+// Reconcile only changed devices and routes. A mixer insertion moves one
+// destination, without recreating the oscillator, held loop or vehicle feed.
+function retire(r) {
+  if (r.motor) engineFeed.disconnect(r.input);
+  for (const v of r.bankVoices || []) disposeBankVoice(r, v);
+  for (const src of [r.gen, r.voice])
+    try {
+      src?.stop();
+    } catch {}
+  for (const item of Object.values(r)) item?.disconnect?.();
+}
 function rebuild() {
   if (!running) return;
-  haltRack();
   rackKey = topology();
-  gates.clear();
-  for (const op of plan.ops.values()) op.reset?.();
-  compute();
-  currentBus = ctx.createGain();
-  currentBus.gain.value = 0;
-  currentBus.gain.setTargetAtTime(1, ctx.currentTime, 0.012);
-  currentBus.connect(master);
+  if (!currentBus) {
+    currentBus = ctx.createGain();
+    currentBus.gain.value = 0;
+    currentBus.gain.setTargetAtTime(1, ctx.currentTime, 0.012);
+    currentBus.connect(master);
+  }
+  for (const [id, r] of rack) {
+    const n = by(id);
+    if (n?.k !== r.kind || srcOf(id, 'Strike')?.id !== r.trigger) {
+      retire(r);
+      rack.delete(id);
+      peaks.delete(id);
+    }
+  }
+  // Create silent sources, then calculate their initial value in the single control pass.
   for (const n of plan.order) {
     let { k, id, p } = n;
-    if (cls(out(n)) !== 'ac') continue;
-    const r = { exit: ctx.createGain(), meter: meter(), sound: p.sound };
+    if (cls(out(n)) !== 'ac' || rack.has(id)) continue;
+    const r = {
+      kind: k,
+      trigger: srcOf(id, 'Strike')?.id,
+      routes: new Set(),
+      exit: ctx.createGain(),
+      meter: meter(),
+      sound: p.sound
+    };
     rack.set(id, r);
     r.exit.gain.value = n.mute ? 0 : 1;
     r.input =
@@ -339,7 +372,8 @@ function rebuild() {
           )
         );
       else r.gen.type = p.wave;
-      r.gen.frequency.value = k === 'engine' ? values.get(id) / 30 : values.get(id);
+      r.gen.frequency.value = k === 'engine' ? p.rpm / 30 : p.hz;
+      r.input.gain.value = 0;
       r.gen.connect(r.input);
       r.gen.start();
     }
@@ -356,24 +390,62 @@ function rebuild() {
     }
     r.input.connect(r.exit).connect(r.meter);
     if (k === 'filter') {
-      r.input.frequency.value = values.get(id);
+      r.input.frequency.value = p.cut;
       r.input.Q.value = p.q;
     }
-    if (k === 'voice' && !isBank(n) && !srcOf(id, 'Strike')) strike(n);
+    if (k === 'voice' && !isBank(n) && !r.trigger) r.sound = null;
+    r.fresh = true;
   }
+  const routes = new Map(Array.from(rack.keys(), (id) => [id, new Set()]));
   for (const l of g.links)
     if (ins(by(l.b))[l.i] === 'Audio') {
       const dest = rack.get(l.b);
-      rack.get(l.a).meter.connect(l.i === 'In' ? dest.input : dest[l.i.toLowerCase()]);
+      routes.get(l.a).add(l.i === 'In' ? dest.input : dest[l.i.toLowerCase()]);
+    }
+  for (const [id, next] of routes) {
+    const r = rack.get(id);
+    for (const d of r.routes) if (!next.has(d)) r.meter.disconnect(d);
+    for (const d of next) if (!r.routes.has(d)) r.meter.connect(d);
+    r.routes = next;
+  }
+  compute();
+  for (const [id, r] of rack)
+    if (r.fresh) {
+      if (r.gen && Number.isFinite(r.gen.frequency.dest))
+        r.gen.frequency.setValueAtTime(r.gen.frequency.dest, ctx.currentTime);
+      if (r.input.gain?.dest !== undefined) r.input.gain.setValueAtTime(r.input.gain.dest, ctx.currentTime);
+      r.fresh = false;
     }
   monitorNode();
+}
+function stopNotes(scale = null) {
+  clearTimeout(seq);
+  playing = false;
+  seq = 0;
+  if (scale) endedScales.add(scale.id);
+  else notesStopped = true;
+  for (const [id, r] of rack)
+    if (by(id)?.k === 'voice' && (!scale || srcOf(id, 'Pitch')?.id === scale.id)) {
+      if (r.bankCurrent) releaseBankVoice(r, r.bankCurrent);
+      else if (r.voice) {
+        r.env.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+        try {
+          r.voice.stop(ctx.currentTime + 0.08);
+        } catch {}
+        r.voice = null;
+      }
+      r.bankHeld = null;
+      r.sound = null;
+    }
   compute();
+  buttons();
 }
 function stop() {
   stopAudition();
   release();
-  if (live() || busy) stopMotor();
-  driveStart = null;
+  if (engineSession || busy) stopMotor();
+  notesStopped = false;
+  endedScales.clear();
   running = false;
   playing = false;
   clearTimeout(seq);
@@ -383,17 +455,15 @@ function stop() {
   solo = null;
   buttons();
 }
-function play() {
-  if (live()) {
-    if (!running) startMotor();
-    return;
-  }
+function play(perform = false) {
+  if (perform) endedScales.clear();
+  notesStopped = false;
   try {
     audioOn();
     if (!running) {
       running = true;
       rebuild();
-    }
+    } else compute();
     buttons();
   } catch (e) {
     stop();
@@ -404,13 +474,24 @@ function eventVoice() {
   return g.nodes.find((n) => n.k === 'voice' && srcOf(n.id, 'Strike'));
 }
 function pad(i) {
-  const t = first('scale');
+  const t = activeScale();
   if (!t) return;
+  const before = new Map([...rack].map(([id, r]) => [id, r.bankHeld]));
+  endedScales.delete(t.id);
   degree = clamp(i, 0, t.p.cents.length);
+  const keys = srcOf(t.id, 'Degree');
+  if (keys?.k === 'keys') keys.p.degree = degree;
   compute();
   play();
   for (const n of g.nodes)
-    if (isBank(n) && n.p.bankMode === 'once' && !srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) strike(n);
+    if (
+      isBank(n) &&
+      srcOf(n.id, 'Pitch') === t &&
+      n.p.bankMode === 'once' &&
+      !srcOf(n.id, 'Strike') &&
+      rack.get(n.id)?.bankHeld === before.get(n.id)
+    )
+      strike(n);
   buttons();
 }
 function one(i) {
@@ -421,17 +502,17 @@ function one(i) {
 }
 function playScale() {
   if (playing) {
-    stop();
+    stopNotes(activeScale());
     return;
   }
   let i = 0;
   playing = true;
   function step() {
-    if (!playing || !first('scale')) return;
-    if (i > first('scale').p.cents.length) {
+    if (!playing || !activeScale()) return;
+    if (i > activeScale().p.cents.length) {
       if (loop) i = 0;
       else {
-        stop();
+        stopNotes(activeScale());
         return;
       }
     }
@@ -442,10 +523,11 @@ function playScale() {
 }
 function silence() {
   if (busy) return busy;
-  if (missing()) return 'Missing WAV · select Recorded engine to relink.';
+  if (missing() || mediaError)
+    return 'Driving available · engine silent until WAV is relinked and restarted.';
   if (live() && !running) return 'Stopped · press Start engine.';
   if (live() && vehicle.mode === 'cranking') return 'Starting · recorded ignition sequence.';
-  if (live() && vehicle.mode === 'off') return 'Engine stopped · stop the patch and restart.';
+  if (!live() && !running && first('motor')) return 'Ready · Start engine to drive.';
   if (!g.nodes.length) return 'Add a sound source and an Output to begin.';
   let n = solo ? by(solo) : plan.master;
   if (!n) return 'No output. Add Output and connect the audio cable.';
@@ -488,18 +570,4 @@ function applied(n) {
   if (n.k === 'gain') return fmt(r.input.gain.value, 3);
   if (n.k === 'pan') return fmt(r.input.pan.value, 3);
   return levelDB(peaks.get(n.id));
-}
-function setDrive(k, v, auto = false) {
-  if (live()) return;
-  if (!auto && driveStart !== null) {
-    driveStart = null;
-    buttons();
-  }
-  drive[k] = v;
-  compute();
-  let el = $('d-' + k);
-  if (el) {
-    el.value = v;
-    progress(el);
-  }
 }

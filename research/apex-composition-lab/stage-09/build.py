@@ -1,5 +1,5 @@
 """Build the portable public entry, or opt in to an out-of-tree private copy."""
-import argparse, base64, gzip, json, re, wave
+import argparse, base64, gzip, json, re, wave, hashlib
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -29,6 +29,7 @@ def production():
         'sum.connect(AC.destination)': 'sum.connect(frameElement.audio.inlet)',
         'await tryKnob();await tryHigh();': '/* No optional banks in the portable player. */',
         'histCommit();apexSessionSetup();apexWelcome();': (here/'production.js').read_text(),
+        'function mix(){': 'function mix(){if(!frameElement.audio.rendering)return;',
         'drawScope();requestAnimationFrame(tick);': 'drawScope();publishVehicle(tick);',
     }
     for key in hooks:
@@ -73,6 +74,7 @@ def bank_dsp():
 def build():
     parser = argparse.ArgumentParser()
     parser.add_argument('--recordings', type=Path, help='Private prototype directory, never inferred')
+    parser.add_argument('--private-engine',type=Path,help='Optional local engine WAV in an explicit personal build only')
     parser.add_argument('--out', type=Path, default=here/'index.html')
     args = parser.parse_args()
     output = args.out.resolve()
@@ -83,10 +85,18 @@ def build():
     data = dict(bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
                 sounds={'Blip': blip}, private=False, host=production(),
                 fixture=pack((lab/'stage-01/fixture/base.wav').read_bytes()))
+    if args.private_engine and not args.recordings:
+        parser.error('An embedded engine requires an out-of-tree private build.')
     if args.recordings:
         if output.is_relative_to(lab.parents[1]) or any((d/'.git').is_file() or (d/'.git/HEAD').exists() for d in output.parents):
             parser.error('Write private builds outside any repository.')
         data['private'] = True
+        if args.private_engine:
+            with wave.open(str(args.private_engine)) as w:
+                if abs(w.getnframes()/w.getframerate()-92.1067)>.25:
+                    parser.error('Expected original engine recording.')
+            take=args.private_engine.read_bytes()
+            data['localEngine']=dict(data=encoded(take),digest=hashlib.sha256(take).hexdigest())
         for key in ('Natural', 'Authority'):
             pcm = (args.recordings/(key+'.pcm')).read_bytes()
             if len(pcm) != 512000:
@@ -100,7 +110,7 @@ def build():
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
     js = [dsp] + [(here/(k+'.js')).read_text() for k in (
-        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','app'
+        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','instruments','cockpit','app'
     )]
     html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
     html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())

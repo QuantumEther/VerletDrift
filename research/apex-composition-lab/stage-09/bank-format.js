@@ -14,14 +14,14 @@ const BankFormat = (() => {
 
   function filename(name) {
     const stem = name.normalize('NFC').replace(/\.[^.]+$/, '');
-    const found = [...stem.matchAll(/(?:^|[\s_()\-])([A-Ga-g])([#♯b♭]?)(-?[0-8])(?=$|[\s_().\-])/g)];
+    const found = [...stem.matchAll(/(?:^|[\s_()\-])([A-Ga-g])([#♯sb♭]?)(-?[0-8])(?=$|[\s_().\-])/g)];
     if (found.length !== 1) return null;
     const [, letter, accidental, octave] = found[0];
     const semitones = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
     return (
       semitones[letter.toUpperCase()] +
       12 * (Number(octave) + 1) +
-      (accidental ? ('#♯'.includes(accidental) ? 1 : -1) : 0)
+      (accidental ? ('#♯s'.includes(accidental) ? 1 : -1) : 0)
     );
   }
 
@@ -83,6 +83,51 @@ const BankFormat = (() => {
     const file = paths.get(parent(base) + path.normalize('NFC'));
     if (!file) throw Error('Missing explicit path ' + path);
     return file;
+  }
+
+  // Optional folder-local note tables. Treat a named partial as a playback
+  // reference, never a measured fundamental. Only simple filenames are accepted.
+  async function noteTables(paths, loose, problems) {
+    const files = new Map([...loose.values()].flat().map((x) => [x.file, x]));
+    for (const [path, file] of paths) {
+      if (!/^manifest\.(json|csv)$/i.test(file.name)) continue;
+      if (![...loose.keys()].includes(parent(path))) continue;
+      try {
+        if (file.size > 2e6) throw Error('Note table exceeds 2 MB.');
+        let rows = [],
+          partial = false;
+        if (/\.json$/i.test(file.name)) {
+          const data = await manifest(file);
+          if (!Array.isArray(data.notes)) continue;
+          rows = data.notes.map((n) => [n.file, n.frequency_hz]);
+        } else {
+          const lines = (await file.text()).trim().split(/\r?\n/);
+          const columns = lines.shift().split(','),
+            a = columns.indexOf('file'),
+            b = columns.indexOf('output_reference_partial_Hz');
+          if (a < 0 || b < 0) continue;
+          partial = true;
+          rows = lines.map((line) => {
+            const cells = line.split(',');
+            return [cells[a], Number(cells[b])];
+          });
+        }
+        for (const [name, root] of rows) {
+          if (!safePath(name) || name.includes('/') || !validHz(root)) {
+            problems.push('Invalid note table row.');
+            continue;
+          }
+          const target = files.get(paths.get(parent(path) + name.normalize('NFC')));
+          if (!target) {
+            problems.push('Missing note file · ' + name);
+            continue;
+          }
+          target.reference = { root, partial };
+        }
+      } catch (e) {
+        problems.push('Note table · ' + e.message);
+      }
+    }
   }
 
   async function plan(files) {
@@ -153,6 +198,7 @@ const BankFormat = (() => {
       if (!loose.has(folder)) loose.set(folder, []);
       loose.get(folder).push({ path, file });
     }
+    await noteTables(paths, loose, problems);
     return { paths, roles, loose, problems };
   }
 
@@ -200,6 +246,8 @@ const BankFormat = (() => {
     hz,
     midi,
     filename,
+    roleName,
+    audioFile,
     variant,
     embedded,
     choose,

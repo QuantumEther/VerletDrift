@@ -1,7 +1,7 @@
 const modal = $('modal'),
   body9 = $('dialogbody');
 function show(title, content) {
-  release();
+  releaseHeld();
   cancelLink();
   $('heading').textContent = title;
   body9.innerHTML = content;
@@ -45,20 +45,6 @@ function choose(fn) {
       })
   );
 }
-function presetMenu() {
-  show(
-    'Instruments',
-    '<p>Choose a starting point. Undo restores the previous patch.</p>' +
-      Object.entries(recipes)
-        .map(([id, [a, b, c]]) => choice(id, spec[c][3], a, b))
-        .join('') +
-      choice('blank', 'plus', 'Empty patch', 'Start with a blank graph.')
-  );
-  choose((id) => {
-    closeModal();
-    replaceGraph(applyPreferred(factory(id), id));
-  });
-}
 function builder() {
   show(
     'Build a patch',
@@ -71,11 +57,10 @@ function builder() {
         Object.fromEntries(Object.entries(targets).map(([k, v]) => [k, v[0]])),
         'filter'
       ) +
-      '<div id="bounds"></div><p id="building"></p><p class="bad" id="builderError"></p><button id="create" class="mint wide">Build editable graph</button>'
+      '<div id="bounds"></div><p id="building"></p><p class="bad" id="builderError"></p><button id="create" class="mint wide">Add to current patch</button>'
   );
   choose(() => {
-    closeModal();
-    replaceGraph(factory('blank'));
+    confirmProject('Empty patch', () => replaceGraph(factory('blank')));
   });
   function adjust() {
     let d = $('builddst').value,
@@ -122,7 +107,7 @@ function builder() {
       let G = build(src, d, ...v);
       compile(G);
       closeModal();
-      replaceGraph(G);
+      insertGraph(G, 'map');
     } catch (e) {
       $('builderError').textContent = e.message;
     }
@@ -143,13 +128,19 @@ function addNode(k, plugFrom = null, port = '') {
       }
     }
     if (g.name === 'Empty patch') g.name = 'My instrument';
+    if (room) {
+      if (['out', 'motor', ...pedals].includes(k))
+        throw Error('Add vehicle and Output nodes on the parent patch.');
+      assembly(room).members.push(id);
+    }
+    if (k === 'motor') n.p.source = copy(choiceSource());
     g.nodes.push(n);
     selected = id;
   }, !src);
   if (ok && src) {
     if (plugFrom.port === 'out') connect(src, id, port);
     else connect(id, src, plugFrom.port);
-    change(() => arrange(g), true);
+    change(layoutVisible, true);
   }
 }
 function palette(pin) {
@@ -164,8 +155,8 @@ function palette(pin) {
   for (const [title, list] of categories) {
     let choices = '';
     for (let k of list) {
-      if ((k === 'motor' || k === 'out' || k === 'keys' || k === 'scale' || pedals.includes(k)) && first(k))
-        continue;
+      if (room && ['out', 'motor', ...pedals].includes(k)) continue;
+      if ((k === 'motor' || k === 'out' || pedals.includes(k)) && first(k)) continue;
       let options = [''];
       if (pin) {
         let source = by(pin.id),
@@ -217,7 +208,7 @@ function download(name, obj) {
   setTimeout(() => URL.revokeObjectURL(el.href), 3000);
 }
 function bridge() {
-  let s = first('scale'),
+  let s = activeScale() || first('scale'),
     map = first('map'),
     f = first('filter'),
     raw;
@@ -283,10 +274,17 @@ function pack() {
   const withSample = g.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local');
   return {
     format: 'APEX09',
-    version: g.nodes.some(isBank) ? 3 : 2,
+    version: 4,
     graph: g,
     degree,
-    drive: live() ? null : drive,
+    cockpit: {
+      tray,
+      view: room ? rootView : { zoom, ox, oy },
+      selection: room || selected,
+      preferredBank,
+      preferredEngine,
+      fold: document.body.classList.contains('fold')
+    },
     reedSet: assets.private ? 'recorded' : 'generated',
     volume,
     loop,
@@ -301,10 +299,10 @@ function saveMenu() {
     error = e.message;
   }
   show(
-    'Save patch',
-    '<p>Download a Stage 09 patch with its cables, positions, controls and any loaded sample in use. Keep embedded audio private. Engine WAVs are linked by name and fingerprint. Playback reopens stopped. Use Open to restore it.</p><label class="field">Patch name<input id="rename" type="text" maxlength="64" value="' +
+    'Save project',
+    '<p>Download the patch, instruments, pins and mix. Relink local recordings in Library. Keep projects and any embedded legacy clips private. Playback reopens stopped. Use Open to restore it.</p><label class="field">Project name<input id="rename" type="text" maxlength="64" value="' +
       esc(g.name) +
-      '"></label><button class="mint wide" id="download">Download Stage 09 patch</button>' +
+      '"></label><button class="mint wide" id="download">Download project</button>' +
       section('Stage 08 compatibility') +
       (raw
         ? '<p>' +
@@ -360,17 +358,40 @@ function useLocal(data) {
   pcm.Local = a;
   plot = null;
 }
+function prepareLegacy(G, drive = {}) {
+  const hasEngine = G.nodes.some((n) => n.k === 'motor');
+  for (const n of G.nodes) {
+    if (n.k === 'motor') n.p.level ??= 1;
+    if (!hasEngine && pedals.includes(n.k)) {
+      n.p.test = clamp(Number.isFinite(drive?.[n.k]) ? drive[n.k] : n.k === 'rpm' ? 930 : 0, ...testRange(n));
+    }
+  }
+}
 function loadPatch(obj) {
   if (obj.format !== 'APEX09') {
     let [G, i, msg] = importLegacy(obj);
+    prepareLegacy(G, {});
     replaceGraph(G);
     degree = clamp(i || 0, 0, first('scale')?.p.cents.length || 0);
     compute();
     warn(msg, false);
     return;
   }
-  if (![1, 2, 3].includes(obj.version)) throw Error('Unsupported patch version.');
-  let G = obj.graph;
+  if (![1, 2, 3, 4].includes(obj.version)) throw Error('Unsupported patch version.');
+  let G = copy(obj.graph);
+  if (obj.version < 4) prepareLegacy(G, obj.drive);
+  const c = obj.cockpit || {};
+  if (
+    c.view &&
+    (![c.view.zoom, c.view.ox, c.view.oy].every(Number.isFinite) ||
+      c.view.zoom < 0.16 ||
+      c.view.zoom > 2 ||
+      Math.abs(c.view.ox) > 200000 ||
+      Math.abs(c.view.oy) > 200000)
+  )
+    throw Error('Invalid viewport.');
+  for (const ref of [c.preferredBank, c.preferredEngine])
+    if (ref != null && !/^[a-f0-9]{64}$/.test(ref)) throw Error('Invalid preferred recording.');
   compile(G);
   if (obj.reedSet !== undefined && !['generated', 'recorded'].includes(obj.reedSet))
     throw Error('Unknown reed set.');
@@ -382,7 +403,7 @@ function loadPatch(obj) {
     obj.volume > 1
   )
     throw Error('Missing or invalid patch controls.');
-  if (obj.version !== 3 && G.nodes.some(isBank)) throw Error('Sample bank patches require version 3.');
+  if (obj.version < 3 && G.nodes.some(isBank)) throw Error('Sample bank patches require version 3.');
   if (obj.version === 1 && G.nodes.some((n) => ['motor', 'mix'].includes(n.k)))
     throw Error('Use version 2 for Live drive.');
   if (G.nodes.some((n) => n.k === 'voice' && n.p.sound === 'Local')) {
@@ -391,19 +412,31 @@ function loadPatch(obj) {
   }
   replaceGraph(G);
   loop = !!obj.loop;
-  if (Number.isInteger(obj.degree)) degree = clamp(obj.degree, 0, first('scale')?.p.cents.length || 0);
+  if (Number.isInteger(obj.degree))
+    degree = clamp(obj.degree, 0, activeScale()?.p.cents.length ?? first('scale')?.p.cents.length ?? 0);
   if (Number.isFinite(obj.volume)) vol(clamp(obj.volume, 0, 1));
-  for (const k of pedals)
-    if (Number.isFinite(obj.drive?.[k])) setDrive(k, clamp(obj.drive[k], ...ranges[spec[k][1]]));
+  if (obj.version === 4) {
+    preferredBank = c.preferredBank || null;
+    preferredEngine = c.preferredEngine || null;
+    tray = ['pads', 'mix'].includes(c.tray) ? c.tray : '';
+    if (viewBy(c.selection)) selected = c.selection;
+  } else if (keyable()) tray = 'pads';
   render(true);
+  if (c.view) {
+    ({ zoom, ox, oy } = c.view);
+    transform();
+  }
+  document.body.classList.toggle('fold', !!c.fold);
   warn(
-    G.nodes.some((n) => isBank(n) && !bankFor(n))
-      ? 'Open Library and select the folder again to relink missing banks.'
-      : missing()
-        ? 'Relink ' + choiceSource().name + ' to start.'
-        : (obj.reedSet || 'recorded') !== (assets.private ? 'recorded' : 'generated')
-          ? 'This copy uses different built-in reeds. Select the sampler to check the source.'
-          : 'Restored ' + G.name + '. Press ' + (live() ? 'Start engine' : 'Play') + ' to listen.',
+    G.nodes.some((n) => n.p.test !== undefined)
+      ? 'Saved manual inputs are in Test. Select an input to return to Live.'
+      : G.nodes.some((n) => isBank(n) && !bankFor(n))
+        ? 'Open Library and select the folder again to relink missing banks.'
+        : missing()
+          ? 'Relink ' + choiceSource().name + ' to hear the engine. Driving is available.'
+          : (obj.reedSet || 'recorded') !== (assets.private ? 'recorded' : 'generated')
+            ? 'This copy uses different built-in reeds. Select the sampler to check the source.'
+            : 'Restored ' + G.name + '. Start engine or play notes.',
     missing() || G.nodes.some((n) => isBank(n) && !bankFor(n))
   );
 }
@@ -414,16 +447,24 @@ $('file').onchange = async (e) => {
   try {
     if (file.size > 22000000) throw Error('Patch exceeds 22 MB.');
     let o = JSON.parse(await file.text());
-    loadPatch(o);
+    if (o.format === 'APEX09-Instrument') {
+      if (o.version !== 1) throw Error('Unsupported instrument version.');
+      validateDefinition(o.graph);
+      closeModal();
+      insertGraph(o.graph);
+    } else confirmProject(o.graph?.name || o.name || file.name, () => loadPatch(o));
   } catch (err) {
-    show(
-      'Could not open patch',
-      '<p>' +
-        esc(err.message) +
-        '</p><p>Your current patch is still here. Open a Stage 09 JSON, or a matching Studio tuning or throttle-filter template.</p>'
-    );
+    openError(err);
   }
 };
+function openError(err) {
+  show(
+    'Could not open patch',
+    '<p>' +
+      esc(err.message) +
+      '</p><p>Your current patch is still here. Open a Stage 09 JSON, or a matching Studio tuning or throttle-filter template.</p>'
+  );
+}
 $('samplefile').onchange = async (e) => {
   let f = e.target.files[0];
   if (!f) return;
@@ -461,60 +502,33 @@ function vol(v) {
 }
 $('vol').oninput = (e) => vol(e.target.value / 100);
 function go() {
-  if (running && ctx.state === 'suspended') {
-    audioOn();
-    return;
-  }
-  if (live()) {
-    if (running) select(first('motor').id);
-    else startMotor();
-    return;
-  }
-  driveStart = null;
-  if (!running) {
-    play();
-    return;
-  }
-  if (eventVoice()) {
-    for (const n of g.nodes) if (n.k === 'voice' && srcOf(n.id, 'Strike')) strike(n);
-  } else {
-    clearTimeout(seq);
-    playing = false;
-    rebuild();
-    buttons();
-  }
-}
-function help() {
-  show(
-    'Play your first patch',
-    section('01   /   Hear the instrument') +
-      '<p>Press Play scale. Then use A S D F G H J K to choose a degree. Select Maqam on the graph to edit the tuning in cents. Choose Bayan to switch recordings or load a local sample.</p>' +
-      section('Drive a phrase') +
-      '<p>Choose Bayan drive in the instrument menu. Drive phrase animates the three faders for 8.6 seconds. Touch a fader to take over. Everything you hear passes through the editable graph.</p>' +
-      section('02   /   Build a relationship') +
-      '<p>Choose Build → Throttle → Filter cutoff. Build, press Play and hold W. The filter opens. Click Map Range and lower High to 1,200 Hz. Open Trace to inspect the result.</p>' +
-      section('03   /   Wire it yourself') +
-      '<p>Build → Start empty. Add Oscillator and Output. Drag from Audio to In, or click the two sockets in order. Add Engine RPM and connect it to Pitch. A Map Range appears. Press Play, then move the RPM fader.</p><p>Drag a cable into empty space to choose a compatible node. Select a cable to disconnect it. Drag blank space to pan. Scroll to zoom. Arrange resets positions. Press Esc to stop or cancel a connection.</p>' +
-      section('04   /   Files & scope') +
-      '<p>Save downloads a JSON file. Open restores it. Changes live in this tab until saved. Use Library to load your master folder or note banks. Samplers keep independent bank assignments. Reopen files by choosing the folder again.</p><p>Stage 09 is an offline workbench. Live drive uses the production vehicle and recording player. Choose Recorded engine for a local WAV. W revs, S brakes, A disengages the clutch and N or 1–6 shifts. The other instruments use free faders and Engine tone is synthesized. Studio template transfer covers Maqam tuning and the throttle filter. Use Stage 08 for full vehicle sessions and legacy projects.</p>'
-  );
-}
-$('sweep').onclick = () => {
-  if (driveStart !== null) driveStart = null;
-  else {
-    play();
-    driveStart = performance.now();
-  }
+  if (!live()) return startMotor();
+  stopMotor();
+  compute();
   buttons();
-};
+  inspect();
+}
+let fullView = null;
 const actions = {
-  presets: presetMenu,
+  presets: instrumentMenu,
+  home,
+  group: createInstrument,
+  fold: () => document.body.classList.toggle('fold'),
+  padToggle: () => setTray(tray === 'pads' ? '' : 'pads'),
+  mixToggle: () => setTray(tray === 'mix' ? '' : 'mix'),
+  editScale: () => {
+    home();
+    const s = activeScale();
+    if (containerOf(s.id)) enterGroup(containerOf(s.id).id);
+    select(s.id);
+  },
+  noteStop: () => (running && !notesStopped ? stopNotes() : play(true)),
   new: builder,
   save: saveMenu,
-  open: () => $('file').click(),
+  open: openMenu,
   undo: () => undo(),
   redo: () => undo(true),
-  help,
+  help: cockpitHelp,
   go,
   stop,
   sequence: playScale,
@@ -524,31 +538,54 @@ const actions = {
   },
   add: () => palette(pending ? { ...pending } : null),
   fit: fitGraph,
-  layout: () => change(() => arrange(g), true),
+  layout: () => change(layoutVisible, true),
   expand: () => {
-    document.body.classList.toggle('full');
-    requestAnimationFrame(fitGraph);
+    const full = document.body.classList.toggle('full');
+    if (full) {
+      fullView = { zoom, ox, oy };
+      fitGraph();
+    } else if (fullView) {
+      ({ zoom, ox, oy } = fullView);
+      transform();
+      fullView = null;
+    }
   },
   audit: () => show('Signal trace', '<div id="tracebody">' + trace() + '</div>'),
   unsolo: () => {
     solo = null;
     monitorNode();
+    renderPerformance();
     buttons();
     inspect();
   }
 };
 for (const [id, f] of Object.entries(actions)) $(id).onclick = f;
 initLibrary();
-let keyDrive = null;
-function release() {
-  if (g && live()) driveRelease();
-  if (keyDrive) {
-    setDrive(keyDrive.k, keyDrive.v);
-    keyDrive = null;
+$('target').onchange = (e) => {
+  g.padTarget = e.target.value;
+  renderedKeys();
+  e.target.blur();
+};
+function releaseHeld() {
+  for (const code of heldDrive) engineControl(shortcuts[code], 0);
+  if (heldDrive.has('KeyW')) {
+    $('d-demand').value = 0;
+    progress($('d-demand'));
   }
+  heldDrive.clear();
+}
+function release() {
+  if (g && engineSession) driveRelease();
 }
 document.addEventListener('keydown', (e) => {
-  if (modal.open) return;
+  if (modal.open) {
+    if (e.code === 'Escape' && e.shiftKey) {
+      stop();
+      closeModal();
+      e.preventDefault();
+    }
+    return;
+  }
   let k = e.key.toUpperCase();
   if (k === 'ESCAPE') {
     if (pending) cancelLink();
@@ -556,6 +593,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.target.matches('input:not([type=range]),select,textarea')) return;
+  if (e.target.matches('input') && ['DELETE', 'BACKSPACE'].includes(k)) return;
   if (e.ctrlKey || e.metaKey) {
     if (k === 'Z') {
       e.preventDefault();
@@ -573,16 +611,10 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.repeat || e.altKey) return;
   if (live() && vehicleKey(e)) return;
-  if (k === 'W') {
-    let k = first('throttle') ? 'throttle' : first('rpm') ? 'rpm' : null;
-    if (k && !keyDrive) {
-      keyDrive = { k, v: drive[k] };
-      setDrive(k, k === 'rpm' ? 6500 : 1);
-    }
-  } else if (e.code === 'Space') {
+  if (e.code === 'Space' && !e.target.closest('button')) {
     e.preventDefault();
-    running || busy ? stop() : play();
-  } else if (notes.includes(k) && keyable() && notes.indexOf(k) <= first('scale').p.cents.length)
+    running && !notesStopped ? stopNotes() : play(true);
+  } else if (notes.includes(k) && keyable() && notes.indexOf(k) <= activeScale().p.cents.length)
     one(notes.indexOf(k));
   else if (k === 'DELETE' || k === 'BACKSPACE') {
     e.preventDefault();
@@ -596,7 +628,7 @@ document.addEventListener('keyup', (e) => {
       $('d-demand').value = 0;
       progress($('d-demand'));
     }
-  } else if (!live() && e.code === 'KeyW') release();
+  }
 });
 window.addEventListener('blur', release);
 $('engineFile').onchange = loadEngineFile;
@@ -604,13 +636,22 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release();
 });
 document.addEventListener('focusin', (e) => {
-  if (e.target.matches('input:not([type=range]),select,textarea')) release();
+  if (e.target.matches('input:not([type=range]),select,textarea')) releaseHeld();
 });
 window.addEventListener('pagehide', stop);
 new ResizeObserver(() => {
   plot = null;
-  if (g) fitGraph();
+  if (g) transform();
 }).observe(viewport);
 vol(0.55);
-replaceGraph(factory('rast'));
+const initial = directProject();
+if (assets.private && assets.localEngine) {
+  const ref = { name: 'Personal engine.wav', kind: 'file', digest: assets.localEngine.digest };
+  const file = new File([bytes(assets.localEngine.data)], ref.name, { type: 'audio/wav' });
+  libraryEngines.set(ref.digest, { ref, file });
+  initial.nodes[0].p.source = ref;
+  preferredEngine = ref.digest;
+  delete assets.localEngine;
+}
+replaceGraph(initial);
 requestAnimationFrame(animate);

@@ -1,0 +1,276 @@
+let tray = '';
+const testRange = (n) => (n.k === 'rpm' ? [0, 6500] : ranges[out(n)]);
+const pinned = (id, key) => g.pins?.some((p) => p.id === id && p.key === key);
+const driver = (id, key) => portFor[key] && srcOf(id, portFor[key]);
+const pinHTML = (id, key) =>
+  '<button data-pin="' +
+  id +
+  '-' +
+  key +
+  '" class="pin ' +
+  (pinned(id, key) ? 'on' : '') +
+  '" title="' +
+  (pinned(id, key) ? 'Unpin' : 'Pin to Cockpit') +
+  '" aria-label="' +
+  (pinned(id, key) ? 'Unpin ' : 'Pin ') +
+  controlLabels[key] +
+  '">' +
+  icon('pin', 14) +
+  '</button>';
+function parameterHTML({ id, key }, exposed = false) {
+  const n = by(id),
+    name = containerOf(id)?.name || graphTitle(n),
+    type = plan.types.get(id);
+  const [min, max] =
+    n.k === 'map' ? (type === 'Hz' ? [16, 16000] : ranges[type] || limits[key]) : limits[key];
+  const step = max >= 100 ? 1 : 0.01;
+  const title = (exposed ? '' : name + ' · ') + controlLabels[key],
+    driven = driver(id, key);
+  return (
+    '<div class="parameter"><span>' +
+    esc(title) +
+    '</span><output data-reading="' +
+    id +
+    '-' +
+    key +
+    '"></output>' +
+    pinHTML(id, key) +
+    '<input aria-label="' +
+    esc(title) +
+    '" type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '" value="' +
+    n.p[key] +
+    '" data-param="' +
+    id +
+    '-' +
+    key +
+    '" ' +
+    (driven ? 'disabled' : '') +
+    '></div>'
+  );
+}
+function bindParameters(el) {
+  for (const b of all('[data-pin]', el))
+    b.onclick = () => {
+      const [id, key] = b.dataset.pin.split('-');
+      change(() => {
+        if (pinned(id, key)) g.pins = g.pins.filter((x) => x.id !== id || x.key !== key);
+        else (g.pins ??= []).push({ id, key });
+      });
+    };
+  for (const f of all('[data-param]', el)) {
+    const [id, key] = f.dataset.param.split('-');
+    progress(f);
+    let before;
+    f.oninput = () => {
+      if (driver(id, key)) return;
+      before ??= snapshot();
+      by(id).p[key] = +f.value;
+      progress(f);
+      compute();
+      refreshParameters();
+      if (selected === id)
+        for (const e of all('[data-field="' + key + '"]')) {
+          e.value = f.value;
+          progress(e);
+        }
+    };
+    f.onchange = () => {
+      if (before) push(before);
+      before = null;
+    };
+  }
+  refreshParameters();
+}
+function refreshParameters() {
+  for (const f of all('[data-param]')) {
+    const [id, key] = f.dataset.param.split('-'),
+      n = by(id);
+    if (!n) continue;
+    const driven = driver(id, key),
+      v = driven ? values.get(id) : n.p[key];
+    if (document.activeElement !== f && Number.isFinite(v) && +f.value !== v) {
+      f.value = v;
+      progress(f);
+    }
+    const o = f.parentElement.querySelector('output');
+    if (o)
+      o.textContent =
+        (driven ? 'Driven · ' : '') +
+        fmt(v, 2) +
+        (['cut', 'hz'].includes(key) || (n.k === 'map' && plan.types.get(id) === 'Hz') ? ' Hz' : '');
+  }
+}
+function setTray(name) {
+  if (name && name !== tray && document.body.classList.contains('full')) actions.expand();
+  tray = name;
+  if (tray === 'pads' && !keyable()) tray = '';
+  if (tray === 'mix' && !g.nodes.some((n) => sounds.includes(n.k))) tray = '';
+  $('pads').hidden = tray !== 'pads';
+  $('channels').hidden = tray !== 'mix';
+  $('padToggle').classList.toggle('on', tray === 'pads');
+  $('mixToggle').classList.toggle('on', tray === 'mix');
+}
+function isolate(id) {
+  solo = solo === id ? null : id;
+  if (!running) play();
+  else monitorNode();
+  buttons();
+  inspect();
+  renderPerformance();
+}
+function renderPerformance() {
+  const sources = g.nodes.filter((n) => sounds.includes(n.k));
+  $('mixToggle').innerHTML = icon('mix') + 'Mix · ' + sources.length;
+  $('channels').innerHTML = sources
+    .map((n) => {
+      const pan = g.links.find((l) => l.a === n.id && by(l.b).k === 'pan'),
+        other = containerOf(n.id);
+      const name = other
+        ? other.name +
+          (g.groups.filter((a) => a.name === other.name).length > 1
+            ? ' ' + (g.groups.indexOf(other) + 1)
+            : '')
+        : pan && n.k === 'voice'
+          ? 'Moving reeds'
+          : graphTitle(n);
+      return (
+        '<div class="channel"><button class="chan" data-reveal="' +
+        n.id +
+        '">' +
+        icon(spec[n.k][3]) +
+        '<span>' +
+        esc(name) +
+        '</span></button><span class="bar"><s id="peak-' +
+        n.id +
+        '"></s></span><input type="range" aria-label="' +
+        esc(name) +
+        ' level" data-param="' +
+        n.id +
+        '-level" min="0" max="1" step=".01" value="' +
+        n.p.level +
+        '"><button class="' +
+        (n.mute ? 'on' : '') +
+        '" data-mute="' +
+        n.id +
+        '" title="Mute ' +
+        esc(name) +
+        '">M</button><button data-solo="' +
+        n.id +
+        '" title="Solo source" class="' +
+        (solo === n.id ? 'on' : '') +
+        '">S</button></div>'
+      );
+    })
+    .join('');
+  for (const b of all('[data-mute]'))
+    b.onclick = () =>
+      change(() => {
+        const n = by(b.dataset.mute);
+        n.mute = !n.mute;
+      });
+  for (const b of all('[data-solo]')) b.onclick = () => isolate(b.dataset.solo);
+  for (const b of all('[data-reveal]'))
+    b.onclick = () => {
+      home();
+      select(viewId(b.dataset.reveal));
+    };
+  $('pins').innerHTML = (g.pins || []).map((p) => parameterHTML(p)).join('');
+  bindParameters($('channels'));
+  bindParameters($('pins'));
+  setTray(tray);
+}
+function enginePath() {
+  const m = first('motor');
+  if (!m) return 'No engine node';
+  if (solo === m.id && !m.mute) return 'Solo · direct';
+  if (!plan.paths.has(m.id)) return 'Unplugged';
+  if (m.mute || !m.p.level) return 'Muted';
+  if (live() && !sameSource(renderingRef, m.p.source)) return 'Restart to apply';
+  if (srcOf(plan.master.id, 'In') === m) return 'Direct';
+  const l = g.links.find((l) => l.a === m.id && plan.paths.has(l.b));
+  return 'Via ' + graphTitle(by(l.b));
+}
+function refreshDriver() {
+  if (!$('gears')) return;
+  const s = vehicle;
+  $('tag').textContent =
+    (busy || (live() ? s.mode : 'Ready')) +
+    '   /   ' +
+    (missing() ? 'Missing WAV' : choiceSource().name.slice(0, 27)) +
+    '   ·   ' +
+    enginePath();
+  $('tag').title = $('tag').textContent;
+  $('hint').textContent =
+    s.running && !s.gear
+      ? 'Hold A · choose 1 · apply W · release A'
+      : 'W throttle · A clutch · S brake · N / 1–6 shift';
+  $('rev').textContent = Math.round(s.rpm);
+  $('velocity').textContent = fmt(s.speedKmh, 1);
+  $('ratio').textContent = s.gear === -1 ? 'R' : s.gear || 'N';
+  $('tach').style.setProperty('--rpm', clamp(s.rpm / 70, 0, 100) + '%');
+  $('readout').textContent = keyable()
+    ? activeScale().p.name + '   /   ' + val(activeScale())
+    : 'Opening ' + fmt(100 * s.throttle, 0) + '%';
+  $('pedalRead').textContent = fmt(100 * s.rawThrottle, 0) + '%';
+  if (heldDrive.has('KeyW')) {
+    $('d-demand').value = 1;
+    progress($('d-demand'));
+  }
+  $('brake').classList.toggle('on', s.brake);
+  $('clutch').classList.toggle('on', s.clutch > 0.2);
+  if (document.activeElement !== $('gears')) $('gears').value = s.gear;
+  for (const id of ['gears', 'brake', 'clutch', 'd-demand']) $(id).disabled = !live();
+  for (const n of g.nodes) {
+    const meter = $('peak-' + n.id);
+    if (meter) meter.style.width = clamp((peaks.get(n.id) || 0) * 260, 0, 100) + '%';
+  }
+  for (const a of g.groups || []) {
+    const meter = $('gm-' + a.id);
+    if (meter)
+      meter.style.width = clamp(Math.max(...a.members.map((i) => peaks.get(i) || 0)) * 250, 0, 100) + '%';
+  }
+  refreshParameters();
+}
+function testControl(n) {
+  const [min, max] = testRange(n);
+  return (
+    section('Source · ' + (n.p.test === undefined ? 'Live' : 'Test')) +
+    (n.p.test === undefined
+      ? '<button id="testPedal" class="wide">Test this input</button>'
+      : field('test', 'Test · ' + out(n), n.p.test, min, max, max <= 1 ? 0.001 : 1) +
+        '<button id="toLive" class="mint wide">Return to Live</button>')
+  );
+}
+function bindTest(n) {
+  if ($('testPedal'))
+    $('testPedal').onclick = () =>
+      change(() => {
+        n.p.test = clamp(drive[n.k], ...testRange(n));
+      });
+  if ($('toLive'))
+    $('toLive').onclick = () =>
+      change(() => {
+        delete n.p.test;
+      });
+}
+function cockpitHelp() {
+  show(
+    'Cockpit',
+    section('Drive') +
+      '<p>Start engine. Hold A, choose 1, apply throttle with W or the slider, then release A. Shift with 2–6. A disengages the clutch and S brakes. N selects neutral. Esc stops everything. Stop notes leaves the vehicle running.</p>' +
+      section('Build while moving') +
+      '<p>Instruments adds to your mix. Try RPM oscillator. Change High in the Inspector and use its pin to keep it on the Cockpit. Choose a vehicle input for Test, then return to Live. Mix shows voice levels, mute and solo.</p>' +
+      section('Play') +
+      '<p>Add a Bayan. Play the pads with Z X C V B H J K L or Play scale. Click Maqam to change tuning. Double-click an instrument to edit inside. Cockpit returns home.</p>' +
+      section('Create') +
+      '<p>Drag between sockets. Shift-click connected nodes including a sound source. Choose Create instrument. Keep vehicle inputs and Output outside. Save instrument stores a reusable copy and downloads a file.</p>' +
+      section('Recordings & projects') +
+      '<p>Library adds folders to this session. Assign an engine WAV while stopped. For the unfiltered reference, solo Recorded engine at full level. Save stores a project. Reopen stopped and relink your folders. Keep project files private. Open → Examples includes filtered Live drive.</p>'
+  );
+}

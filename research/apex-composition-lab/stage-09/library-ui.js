@@ -40,20 +40,22 @@ function progressLibrary(s) {
 }
 function setEnginePreference(record) {
   const m = first('motor');
-  if (m && !running && !busy)
+  if (!live() && !busy)
     change(() => {
-      m.p.source = record.ref;
+      if (m) m.p.source = record.ref;
+      g.engine = record.ref;
     });
   preferredEngine = record.ref.digest;
 }
 async function scanEngine(item, task) {
-  if (running || busy) throw Error('Stop transport before validating the engine WAV.');
+  if (live() || busy) throw Error('Stop the engine before validating the engine WAV.');
   if (item.file.size > 160000000) throw Error('Choose an engine WAV under 160 MB.');
   progressLibrary('Validating engine recording');
   const bytes = await item.file.arrayBuffer();
   const header = new TextDecoder().decode(bytes.slice(0, 12));
   if (!header.startsWith('RIFF') || !header.endsWith('WAVE')) throw Error('Choose the original engine WAV.');
   const digest = await BankFormat.digest(bytes);
+  rememberHash(item.file, digest);
   const old = libraryEngines.get(digest);
   const ref = { kind: 'file', name: item.file.name.slice(0, 120), digest };
   const api = await mountEngine();
@@ -74,6 +76,7 @@ const fileChooser = (id) => {
 };
 async function scanLibrary(files, type) {
   if (!files.length || libraryTask) return;
+  const fileset = rememberImport(files);
   const task = { ready: [], report: { notes: [], errors: [], pending: [], seconds: 0 }, cancelled: false };
   const started = performance.now();
   audioOn();
@@ -102,6 +105,7 @@ async function scanLibrary(files, type) {
       if (b) reportBank(task, b);
     } else {
       const plan = await BankFormat.plan(files);
+      for (const [role, items] of plan.roles) for (const item of items) fileset.roles.set(item.file, role);
       task.report.errors.push(...plan.problems);
       for (const [role, group] of plan.roles)
         if (!['engine', 'left', 'right'].includes(role) && group.length)
@@ -140,6 +144,7 @@ async function scanLibrary(files, type) {
   } finally {
     task.worker?.terminate();
     task.report.seconds = (performance.now() - started) / 1000;
+    fileset.report = task.report;
     libraryReport = task.report;
     libraryTask = null;
     librarySelection = task.ready[0]?.id || librarySelection;
@@ -155,7 +160,17 @@ async function scanLibrary(files, type) {
 
 function openLibrary(mode = 'library', n = null) {
   libraryMode = mode;
-  librarySampler = n?.id || (by(selected)?.k === 'voice' ? selected : first('voice')?.id);
+  const inside = assembly(selected)
+    ?.members.map(by)
+    .find((x) => x.k === 'voice');
+  librarySampler =
+    n?.id ||
+    inside?.id ||
+    (by(selected)?.k === 'voice'
+      ? selected
+      : g.nodes.filter((x) => x.k === 'voice').length === 1
+        ? first('voice').id
+        : null);
   if (isBank(n)) {
     librarySelection = n.p.bankRef.id;
     libraryNote = '';
@@ -172,7 +187,7 @@ function libraryView() {
     ...new Set(g.nodes.filter((x) => isBank(x) && !bankFor(x)).map((x) => x.p.bankRef.name))
   ];
   const missingResources = [...missingBanks, ...(missing() ? [choiceSource().name] : [])];
-  const scale = first('scale');
+  const scale = scaleFor(n);
   const fit = picked && scale ? fittedTonic(picked, scale.p.root, scale.p.cents) : null;
   const roots = isBank(n) && bankFor(n) === picked ? n.p.bankRoots : null;
   const bcount = libraryBanks.size;
@@ -203,7 +218,9 @@ function libraryView() {
       action('masterPick', 'folder', 'Load master folder', 'Extracted APEX library, including subfolders') +
       action('bankPick', 'bank', 'Add sample bank', 'Bayan or chromatic instrument folder') +
       action('recordPick', 'record', 'Add recording', 'One WAV or audio clip, with a named role') +
-      '</div><details><summary>More import options</summary><p>Use individual files for loose notes. Nested manifest paths require folder selection. Ordinary audio is limited to 30 s per take. WAV, MP3 and browser-supported audio can be decoded.</p>' +
+      '</div><label class="check"><input type="checkbox" id="largeCollection" ' +
+      (libraryBudget > 256 * 1048576 ? 'checked' : '') +
+      '>Large collections · allow 384 MiB of sample buffers</label><details><summary>More import options</summary><p>Use individual files for loose notes. Nested manifest paths require folder selection. Ordinary audio is limited to 30 s per take. WAV, MP3 and browser-supported audio can be decoded.</p>' +
       '<button id="multiPick">Choose individual files</button></details>';
   html +=
     '<p role="status">' +
@@ -220,14 +237,27 @@ function libraryView() {
     (libraryReport.errors.length === 1 ? '' : 's') +
     (untuned ? ' · ' + untuned + ' without inferred roots' : '') +
     '</p>';
+  if (first('motor')) {
+    const m = first('motor');
+    html +=
+      diag('Assigned engine', esc(choiceSource().name)) +
+      diag(
+        'Engine path',
+        esc(enginePath()) +
+          ' · ' +
+          (live() && peak(rack.get(m.id)?.meter) > 0.00001 && !pathIssue(m) && volume
+            ? 'Passing signal'
+            : 'Silent')
+      );
+  }
   if (missingResources.length)
     html +=
       '<p class="bad">Relink by choosing the folder again. Missing: ' +
       esc(missingResources.join(', ')) +
       '</p>';
-  if (running && !libraryTask)
+  if (live() && !libraryTask)
     html +=
-      '<p>Stop transport to validate a new engine WAV. You can still add and audition sample banks.</p><button id="stopForImport">Stop transport</button>';
+      '<p>Stop the engine to validate a new engine WAV. You can still add and audition sample banks.</p><button id="stopForImport">Stop the engine</button>';
   if (bcount) {
     html +=
       dropdown(
@@ -247,9 +277,10 @@ function libraryView() {
           '</div>' +
           '<label class="row"><input id="preferBank" type="checkbox" ' +
           (preferredBank === picked.id ? 'checked' : '') +
-          '>Use for new Maqam and drive instruments</label>'
+          '>Use for new Bayan and Maqam instruments</label>'
         : '');
   }
+  if (picked?.oneShot) html += '<p>One shot · mapped to the reference partial in the note table.</p>';
   if (n?.k === 'voice' && fit !== null && fit !== scale.p.root)
     html +=
       '<p>Some degrees are outside this bank. Keep the tuning or shift the tonic to ' +
@@ -290,16 +321,16 @@ function libraryView() {
   }
   if (engineRows.length) {
     html +=
-      '<details><summary>Engine recordings</summary><p>Select a WAV for Live drive. Loaded patches retain their explicit source.</p>' +
+      '<details><summary>Engine recordings</summary><p>Choose the vehicle recording. Imported files are silent until assigned and routed.</p>' +
       engineRows
         .map(
           ({ ref }) =>
             '<button data-use-engine="' +
             ref.digest +
             '"' +
-            (running || busy ? ' disabled' : '') +
+            (live() || busy ? ' disabled' : '') +
             '>' +
-            (preferredEngine === ref.digest ? 'Selected · ' : 'Use · ') +
+            (choiceSource().digest === ref.digest ? 'Assigned · ' : 'Use · ') +
             esc(ref.name) +
             '</button>'
         )
@@ -316,10 +347,18 @@ function libraryView() {
       fmt(libraryBytes() / 1048576, 1) +
       ' MiB retained sample buffers</p></details>';
 
+  if (!libraryTask && imports09.length)
+    html +=
+      '<p>' +
+      imports09.length +
+      ' imports this session · added folders stay available together.</p><button class="wide" id="inventory">Download private inventory</button>';
   const advanced = $('bankAdvanced')?.open;
   show(mode === 'choose' ? 'Choose bank' : 'Library', html);
   if (advanced && $('bankAdvanced')) $('bankAdvanced').open = true;
   if ($('masterPick')) {
+    if ($('inventory')) $('inventory').onclick = exportInventory;
+    $('largeCollection').disabled = libraryBytes() > 256 * 1048576;
+    $('largeCollection').onchange = (e) => (libraryBudget = (e.target.checked ? 384 : 256) * 1048576);
     $('masterPick').onclick = () => fileChooser('masterFolder');
     $('bankPick').onclick = () => fileChooser('bankFolder');
     $('multiPick').onclick = () => fileChooser('bankFiles');
@@ -332,7 +371,7 @@ function libraryView() {
     };
   if ($('stopForImport'))
     $('stopForImport').onclick = () => {
-      stop();
+      go();
       libraryView();
     };
   if ($('libraryBank')) {
@@ -402,11 +441,11 @@ function recordingRole() {
   show(
     'Add recording',
     '<p>Choose the role before selecting a file.</p><button id="recordEngine" class="wide">Engine WAV</button>' +
-      '<p>Original recorded engine take, approximately 92.107 s. Stop transport before validating.</p>' +
+      '<p>Original recorded engine take, approximately 92.107 s. Stop the engine before validating.</p>' +
       '<button id="recordSample" class="wide">Sampler clip</button><p>One clip of 25 ms to 30 s. Stereo is retained.</p>' +
       '<button id="backLibrary">Back to Library</button>'
   );
-  $('recordEngine').disabled = !!(running || busy);
+  $('recordEngine').disabled = !!(live() || busy);
   $('recordEngine').onclick = () => fileChooser('libraryEngine');
   $('recordSample').onclick = () => fileChooser('libraryClip');
   $('backLibrary').onclick = libraryView;
@@ -432,4 +471,75 @@ function initLibrary() {
     }
   });
   window.addEventListener('blur', stopAudition);
+}
+// Private, on-demand file audit. File handles live only in this page, never
+// in a project. No sample bytes, hashes or paths leave the browser.
+const imports09 = [],
+  seenHashes = new WeakMap();
+function rememberHash(file, id) {
+  seenHashes.set(file, id);
+}
+function rememberImport(files) {
+  const item = { files, roles: new Map() };
+  imports09.push(item);
+  return item;
+}
+async function exportInventory() {
+  const button = $('inventory');
+  button.disabled = true;
+  const seen = new Map(),
+    rows = [],
+    notes = new Map();
+  for (const b of libraryBanks.values())
+    for (const e of b.entries)
+      for (const key of e.sourceKeys || [e.key])
+        notes.set(key, {
+          bank: b.name,
+          status: e.root ? 'Playable sampler source' : 'Set root to play',
+          rootHz: e.root,
+          mode: b.oneShot ? 'One shot' : e.sustain ? 'Sustain available' : 'Original take'
+        });
+  const batches = imports09.slice();
+  try {
+    for (const [index, batch] of batches.entries()) {
+      for (const file of batch.files) {
+        const path = file.webkitRelativePath || file.name;
+        const role = batch.roles.get(file) || BankFormat.roleName(file.name);
+        let id = seenHashes.get(file);
+        if (!id && file.size <= 160000000) {
+          try {
+            id = await BankFormat.digest(await file.arrayBuffer());
+            rememberHash(file, id);
+          } catch {}
+        }
+        let status = role
+          ? 'Recognized · not loaded'
+          : BankFormat.audioFile(path)
+            ? 'Unassigned or unsupported audio'
+            : 'Other file';
+        if (libraryEngines.has(id)) status = 'Validated engine WAV';
+        if (role === 'right' && [...libraryBanks.values()].some((b) => b.kind === 'right'))
+          status = 'Right hand manifest';
+        rows.push({
+          batch: index + 1,
+          path,
+          role,
+          size: file.size,
+          sha256: id || null,
+          duplicateOf: (id && seen.get(id)) || null,
+          status,
+          ...notes.get(id)
+        });
+        if (id && !seen.has(id)) seen.set(id, { batch: index + 1, path });
+        if (rows.length % 20 === 0) {
+          button.textContent = 'Checking ' + rows.length + ' files…';
+          await pauseImport();
+        }
+      }
+    }
+    download('APEX-Private-Inventory', { imports: batches.map((b) => b.report), files: rows });
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Download private inventory';
+  }
 }

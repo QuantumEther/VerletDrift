@@ -1,9 +1,11 @@
 // Installed inside the production closure. The native tick owns measured values.
 const port09 = frameElement.audio;
-let pumping = true;
+let pumping = true,
+  ignition = 0;
+const reading09 = () => ({ ...window.ApexApplication.session.snapshot(), time: STATE.time, ignition });
 function publishVehicle(next) {
   pumping = STATE.mode !== 'off' || starting || !!SEQ.active;
-  port09.telemetry(window.ApexApplication.session.snapshot(), phaseBackend);
+  port09.telemetry(reading09(), phaseBackend);
   if (pumping) requestAnimationFrame(next);
 }
 function release09() {
@@ -22,9 +24,16 @@ port09.host = Object.freeze({
     blipOrigin = fixture ? 'Generated engine fixture' : 'Local engine recording';
     return { duration: raw.duration, rate: fs, loops: Object.values(banks).flat().length };
   },
-  async start() {
-    if (!raw) throw Error('Choose a 92.107 s engine recording.');
-    await startEngine();
+  async start(render) {
+    ignition++;
+    port09.rendering = render;
+    if (render) await startEngine();
+    else {
+      // The exact same post-ignition state transition, clock and physical integrator.
+      // No audio-file dependency, no synthetic replacement for missing media.
+      await ensureAudio();
+      running();
+    }
     if (!['running', 'cranking'].includes(STATE.mode))
       throw Error('Startup canceled. Check the engine recording.');
     if (!pumping) {
@@ -32,7 +41,7 @@ port09.host = Object.freeze({
       lastFrame = 0;
       requestAnimationFrame(tick);
     }
-    return window.ApexApplication.session.snapshot();
+    return reading09();
   },
   stop() {
     release09();
@@ -53,7 +62,7 @@ port09.host = Object.freeze({
       limiter: false,
       overrun: false
     });
-    port09.telemetry(window.ApexApplication.session.snapshot(), phaseBackend);
+    port09.telemetry(reading09(), phaseBackend);
   },
   pedal(key, value) {
     if (key === 'throttle') {

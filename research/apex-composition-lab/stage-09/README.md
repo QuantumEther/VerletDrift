@@ -1,46 +1,34 @@
-# APEX 09 · Live drive and Sound Library
+# APEX 09 · M3 Cockpit
 
-[Milestone 2 Sound Library operator guide](SOUND-LIBRARY.md)
+Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
 
-Open **index.html** in a current desktop browser. This public build uses generated C1 reeds and the generated Stage I engine recording. Personal samples are excluded. The private download opens as **APEX-Stage09.html** and includes the two supplied C1 recordings. Start at a low volume.
+## Drive and build
 
-If local files are blocked, run the following in the extracted folder or this source directory on macOS, Linux or Windows with Python 3 installed.
+1. **Start engine** and wait for Running. Hold **A** to disengage the clutch, press **1**, apply **W** or drag the throttle up, then release **A**. Press **2** once moving above 24 km/h. Shifting cold at idle can stall the real simulation. **S** brakes, **N** selects neutral and **R** selects reverse. Set the slider for hands-free driving. Keyboard pedals release on key-up and when entering dialogs. A window blur releases all pedals.
+2. **Instruments → RPM oscillator** adds a branch. In the Inspector change Map Range **High** from 740 to 370 Hz, press Enter and click its pin. **Instruments → Moving reeds** adds a speed-controlled stereo branch. **Mix** exposes actual source levels, mute and solo. Solo Recorded engine at level 1 for an unfiltered reference. Return to mix restores the routing.
+3. **Instruments → Bayan** opens Play. Try pad 03 and change **Maqam → Tuning** from Rast to Hijaz. Z X C V B H J K L address the visible degrees. Choose the active tuning in Play when several are available. **Play scale** ends only its own preview. **Stop notes** silences musical sources. **Stop engine** stops the vehicle. **Stop all** or Esc stops both. Shift+Esc also stops both inside a dialog.
+4. Double-click the Bayan to edit its sampler or low-pass filter. Pin Amplitude to keep it on the Cockpit. **Cockpit**, immediately beside APEX, returns to the parent patch. The instrument keeps playing. Use the chevron to collapse the patch, scroll to zoom, drag empty space to pan and use Fit to see the entire composition. Insertions focus the new branch when fitting every card would make it hard to edit.
+5. **Build** adds a relationship. **Add node** adds individual parts. Drag between sockets or click them in sequence. Select a cable to inspect or disconnect. A measured input offers **Test this input** and **Return to Live**. Test drives that input only. For manual patches from earlier versions, look for Test on the source card.
+6. Select a sound node and Shift-click connected nodes, then **Create instrument**. Pick a name, icon and exposed parameters. The parent displays the boundary sockets. **Save instrument** downloads an independent definition and places a copy in Instruments for this project. **Instruments → Load instrument** imports a saved copy. Vehicle inputs, Recorded engine and Output stay outside. Use one audible exit when saving. An upstream tuning and pads are copied with a reusable voice.
+7. **Open → Examples** contains the historical patches, including filtered Live drive. Choose Add where available. Opening as a new project or choosing Empty patch requires confirmation. **Save → Download project** stores the complete graph, templates, controls and mixer. Use **Open → Open project** to restore stopped. Select the appropriate folders in Library, then start deliberately.
+
+## Recordings
+
+- While stopped, **Library → Load master folder** reads an extracted library. Expand **Engine recordings** and choose **Use** to assign a validated WAV. The stock player expects the original 92.107 s take within 0.25 s. A file with the right length can still be a different recording. Reopening checks SHA-256. Missing audio leaves the engine silent and driving available.
+- Use **Add sample bank** for each additional instrument folder, including its note table. Banks accumulate. Tick **Large collections** before combining several large folders. That permits 384 MiB of sample buffers instead of the normal 256 MiB. Higher device rates or extra files can still exceed the limit. Check Import details after each scan.
+- Choose **Use for new Bayan and Maqam instruments** or select an existing sampler or Bayan and **Choose bank**. For low registers try a C0 or C1 tonic. Notes and mapping lets you check the anchor and edit roots for this instance. Use One shot for finite strikes. Only suitable material receives prepared sustains. **Audition** previews a short excerpt without starting the vehicle.
+- One session can combine several original folders without altering them. One rescan of a moved master relinks its contents. Select independent roots again in a fresh session. Projects store names, relative paths and fingerprints. Old embedded clips remain embedded. Treat these JSON files and **Download private inventory** as private. No upload or background directory access is required.
+
+## Try the included composition
+
+In the ZIP, open **examples/Second-gear.json**, then **Library → Load master folder → Example Library**. The project reopens with the engine muted, a 370 Hz upper mapping and a Hijaz Bayan. Use Mix to unmute the engine. **examples/Bayan-Instrument.json** is reusable. The repository equivalents are the generated WAV in Stage 01 and the five WAVs in [demo-bank](demo-bank). Select each folder separately if using the checkout.
+
+If local files are blocked, run this from the extracted directory or this source directory.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the local player](http://127.0.0.1:3000/) or [the private file](http://127.0.0.1:3000/APEX-Stage09.html). On Windows substitute `py -3` for `python3`. Use Control-C to close the loopback server. This requires no executable script permissions or network service. The browser needs Web Audio, gzip DecompressionStream and a secure context for file fingerprints. Localhost provides this even when a client blocks direct file navigation.
+Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
 
-## Try it
-
-1. **Play scale** starts Rast. A–K play individual degrees. Choose Hijaz or edit the cents in the inspector. Click Bayan to change the recording, read its root or load a local sample.
-2. **Instruments → Live drive → Start engine** plays the original startup sequence. Wait for Running. Hold W and watch RPM select notes. The slider requests pedal position. Opening follows with the vehicle's normal lag. A disengages the clutch, S brakes, N selects neutral and 1–6 shift. Gear also offers reverse. Release keys or move focus away to lift. These keys take priority over pads in a vehicle patch.
-3. Switch between **Engine**, **Bayan** and **Both**. On the top Map Range, lower High from 7,000 to 600 Hz and rev again. Select its short cable into Cutoff, disconnect it and listen with the local cutoff of 2,200 Hz. Reconnect by dragging Map Range's right socket to Cutoff. For a more obvious pitch change, select Bayan, set throttle to full with the slider and change High on the lower Map Range from 7 to 2. Undo and Redo stop transport, as in the original. Press Start engine to replay. Use the Mix card to balance the two branches. **Stop** ends both.
-4. Choose **Recorded engine** while stopped to supply the original 92.107 second WAV. Duration and format are checked. The loader cannot authenticate the original recording. Unsupported lengths leave the working asset in place.
-5. **Save → Download Stage 09 patch** writes JSON. Check your browser downloads. **Open** restores stopped. A local engine file travels as a name and SHA-256 reference. Relink it on a fresh machine. Choose the demo explicitly to change sources. New samples and banks are referenced by content identity. Earlier embedded local samples remain readable. See the Sound Library guide for relinking. Built-in reeds resolve in the receiving build. Keep the matching player with the patch.
-6. **Bayan drive** retains the free faders and timed phrase. **Build → Start empty** starts another graph. Add Oscillator, drag Audio into space and choose Output. Add Engine RPM, then click its output and Pitch. Edit the inserted Map Range. Adding Recorded engine binds the whole patch's vehicle inputs to real telemetry and stops the previous transport.
-
-## Build and verification
-
-Run `python3 build.py` here in a full checkout. This creates the standalone public index.html with standard Python tools. To make a personal player from an extracted original, provide both `--recordings /path/to/APEX-Stage09` and `--out /private/folder/APEX-Stage09.html` outside the repository. Never commit that result. The public builder reads neither personal PCM nor test captures.
-
-For tests use Python Playwright, NumPy and Chromium. Set CHROME to the executable if needed. The default tests serve index.html on loopback with a fresh Chromium profile and gesture-required autoplay. APEX_ENTRY can point to another standalone file. Use STAGE08_DIR for the full repository root. Set APEX_ORIGINAL to the unmodified prototype HTML. Screenshots, logs and measurements should stay outside the checkout.
-
-```sh
-export STAGE08_DIR="$(git rev-parse --show-toplevel)"
-python3 tests.py
-python3 extra.py
-python3 drive_test.py
-python3 transfer.py
-python3 live_test.py
-python3 bank_test.py
-python3 bank_controls_test.py
-python3 pitch_test.py
-python3 reference.py
-python3 migration_test.py
-APEX_SCREEN_DIR=/tmp/apex-screens python3 visual.py
-python3 sustain.py
-```
-
-[Migration ledger and results](MIGRATION.md)
+[Architecture, measured results, limitations and repeatable tests](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)

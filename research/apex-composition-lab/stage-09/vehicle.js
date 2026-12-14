@@ -1,6 +1,7 @@
-// The existence of the recorded engine node selects the vehicle clock for
-// all physical sources in this patch. Other patches retain their free faders.
-const live = () => !!g && !!first('motor');
+// The production host owns the vehicle. Graph edits never mount or start it.
+const live = () => vehicle.mode !== 'off';
+let mediaError = '',
+  renderingRef = null;
 const idleVehicle = () => ({
   mode: 'off',
   rpm: 0,
@@ -22,12 +23,12 @@ let engineAsset = null,
   decodedAsset = null,
   sourceInfo = null;
 const demoSource = { kind: 'fixture', name: 'Generated demo' };
-const choiceSource = () => first('motor')?.p.source;
+const choiceSource = () => first('motor')?.p.source ?? g.engine ?? demoSource;
 const sameSource = (a, b) =>
   a && b && a.kind === b.kind && (a.kind === 'file' ? a.digest === b.digest : a.name === b.name);
 const engineFor = (ref) =>
   libraryEngines.get(ref.digest) || (sameSource(ref, engineAsset?.ref) ? engineAsset : null);
-const missing = () => live() && choiceSource().kind === 'file' && !engineFor(choiceSource());
+const missing = () => choiceSource().kind === 'file' && !engineFor(choiceSource());
 const shortcuts = { KeyW: 'throttle', KeyS: 'brake', KeyA: 'clutch' };
 const heldDrive = new Set();
 const decoded = async (value) => {
@@ -35,10 +36,19 @@ const decoded = async (value) => {
   return new Response(data);
 };
 function telemetry(s, mode) {
-  if (!live()) return;
+  if (!engineSession) return;
+  const stalled = live() && s.mode === 'off' && !busy;
   vehicle = s;
+  if (stalled) {
+    driveRelease();
+    buttons();
+    inspect();
+    warn('Stalled · start in neutral, hold A, choose 1, apply throttle and release A.');
+  }
   backend = mode;
   Object.assign(drive, {
+    gear: s.gear,
+    demand: s.rawThrottle,
     rpm: s.rpm,
     speed: s.speedKmh,
     brake: +s.brake,
@@ -56,7 +66,7 @@ function mountEngine() {
 }
 async function initializeEngine() {
   if (engineSession) return engineSession;
-  engineFeed = ctx.createGain();
+
   const embedded = await (await decoded(assets.host)).text();
   const frame = document.createElement('iframe');
   frame.id = 'powertrain';
@@ -70,7 +80,6 @@ async function initializeEngine() {
   document.body.append(frame);
   await loaded;
   if (!frame.audio.host) {
-    engineFeed.disconnect();
     frame.remove();
     throw Error('Engine could not initialize. Use a current desktop browser.');
   }
@@ -91,7 +100,10 @@ function acceptSource(api, file, ref) {
 async function prepareEngine(ticket) {
   const api = await mountEngine();
   const ref = choiceSource();
-  if (!ref || missing()) throw Error('Relink your recording first.');
+  if (missing()) {
+    mediaError = 'Missing WAV';
+    return api;
+  }
   await decodeQueue;
   if (ticket !== attempt) return;
   if (!sameSource(ref, decodedAsset)) {
@@ -112,40 +124,49 @@ function stopMotor() {
   attempt++;
   busy = '';
   driveRelease();
+  vehicle = idleVehicle();
   engineSession?.stop();
   vehicle = idleVehicle();
-  if (live()) Object.assign(drive, { rpm: 0, speed: 0, throttle: 0, brake: 0, clutch: 0 });
+  renderingRef = null;
+  mediaError = '';
+  Object.assign(drive, { gear: 0, demand: 0, rpm: 0, speed: 0, throttle: 0, brake: 0, clutch: 0 });
 }
 async function startMotor() {
   if (libraryTask) {
     warn('Wait for the library scan or cancel it.');
     return;
   }
-  if (busy || running) return;
-  if (missing()) {
-    select(first('motor').id);
-    $('engineFile').click();
-    warn('Relink ' + choiceSource().name + ' or select the generated demo.');
-    return;
-  }
+  if (busy || live()) return;
   const ticket = ++attempt;
   try {
     audioOn();
     busy = 'Loading engine…';
     buttons();
-    const api = await prepareEngine(ticket);
+    mediaError = '';
+    let api;
+    try {
+      api = await prepareEngine(ticket);
+    } catch (e) {
+      if (!engineSession) throw e;
+      mediaError = 'WAV unavailable';
+      api = engineSession;
+    }
+
     if (ticket !== attempt) return;
     if (ctx.state !== 'running') await ctx.resume();
     if (ticket !== attempt) return;
     busy = 'Starting…';
     buttons();
-    const state = await api.start();
+    renderingRef = mediaError ? null : choiceSource();
+    engineFeed.gain.value = renderingRef ? 1 : 0;
+    const state = await api.start(!!renderingRef);
     if (ticket !== attempt) return;
     telemetry(state, backend);
     busy = '';
     running = true;
     alertTime = 0;
-    rebuild();
+    syncRack();
+    if (mediaError) warn(mediaError + ' · Driving without engine audio. Stop and relink in Library.');
     buttons();
     inspect();
   } catch (e) {
@@ -167,7 +188,7 @@ async function loadEngineFile(e) {
   const file = e.target.files[0];
   e.target.value = '';
   const n = first('motor');
-  if (!file || !n || busy || running || libraryTask) return;
+  if (!file || !n || busy || live() || libraryTask) return;
   const token = ++attempt;
   try {
     busy = 'Checking WAV…';
@@ -220,13 +241,13 @@ function vehicleKey(e) {
     return true;
   }
   if (/^(Digit[1-6]|KeyN|KeyR)$/.test(e.code)) {
-    engineControl('gear', e.code === 'KeyN' ? 0 : e.code === 'KeyR' ? -1 : Number(e.key));
+    engineControl('gear', e.code === 'KeyN' ? 0 : e.code === 'KeyR' ? -1 : Number(e.code.slice(-1)));
     return true;
   }
   return false;
 }
 function driverPanel() {
-  const mix = first('mix');
+  if ($('gears')) return;
   $('controls').innerHTML =
     '<div class="pedals"><label><span class="split">Throttle · W <output id="pedalRead"></output></span><input type="range" min="0" max="1" step=".01" id="d-demand" value="' +
     vehicle.rawThrottle +
@@ -237,9 +258,6 @@ function driverPanel() {
       .map((x) => '<option value="' + x + '">' + (x === -1 ? 'R' : x || 'N') + '</option>')
       .join('') +
     '</select></label>' +
-    (mix
-      ? '<div class="row monitor" aria-label="Monitor"><button data-listen="a"></button><button data-listen="b"></button><button data-listen="">Both</button></div>'
-      : '') +
     '</div>';
   const pedal = $('d-demand');
   progress(pedal);
@@ -267,47 +285,7 @@ function driverPanel() {
     };
     b.onkeyup = b.onblur = () => engineControl(key, 0);
   }
-  if (mix)
-    for (const button of all('[data-listen]')) {
-      const side = button.dataset.listen;
-      if (side) button.textContent = branchName(mix, side);
-      button.onclick = () => {
-        const before = snapshot();
-        mix.p.listen = side;
-        push(before);
-        compute();
-        refreshDriver();
-      };
-    }
-  $('hint').textContent = 'W rev  ·  A clutch  ·  S brake  ·  N / 1–6 shift';
   refreshDriver();
-}
-function refreshDriver() {
-  if (!$('gears')) return;
-  const s = vehicle,
-    mix = first('mix');
-  $('tag').textContent =
-    busy || (missing() ? 'Missing · ' : s.mode === 'off' ? 'Ready · ' : s.mode + ' · ') + choiceSource().name;
-  $('desc').textContent =
-    fmt(s.rpm, 0) +
-    ' RPM   /   ' +
-    fmt(s.speedKmh, 1) +
-    ' km/h   /   Gear ' +
-    (s.gear === -1 ? 'R' : s.gear || 'N');
-  $('readout').textContent =
-    'Opening ' + fmt(100 * s.throttle, 0) + '%' + (first('scale') ? '   /   ' + val(first('scale')) : '');
-  if (heldDrive.has('KeyW')) {
-    $('d-demand').value = 1;
-    progress($('d-demand'));
-  }
-  $('pedalRead').textContent = fmt(100 * s.rawThrottle, 0) + '%';
-  $('brake').classList.toggle('on', s.brake);
-  $('clutch').classList.toggle('on', s.clutch > 0.2);
-  if (document.activeElement !== $('gears')) $('gears').value = s.gear;
-  for (const id of ['gears', 'brake', 'clutch', 'd-demand']) $(id).disabled = !running;
-  if (mix)
-    for (const b of all('[data-listen]'))
-      b.setAttribute('aria-pressed', String(mix.p.listen === b.dataset.listen));
 }
 function branchName(mix, side) {
   let n = srcOf(mix.id, side.toUpperCase());

@@ -85,17 +85,16 @@ function remove() {
     });
     return;
   }
-  if (!by(selected)) return;
-  change(() => {
-    g.nodes = g.nodes.filter((n) => n.id !== selected);
-    g.links = g.links.filter((l) => l.a !== selected && l.b !== selected);
-    selected = g.nodes[0]?.id;
-  });
+  if (assembly(selected)) {
+    const ids = [...assembly(selected).members];
+    change(() => removeNodes(ids));
+  } else if (by(selected)) change(() => removeNodes([selected]));
 }
 function inspect() {
   const el = $('inside'),
     n = by(selected),
     scroll = el.scrollTop;
+  if (assembly(selected)) return inspectAssembly(assembly(selected));
   if (!n) {
     el.innerHTML =
       '<h2>Choose a node</h2><p>Press Add node to choose a source, effect or output. Connect its colored sockets.</p>';
@@ -122,17 +121,21 @@ function inspect() {
           '<button class="wide" data-jump="' +
           f.id +
           '">Edit source</button>'
-      : field(key, label, p[key], r[0], r[1], step);
+      : '<div class="pinField">' +
+          field(key, label, p[key], r[0], r[1], step) +
+          (pinnable(n, key) ? pinHTML(id, key) : '') +
+          '</div>';
   }
   if (!l) {
     if (k === 'motor') {
       h +=
+        param('level', 'Level') +
         section('Engine recording') +
         diag('Source', esc(p.source.name)) +
         (sameSource(decodedAsset, p.source)
           ? diag('Recording', fmt(sourceInfo.duration, 3) + ' s · ' + sourceInfo.rate + ' Hz')
           : '') +
-        (running || busy
+        (live() || busy
           ? '<p>Stop to change the recording.</p>'
           : '<button id="chooseEngine" class="wide">' +
             icon('record') +
@@ -146,6 +149,7 @@ function inspect() {
         diag('Clutch travel', '—', 'travel');
     } else if (k === 'mix') {
       h +=
+        dropdown('monitorMix', 'Monitor', { '': 'Both', a: 'Input A', b: 'Input B' }, p.listen) +
         param('a', 'A · ' + branchName(n, 'a')) +
         param('b', 'B · ' + branchName(n, 'b')) +
         diag('A after level', '—', 'meterA') +
@@ -182,7 +186,7 @@ function inspect() {
               '<div class="tune"><button data-degree="' +
               i +
               '" ' +
-              (!keyable() ? 'disabled' : '') +
+              (!playableScales().includes(n) ? 'disabled' : '') +
               '>' +
               (i + 1) +
               '</button>' +
@@ -299,8 +303,7 @@ function inspect() {
         ) +
         param('limit', 'Threshold · /s', 0.1) +
         param('cool', 'Cooldown · seconds', 0.01);
-    else if (pedals.includes(k) && !live())
-      h += section('Control') + '<button id="testPedal" class="wide">Sweep to maximum</button>';
+    else if (pedals.includes(k)) h += testControl(n);
   }
   h += section('Live signal') + diag('Current value', '—', 'numeric') + diag('Output path', '—', 'route');
   if (audible)
@@ -325,6 +328,7 @@ function inspect() {
       h += diag(i, a ? esc(graphTitle(a)) : i === 'In' || k === 'map' ? 'Unconnected' : 'Local');
     }
     if (k === 'edge') h += diag('Events', '0', 'hits');
+    if (k === 'voice' && srcOf(id, 'Strike')) h += '<button id="hit" class="wide">Test hit</button>';
   }
   h +=
     section('Edit') +
@@ -332,11 +336,14 @@ function inspect() {
     (l ? 'Disconnect cable' : 'Remove node') +
     '</button>';
   el.innerHTML = h;
+  bindParameters(el);
+  bindTest(n);
   el.scrollTop = scroll;
   const bind = (id, fn) => {
     if ($(id)) $(id).onchange = (e) => change(() => fn(e.target.value));
   };
   if ($('chooseBank')) $('chooseBank').onclick = () => openLibrary('choose', n);
+  bind('monitorMix', (x) => (p.listen = x));
   bind('bankMode', (x) => {
     p.bankMode = x;
   });
@@ -360,11 +367,25 @@ function inspect() {
     degree = 0;
     if (/^Maqam /.test(g.name)) g.name = 'Maqam ' + p.name;
     const a = srcOf(id, 'Degree');
+    if (a?.k === 'keys') a.p.degree = 0;
     if (a?.k === 'map') a.p.hi = p.cents.length;
   });
   bind('tonic', (v) => (p.root = +v));
-  all('[data-degree]', el).forEach((b) => (b.onclick = () => one(+b.dataset.degree)));
-  all('[data-jump]', el).forEach((b) => (b.onclick = () => select(b.dataset.jump)));
+  all('[data-degree]', el).forEach(
+    (b) =>
+      (b.onclick = () => {
+        g.padTarget = id;
+        renderedKeys();
+        one(+b.dataset.degree);
+      })
+  );
+  all('[data-jump]', el).forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (room && !assembly(room).members.includes(b.dataset.jump)) home();
+        select(viewId(b.dataset.jump));
+      })
+  );
   bindFields(el, (key, v, final) => {
     let cents = key.startsWith('d'),
       old = cents ? p.cents[+key.slice(1)] : p[key];
@@ -382,6 +403,7 @@ function inspect() {
         renderedKeys();
       }
       compute();
+      refreshParameters();
     } catch (e) {
       put(old);
       warn(e.message);
@@ -392,24 +414,16 @@ function inspect() {
     }
   });
   $('del').onclick = remove;
+  if ($('hit'))
+    $('hit').onclick = () => {
+      play();
+      strike(n);
+    };
   if ($('chooseEngine')) $('chooseEngine').onclick = () => $('engineFile').click();
   if ($('demoEngine')) $('demoEngine').onclick = () => change(() => (n.p.source = copy(demoSource)));
   if ($('importAudio')) $('importAudio').onclick = () => $('samplefile').click();
-  if ($('solo'))
-    $('solo').onclick = () => {
-      solo = solo === id ? null : id;
-      if (!running) play();
-      else monitorNode();
-      buttons();
-      inspect();
-    };
+  if ($('solo')) $('solo').onclick = () => isolate(id);
   if ($('mute')) $('mute').onclick = () => change(() => (n.mute = !n.mute));
-  if ($('testPedal'))
-    $('testPedal').onclick = () => {
-      let [lo, hi] = rangeOf(n);
-      setDrive(k, drive[k] === hi ? lo : hi);
-      $('testPedal').textContent = drive[k] === hi ? 'Return to minimum' : 'Sweep to maximum';
-    };
   updateInspector();
 }
 function updateInspector() {
@@ -469,13 +483,13 @@ function trace() {
       .join('') +
     section('Processing') +
     '<p>' +
-    (live() ? 'Measured vehicle signals and recorded engine' : 'Workbench controls') +
+    (live() ? 'Measured vehicle signals' : 'Vehicle stopped') +
     ' → graph → master → limiter. Peaks are measured before your device volume. Local sample playback uses the root pitch set in Sampler.</p>'
   );
 }
 
 function nodeDescription(k) {
-  if (!live() || !pedals.includes(k)) return spec[k][4];
+  if (!pedals.includes(k) || ['demand', 'gear'].includes(k)) return spec[k][4];
   return {
     rpm: 'Measured engine speed in RPM. Use W to rev. The stock idle is 930 RPM and redline is 6,500 RPM.',
     speed: 'Measured road speed in km/h. Select a gear to accelerate.',
@@ -502,7 +516,7 @@ function pathIssue(n, wire) {
   if (!volume) return 'Raise master';
   if (ctx?.state === 'suspended') return 'Audio suspended';
   if (n.k === 'motor' && missing()) return 'Relink WAV';
-  if (n.k === 'motor' && !running) return 'Start engine';
+  if (n.k === 'motor' && !live()) return 'Start engine';
   if (n.k === 'voice' && samplerIssue(n)) return samplerIssue(n);
   if (n.k === 'voice' && srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) return 'Waiting for trigger';
   function walk(a, edge) {

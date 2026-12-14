@@ -1042,3 +1042,391 @@ body.full #play {
 .bank-reading {
   overflow-wrap: anywhere;
 }
+/* Cockpit */
+.logo small {
+  font: 11px var(--mono);
+  letter-spacing: 0.5px;
+  padding: 3px 5px;
+  border: 1px solid #49515b;
+  border-radius: 4px;
+  color: #c0cbd8;
+}
+#presets {
+  min-width: 0;
+  gap: 8px;
+}
+body header button#home {
+  color: var(--a);
+  border-color: #315650;
+  background: #183331;
+  padding: 7px 12px;
+}
+#display {
+  height: clamp(128px, 16vh, 165px);
+}
+#displayInfo {
+  width: 43%;
+}
+.dash {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 6px 0 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dash strong {
+  font: 700 clamp(26px, 2.4vw, 45px) / 1.1 Space;
+  letter-spacing: -0.7px;
+  min-width: 1ch;
+  color: #dbfff5;
+}
+.dash span,
+.ticks {
+  color: #81b4a9;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+}
+#rev {
+  min-width: 4ch;
+}
+#velocity {
+  min-width: 3.9ch;
+}
+#velocity,
+#ratio {
+  margin-left: auto;
+}
+#ratio {
+  color: var(--a);
+}
+#tach {
+  height: 10px;
+  overflow: hidden;
+  background: linear-gradient(to right, #26433f 85.7%, #5f3930 85.7%);
+  mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(100% / 56 - 2px),
+    transparent calc(100% / 56 - 2px) calc(100% / 56)
+  );
+}
+#tach div {
+  height: 100%;
+  background: linear-gradient(to right, var(--a) 76%, #ffe8a0 85.7%, #ff7c68 85.7%);
+  clip-path: inset(0 calc(100% - var(--rpm)) 0 0);
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+#strip {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin: 12px 0 9px;
+}
+#go {
+  height: 41px;
+  min-width: 145px;
+  font-size: 13px;
+}
+#controls {
+  flex: 1;
+  margin: 0;
+}
+#gears {
+  min-width: 72px;
+}
+#transport {
+  gap: 7px;
+}
+#transport button {
+  height: 31px;
+}
+#transport #stop {
+  color: #f6c2b5;
+}
+#pads,
+#channels,
+#pins:not(:empty) {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+#keys {
+  margin: 8px 0 0;
+}
+#pads .pad {
+  min-height: 60px;
+  padding: 8px 12px;
+  gap: 1px;
+}
+#channels,
+#pins {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.channel {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) 28px 28px;
+  gap: 4px;
+  flex: 1;
+  min-width: 172px;
+  max-width: 275px;
+  align-items: center;
+}
+.channel button {
+  padding: 3px;
+}
+.channel .chan {
+  background: none;
+  border: none;
+  grid-column: 1/3;
+  justify-content: start;
+  min-width: 0;
+}
+.chan span,
+.instrument .title span,
+#trail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.channel .bar {
+  width: 100%;
+}
+.pinField {
+  position: relative;
+  padding-right: 30px;
+}
+.pin {
+  padding: 4px;
+  color: var(--soft);
+  border-color: transparent;
+  background: none;
+}
+.pinField .pin {
+  position: absolute;
+  right: 0;
+  top: 3px;
+}
+.parameter {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 6px;
+  align-items: center;
+  min-width: 200px;
+  max-width: 330px;
+  flex: 1;
+  font-size: 12px;
+}
+.parameter output {
+  color: var(--a);
+  font: 11px var(--mono);
+}
+.parameter input {
+  grid-column: 1/-1;
+}
+#tools {
+  gap: 9px;
+  padding-left: 13px;
+}
+#tools #fold {
+  padding: 4px;
+}
+#trail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 230px;
+}
+#patchname {
+  color: var(--soft);
+  flex: 0 1 auto;
+  max-width: 140px;
+}
+#trail:has(button) + #patchname,
+#tools:has(#group:not([hidden])) :is(#patchname, .key, #counter) {
+  display: none;
+}
+#tools #back {
+  color: var(--a);
+  padding: 4px;
+}
+.instrument {
+  border-color: #579c90;
+  background: linear-gradient(140deg, #193c39, #1c292f);
+  --port: var(--a);
+}
+.instrument .title {
+  border-color: #39514e;
+}
+.instrument .title span {
+  flex: 1;
+}
+.node.picked {
+  outline: 2px solid #98bfff;
+  outline-offset: 3px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 9px 0;
+}
+body.full main {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+body.full #play {
+  display: block;
+  padding: 2px 22px 10px;
+}
+body.full #display,
+body.full #hint {
+  display: none;
+}
+body.fold main {
+  grid-template-rows: minmax(0, 1fr) 48px;
+}
+body.fold #play {
+  overflow: auto;
+}
+body.fold #display {
+  height: clamp(185px, 33vh, 390px);
+}
+body.fold #fold {
+  transform: rotate(180deg);
+}
+body.fold :is(#tools > button:not(#fold), #tools .key, #viewport, #guidance) {
+  display: none;
+}
+#dialogbody .row:has([data-icon]) {
+  flex-wrap: wrap;
+}
+#dialogbody [data-icon] {
+  padding: 6px;
+}
+@media (max-width: 1180px) {
+  #tools .key,
+  #hint {
+    display: none;
+  }
+  #displayInfo {
+    width: 51%;
+  }
+  #tag {
+    font-size: 10px;
+  }
+}
+@media (max-width: 880px) {
+  #strip,
+  #transport,
+  #tools,
+  #pads .row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #displayInfo {
+    width: 78%;
+  }
+  #readout {
+    font-size: 10px;
+  }
+  .dash {
+    gap: 3px;
+  }
+  .dash strong {
+    font-size: 23px;
+  }
+  .dash span {
+    font-size: 9px;
+  }
+  #controls {
+    min-width: 260px;
+  }
+  body.full main {
+    grid-template-rows: auto 65vh auto;
+  }
+  body.fold main {
+    grid-template-rows: auto 48px auto;
+  }
+  #patchname,
+  #tools .key {
+    display: none;
+  }
+  #tools {
+    min-height: 44px;
+  }
+  #tools #layout {
+    font-size: 0;
+    gap: 0;
+  }
+  .pedals {
+    gap: 7px;
+  }
+  #pads .pad {
+    padding: 6px;
+  }
+}
+@media (max-width: 570px) {
+  #displayInfo {
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 14px;
+  }
+  #scope {
+    opacity: 0.25;
+  }
+  #tools #layout {
+    display: none;
+  }
+  #readout {
+    bottom: 4px;
+  }
+  #play {
+    padding: 12px;
+  }
+  #tools:has(#back) #add {
+    font-size: 0;
+    gap: 0;
+  }
+  #trail {
+    max-width: 150px;
+  }
+  #transport button {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+}
+
+body.full :is(#channels, #pins, #pads) {
+  display: none;
+}
+#transport #loop,
+#pads #loop {
+  flex: 0 0 auto;
+}
+#play #pads .row {
+  justify-content: start;
+}
+#play #pads .row > * {
+  flex: 0 1 auto;
+}
+#tag {
+  max-width: 100%;
+}
+
+#play:has(#go:not(.mint)) #go {
+  color: var(--a);
+  border-color: #386457;
+}
+#tools #group {
+  color: var(--a);
+  border-color: #355850;
+}
+#displayInfo #tag {
+  letter-spacing: 0.65px;
+}
