@@ -1,0 +1,41 @@
+#a8Planner {
+  background:#111a22;
+  border:1px solid #405563;
+  border-radius:12px;
+  box-shadow:0 18px 52px #0008;
+  color:#deebf1;
+  font:14px/1.5 system-ui,sans-serif;
+  width:min(470px,90vw);
+  max-height:82vh;
+  padding:20px;
+  overflow:auto;
+}
+#a8Planner::backdrop {background:#03090faa}
+#a8Planner header, #a8Planner .a8-options button {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#a8Planner h2 {font-size:20px;margin:0}
+#a8Planner h3 {font-size:14px;margin:14px 0 6px}
+#a8Planner p {color:#b2c4d2;margin:8px 0}
+#a8Planner p[role=alert] {color:#ffb397}
+#a8Planner small {color:#8dddcf}
+#a8Planner :is(button,select,input) {
+  font:inherit;
+  border-radius:6px;
+  padding:6px 10px;
+  color:inherit;
+  height:auto;
+  margin:3px 4px 3px 0;
+  background:#1c2833;
+  border:1px solid #405563;
+  max-width:100%;
+}
+#a8Planner :is(button,summary) {cursor:pointer;text-align:left}
+#a8Planner input, #a8Planner .a8-options button {width:100%;box-sizing:border-box}
+#a8Planner button:is(:hover,:focus-visible) {border-color:#7be2d2;background:#253947}
+#a8Planner #a8Apply {color:#09141b;background:#8be1cd;font-weight:600}
+#a8Planner .a8-range {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#a8Planner .a8-options {max-height:48vh;overflow:auto;margin:6px 0}
+.wire-canvas-card .wire-socket[data-a8] .wire-direction {font-weight:700;color:#90ddf4}
+.wire-canvas-card .wire-socket[data-a8=boolean] .wire-direction {color:#e7b9fd}
+.wire-canvas-card .wire-socket[data-a8=audio] .wire-direction {color:#73efc0}
+.wire-canvas-card .wire-socket[data-a8=event] .wire-direction {color:#ffbf87}
+.wire-canvas-card .wire-socket[data-a8=collection] .wire-direction {color:#ffeca9}

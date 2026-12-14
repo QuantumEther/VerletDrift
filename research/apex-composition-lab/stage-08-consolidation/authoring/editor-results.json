@@ -1,0 +1,92 @@
+{
+  "documented": 373,
+  "matrix": [
+    {
+      "source": "throttle",
+      "type": "Node:units",
+      "original": "",
+      "action": "Direct",
+      "actual": "throttle"
+    },
+    {
+      "source": "throttle",
+      "type": "Node:map",
+      "original": "",
+      "action": "Direct",
+      "actual": "throttle"
+    },
+    {
+      "source": "throttle",
+      "type": "WIRE19 operators:mapRange",
+      "original": "Map Range needs a verified input matching its configured quantity",
+      "action": "Configure Map Range",
+      "actual": "throttle"
+    },
+    {
+      "source": "throttle",
+      "type": "Studio Control:map",
+      "original": "",
+      "action": "Direct",
+      "actual": "throttle"
+    },
+    {
+      "source": "e3-throttle1",
+      "type": "Node:units",
+      "original": "Choose a compatible input",
+      "action": "Use vehicle signal",
+      "actual": "throttle"
+    },
+    {
+      "source": "e3-throttle1",
+      "type": "Node:map",
+      "original": "Choose a compatible input",
+      "action": "Use vehicle signal",
+      "actual": "throttle"
+    },
+    {
+      "source": "e3-throttle1",
+      "type": "WIRE19 operators:mapRange",
+      "original": "Choose a compatible input",
+      "action": "Configure Map Range",
+      "actual": "throttle"
+    },
+    {
+      "source": "e3-throttle1",
+      "type": "Studio Control:map",
+      "original": "",
+      "action": "Direct",
+      "actual": "e3-throttle1"
+    }
+  ],
+  "context": [
+    "mapRange",
+    "add",
+    "multiply",
+    "gt",
+    "select",
+    "hysteresis",
+    "rate",
+    "smooth"
+  ],
+  "weights": {
+    "original": true,
+    "idle": true,
+    "loaded": false,
+    "engaged": true
+  },
+  "before": 16,
+  "after": 18,
+  "undo": 16,
+  "redo": 18,
+  "endpoints": [
+    200,
+    4100,
+    8000
+  ],
+  "rejection": "Multimode filter (PCM audio) → Map Range 3 / a (Throttle opening · ratio). Choose matching signal types. Boolean pulses and musical triggers use distinct clocks. Audio needs an audio input.",
+  "capacity": "Instrument capacity reached · 49/48 nodes · 0/120 cables. Group members count individually. Remove unused components first.",
+  "drags": [
+    "From Throttle",
+    "Feed Multimode filter / cutoff"
+  ]
+}
