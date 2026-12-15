@@ -12,7 +12,7 @@ def verify(w,screen):
       const overlap=rects.some((r,i)=>rects.slice(i+1).some(s=>s.left<r.right&&s.right>r.left&&s.top<r.bottom&&s.bottom>r.top));
       return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth-innerWidth,
        clipped:controls.filter(k=>!bounds(document.getElementById(k))),overlap,
-       fit:all('.node').every(n=>{const r=n.getBoundingClientRect();return r.left>viewport.left-1&&r.top>viewport.top-1&&r.right<viewport.right+1&&r.bottom<viewport.bottom+1}),
+       fit:!$('overview').hidden ? (all('[data-focus]').length===visibleNodes().length&&$('overview').scrollWidth<=$('overview').clientWidth) : all('.node').every(n=>{const r=n.getBoundingClientRect();return r.left>viewport.left-1&&r.top>viewport.top-1&&r.right<viewport.right+1&&r.bottom<viewport.bottom+1}),
        zoom,graphHeight:viewport.height};
     }""")
     print(screen,stats)

@@ -137,6 +137,7 @@ function addNode(k, plugFrom = null, port = '') {
     g.nodes.push(n);
     selected = id;
   }, !src);
+  if (ok && !src) focusAddition();
   if (ok && src) {
     if (plugFrom.port === 'out') connect(src, id, port);
     else connect(id, src, plugFrom.port);
@@ -520,7 +521,7 @@ const actions = {
     home();
     const s = activeScale();
     if (containerOf(s.id)) enterGroup(containerOf(s.id).id);
-    select(s.id);
+    focusNode(s.id);
   },
   noteStop: () => (running && !notesStopped ? stopNotes() : play(true)),
   new: builder,
@@ -552,7 +553,7 @@ const actions = {
   },
   audit: () => show('Signal trace', '<div id="tracebody">' + trace() + '</div>'),
   unsolo: () => {
-    solo = null;
+    solo = soloSource = null;
     monitorNode();
     renderPerformance();
     buttons();
@@ -562,8 +563,7 @@ const actions = {
 for (const [id, f] of Object.entries(actions)) $(id).onclick = f;
 initLibrary();
 $('target').onchange = (e) => {
-  g.padTarget = e.target.value;
-  renderedKeys();
+  choosePads(e.target.value);
   e.target.blur();
 };
 function releaseHeld() {

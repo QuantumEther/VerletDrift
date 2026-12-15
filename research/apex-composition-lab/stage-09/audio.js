@@ -1,4 +1,5 @@
 let notesStopped = false;
+const releasedPads = new Set();
 const endedScales = new Set();
 let ctx,
   master,
@@ -107,13 +108,14 @@ function audioOn() {
 function resetControls() {
   drive = { throttle: 0, speed: 0, gear: 0, demand: 0, rpm: 0, brake: 0, clutch: 0 };
   degree = 0;
+  releasedPads.clear();
   endedScales.clear();
   prevTime = 0;
   values.clear();
   lastPulse.clear();
   gates.clear();
   pulseCount = 0;
-  solo = null;
+  solo = soloSource = null;
   compute();
 }
 const from = (n, key, fallback) => values.get(srcOf(n.id, key)?.id) ?? fallback;
@@ -141,7 +143,7 @@ function compute(now = performance.now()) {
       }
     }
     if (k === 'scale') {
-      let idx = clamp(Math.round(from(n, 'Degree', degree)), 0, p.cents.length);
+      let idx = clamp(Math.round(from(n, 'Degree', p.degree ?? degree)), 0, p.cents.length);
       v = plan.ops.get(id)[idx];
     }
     if (k === 'rate') v = plan.ops.get(id).step(from(n, 'Input', 0), now) ?? 0;
@@ -163,6 +165,7 @@ function compute(now = performance.now()) {
     const r = rack.get(id);
     if (!r || !running) continue;
     const quiet =
+      releasedPads.has(id) ||
       (notesStopped && k !== 'motor' && sounds.includes(k)) ||
       (['voice', 'osc'].includes(k) && endedScales.has(srcOf(n.id, 'Pitch')?.id));
     target(r.exit.gain, n.mute || quiet ? 0 : 1, 0.006);
@@ -418,6 +421,18 @@ function rebuild() {
     }
   monitorNode();
 }
+function releaseNote(r) {
+  if (r.bankCurrent) releaseBankVoice(r, r.bankCurrent);
+  else if (r.voice) {
+    r.env.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+    try {
+      r.voice.stop(ctx.currentTime + 0.08);
+    } catch {}
+    r.voice = null;
+  }
+  r.bankHeld = null;
+  r.sound = null;
+}
 function stopNotes(scale = null) {
   clearTimeout(seq);
   playing = false;
@@ -426,16 +441,7 @@ function stopNotes(scale = null) {
   else notesStopped = true;
   for (const [id, r] of rack)
     if (by(id)?.k === 'voice' && (!scale || srcOf(id, 'Pitch')?.id === scale.id)) {
-      if (r.bankCurrent) releaseBankVoice(r, r.bankCurrent);
-      else if (r.voice) {
-        r.env.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
-        try {
-          r.voice.stop(ctx.currentTime + 0.08);
-        } catch {}
-        r.voice = null;
-      }
-      r.bankHeld = null;
-      r.sound = null;
+      releaseNote(r);
     }
   compute();
   buttons();
@@ -452,11 +458,14 @@ function stop() {
   seq = 0;
   haltRack();
   peaks.clear();
-  solo = null;
+  solo = soloSource = null;
   buttons();
 }
 function play(perform = false) {
-  if (perform) endedScales.clear();
+  if (perform) {
+    endedScales.clear();
+    releasedPads.clear();
+  }
   notesStopped = false;
   try {
     audioOn();
@@ -477,16 +486,24 @@ function pad(i) {
   const t = activeScale();
   if (!t) return;
   const before = new Map([...rack].map(([id, r]) => [id, r.bankHeld]));
-  endedScales.delete(t.id);
+  const controller = srcOf(t.id, 'Degree');
+  const related = playableScales().filter(
+    (s) => s === t || (controller && srcOf(s.id, 'Degree') === controller)
+  );
+  for (const s of related) endedScales.delete(s.id);
+  for (const n of playableScales()) {
+    const key = srcOf(n.id, 'Degree') || n;
+    key.p.degree ??= degree;
+  }
   degree = clamp(i, 0, t.p.cents.length);
   const keys = srcOf(t.id, 'Degree');
-  if (keys?.k === 'keys') keys.p.degree = degree;
+  (keys || t).p.degree = degree;
   compute();
   play();
   for (const n of g.nodes)
     if (
       isBank(n) &&
-      srcOf(n.id, 'Pitch') === t &&
+      related.includes(srcOf(n.id, 'Pitch')) &&
       n.p.bankMode === 'once' &&
       !srcOf(n.id, 'Strike') &&
       rack.get(n.id)?.bankHeld === before.get(n.id)

@@ -9,9 +9,6 @@ const viewBy = (id) => by(id) || assembly(id);
 const viewId = (id) => (room ? id : containerOf(id)?.id || id);
 const visibleNodes = () =>
   room ? assembly(room).members.map(by) : [...g.nodes.filter((n) => !containerOf(n.id)), ...(g.groups || [])];
-const playableScales = () =>
-  g.nodes.filter((n) => n.k === 'scale' && (!srcOf(n.id, 'Degree') || srcOf(n.id, 'Degree').k === 'keys'));
-const activeScale = () => playableScales().find((n) => n.id === g.padTarget) || playableScales()[0];
 const scaleFor = (n) => (n && srcOf(n.id, 'Pitch')?.k === 'scale' ? srcOf(n.id, 'Pitch') : null);
 const groupIcons = ['wave', 'bank', 'keys', 'sine', 'engine', 'filter', 'space', 'pulse'];
 const controlLabels = {
@@ -72,7 +69,17 @@ function validateAssemblies(G, index) {
     if (!validControls(a.exposed, new Set(a.members))) throw Error('Invalid exposed parameter.');
   }
   for (const d of G.templates || []) validateDefinition(d);
-  if (G.padTarget !== undefined && index.get(G.padTarget)?.k !== 'scale') throw Error('Invalid pad target.');
+  for (const n of G.nodes) {
+    if (
+      n.auto !== undefined &&
+      !(
+        (n.auto === 'output' && n.k === 'out') ||
+        (n.auto === 'sum' && n.k === 'mix') ||
+        (n.auto === 'support' && cls(out(n)) !== 'ac')
+      )
+    )
+      throw Error('Invalid automatic component.');
+  }
   if (G.engine !== undefined) {
     const ref = G.engine;
     if (
@@ -88,7 +95,7 @@ function validateAssemblies(G, index) {
   }
   for (const n of G.nodes)
     if (
-      n.k === 'keys' &&
+      ['keys', 'scale'].includes(n.k) &&
       n.p.degree !== undefined &&
       (!Number.isInteger(n.p.degree) || n.p.degree < 0 || n.p.degree > 8)
     )
@@ -251,7 +258,7 @@ function artwork() {
     ? '<button id="back">' + icon('undo') + 'Patch</button> / ' + esc(a.name)
     : 'Patch';
   if (a) $('back').onclick = home;
-  $('counter').textContent = visibleNodes().length + ' nodes';
+  $('counter').textContent = visibleNodes().length + ' cards';
   $('group').hidden = !!room || selection.size < 2;
   for (const el of all('.node')) el.classList.toggle('picked', selection.has(el.dataset.node));
 }
@@ -332,22 +339,12 @@ function createInstrument() {
     };
     closeModal();
     change(() => {
+      a.name = instanceName(a.name, false);
+      for (const id of members) delete by(id).auto;
       (g.groups ??= []).push(a);
       selected = a.id;
     }, true);
   };
-}
-function removeNodes(ids) {
-  g.nodes = g.nodes.filter((n) => !ids.includes(n.id));
-  g.links = g.links.filter((l) => !ids.includes(l.a) && !ids.includes(l.b));
-  g.pins = g.pins?.filter((p) => !ids.includes(p.id));
-  for (const a of g.groups || []) {
-    a.members = a.members.filter((id) => !ids.includes(id));
-    a.exposed = a.exposed.filter((p) => !ids.includes(p.id));
-  }
-  g.groups = g.groups?.filter((a) => a.members.length);
-  if (ids.includes(g.padTarget)) delete g.padTarget;
-  selected = assembly(room)?.members[0] ?? g.nodes[0]?.id;
 }
 function extractDefinition(a) {
   const { outputs } = groupPorts(a);
@@ -397,7 +394,9 @@ function inspectAssembly(a) {
     '<h2 class="ac">' +
     icon(a.icon, 21) +
     esc(a.name) +
-    '</h2><p>Double-click to edit inside. Use Cockpit to return.</p><button class="mint wide" id="enterGroup">Edit inside</button>' +
+    '</h2><label class="field">Instance name<input type="text" id="instanceName" maxlength="32" value="' +
+    esc(a.name) +
+    '"></label><p>Double-click to edit inside. Use Cockpit to return.</p><button class="mint wide" id="enterGroup">Edit inside</button>' +
     (v
       ? '<p>' +
         esc(isBank(v) ? v.p.bankRef.name : v.p.sound) +
@@ -405,6 +404,23 @@ function inspectAssembly(a) {
       : '') +
     (s
       ? '<button id="groupScale" class="wide">' + icon('tune') + 'Maqam · ' + esc(s.p.name) + '</button>'
+      : '') +
+    (s && plan.music.has(s.id) && playableScales().length > 1 && !containerOf(s.id)
+      ? '<label class="field">Pad routing<select id="sharePitch">' +
+        playableScales()
+          .filter((t) => !containerOf(t.id))
+          .map(
+            (t) =>
+              '<option value="' +
+              t.id +
+              '" ' +
+              (s === t ? 'selected' : '') +
+              '>' +
+              esc(scaleLabel(t)) +
+              '</option>'
+          )
+          .join('') +
+        '</select></label><p>Choose another tuning to share its pads. Undo separates them.</p>'
       : '') +
     (a.exposed.length ? section('Performance') + a.exposed.map((p) => parameterHTML(p, true)).join('') : '') +
     section('Connections') +
@@ -418,12 +434,38 @@ function inspectAssembly(a) {
     '<button id="saveInstrument" class="wide">' +
     icon('save') +
     'Save instrument</button><button id="ungroup" class="wide">Ungroup</button><button id="del" class="trash wide">Remove instrument</button>';
+  const input = $('instanceName');
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') input.blur();
+  };
+  input.onchange = () => {
+    const name = input.value.trim();
+    if (!name || instanceName(name, false, a) !== name) {
+      input.value = a.name;
+      warn('Choose a unique, nonempty instance name.');
+      return;
+    }
+    change(() => {
+      a.name = name;
+    });
+  };
   $('enterGroup').onclick = () => enterGroup(a.id);
   if (v) $('groupBank').onclick = () => openLibrary('choose', v);
   if (s)
     $('groupScale').onclick = () => {
       if (containerOf(s.id)) enterGroup(a.id);
-      select(s.id);
+      focusNode(s.id);
+    };
+  if ($('sharePitch'))
+    $('sharePitch').onchange = (e) => {
+      const id = e.target.value;
+      change(() => {
+        g.links = g.links.filter((l) => l.b !== v.id || l.i !== 'Pitch');
+        g.links.push(link(id, v.id, 'Pitch'));
+        if (s.auto === 'support' && !g.links.some((l) => l.a === s.id)) removeNodes([s.id]);
+        g.padTarget = id;
+        selected = a.id;
+      });
     };
   $('saveInstrument').onclick = () => saveInstrument(a);
   $('ungroup').onclick = () =>
@@ -470,7 +512,10 @@ function insertGraph(d, focus = '') {
       added = [],
       slots = [];
     const outNode = first('out') || Object.assign(node('out', newid()), { x: 226, y: 1000 });
-    if (!first('out')) g.nodes.push(outNode);
+    if (!first('out')) {
+      outNode.auto = 'output';
+      g.nodes.push(outNode);
+    }
     const previous = srcOf(outNode.id, 'In');
     const y =
       Math.max(
@@ -490,6 +535,9 @@ function insertGraph(d, focus = '') {
         continue;
       }
       const item = copy(n);
+      delete item.auto;
+      if (d.groups?.length && !d.groups.some((a) => a.members.includes(n.id)) && cls(out(n)) !== 'ac')
+        item.auto = 'support';
       item.id = newid();
       if (n.k === 'motor') item.p.source = copy(g.engine || n.p.source);
       if (n.k === 'keys') item.p.degree ??= 0;
@@ -501,6 +549,7 @@ function insertGraph(d, focus = '') {
     for (const a of d.groups || []) {
       const group = {
         ...copy(a),
+        name: instanceName(a.name),
         id: newid(),
         members: a.members.map((i) => ids.get(i)),
         exposed: a.exposed.map((p) => ({ ...p, id: ids.get(p.id) }))
@@ -537,25 +586,27 @@ function insertGraph(d, focus = '') {
     let toMix = ids.get(exit);
     if (previous) {
       const sum = node('mix', newid(), { a: 1, b: 0.32 });
+      sum.auto = 'sum';
       sum.x = outNode.x - 224;
       sum.y = y;
       g.nodes.push(sum);
       g.links = g.links.filter((l) => l.b !== outNode.id);
-      g.links.push(link(previous.id, sum.id, 'A'), link(toMix, sum.id, 'B'));
+      g.links.push(
+        { ...link(previous.id, sum.id, 'A'), returnPath: true },
+        { ...link(toMix, sum.id, 'B'), returnPath: true }
+      );
       toMix = sum.id;
     }
-    g.links.push(link(toMix, outNode.id, 'In'));
+    g.links.push({ ...link(toMix, outNode.id, 'In'), returnPath: true });
     if (g.name === 'Empty patch') g.name = 'My project';
-    const scale = added.find((n) => n.k === 'scale' && playableScales().includes(n));
-    if (scale) {
-      g.padTarget = scale.id;
-    }
+    const scale = added.find((n) => n.k === 'scale');
+    if (scale) g.padTarget = scale.id;
     selected =
+      added.find((n) => n.k === focus && !containerOf(n.id))?.id ||
       slots[0]?.id ||
-      added.find((n) => n.k === focus)?.id ||
       added.find((n) => sounds.includes(n.k))?.id ||
       added[0].id;
-  }, true);
+  });
   if (ok) {
     if (keyable() && activeScale()?.id === g.padTarget && d.nodes.some((n) => n.k === 'keys'))
       setTray('pads');
@@ -589,21 +640,9 @@ function instrumentMenu() {
   );
   $('loadInstrument').onclick = () => $('file').click();
   choose((id) => {
-    const d = id.startsWith('my')
-      ? copy(g.templates[+id.slice(2)])
-      : id === 'bayan'
-        ? bayan()
-        : id === 'motor'
-          ? directProject()
-          : id === 'osc'
-            ? graph(
-                'Oscillator',
-                [node('osc', 'tone'), node('out', 'master')],
-                [link('tone', 'master', 'In')]
-              )
-            : factory(id);
+    const d = id.startsWith('my') ? copy(g.templates[+id.slice(2)]) : instrumentRecipe(id);
     closeModal();
-    insertGraph(d, 'map');
+    insertGraph(d, id === 'pitch' ? 'map' : '');
   });
 }
 function confirmProject(name, fn) {

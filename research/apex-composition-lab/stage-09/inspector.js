@@ -81,13 +81,15 @@ function remove() {
   if (wireSel) {
     let w = wireSel;
     change(() => {
+      releaseAutomation(w.b);
+      releaseAutomation(w.a);
       g.links = g.links.filter((l) => l !== w);
     });
     return;
   }
   if (assembly(selected)) {
     const ids = [...assembly(selected).members];
-    change(() => removeNodes(ids));
+    change(() => removeNodes(ids, true));
   } else if (by(selected)) change(() => removeNodes([selected]));
 }
 function inspect() {
@@ -150,8 +152,8 @@ function inspect() {
     } else if (k === 'mix') {
       h +=
         dropdown('monitorMix', 'Monitor', { '': 'Both', a: 'Input A', b: 'Input B' }, p.listen) +
-        param('a', 'A · ' + branchName(n, 'a')) +
-        param('b', 'B · ' + branchName(n, 'b')) +
+        param('a', 'A · ' + esc(branchName(n, 'a'))) +
+        param('b', 'B · ' + esc(branchName(n, 'b'))) +
         diag('A after level', '—', 'meterA') +
         diag('B after level', '—', 'meterB');
     } else if (k === 'scale') {
@@ -311,7 +313,7 @@ function inspect() {
       diag('Applied', '—', 'applied') +
       diag('Signal peak', '—', 'signal') +
       '<canvas id="probe"></canvas><div class="row"><button id="solo">' +
-      (id === solo ? 'End solo' : 'Solo node') +
+      (id === solo && !soloSource ? 'End monitor' : sounds.includes(k) ? 'Audition raw' : 'Monitor node') +
       '</button><button id="mute" class="' +
       (n.mute ? 'on' : '') +
       '">' +
@@ -335,7 +337,25 @@ function inspect() {
     '<button class="trash wide" id="del">' +
     (l ? 'Disconnect cable' : 'Remove node') +
     '</button>';
+  if (!room && !l && cls(out(n)) !== 'ac') {
+    const owners = ownersOf(n);
+    if (owners.length)
+      h =
+        section(owners.length > 1 ? 'Shared by' : 'Instrument') +
+        owners
+          .map((a) => '<button class="wide" data-jump="' + a.id + '">' + esc(a.name) + '</button>')
+          .join('') +
+        h;
+  }
+  if (n.auto && !l)
+    h +=
+      '<button id="retain" class="wide" title="Keep this component when its instrument is removed">Keep as independent node</button>';
   el.innerHTML = h;
+  if ($('retain'))
+    $('retain').onclick = () =>
+      change(() => {
+        delete n.auto;
+      });
   bindParameters(el);
   bindTest(n);
   el.scrollTop = scroll;
@@ -367,6 +387,7 @@ function inspect() {
     degree = 0;
     if (/^Maqam /.test(g.name)) g.name = 'Maqam ' + p.name;
     const a = srcOf(id, 'Degree');
+    if (!a) p.degree = 0;
     if (a?.k === 'keys') a.p.degree = 0;
     if (a?.k === 'map') a.p.hi = p.cents.length;
   });
@@ -374,8 +395,7 @@ function inspect() {
   all('[data-degree]', el).forEach(
     (b) =>
       (b.onclick = () => {
-        g.padTarget = id;
-        renderedKeys();
+        choosePads(id);
         one(+b.dataset.degree);
       })
   );
@@ -383,7 +403,7 @@ function inspect() {
     (b) =>
       (b.onclick = () => {
         if (room && !assembly(room).members.includes(b.dataset.jump)) home();
-        select(viewId(b.dataset.jump));
+        focusNode(viewId(b.dataset.jump));
       })
   );
   bindFields(el, (key, v, final) => {

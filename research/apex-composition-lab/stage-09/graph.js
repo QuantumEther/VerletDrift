@@ -538,7 +538,7 @@ function compile(G) {
   }
   G.nodes.forEach(visit);
   validateAssemblies(G, index);
-  return { order, index, paths, ops, types, master };
+  return { order, index, paths, ops, types, master, music: musicalRoutes(G, paths) };
 }
 function arrange(G) {
   const p = compile(G),
@@ -559,12 +559,12 @@ function arrange(G) {
 function snapshot() {
   return JSON.stringify({ g, selected, loop, room });
 }
-function push(before) {
+function push(before, refresh = true) {
   if (before === snapshot()) return;
   history9.push(before);
   if (history9.length > 60) history9.shift();
   future = [];
-  buttons();
+  if (refresh) buttons();
 }
 function undo(redo = false) {
   let a = redo ? future : history9,
@@ -600,8 +600,11 @@ function installGraph(next, old, fit) {
         next.ops.set(n.id, plan.ops.get(n.id));
       else gates.delete(n.id);
     }
+  const prior = plan;
   plan = next;
-  if (!by(solo)) solo = null;
+  reconcilePads(old, prior);
+  if (soloSource) solo = by(soloSource) ? processedExit(soloSource) : null;
+  if (!by(solo)) solo = soloSource = null;
   wireSel = pending = null;
   selection.clear();
   if (!assembly(room)) room = null;
@@ -628,7 +631,7 @@ function change(fn, fit = false) {
     warn(e.message);
     return false;
   }
-  push(before);
+  push(before, false);
   installGraph(next, prev.g, fit);
   return true;
 }
@@ -641,6 +644,8 @@ function replaceGraph(G) {
   future = [];
   g = G;
   plan = p;
+  prepareInstances(g);
+  reconcilePads();
   if (first('motor')) g.engine = copy(first('motor').p.source);
   room = rootView = null;
   selection.clear();
@@ -676,6 +681,8 @@ function connect(a, b, i) {
   }
   const insert = from !== to && to !== 'Number' && cls(from) === 'cc' && cls(to) === 'cc' && A.k !== 'map';
   const ok = change(() => {
+    releaseAutomation(b);
+    releaseAutomation(a);
     g.links = g.links.filter((l) => l.b !== b || l.i !== i);
     if (insert) {
       const id = newid(),

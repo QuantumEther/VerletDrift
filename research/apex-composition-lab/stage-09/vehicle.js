@@ -290,5 +290,9 @@ function driverPanel() {
 function branchName(mix, side) {
   let n = srcOf(mix.id, side.toUpperCase());
   while (n && ['pan', 'gain', 'filter'].includes(n.k)) n = srcOf(n.id, 'In');
-  return n?.k === 'motor' ? 'Engine' : n ? graphTitle(n) : 'Input ' + side.toUpperCase();
+  return n?.k === 'motor'
+    ? 'Engine'
+    : n
+      ? containerOf(n.id)?.name || graphTitle(n)
+      : 'Input ' + side.toUpperCase();
 }

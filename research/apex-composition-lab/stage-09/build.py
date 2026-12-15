@@ -110,7 +110,7 @@ def build():
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
     js = [dsp] + [(here/(k+'.js')).read_text() for k in (
-        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','instruments','cockpit','app'
+        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','lifecycle','instruments','cockpit','app'
     )]
     html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
     html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())

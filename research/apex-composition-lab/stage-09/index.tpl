@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M3</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M3.1</title><style>/*STYLE*/</style></head>
 <body>
 <header>
-  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M3</small></strong>
+  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M3.1</small></strong>
   <button id="home" title="Return to the Cockpit"><i data-i="dial"></i>Cockpit</button>
   <button id="presets" title="Add an instrument"><i data-i="grid"></i>Instruments<i data-i="down"></i></button>
   <button id="new" class="blue" title="Add a control relationship"><i data-i="plus"></i>Build</button>
@@ -25,7 +25,7 @@
 <section id="patch"><div id="tools"><button id="fold" title="Collapse or show patch" aria-label="Toggle patch"><i data-i="down"></i></button><strong id="trail">Patch</strong><span id="patchname"></span><span id="counter" class="small"></span>
 <button id="add"><i data-i="plus"></i>Add node</button><button class="blue" id="group" hidden>Create instrument</button><div class="flex"></div><span class="key cc">Control</span><span class="key ec">Event</span><span class="key ac">Audio</span>
 <button id="layout" title="Arrange nodes"><i data-i="arrange"></i>Arrange</button><button id="fit" title="Fit graph" aria-label="Fit graph"><i data-i="fit"></i></button><button id="expand" title="Expand editor" aria-label="Expand editor"><i data-i="expand"></i></button></div>
-<div id="viewport"><div id="world"><svg id="lines" width="1" height="1"></svg><div id="nodes"></div></div><div id="empty"></div></div>
+<div id="viewport"><div id="world"><svg id="lines" width="1" height="1"></svg><div id="nodes"></div></div><div id="empty"></div><div id="overview" hidden></div></div>
 <div id="guidance"></div>
 </section>
 <aside><div class="split caption"><strong>Inspector</strong><button id="audit"><i data-i="activity"></i>Trace</button></div><div id="inside"></div></aside>

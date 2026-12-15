@@ -1,6 +1,20 @@
-# APEX 09 · M3 Cockpit
+# APEX 09 · M3.1 Cockpit
 
-Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
+Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3.1 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
+
+## Try two manuals
+
+Open **Open → Open project → examples/Two-manuals.json** from the extracted ZIP. The file uses the current edition’s built-in reeds and a generated demo engine. Press **C** to play the two Bayans together. Start engine and shift as described below to hear Moving reeds. In Mix, click the instrument name to focus it. Use S to hear the processed exit. Turn the Right hand cutoff up from its deliberately dark setting. **Return to mix** brings back the complete patch.
+
+For the original engine in the private edition, start from the opening patch. The separate **My instruments** files in the personal ZIP refer to local banks. In Library enable **Large collections**, load the master and add the two extra extracted folders separately. Then use **Instruments → Load instrument** for each desired file. Keep this ZIP local. A finite recording can end even in sustain mode if a safe loop is unavailable. Try the low instrument’s first pad for a prepared sustain.
+
+## Compose without losing your place
+
+* Click **Instruments → Bayan** twice. Each has a separate numbered name. Select a card, edit **Instance name** and press Enter. Pin Level on both. **Save instrument** takes a snapshot. Renaming a live copy leaves the original definition alone.
+* Play shows only manual tunings that reach an audible type of voice on a path to Output. Use the destination menu to switch. To share a tuning select the second instrument and choose the first under **Pad routing**. Undo separates them. **No pad route** means you need to connect Maqam to a voice’s Pitch and that voice to Output.
+* **Mix → S** taps the complete instrument before external mixers and shared effects. Lower master first. For a raw comparison, **Edit inside → Audition raw** on a sampler. Choose a processor and **Monitor node** to hear just that stage. S on Recorded engine is the direct reference. M mutes a source. Library Audition is a separate short excerpt.
+* **Fit** switches to an overview when the complete graph would be hard to read. Focus any card with a click or use Find node. Drag the empty canvas to pan, scroll to zoom and use Fit again to jump elsewhere. For RPM oscillator, the initial Inspector edits Map Range. The instrument button above the controls jumps to the oscillator.
+* Select the instrument card and scroll to **Remove instrument**. Its pins and exclusive automatic support disappear. Shared controls and adjusted mixers stay. Choose **Keep as independent node** on an automatic component before removal to retain it as a draft. Undo and Redo operate on the entire edit. **Ungroup** instead keeps the members. Manually disconnecting an input can leave an intentionally detached branch.
 
 ## Drive and build
 
@@ -29,6 +43,6 @@ If local files are blocked, run this from the extracted directory or this source
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
+Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3.1 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
 
-[Architecture, measured results, limitations and repeatable tests](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)
+[M3.1 verification](MILESTONE-3.1.md) · [Instrument architecture](INSTRUMENTS.md) · [M4 proposal](M4-ELECTROBAYAN.md) · [M3 reference](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)

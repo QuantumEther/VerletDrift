@@ -5,6 +5,7 @@ pw=sync_playwright().start()
 b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox','--disable-gpu','--autoplay-policy=user-gesture-required'])
 p=b.new_page(viewport={'width':1440,'height':900},accept_downloads=True)
 p.set_default_timeout(3500)
+p.set_default_navigation_timeout(30000)
 errors=[]
 def err(e):
  errors.append(str(e));print('ERROR',e.stack[:450] if hasattr(e,'stack') else e)

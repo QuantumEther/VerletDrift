@@ -70,7 +70,12 @@ function buttons() {
   $('noteStop').innerHTML =
     icon(running && !notesStopped ? 'stop' : 'go') + (running && !notesStopped ? 'Stop notes' : 'Play notes');
   $('noteStop').hidden = !g.nodes.some((n) => sounds.includes(n.k) && n.k !== 'motor');
-  $('padToggle').hidden = !keyable();
+  $('padToggle').hidden = !first('scale');
+  $('padToggle').disabled = !keyable();
+  $('padToggle').innerHTML = icon('keys') + (keyable() ? 'Play' : 'No pad route');
+  $('padToggle').title = keyable()
+    ? scaleLabel(activeScale())
+    : 'Connect a manual Maqam to Pitch and route the sound to Output.';
   $('mixToggle').hidden = !g.nodes.some((n) => sounds.includes(n.k));
   $('sequence').classList.toggle('mint', keyable() && !playing);
   $('sequence').classList.toggle('on', playing);
@@ -83,9 +88,10 @@ function keyable() {
 function renderedKeys() {
   const n = activeScale();
   $('target').innerHTML = playableScales()
-    .map((s, i) => '<option value="' + s.id + '">' + (i + 1) + ' · ' + esc(s.p.name) + '</option>')
+    .map((s, i) => '<option value="' + s.id + '">' + (i + 1) + ' · ' + esc(scaleLabel(s)) + '</option>')
     .join('');
-  $('target').hidden = playableScales().length < 2;
+  $('target').hidden = !n;
+  $('target').title = n ? scaleLabel(n) : 'No pad destination';
   if (n) {
     $('target').value = n.id;
     $('editScale').innerHTML = icon('tune') + 'Maqam · ' + esc(n.p.name);
@@ -126,6 +132,7 @@ function render(fit = false) {
   inspect();
   buttons();
   if (fit) fitGraph();
+  else overview();
   paint();
 }
 function val(n) {
@@ -261,11 +268,15 @@ function moveCables(id) {
   });
 }
 function transform() {
+  overview();
   $('world').style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + zoom + ')';
 }
 function fitGraph() {
   const items = visibleNodes();
-  if (!items.length || document.body.classList.contains('fold')) return;
+  if (!items.length || document.body.classList.contains('fold')) {
+    overview();
+    return;
+  }
   const blocks = all('.node'),
     xs = items.map((n) => n.x),
     ys = items.map((n) => n.y),
@@ -279,16 +290,82 @@ function fitGraph() {
   oy = (area.clientHeight - h * zoom) / 2 - y * zoom;
   transform();
 }
-// Keep additions large enough to manipulate. Fit and Arrange still show
-// the full patch. No existing node coordinates are moved by insertion.
-function focusAddition() {
-  if (zoom >= 0.61 || !viewBy(selected)) return;
-  const n = viewBy(selected);
-  zoom = Math.min(0.83, Math.max(0.5, (viewport.clientHeight - 20) / 225));
-  ox = viewport.clientWidth * 0.53 - (n.x + 84) * zoom;
-  oy = viewport.clientHeight * 0.51 - (n.y + 77) * zoom;
+// A semantic fit is a temporary projection. No second layout is saved.
+function overview() {
+  const panel = $('overview');
+  panel.hidden = zoom >= 0.84 || !g.nodes.length;
+  $('world').style.visibility = panel.hidden ? 'visible' : 'hidden';
+  if (panel.hidden) return;
+  const items = visibleNodes();
+  const label = (n) => (n.k ? graphTitle(n) : n.name);
+  const cards = items.map((n) => {
+    const ids = n.members || [n.id];
+    const incoming = g.links
+      .filter((l) => ids.includes(l.b) && !ids.includes(l.a))
+      .map((l) => viewBy(viewId(l.a)));
+    const outputs = g.links
+      .filter((l) => ids.includes(l.a) && !ids.includes(l.b))
+      .map((l) => viewBy(viewId(l.b)));
+    const names = (ns) => [...new Set(ns.map(label))].join(' + ');
+    const detail = !ids.some((id) => plan.paths.has(id))
+      ? 'Detached'
+      : n.members
+        ? names(incoming) || n.members.length + ' nodes'
+        : n.k === 'out' || n.k === 'mix'
+          ? names(incoming)
+          : '→ ' + names(outputs);
+    const title = label(n);
+    return (
+      '<button data-focus="' +
+      n.id +
+      '" class="' +
+      (n.k ? cls(out(n)) : 'ac') +
+      (selected === n.id ? ' on' : '') +
+      '" title="' +
+      esc(title + ' · ' + detail) +
+      '">' +
+      icon(n.icon || spec[n.k][3], 17) +
+      '<span>' +
+      esc(title) +
+      '</span><small>' +
+      esc(detail) +
+      '</small></button>'
+    );
+  });
+  panel.innerHTML =
+    '<div class="mapbar"><strong>Patch overview</strong><span>' +
+    g.nodes.length +
+    ' nodes · ' +
+    g.links.length +
+    ' cables</span><select aria-label="Focus node" id="findNode"><option value="">Find node…</option>' +
+    items.map((n) => '<option value="' + n.id + '">' + esc(label(n) + ' · ' + n.id) + '</option>').join('') +
+    '</select></div>' +
+    '<div class="mapcards">' +
+    cards.filter((_, i) => !items[i].k || sounds.includes(items[i].k) || items[i].k === 'out').join('') +
+    '</div>' +
+    '<div class="mapcards parts">' +
+    cards.filter((_, i) => items[i].k && !sounds.includes(items[i].k) && items[i].k !== 'out').join('') +
+    '</div>';
+  for (const el of all('[data-focus]', panel)) el.onclick = () => focusNode(el.dataset.focus);
+  $('findNode').onchange = (e) => {
+    if (e.target.value) focusNode(e.target.value);
+  };
+}
+function focusNode(id) {
+  const n = viewBy(id);
+  if (!n) return;
+  select(id);
+  zoom = 1;
+  ox = viewport.clientWidth / 2 - (n.x + 84);
+  oy =
+    viewport.clientHeight / 2 -
+    (n.y + (document.querySelector('[data-node="' + id + '"]')?.offsetHeight || 140) / 2);
   transform();
 }
+function focusAddition() {
+  if (zoom < 0.84 && selected) focusNode(selected);
+}
+
 function select(id, w = null) {
   if (selected !== id || w !== wireSel) $('inside').scrollTop = 0;
   selected = id;
@@ -317,7 +394,7 @@ function plug(el) {
 }
 const viewport = $('viewport');
 viewport.onpointerdown = (e) => {
-  if (e.button !== 0 || e.target.closest('#empty')) return;
+  if (e.button !== 0 || e.target.closest('#empty,#overview')) return;
   let b = e.target.closest('.jack'),
     n = e.target.closest('.node'),
     l = e.target.dataset.wire;
@@ -410,11 +487,12 @@ document.addEventListener('pointercancel', () => {
 viewport.addEventListener(
   'wheel',
   (e) => {
+    if (e.target.closest('#overview')) return;
     e.preventDefault();
     const b = viewport.getBoundingClientRect(),
       x = e.clientX - b.left,
       y = e.clientY - b.top,
-      z = clamp(zoom * Math.exp(-e.deltaY * 0.0018), 0.24, 2);
+      z = clamp(zoom * Math.exp(-e.deltaY * 0.0018), 0.84, 2);
     ox = x - ((x - ox) * z) / zoom;
     oy = y - ((y - oy) * z) / zoom;
     zoom = z;
@@ -489,8 +567,10 @@ function paint() {
     }
     if ($('dv-' + n.k)) $('dv-' + n.k).textContent = val(n);
   }
+  const padScale = activeScale();
   for (let el of all('.pad')) {
-    let active = +el.dataset.pad === (srcOf(activeScale()?.id, 'Degree')?.p.degree ?? degree);
+    let active =
+      +el.dataset.pad === (srcOf(padScale?.id, 'Degree')?.p.degree ?? padScale?.p.degree ?? degree);
     el.classList.toggle('sel', active);
     el.classList.toggle('sounding', active && running && !notesStopped);
   }
@@ -528,7 +608,9 @@ function paint() {
             : peakMaster < 0.0001
               ? 'No signal at output · check Trace.'
               : solo
-                ? 'Solo · ' + graphTitle(by(solo))
+                ? soloSource
+                  ? 'Solo · ' + (containerOf(soloSource)?.name || graphTitle(by(soloSource)))
+                  : 'Monitor · ' + graphTitle(by(solo))
                 : 'Signal at output');
   if ($('status').textContent !== msg) $('status').textContent = msg;
   $('led').classList.toggle('live', peakMaster > 0.0001);

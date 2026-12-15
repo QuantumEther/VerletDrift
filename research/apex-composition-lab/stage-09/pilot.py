@@ -68,7 +68,9 @@ def new_empty():
 
 def select_node(i):
     click('#fit')
-    click('[data-node="'+i+'"] .title')
+    if p.is_visible('#overview'):
+        click('[data-focus="'+i+'"]')
+    else:click('[data-node="'+i+'"] .title')
 
 def choose_project(path):
     click('#open')

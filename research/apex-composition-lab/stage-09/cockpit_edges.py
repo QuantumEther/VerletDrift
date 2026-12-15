@@ -102,6 +102,7 @@ def run(tmp):
     wait(370)
     check('independent level',ev("by('c').p.level===.76&&peak(rack.get('c').meter)>.001&&peak(rack.get(g.groups[1].members[0]).meter)<.00001"))
     click('#undo')
+    select_node(second)
     p.dblclick('[data-node="'+second+'"] .title')
     until('!!room')
     click('#inside [data-pin$="-level"]')

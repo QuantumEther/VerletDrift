@@ -12,7 +12,7 @@ def sample(label):
      ignition:vehicle.ignition,time:vehicle.time,gear:vehicle.gear,rpm:vehicle.rpm,speed:vehicle.speedKmh,
      engine:peak(rack.get('car').meter),master:peak(finalMeter),osc:rack.get(first('osc')?.id)?.gen.frequency.value,
      pan:rack.get(first('pan')?.id)?.input.pan.value,high:first('map')?.p.hi,nodes:g.nodes.length,
-     degreeHz:values.get(activeScale()?.id),bank:rack.get(g.groups?.[0]?.members[0])?.bankCurrent?.entry.name})""")
+     degreeHz:values.get(activeScale()?.id),bank:rack.get(g.groups?.find(a=>a.members.some(i=>by(i).k==='filter'))?.members[0])?.bankCurrent?.entry.name})""")
     print(label,row,flush=True)
     assert row['same'] and row['gear']==2 and row['speed']>2 and row['master']>.0001
     if timeline:assert row['time']>timeline[-1]['time'] and row['ignition']==timeline[0]['ignition']
@@ -21,7 +21,7 @@ def sample(label):
 
 def spectrum(kind):
     data,sr=ev("""async k=>{
-      const n=k==='bayan'?by(g.groups[0].members[0]):first(k);
+      const n=k==='bayan'?by(g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0]):first(k);
       const tap=ctx.createAnalyser();tap.fftSize=16384;
       const src=rack.get(n.id).meter;src.connect(tap);
       await new Promise(resolve=>setTimeout(resolve,560));
@@ -114,23 +114,24 @@ def journey(tmp):
     shot('11-Mute')
     click('#library');shot('12-Library');click('#close')
     sample('library')
+    select_node(group)
     view=ev('[zoom,ox,oy]')
-    p.dblclick('.instrument .title')
+    p.dblclick(f'[data-node="{group}"] .title')
     until('!!room')
     field('level',.51)
     click('#inside [data-pin$="-level"]')
     shot('13-Inside')
     click('#home');click('#home')
-    check('home',ev('[zoom,ox,oy]')==view and ev("!room&&g.pins.length===2&&by(g.groups[0].members[0]).p.level===.51"))
+    check('home',ev('[zoom,ox,oy]')==view and ev("!room&&g.pins.length===2&&by(g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0]).p.level===.51"))
     sample('home')
     shot('14-Home')
     download('saveInstrument',proof/'Bayan-Instrument.json')
-    ev("()=>{window.voice09=rack.get(g.groups[0].members[0]).voice}")
+    ev("()=>{window.voice09=rack.get(g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0]).voice}")
     add('osc')
     click('#undo');wait(200);sample('undo')
     click('#redo');wait(200);sample('redo')
     click('#undo');wait(200)
-    check('held note survived',ev("voice09===rack.get(g.groups[0].members[0]).voice&&osc09===rack.get(first('osc').id).gen"))
+    check('held note survived',ev("voice09===rack.get(g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0]).voice&&osc09===rack.get(first('osc').id).gen"))
     click('#save');p.fill('#rename','Second gear');shot('15-Save')
     download('download',proof/'Second-gear.json')
     project=json.loads((proof/'Second-gear.json').read_text())
@@ -159,7 +160,7 @@ def journey(tmp):
         page.wait_for_function('vehicle.running&&peak(finalMeter)>.0001')
         page.wait_for_timeout(550)
         check('one-folder relink',page.evaluate("""()=>{
-          const id=g.groups[0].members[0];
+          const id=g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0];
           return rack.get(id).bankCurrent?.entry.name==='E2 reed.wav'&&peak(rack.get(id).meter)>.0001&&peak(rack.get("car").meter)<1e-5&&by(id).p.level===.51;
         }"""))
         page.screenshot(path=str(proof/'16-Restored.png'))
