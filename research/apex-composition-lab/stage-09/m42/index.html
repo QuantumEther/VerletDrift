@@ -10496,8 +10496,14 @@ function published42(a) {
 }
 function duplicate42(a, connected) {
   try {
+    const definition = copy(a);
+    captureInterface42(g,definition);
+    if (!mainOutput42(definition)) {
+      const fallback = groupPorts(a).outputs.find(p=>out(p.n)==='Audio');
+      if (fallback) definition.mainOut = addPublish42(definition,'out',fallback.n.id,fallback.port,graphTitle(fallback.n));
+    }
     const incoming = connected ? g.links.filter(l=>a.members.includes(l.b)&&!a.members.includes(l.a)) : [];
-    insertGraph(extractDefinition(a),'',incoming);
+    insertGraph(extractDefinition(definition),'',incoming);
   } catch (e) { warn(e.message); }
 }
 
