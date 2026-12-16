@@ -82,7 +82,17 @@ def build():
     parser.add_argument('--recordings', type=Path, help='Private prototype directory, never inferred')
     parser.add_argument('--private-engine',type=Path,help='Optional local engine WAV in an explicit personal build only')
     parser.add_argument('--out', type=Path, default=here/'index.html')
+    parser.add_argument('--prototype', action='store_true', help='Build the isolated M4.2 entry')
     args = parser.parse_args()
+    def source(name):
+        content = (here / name).read_text()
+        if args.prototype:
+            from m42.integrate import adapt
+            return adapt(name, content)
+        return content
+
+    if args.prototype and args.out == here / 'index.html':
+        args.out = here / 'm42' / 'index.html'
     output = args.out.resolve()
     with wave.open(str(lab/'stage-07-phase-iv/blip-generated-comparison.wav')) as wav:
         assert wav.getparams()[:3] == (1, 2, 24000)
@@ -128,11 +138,11 @@ def build():
         fonts += f'@font-face{{font-family:{family};font-weight:{weight};src:url(data:font/woff;base64,{font}) format("woff")}}\n'
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
-    js = [dsp] + [(here/(k+'.js')).read_text() for k in (
+    js = [dsp] + [source(k+'.js') for k in (
         'bank-format','sample-library','graph','drive','r4','audio','bank-playback','vehicle','diagnostics','ui','inspector','library-ui','lifecycle','instruments','cockpit','composition','app'
     )]
-    html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
-    html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())
+    html = source('index.tpl').replace('/*NATIVE*/','\n'.join(native))
+    html = html.replace('/*STYLE*/',fonts+source('style.css'))
     html = html.replace('/*DATA*/',json.dumps(data,separators=(',',':'))).replace('/*CODE*/','\n'.join(js))
     for file in ('Inter-OFL.txt','SpaceGrotesk-OFL.txt'):
         html += '\n<!--\n'+(here/file).read_text()+'\n-->\n'

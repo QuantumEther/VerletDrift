@@ -85,7 +85,7 @@ try:
       records.push({...e.data,elapsed:performance.now()-start,rpm:vehicle.rpm,time:vehicle.time,gear:vehicle.gear,
        voice:!!v?.voice,voices:v?.bankVoices?.size||0,continuous:engine===engineSession&&bus===currentBus&&oscillator===rack.get(first("osc").id)?.gen&&held===rack.get(sampler.id)?.voice,
        a:peak(rack.get('car')?.meter),b:peak(v?.meter),
-       reeds:g.nodes.filter(isRegister).map(n=>{
+       reeds:g.nodes.filter(n=>isRegister(n)||n.k==='reedSample').map(n=>{
          const r=rack.get(n.id);return [Number(!!r?.current), (r?.voices?.size ?? 0)-Number(!!r?.current)];
        })});
     };

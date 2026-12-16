@@ -46,7 +46,17 @@ def run():
     click('#go')
     until('vehicle.mode==="running"',timeout=60000)
     click('#go')
-    p.add_script_tag(path='compare_drive.js')
+    if os.environ.get('M42_COMPARE') == '1':
+        source=Path('compare_drive.js').read_text()
+        marker='  function engine(code) {'
+        assert source.count(marker)==1
+        source=source.replace(marker,'  const m42 = benchTargets42(trace);\n'+marker)
+        marker='      const v = reedControl(s.rpm, s.throttle, defaults.coupling, prepared.foundation, q, cents);'
+        assert source.count(marker)==1
+        source=source.replace(marker,'      const v = m42[i];')
+        p.add_script_tag(content=Path('m42/bench.js').read_text()+'\n'+source)
+    else:
+        p.add_script_tag(path='compare_drive.js')
     musical=os.environ.get('M41_MUSICAL') == '1'
     meta=ev('([ref,musical])=>compareDrive(ref,musical)',[historical(),musical])
     print('Rendered',meta['sr'],meta['frames'],flush=True)
