@@ -32,6 +32,7 @@ function controls42(n, cable) {
       diag('Type', esc(unitLabel(endpoint(g, n, undefined, source)))) +
       '<button data-open-target42="' + to.id + '">Open ' + esc(graphTitle(to)) + '</button>';
   }
+  if (n.k==='motor') return '<button id="followEngine43" class="wide">Follow master recording</button><button id="pinDemo43" class="wide">Use generated engine</button>';
   if (!prototypeSpecs[n.k]) return '';
   const p = n.p, toggle = switches42[n.k];
   const fields = (settings42[n.k] || []).map((k) => {
@@ -45,7 +46,9 @@ function controls42(n, cable) {
     if (drivePack) choices[drivePack.identity] = 'Prepared V16';
     for (const bank of libraryBanks.values()) if (compatibleReeds(bank).length) choices[bank.id] = bank.name;
     choices[p.collection] ??= 'Missing bank';
-    fields.push(dropdown('collection42', 'Local sustain bank', choices, p.collection));
+    const connected=n.k==='reedSample' && srcOf(n.id,'Bank');
+    fields.push(dropdown('collection42', connected ? 'Local fallback if disconnected' : 'Local sustain bank',
+      {follow43:'Follow master',...choices}, p.masterPolicy==='follow'?'follow43':p.collection));
     fields.push('<button class="wide" id="relink42">Relink bank in Library</button>');
   }
   fields.push(section('Inputs and outputs'));
@@ -70,8 +73,13 @@ function controls42(n, cable) {
 function bindInspector42(n, bind) {
   const toggle = switches42[n.k];
   if (toggle) bind('toggle42', (x) => { n.p[toggle[0]] = x === 'on'; });
-  bind('collection42', (x) => { n.p.collection = x; });
-  bind('profile42', (x) => { n.p.profile = x; });
+  bind('collection42', (x) => {
+    if(x==='follow43'){n.p.masterPolicy='follow';followNode43(n);}
+    else{n.p.collection=x;pin43(n);}
+  });
+  bind('profile42', (x) => { n.p.profile = x; followNode43(n); });
+  if ($('followEngine43')) $('followEngine43').onclick=()=>change(()=>{n.p.masterPolicy='follow';followNode43(n);});
+  if ($('pinDemo43')) $('pinDemo43').onclick=()=>change(()=>{n.p.source=copy(demoSource);n.p.dg=false;pin43(n);});
   if ($('relink42')) $('relink42').onclick = () => openLibrary();
   for (const el of all('[data-open-wire42]', $('inside'))) el.onclick = () => {
     const cable = g.links[+el.dataset.openWire42];

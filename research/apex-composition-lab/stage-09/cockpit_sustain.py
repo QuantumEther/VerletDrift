@@ -51,9 +51,16 @@ registerProcessor("monitor09",Meter)"""
 
 try:
  with tempfile.TemporaryDirectory() as td:
-  scan(library_fixture(Path(td)/'Demo'))
+  local_master=os.getenv('M43_MASTER')
+  scan(library_fixture(Path(td)/'Demo'), 'bankPick' if local_master else 'masterPick')
   p.check('#preferBank')
   click('#close')
+  if local_master:
+    click('#library')
+    with p.expect_file_chooser() as picker:click('#masterPick')
+    picker.value.set_files(Path(local_master),timeout=45000)
+    until('!libraryTask&&master43.pack?.anchors.length===87',timeout=150000)
+    click('#close')
   start()
   mapping=add('pitch')
   if os.getenv('M41_LIVE_OFFSET') == '1':
