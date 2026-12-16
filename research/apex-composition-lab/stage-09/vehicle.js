@@ -28,7 +28,18 @@ const sameSource = (a, b) =>
   a && b && a.kind === b.kind && (a.kind === 'file' ? a.digest === b.digest : a.name === b.name);
 const engineFor = (ref) =>
   libraryEngines.get(ref.digest) || (sameSource(ref, engineAsset?.ref) ? engineAsset : null);
-const missing = () => choiceSource().kind === 'file' && !engineFor(choiceSource());
+const embeddedEngine = (ref) => ref?.kind === 'file' && ref.digest === assets.fixtureDigest;
+const missingEngine = (ref) => ref?.kind === 'file' && !embeddedEngine(ref) && !engineFor(ref);
+const missing = () => missingEngine(choiceSource());
+const engineLabel = (ref) =>
+  ref.kind === 'fixture'
+    ? 'Generated demo'
+    : embeddedEngine(ref)
+      ? ref.name + ' · embedded exact match'
+      : ref.digest === personalEngineDigest
+        ? ref.name + ' · personal build'
+        : ref.name + ' · imported file';
+let personalEngineDigest = null;
 const shortcuts = { KeyW: 'throttle', KeyS: 'brake', KeyA: 'clutch' };
 const heldDrive = new Set();
 const decoded = async (value) => {
@@ -107,7 +118,10 @@ async function prepareEngine(ticket) {
   await decodeQueue;
   if (ticket !== attempt) return;
   if (!sameSource(ref, decodedAsset)) {
-    const file = ref.kind === 'fixture' ? await (await decoded(assets.fixture)).blob() : engineFor(ref).file;
+    const file =
+      ref.kind === 'fixture' || embeddedEngine(ref)
+        ? await (await decoded(assets.fixture)).blob()
+        : engineFor(ref).file;
     if (ticket === attempt) await acceptSource(api, file, ref);
   }
   return api;

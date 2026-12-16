@@ -58,15 +58,18 @@ async function scanEngine(item, task) {
   rememberHash(item.file, digest);
   const old = libraryEngines.get(digest);
   const ref = { kind: 'file', name: item.file.name.slice(0, 120), digest };
-  const api = await mountEngine();
+  if (!embeddedEngine(ref)) {
+    const api = await mountEngine();
+    checkImport(task);
+    if (!old || !sameSource(ref, decodedAsset)) await acceptSource(api, item.file, ref);
+  }
   checkImport(task);
-  if (!old || !sameSource(ref, decodedAsset)) await acceptSource(api, item.file, ref);
-  checkImport(task);
-  const result = { ref, file: item.file };
+  const result = embeddedEngine(ref) ? { ref } : { ref, file: item.file };
   if (missing() && choiceSource().name === ref.name && choiceSource().digest !== digest)
     task.report.errors.push('Engine WAV · same name, different audio. Saved recording remains missing.');
+  // Exact fixture bytes already live in the player. Do not retain a second file.
   libraryEngines.set(digest, result);
-  engineAsset = result;
+  if (!embeddedEngine(ref)) engineAsset = result;
   task.report.notes.push('Engine WAV · validated · ' + ref.name);
   return result;
 }
@@ -109,7 +112,12 @@ async function scanLibrary(files, type) {
       task.report.errors.push(...plan.problems);
       for (const [role, group] of plan.roles)
         if (!['engine', 'left', 'right'].includes(role) && group.length)
-          task.report.pending.push(role + ' · Recognized · playback pending');
+          task.report.pending.push(
+            role +
+              (role === 'DG R4'
+                ? ' · Requires a different playback engine'
+                : ' · Recognized · playback unavailable')
+          );
       const engine = plan.roles.get('engine')?.[0],
         left = plan.roles.get('left')?.[0],
         right = plan.roles.get('right')?.[0];
@@ -154,21 +162,23 @@ async function scanLibrary(files, type) {
       syncRack();
       buttons();
       inspect();
+      paint();
     }
   }
 }
 
 function openLibrary(mode = 'library', n = null) {
   libraryMode = mode;
-  const inside = assembly(selected)
-    ?.members.map(by)
-    .find((x) => x.k === 'voice');
+  const candidates =
+    assembly(selected)
+      ?.members.map(by)
+      .filter((x) => x.k === 'voice') || [];
   librarySampler =
     n?.id ||
-    inside?.id ||
+    (candidates.length === 1 ? candidates[0].id : null) ||
     (by(selected)?.k === 'voice'
       ? selected
-      : g.nodes.filter((x) => x.k === 'voice').length === 1
+      : !candidates.length && g.nodes.filter((x) => x.k === 'voice').length === 1
         ? first('voice').id
         : null);
   if (isBank(n)) {
@@ -196,6 +206,7 @@ function libraryView() {
     0
   );
   const engineRows = [...libraryEngines.values()];
+  const samplers = g.nodes.filter((x) => x.k === 'voice');
   const noteName = (x) => (x.nominal ? note(x.nominal) : 'Unassigned');
   const few = (xs) =>
     xs
@@ -217,6 +228,7 @@ function libraryView() {
     : '<div class="library-choices">' +
       action('masterPick', 'folder', 'Load master folder', 'Extracted APEX library, including subfolders') +
       action('bankPick', 'bank', 'Add sample bank', 'Bayan or chromatic instrument folder') +
+      action('demoPick', 'bank', 'Load included demo bank', 'Generated reeds used by the examples') +
       action('recordPick', 'record', 'Add recording', 'One WAV or audio clip, with a named role') +
       '</div><label class="check"><input type="checkbox" id="largeCollection" ' +
       (libraryBudget > 256 * 1048576 ? 'checked' : '') +
@@ -240,7 +252,7 @@ function libraryView() {
   if (first('motor')) {
     const m = first('motor');
     html +=
-      diag('Assigned engine', esc(choiceSource().name)) +
+      diag('Assigned engine', esc(engineLabel(choiceSource()))) +
       diag(
         'Engine path',
         esc(enginePath()) +
@@ -258,6 +270,8 @@ function libraryView() {
   if (live() && !libraryTask)
     html +=
       '<p>Stop the engine to validate a new engine WAV. You can still add and audition sample banks.</p><button id="stopForImport">Stop the engine</button>';
+  const statuses = g.nodes.filter((n) => sounds.includes(n.k));
+  if (statuses.length) html += instrumentStatuses(statuses, 'library');
   if (bcount) {
     html +=
       dropdown(
@@ -269,11 +283,24 @@ function libraryView() {
         picked?.id || ''
       ) +
       (picked
-        ? (isBank(n) && bankFor(n) === picked ? '<p>Assigned to ' + esc(graphTitle(n)) + '.</p>' : '') +
+        ? (isBank(n) && bankFor(n) === picked ? '<p>Assigned to ' + esc(componentLabel(n)) + '.</p>' : '') +
+          (samplers.length
+            ? dropdown(
+                'bankTarget',
+                'Use in',
+                {
+                  '': 'Choose an instrument…',
+                  ...Object.fromEntries(samplers.map((x) => [x.id, componentLabel(x)]))
+                },
+                n?.id || ''
+              )
+            : '') +
           '<div class="row"><button id="auditionBank">Audition</button><button id="quietBank">Stop audition</button>' +
           (n?.k === 'voice'
-            ? '<button id="applyLibraryBank" class="mint">Use in ' + esc(graphTitle(n)) + '</button>'
-            : '') +
+            ? '<button id="applyLibraryBank" class="mint">Use in ' + esc(componentLabel(n)) + '</button>'
+            : !samplers.length
+              ? '<button id="createBankBayan" class="mint">Create Bayan with this bank</button>'
+              : '') +
           '</div>' +
           '<label class="row"><input id="preferBank" type="checkbox" ' +
           (preferredBank === picked.id ? 'checked' : '') +
@@ -321,17 +348,17 @@ function libraryView() {
   }
   if (engineRows.length) {
     html +=
-      '<details><summary>Engine recordings</summary><p>Choose the vehicle recording. Imported files are silent until assigned and routed.</p>' +
+      '<details open><summary>Engine recordings</summary><p>Validated recordings. Use a recording while the engine is stopped.</p>' +
       engineRows
         .map(
           ({ ref }) =>
             '<button data-use-engine="' +
             ref.digest +
             '"' +
-            (live() || busy ? ' disabled' : '') +
+            (live() || busy || choiceSource().digest === ref.digest ? ' disabled' : '') +
             '>' +
             (choiceSource().digest === ref.digest ? 'Assigned · ' : 'Use · ') +
-            esc(ref.name) +
+            esc(engineLabel(ref)) +
             '</button>'
         )
         .join('') +
@@ -359,6 +386,7 @@ function libraryView() {
     if ($('inventory')) $('inventory').onclick = exportInventory;
     $('largeCollection').disabled = libraryBytes() > 256 * 1048576;
     $('largeCollection').onchange = (e) => (libraryBudget = (e.target.checked ? 384 : 256) * 1048576);
+    $('demoPick').onclick = loadDemoBank;
     $('masterPick').onclick = () => fileChooser('masterFolder');
     $('bankPick').onclick = () => fileChooser('bankFolder');
     $('multiPick').onclick = () => fileChooser('bankFiles');
@@ -393,12 +421,27 @@ function libraryView() {
       libraryView();
       $('bankNote').focus();
     };
+  if ($('bankTarget'))
+    $('bankTarget').onchange = (e) => {
+      librarySampler = e.target.value || null;
+      libraryView();
+      $('bankTarget').focus();
+    };
+  if ($('createBankBayan'))
+    $('createBankBayan').onclick = () => {
+      const d = bayan(picked);
+      closeModal();
+      stopAudition();
+      if (insertGraph(d)) warn('Bank assigned. Click a pad or press C.', false);
+    };
   if ($('auditionBank')) $('auditionBank').onclick = () => auditionEntry(e);
   if ($('quietBank')) $('quietBank').onclick = stopAudition;
   if ($('applyLibraryBank'))
     $('applyLibraryBank').onclick = () => {
       if (by(n.id) === n && (!isBank(n) || n.p.bankRef.id !== picked.id)) change(() => applyBank(picked, n));
+      stopAudition();
       closeModal();
+      focusNode(viewId(n.id));
     };
   if ($('applyFitted'))
     $('applyFitted').onclick = () => {
@@ -433,7 +476,7 @@ function libraryView() {
     };
   for (const el of all('[data-use-engine]', body9))
     el.onclick = () => {
-      setEnginePreference(libraryEngines.get(el.dataset.useEngine));
+      setEnginePreference(engineRows.find((r) => r.ref.digest === el.dataset.useEngine));
       libraryView();
     };
 }
@@ -542,4 +585,13 @@ async function exportInventory() {
     button.disabled = false;
     button.textContent = 'Download private inventory';
   }
+}
+
+async function loadDemoBank() {
+  const files = Object.entries(assets.demos).map(([name, data]) => {
+    const file = new File([bytes(data)], name, { type: 'audio/wav' });
+    Object.defineProperty(file, 'webkitRelativePath', { value: 'Demo reeds/' + name });
+    return file;
+  });
+  await scanLibrary(files, 'bank');
 }

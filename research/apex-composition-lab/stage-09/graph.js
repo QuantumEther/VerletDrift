@@ -94,7 +94,7 @@ const spec = {
   voice: [
     'Sampler',
     'Audio',
-    { Pitch: 'Hz', Strike: 'Trigger' },
+    { Pitch: 'Hz', Strike: 'Trigger', Level: 'Ratio' },
     'wave',
     'Loops a recorded C1 reed or your own sample. A trigger cable changes it to one-shot playback.'
   ],
@@ -190,7 +190,18 @@ const limits = {
 const ins = (n) => spec[n.k][2],
   out = (n) => spec[n.k][1],
   cls = (t) => (['Audio', 'Master'].includes(t) ? 'ac' : t === 'Trigger' ? 'ec' : 'cc');
-const node = (k, id, p = {}) => ({ id, k, p: { ...copy(defaults[k] || {}), ...p }, x: 0, y: 0, mute: false });
+const node = (k, id, p = {}) => ({
+  id,
+  k,
+  p: {
+    ...copy(defaults[k] || {}),
+    ...(k === 'map' && !Object.keys(p).length ? { autoIn: true, autoOut: true } : {}),
+    ...p
+  },
+  x: 0,
+  y: 0,
+  mute: false
+});
 const link = (a, b, i) => ({ a, b, i });
 const graph = (name, nodes, links) => ({ name, nodes, links });
 function factory(id) {
@@ -467,6 +478,12 @@ function compile(G) {
     }
     if (n.k === 'mix' && !['', 'a', 'b'].includes(p.listen)) fail('Unknown monitor mode.');
     if (n.k === 'edge' && typeof p.release !== 'boolean') fail('Unknown trigger direction.');
+    if (
+      n.k === 'map' &&
+      (['autoIn', 'autoOut'].some((k) => p[k] !== undefined && typeof p[k] !== 'boolean') ||
+        (p.rateMode !== undefined && !Object.hasOwn(rateModes, p.rateMode)))
+    )
+      fail('Invalid mapping options.');
     if (n.k === 'map' && p.min === p.max) fail('Input endpoints must differ.');
     if (n.k === 'osc' && !['sine', 'triangle', 'square', 'sawtooth'].includes(p.wave))
       fail('Unsupported oscillator.');
@@ -657,17 +674,47 @@ function replaceGraph(G) {
   resetControls();
   render(true);
 }
-function rangeOf(n) {
-  return ranges[plan.types.get(n.id)] || [0, 1];
+const rateModes = { signed: 'Signed', press: 'Press only', release: 'Release only', magnitude: 'Magnitude' };
+const rateUnit = 'ratio/s';
+function unitLabel(type) {
+  return type === 'Rate' ? rateUnit : type === 'Ratio' ? 'ratio' : type === 'Auto' ? 'number' : type;
 }
-function destRange(b, i) {
-  return i === 'Cutoff'
-    ? [200, 8000]
-    : i === 'Pitch'
-      ? [90, 740]
-      : i === 'Degree'
-        ? [0, b.p.cents.length]
-        : ranges[ins(b)[i]] || [0, 1];
+function mapRate(value, mode) {
+  if (mode === 'release') return Math.max(0, -value);
+  if (mode === 'press') return Math.max(0, value);
+  if (mode === 'magnitude') return Math.abs(value);
+  return value;
+}
+const mappedValue = (p, v) => wireMapValue({ fromLow: p.min, fromHigh: p.max, toLow: p.lo, toHigh: p.hi }, v);
+const pitchRange = [16, 12000];
+const socketBounds = {
+  Pitch: { suggested: [90, 740], permitted: pitchRange },
+  Cutoff: { suggested: [200, 8000], permitted: limits.cut },
+  RPM: { suggested: ranges.RPM, permitted: limits.rpm },
+  Level: { suggested: ranges.Ratio, permitted: limits.level },
+  Pan: { suggested: ranges.Pan, permitted: limits.pan }
+};
+const socketRange = (n, i, kind) =>
+  i === 'Degree' ? [0, n.p.cents.length] : socketBounds[i]?.[kind] || ranges[ins(n)[i]] || [0, 1];
+function rangeOf(n, rateMode = 'signed') {
+  if (n.k === 'scale') return [n.p.root, n.p.root * 2];
+  if (n.k === 'rate') return rateMode === 'signed' ? [-10, 10] : [0, 10];
+  if (n.k === 'keys')
+    return [
+      0,
+      Math.max(
+        7,
+        ...g.links.filter((l) => l.a === n.id && by(l.b).k === 'scale').map((l) => by(l.b).p.cents.length)
+      )
+    ];
+  if (n.k === 'map') return [Math.min(n.p.lo, n.p.hi), Math.max(n.p.lo, n.p.hi)];
+  return ranges[plan.types.get(n.id)] || ranges[out(n)] || [0, 1];
+}
+const destRange = (n, i) => socketRange(n, i, 'suggested');
+function fitMapInput(map, source) {
+  [map.p.min, map.p.max] = rangeOf(source, map.p.rateMode);
+  if (map.p.min === map.p.max) map.p.min -= 1;
+  if (source.k === 'rate') map.p.rateMode ??= 'signed';
 }
 function connect(a, b, i) {
   let A = by(a),
@@ -688,7 +735,17 @@ function connect(a, b, i) {
       const id = newid(),
         [min, max] = rangeOf(A),
         [lo, hi] = destRange(B, i);
-      g.nodes.push(node('map', id, { min, max, lo, hi }));
+      g.nodes.push(
+        node('map', id, {
+          min,
+          max,
+          lo,
+          hi,
+          autoIn: true,
+          autoOut: true,
+          ...(A.k === 'rate' ? { rateMode: 'signed' } : {})
+        })
+      );
       g.links.push(link(a, id, 'Value'), link(id, b, i));
       selected = id;
       const m = by(id);
@@ -696,9 +753,8 @@ function connect(a, b, i) {
       m.y = Math.max(A.y, B.y) + 170;
       if (room) assembly(room).members.push(id);
     } else {
-      if (B.k === 'map') [B.p.min, B.p.max] = rangeOf(A);
-      if (A.k === 'map' && from === 'Auto' && A.p.lo === 0 && A.p.hi === 1)
-        [A.p.lo, A.p.hi] = destRange(B, i);
+      if (B.k === 'map' && B.p.autoIn) fitMapInput(B, A);
+      if (A.k === 'map' && A.p.autoOut && !g.links.some((l) => l.a === a)) [A.p.lo, A.p.hi] = destRange(B, i);
       g.links.push(link(a, b, i));
       selected = A.k === 'map' ? a : b;
     }

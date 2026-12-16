@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M3.1</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M3.2</title><style>/*STYLE*/</style></head>
 <body>
 <header>
-  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M3.1</small></strong>
+  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M3.2</small></strong>
   <button id="home" title="Return to the Cockpit"><i data-i="dial"></i>Cockpit</button>
   <button id="presets" title="Add an instrument"><i data-i="grid"></i>Instruments<i data-i="down"></i></button>
   <button id="new" class="blue" title="Add a control relationship"><i data-i="plus"></i>Build</button>

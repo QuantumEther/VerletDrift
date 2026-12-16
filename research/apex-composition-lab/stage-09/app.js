@@ -47,7 +47,154 @@ function choose(fn) {
 }
 function builder() {
   show(
-    'Build a patch',
+    'Build',
+    choice('control', 'map', 'Control existing', 'Connect a vehicle input to an existing Level or Cutoff.') +
+      choice('branch', 'plus', 'Add new branch', 'Use a recipe to add a separate sound.') +
+      choice('blank', 'grid', 'Start empty', 'Choose nodes and connect them yourself.')
+  );
+  choose((id) => {
+    if (id === 'control') controlExisting();
+    if (id === 'branch') branchBuilder();
+    if (id === 'blank') confirmProject('Empty patch', () => replaceGraph(factory('blank')));
+  });
+}
+function controlExisting() {
+  const targets = g.nodes.flatMap((n) =>
+    n.k === 'voice' ? [{ n, port: 'Level' }] : n.k === 'filter' ? [{ n, port: 'Cutoff' }] : []
+  );
+  if (!targets.length) {
+    show(
+      'Control existing',
+      '<p>Add a Bayan, sampler or low-pass first.</p><button id="backBuild">Back to Build</button>'
+    );
+    $('backBuild').onclick = builder;
+    return;
+  }
+  const targetMap = Object.fromEntries(targets.map((t) => [t.n.id, componentLabel(t.n) + ' · ' + t.port]));
+  const defaultTarget = targets.find(({ n }) => selected === n.id || selected === containerOf(n.id)?.id);
+  show(
+    'Control existing',
+    dropdown('controlTarget', 'Destination', targetMap, defaultTarget?.n.id || targets[0].n.id) +
+      dropdown(
+        'controlSource',
+        'Source',
+        Object.fromEntries(pedals.map((k) => [k, spec[k][0]])),
+        'throttle'
+      ) +
+      '<div class="row"><label class="field">From<input id="controlLow" type="number" step="any"></label><label class="field">To<input id="controlHigh" type="number" step="any"></label></div>' +
+      '<p id="controlPreview"></p><button id="applyControl" class="mint wide">Connect to existing</button>'
+  );
+  const target = () => targets.find((t) => t.n.id === $('controlTarget').value);
+  const reusableMap = (current, source) =>
+    current?.k === 'map' &&
+    g.links.filter((l) => l.a === current.id).length === 1 &&
+    (srcOf(current.id, 'Value') === source || current.auto === 'support');
+  function preview() {
+    const { n, port } = target(),
+      k = $('controlSource').value,
+      source = first(k),
+      current = srcOf(n.id, port);
+    const reusable = reusableMap(current, source);
+    const unit = unitLabel(ins(n)[port]);
+    $('controlPreview').textContent =
+      spec[k][0] +
+      ' (' +
+      ranges[spec[k][1]].join(' to ') +
+      ') → Map Range → ' +
+      targetMap[n.id] +
+      ' (' +
+      unit +
+      '). ' +
+      (source ? 'Reuse the existing input. ' : 'Add one live input. ') +
+      (source?.p.test !== undefined ? 'The existing input is in Test. ' : '') +
+      (reusable
+        ? 'Reuse its existing map' +
+          (srcOf(current.id, 'Value') === source ? '. ' : ' and replace the source at Value. ')
+        : current
+          ? 'Replace ' + graphTitle(current) + ' at this socket. Add one Map Range. '
+          : 'Add one Map Range. ') +
+      (port === 'Level'
+        ? 'This multiplies the manual Level trim.'
+        : 'This takes over Cutoff while connected.');
+  }
+  function defaultsForTarget() {
+    const { n, port } = target();
+    const current = srcOf(n.id, port);
+    const [lo, hi] =
+      current?.k === 'map' ? [current.p.lo, current.p.hi] : port === 'Level' ? [0.25, 1] : destRange(n, port);
+    $('controlLow').value = lo;
+    $('controlHigh').value = hi;
+    preview();
+  }
+  $('controlTarget').onchange = defaultsForTarget;
+  $('controlSource').onchange = preview;
+  defaultsForTarget();
+  $('applyControl').onclick = () => {
+    const { n, port } = target(),
+      k = $('controlSource').value;
+    const [lo, hi] = [$('controlLow').valueAsNumber, $('controlHigh').valueAsNumber];
+    const [lower, upper] = socketRange(n, port, 'permitted');
+    if (![lo, hi].every((v) => Number.isFinite(v) && v >= lower && v <= upper)) {
+      $('controlPreview').textContent =
+        'Enter two ' + unitLabel(ins(n)[port]) + ' values between ' + lower + ' and ' + upper + '.';
+      return;
+    }
+    const current = srcOf(n.id, port);
+    if (
+      change(() => {
+        let source = first(k);
+        const owner = containerOf(n.id),
+          anchor = owner || n;
+        if (!source) {
+          source = node(k, newid());
+          source.auto = 'support';
+          placeControl(source, anchor.x - 448, anchor.y);
+          g.nodes.push(source);
+        }
+        let map = reusableMap(current, source) ? current : null;
+        if (!map) {
+          map = node('map', newid(), { lo, hi, autoIn: true, autoOut: false });
+          map.auto = 'support';
+          placeControl(map, anchor.x - 224, anchor.y);
+          fitMapInput(map, source);
+          g.nodes.push(map);
+          g.links.push(link(source.id, map.id, 'Value'));
+          g.links = g.links.filter((l) => l.b !== n.id || l.i !== port);
+          g.links.push(link(map.id, n.id, port));
+        } else {
+          const previous = srcOf(map.id, 'Value');
+          if (previous !== source) {
+            g.links = g.links.filter((l) => l.b !== map.id || l.i !== 'Value');
+            g.links.push(link(source.id, map.id, 'Value'));
+            if (map.p.autoIn) fitMapInput(map, source);
+            if (
+              previous?.auto === 'support' &&
+              !containerOf(previous.id) &&
+              previous.p.test === undefined &&
+              !g.links.some((l) => l.a === previous.id)
+            )
+              removeNodes([previous.id]);
+          }
+          Object.assign(map.p, { lo, hi, autoOut: false });
+        }
+        selected = map.id;
+      })
+    ) {
+      closeModal();
+      home();
+      focusNode(srcOf(n.id, port).id);
+    }
+  };
+}
+function placeControl(n, x, y) {
+  const occupied = [...g.nodes, ...(g.groups || [])];
+  while (occupied.some((a) => Math.abs(a.x - x) < 185 && Math.abs(a.y - y) < 150)) y += 176;
+  n.x = x;
+  n.y = y;
+}
+function branchBuilder() {
+  show(
+    'Add new branch',
     choice('blank', 'plus', 'Start empty', 'Choose nodes and make the connections yourself.') +
       section('Build a relationship') +
       dropdown('buildsrc', 'Use', Object.fromEntries(pedals.map((k) => [k, spec[k][0]])), 'throttle') +
@@ -100,7 +247,13 @@ function builder() {
       let src = $('buildsrc').value,
         d = $('builddst').value,
         v = [$('lo').valueAsNumber, $('hi').valueAsNumber],
-        r = { filter: [40, 16000], pitch: [20, 12000], steps: [0, 7], pan: [-1, 1], level: [0, 1] }[d];
+        r = {
+          filter: limits.cut,
+          pitch: limits.hz,
+          steps: ranges.Degree,
+          pan: limits.pan,
+          level: limits.level
+        }[d];
       if (v.some((x) => !Number.isFinite(x))) throw Error('Enter both endpoints.');
       if (r && v.some((x) => x < r[0] || x > r[1] || (d === 'steps' && !Number.isInteger(x))))
         throw Error('Use ' + (d === 'steps' ? 'whole numbers ' : '') + 'between ' + r.join(' and ') + '.');
@@ -453,7 +606,7 @@ $('file').onchange = async (e) => {
       validateDefinition(o.graph);
       closeModal();
       insertGraph(o.graph);
-    } else confirmProject(o.graph?.name || o.name || file.name, () => loadPatch(o));
+    } else confirmProject(o.graph?.name || o.name || file.name, () => loadPatch(o), o.graph);
   } catch (err) {
     openError(err);
   }
@@ -648,6 +801,7 @@ const initial = directProject();
 if (assets.private && assets.localEngine) {
   const ref = { name: 'Personal engine.wav', kind: 'file', digest: assets.localEngine.digest };
   const file = new File([bytes(assets.localEngine.data)], ref.name, { type: 'audio/wav' });
+  personalEngineDigest = ref.digest;
   libraryEngines.set(ref.digest, { ref, file });
   initial.nodes[0].p.source = ref;
   preferredEngine = ref.digest;

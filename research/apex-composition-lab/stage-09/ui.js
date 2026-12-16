@@ -147,7 +147,7 @@ function val(n) {
   if (t === 'Gear') return v === -1 ? 'Reverse' : v ? 'Gear ' + v : 'Neutral';
   if (t === 'Degree') return 'Degree ' + (v + 1);
   if (t === 'Ratio' || n.k === 'gain') return fmt(v * 100, 1) + '%';
-  if (t === 'Rate') return fmt(v, 2) + ' /s';
+  if (t === 'Rate') return fmt(v, 2) + ' ' + rateUnit;
   if (n.k === 'engine' || t === 'RPM') return fmt(v, 0) + ' RPM';
   if (t === 'km/h') return fmt(v) + ' km/h';
   if (n.k === 'pan' || t === 'Pan')

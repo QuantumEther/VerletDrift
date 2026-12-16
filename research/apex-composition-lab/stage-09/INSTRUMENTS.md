@@ -43,3 +43,13 @@ Solo never writes mixer values. An internally recombined parallel chain is valid
 ## Limits
 
 The overview is a disposable, scrollable projection with direct links to real cards. Full wiring is edited locally. There is no automatic general obstacle router. Instrument authoring still has one group level. A generic pad cannot trigger an arbitrary effects parameter. Library-wide buffer eviction, an unrestricted nested instrument schema and new DSP domains are outside this revision.
+
+## M3.2 controls and recording status
+
+The sampler accepts a **Level** ratio cable. Its applied gain is the stored manual trim times the clamped 0–1 input. A missing input uses unity. Cutoff uses its cable value while connected and its manual parameter otherwise. The rack preserves the same audio devices through these scalar edits. Processed Solo still taps the same group exit.
+
+Control existing adds ordinary vehicle input and Map Range nodes when needed. It previews occupied sockets, reuses an exclusive map where possible and makes one history edit. The instrument export follows its scalar ancestry into the definition. Vehicle sources are shared by kind on insertion, with conflicts reported when a source has a Test override. An external audio or grouped dependency must be included or detached before export. Banks travel as references. The confirmed example exception for an engine file is a byte-exact match to the bundled WAV.
+
+Map Range stores optional automatic-bound flags and a rate response alongside its endpoints. Earlier maps keep their numbers and linear interpretation. Press, release and magnitude change the scalar entering the existing clamped map. A signed Rate cable into Threshold continues to use the raw rate. Source suggestions, destination suggestions and destination limits serve different purposes. Automatic bounds refresh on wiring or explicit Fit to source. Changing a tonic, degree table or rate sensitivity afterward can be followed by Fit to source if desired.
+
+Library selects sample voices by stable ID and shows their current instrument names. The selection is explicit inside a group with multiple voices. The graph is still the authority for assignment. The shared status functions trace structural audio paths and check runtime resources and envelopes. They do not infer perceived loudness. A quiet sample may be passing a signal below an audible level.

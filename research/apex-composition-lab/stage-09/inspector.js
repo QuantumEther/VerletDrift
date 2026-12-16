@@ -31,7 +31,7 @@ function field(k, label, v, lo, hi, step = 0.01, disabled = false) {
     '" step="' +
     step +
     '" value="' +
-    fmt(v, 4) +
+    fmt(v, ['min', 'max'].includes(k) ? 9 : 4) +
     '" ' +
     (disabled ? 'disabled' : '') +
     '></span>' +
@@ -133,7 +133,7 @@ function inspect() {
       h +=
         param('level', 'Level') +
         section('Engine recording') +
-        diag('Source', esc(p.source.name)) +
+        diag('Source', esc(engineLabel(p.source))) +
         (sameSource(decodedAsset, p.source)
           ? diag('Recording', fmt(sourceInfo.duration, 3) + ' s · ' + sourceInfo.rate + ' Hz')
           : '') +
@@ -221,24 +221,50 @@ function inspect() {
     } else if (k === 'map') {
       const f = srcOf(id, 'Value');
       h +=
-        section('Input · ' + (f ? plan.types.get(f.id) : 'unconnected')) +
+        section('Input · ' + (f ? unitLabel(plan.types.get(f.id)) : 'unconnected')) +
         '<div class="row">' +
-        field('min', 'From', p.min, -20000, 20000, 1, true).replace('disabled', '') +
-        field('max', 'To', p.max, -20000, 20000, 1, true).replace('disabled', '') +
-        '</div>';
+        field('min', 'From', p.min, ...limits.min, 0.000001, true).replace('disabled', '') +
+        field('max', 'To', p.max, ...limits.max, 0.000001, true).replace('disabled', '') +
+        '</div>' +
+        diag('Input bounds', p.autoIn ? 'Automatic on connect' : 'Saved / manual') +
+        (f
+          ? diag(
+              'Suggested source',
+              rangeOf(f, p.rateMode)
+                .map((x) => fmt(x, 6))
+                .join(' to ')
+            ) + '<button id="fitInput" class="wide">Fit to source</button>'
+          : '') +
+        (f?.k === 'rate'
+          ? dropdown(
+              'rateMode',
+              'Rate response',
+              { legacy: 'Linear · saved endpoints', ...rateModes },
+              p.rateMode || 'legacy'
+            ) +
+            diag('Sensitivity', fmt(p.min, 6) + ' to ' + fmt(p.max, 6) + ' ' + rateUnit) +
+            diag('Neutral output', fmt(mappedValue(p, 0), 4))
+          : '') +
+        diag('Incoming', '—', 'mapInput') +
+        diag('Clamp', '—', 'mapClamp');
       const u = plan.types.get(id),
         ds = g.links.find((l) => l.a === id);
-      const rng =
-        u === 'Hz'
-          ? [16, 16000]
-          : u === 'Degree'
-            ? [0, ds ? by(ds.b).p.cents.length : 7]
-            : ranges[u] || [-1000, 1000];
+      const rng = ds ? socketRange(by(ds.b), ds.i, 'permitted') : limits.lo;
+      // Older maps can intentionally exceed the destination, whose own clamp still applies.
+      const editRange = [Math.min(rng[0], p.lo, p.hi), Math.max(rng[1], p.lo, p.hi)];
       h +=
-        section('Output · ' + u) +
-        param('lo', 'Low', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', rng) +
-        param('hi', 'High', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', rng);
+        section('Output · ' + unitLabel(u)) +
+        diag('Destination range', rng.join(' to ')) +
+        diag('Output bounds', p.autoOut ? 'Automatic' : 'Saved / manual') +
+        param('lo', 'Low', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', editRange) +
+        param('hi', 'High', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', editRange);
     } else if (k === 'voice') {
+      h += diag(
+        'Level control',
+        srcOf(id, 'Level')
+          ? esc(graphTitle(srcOf(id, 'Level'))) + ' → multiplier'
+          : 'Local trim · connect a ratio to Level'
+      );
       h += dropdown(
         'sound',
         'Recording',
@@ -347,10 +373,28 @@ function inspect() {
           .join('') +
         h;
   }
+  if (n.k === 'map' && !l) {
+    const links = g.links.map((w, index) => ({ w, index })).filter(({ w }) => w.a === id);
+    if (links.length)
+      h +=
+        section('Destinations') +
+        links
+          .map(
+            ({ w, index }) =>
+              '<button class="wide" data-inspect-link="' +
+              index +
+              '">' +
+              esc(componentLabel(by(w.b)) + ' · ' + w.i) +
+              '</button>'
+          )
+          .join('');
+  }
   if (n.auto && !l)
     h +=
       '<button id="retain" class="wide" title="Keep this component when its instrument is removed">Keep as independent node</button>';
   el.innerHTML = h;
+  for (const b of all('[data-inspect-link]', el))
+    b.onclick = () => select(id, g.links[+b.dataset.inspectLink]);
   if ($('retain'))
     $('retain').onclick = () =>
       change(() => {
@@ -363,6 +407,21 @@ function inspect() {
     if ($(id)) $(id).onchange = (e) => change(() => fn(e.target.value));
   };
   if ($('chooseBank')) $('chooseBank').onclick = () => openLibrary('choose', n);
+  if ($('fitInput'))
+    $('fitInput').onclick = () =>
+      change(() => {
+        p.autoIn = true;
+        fitMapInput(n, srcOf(id, 'Value'));
+      });
+  bind('rateMode', (mode) => {
+    if (mode === 'legacy') {
+      delete p.rateMode;
+      p.autoIn = false;
+    } else {
+      p.rateMode = mode;
+      if (p.autoIn) fitMapInput(n, srcOf(id, 'Value'));
+    }
+  });
   bind('monitorMix', (x) => (p.listen = x));
   bind('bankMode', (x) => {
     p.bankMode = x;
@@ -389,7 +448,7 @@ function inspect() {
     const a = srcOf(id, 'Degree');
     if (!a) p.degree = 0;
     if (a?.k === 'keys') a.p.degree = 0;
-    if (a?.k === 'map') a.p.hi = p.cents.length;
+    if (a?.k === 'map' && a.p.autoOut) a.p.hi = p.cents.length;
   });
   bind('tonic', (v) => (p.root = +v));
   all('[data-degree]', el).forEach(
@@ -416,6 +475,7 @@ function inspect() {
     put(v);
     try {
       const c = compile(g);
+      if (k === 'map') p[['min', 'max'].includes(key) ? 'autoIn' : 'autoOut'] = false;
       if (k === 'scale' || k === 'edge') plan.ops.set(n.id, c.ops.get(n.id));
       if (cents) {
         p.name = 'Edited';
@@ -447,9 +507,24 @@ function inspect() {
   updateInspector();
 }
 function updateInspector() {
+  if ($('tracebody')) $('tracebody').innerHTML = trace();
   let n = by(selected);
   if (!n || !$('numeric')) return;
   $('numeric').textContent = val(n);
+  if ($('mapInput')) {
+    const f = srcOf(n.id, 'Value'),
+      raw = values.get(f?.id);
+    const x = f?.k === 'rate' ? mapRate(raw, n.p.rateMode) : raw;
+    $('mapInput').textContent =
+      fmt(raw, 6) +
+      (f ? ' ' + unitLabel(plan.types.get(f.id)) : '') +
+      (Number.isFinite(x) && x !== raw ? ' → ' + fmt(x, 6) : '');
+    $('mapClamp').textContent = !Number.isFinite(x)
+      ? 'No input'
+      : x < Math.min(n.p.min, n.p.max) || x > Math.max(n.p.min, n.p.max)
+        ? 'Saturated at endpoint'
+        : 'Within range';
+  }
   if ($('bankReading')) $('bankReading').textContent = bankReading(n);
   let route = plan.paths.has(wireSel?.b ?? n.id);
   const issue = pathIssue(n, wireSel);
@@ -480,7 +555,6 @@ function updateInspector() {
     plotWave($('probe'), rack.get(n.id)?.meter?.buf || [], '#62dfbf', false);
   }
   if ($('hits')) $('hits').textContent = pulseCount;
-  if ($('tracebody')) $('tracebody').innerHTML = trace();
 }
 function trace() {
   return (
@@ -492,6 +566,10 @@ function trace() {
     '</p>' +
     diag('Master', fmt(volume * 100) + '%') +
     diag('Measured final peak', levelDB(peak(finalMeter))) +
+    instrumentStatuses(
+      g.nodes.filter((n) => sounds.includes(n.k)),
+      'trace'
+    ) +
     section('Evaluation order') +
     plan.order
       .map((n) =>
@@ -517,44 +595,4 @@ function nodeDescription(k) {
     brake: 'Brake demand · hold S for 100%.',
     clutch: 'Measured clutch travel · hold A to disengage fully.'
   }[k];
-}
-function branchIssue(mix, side) {
-  let n = srcOf(mix.id, side.toUpperCase()),
-    label = branchName(mix, side);
-  if (!mix.p[side]) return label + ' level is zero. Raise it in Mix.';
-  while (n) {
-    if (n.mute) return graphTitle(n) + ' is muted. Select it to unmute.';
-    if ((n.k === 'gain' && !values.get(n.id)) || n.p.level === 0) return graphTitle(n) + ' level is zero.';
-    if (n.k === 'voice' && srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice)
-      return 'Waiting for trigger · press Test hit.';
-    if (sounds.includes(n.k) || n.k === 'mix') return '';
-    n = srcOf(n.id, 'In');
-  }
-  return label + ' needs an audio cable.';
-}
-function pathIssue(n, wire) {
-  if (!volume) return 'Raise master';
-  if (ctx?.state === 'suspended') return 'Audio suspended';
-  if (n.k === 'motor' && missing()) return 'Relink WAV';
-  if (n.k === 'motor' && !live()) return 'Start engine';
-  if (n.k === 'voice' && samplerIssue(n)) return samplerIssue(n);
-  if (n.k === 'voice' && srcOf(n.id, 'Strike') && !rack.get(n.id)?.voice) return 'Waiting for trigger';
-  function walk(a, edge) {
-    if (a.mute) return 'Unmute ' + graphTitle(a);
-    if (a.p.level === 0 || (a.k === 'gain' && !values.get(a.id))) return 'Zero gain · ' + graphTitle(a);
-    if (a.id === (solo || plan.master?.id)) return '';
-    const next = edge ? [edge] : g.links.filter((l) => l.a === a.id);
-    if (!next.length) return solo ? 'Outside solo' : 'Disconnected';
-    const issues = next.map((l) => {
-      const dest = by(l.b),
-        side = l.i.toLowerCase();
-      if (dest.k === 'mix') {
-        if (dest.p.listen && dest.p.listen !== side) return 'Isolated · choose Both';
-        if (!dest.p[side]) return 'Zero gain · Mix ' + l.i;
-      }
-      return walk(dest);
-    });
-    return issues.includes('') ? '' : issues[0];
-  }
-  return walk(n, wire);
 }

@@ -82,9 +82,12 @@ def build():
         assert wav.getparams()[:3] == (1, 2, 24000)
         blip = encoded(wav.readframes(wav.getnframes()))
     dsp, worker = bank_dsp()
-    data = dict(bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
+    fixture=(lab/'stage-01/fixture/base.wav').read_bytes()
+    demos={f.name:encoded(f.read_bytes()) for f in sorted((here/'demo-bank').glob('*.wav'))}
+    examples={f.stem:json.loads(f.read_text()) for f in sorted((here/'examples').glob('*.json'))}
+    data = dict(demos=demos, examples=examples, fixtureDigest=hashlib.sha256(fixture).hexdigest(),bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
                 sounds={'Blip': blip}, private=False, host=production(),
-                fixture=pack((lab/'stage-01/fixture/base.wav').read_bytes()))
+                fixture=pack(fixture))
     if args.private_engine and not args.recordings:
         parser.error('An embedded engine requires an out-of-tree private build.')
     if args.recordings:
@@ -110,7 +113,7 @@ def build():
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
     js = [dsp] + [(here/(k+'.js')).read_text() for k in (
-        'bank-format','sample-library','graph','audio','bank-playback','vehicle','ui','inspector','library-ui','lifecycle','instruments','cockpit','app'
+        'bank-format','sample-library','graph','audio','bank-playback','vehicle','diagnostics','ui','inspector','library-ui','lifecycle','instruments','cockpit','app'
     )]
     html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
     html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())

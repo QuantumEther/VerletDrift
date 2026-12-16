@@ -388,7 +388,8 @@ function saveInstrument(a) {
 }
 function inspectAssembly(a) {
   const el = $('inside'),
-    v = a.members.map(by).find((n) => n.k === 'voice'),
+    samplers = a.members.map(by).filter((n) => n.k === 'voice'),
+    v = samplers.length === 1 ? samplers[0] : null,
     s = scaleFor(v);
   el.innerHTML =
     '<h2 class="ac">' +
@@ -397,10 +398,9 @@ function inspectAssembly(a) {
     '</h2><label class="field">Instance name<input type="text" id="instanceName" maxlength="32" value="' +
     esc(a.name) +
     '"></label><p>Double-click to edit inside. Use Cockpit to return.</p><button class="mint wide" id="enterGroup">Edit inside</button>' +
-    (v
-      ? '<p>' +
-        esc(isBank(v) ? v.p.bankRef.name : v.p.sound) +
-        '</p><button id="groupBank" class="wide">Choose bank</button>'
+    (samplers.length
+      ? (v ? '<p>' + esc(isBank(v) ? v.p.bankRef.name : v.p.sound) + '</p>' : '') +
+        '<button id="groupBank" class="wide">Choose bank</button>'
       : '') +
     (s
       ? '<button id="groupScale" class="wide">' + icon('tune') + 'Maqam · ' + esc(s.p.name) + '</button>'
@@ -423,6 +423,10 @@ function inspectAssembly(a) {
         '</select></label><p>Choose another tuning to share its pads. Undo separates them.</p>'
       : '') +
     (a.exposed.length ? section('Performance') + a.exposed.map((p) => parameterHTML(p, true)).join('') : '') +
+    instrumentStatuses(
+      a.members.map(by).filter((n) => sounds.includes(n.k)),
+      'inspector'
+    ) +
     section('Connections') +
     Object.values(groupPorts(a))
       .flat()
@@ -450,7 +454,7 @@ function inspectAssembly(a) {
     });
   };
   $('enterGroup').onclick = () => enterGroup(a.id);
-  if (v) $('groupBank').onclick = () => openLibrary('choose', v);
+  if (samplers.length) $('groupBank').onclick = () => openLibrary('choose', v);
   if (s)
     $('groupScale').onclick = () => {
       if (containerOf(s.id)) enterGroup(a.id);
@@ -479,8 +483,13 @@ function inspectAssembly(a) {
 function directProject() {
   return graph('Open road', [node('motor', 'car'), node('out', 'final')], [link('car', 'final', 'In')]);
 }
-function bayan() {
-  const d = applyPreferred(factory('rast'), 'rast');
+function bayan(bank = null) {
+  const d = bank ? factory('rast') : applyPreferred(factory('rast'), 'rast');
+  if (bank) {
+    applyBank(bank, sourceBy(d, 'c'));
+    const t = sourceBy(d, 'b');
+    t.p.root = fittedTonic(bank, t.p.root, t.p.cents);
+  }
   d.name = 'Bayan';
   d.groups = [
     {
@@ -645,12 +654,15 @@ function instrumentMenu() {
     insertGraph(d, id === 'pitch' ? 'map' : '');
   });
 }
-function confirmProject(name, fn) {
+function confirmProject(name, fn, candidate) {
+  const unavailable = projectDependencies(candidate);
   show(
     'Open as new project',
     '<p>Opening ' +
       esc(name) +
-      ' will stop the vehicle and replace this project. Save any changes you want to keep first.</p><div class="row"><button id="cancelOpen">Cancel</button><button id="replace" class="mint">Open as new project</button></div>'
+      ' will stop the vehicle and replace this project. Save any changes you want to keep first.</p>' +
+      unavailable +
+      '<div class="row"><button id="cancelOpen">Cancel</button><button id="replace" class="mint">Open as new project</button></div>'
   );
   $('cancelOpen').onclick = closeModal;
   $('replace').onclick = () => {
@@ -679,11 +691,29 @@ function examples() {
   show(
     'Examples',
     '<p>Choose a patch to add or open.</p>' +
+      Object.keys(assets.examples)
+        .map((name) => choice('file:' + name, 'folder', name.replaceAll('-', ' '), 'Packaged example'))
+        .join('') +
       Object.entries(recipes)
         .map(([id, [a, b, c]]) => choice(id, spec[c][3], a, b))
         .join('')
   );
   choose((id) => {
+    if (id.startsWith('file:')) {
+      const example = copy(assets.examples[id.slice(5)]);
+      if (example.format === 'APEX09-Instrument') {
+        show(
+          id.slice(5).replaceAll('-', ' '),
+          projectDependencies(example.graph) +
+            '<button id="addExample" class="mint wide">Add to current patch</button>'
+        );
+        $('addExample').onclick = () => {
+          closeModal();
+          insertGraph(example.graph);
+        };
+      } else confirmProject(example.graph.name, () => loadPatch(example), example.graph);
+      return;
+    }
     const [title, desc] = recipes[id],
       blocked = id === 'live' && first('motor');
     show(

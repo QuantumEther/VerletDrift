@@ -1,10 +1,18 @@
-# APEX 09 · M3.1 Cockpit
+# APEX 09 · M3.2 Cockpit
 
-Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3.1 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
+Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3.2 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
+
+## Control a Bayan you already have
+
+1. From a clean launch, open **Library → Add sample bank**, or choose **Load included demo bank**. Click **Audition** to hear a sample. **Create Bayan with this bank** assigns the selected bank and opens playable pads in one undoable edit.
+2. In the instrument Inspector, set **Instance name** to **Bass Bayan**. Start the engine and add another instrument if you want a comparison. To assign a bank to an existing sampler, select its named target in Library and click **Use in**. The preference checkbox applies to future instruments only.
+3. While the Bayan sounds, open **Build → Control existing**. Select **Bass Bayan · Level**, choose **Throttle**, and click **Connect to existing**. The map defaults to a multiplier of 0.25–1. The existing Level slider remains your trim. Cutoff accepts a cable too. Its local value returns when you disconnect.
+4. Select the Map Range. Check its incoming value, units, endpoints and saturation. Select a named cable under **Destinations** to inspect or disconnect it. **Fit to source** updates the input bounds. Edited or older saved bounds stay in place when you reconnect. Signed rate maps show what rest produces. Choose press only, release only or magnitude as needed.
+5. Save the project. In a new session open it and use **Library → Add sample bank** to relink your recordings. A moved folder works if its recording contents match. Mix shows which sources are muted, missing, stopped or waiting. To add a separate sound from a recipe, choose **Build → Add new branch**.
 
 ## Try two manuals
 
-Open **Open → Open project → examples/Two-manuals.json** from the extracted ZIP. The file uses the current edition’s built-in reeds and a generated demo engine. Press **C** to play the two Bayans together. Start engine and shift as described below to hear Moving reeds. In Mix, click the instrument name to focus it. Use S to hear the processed exit. Turn the Right hand cutoff up from its deliberately dark setting. **Return to mix** brings back the complete patch.
+Choose **Open → Examples → Two manuals** or use the JSON file in the ZIP. The file uses the current edition’s built-in reeds and a generated demo engine. Press **C** to play the two Bayans together. Start engine and shift as described below to hear Moving reeds. In Mix, click the instrument name to focus it. Use S to hear the processed exit. Turn the Right hand cutoff up from its deliberately dark setting. **Return to mix** brings back the complete patch.
 
 For the original engine in the private edition, start from the opening patch. The separate **My instruments** files in the personal ZIP refer to local banks. In Library enable **Large collections**, load the master and add the two extra extracted folders separately. Then use **Instruments → Load instrument** for each desired file. Keep this ZIP local. A finite recording can end even in sustain mode if a safe loop is unavailable. Try the low instrument’s first pad for a prepared sustain.
 
@@ -22,20 +30,20 @@ For the original engine in the private edition, start from the opening patch. Th
 2. **Instruments → RPM oscillator** adds a branch. In the Inspector change Map Range **High** from 740 to 370 Hz, press Enter and click its pin. **Instruments → Moving reeds** adds a speed-controlled stereo branch. **Mix** exposes actual source levels, mute and solo. Solo Recorded engine at level 1 for an unfiltered reference. Return to mix restores the routing.
 3. **Instruments → Bayan** opens Play. Try pad 03 and change **Maqam → Tuning** from Rast to Hijaz. Z X C V B H J K L address the visible degrees. Choose the active tuning in Play when several are available. **Play scale** ends only its own preview. **Stop notes** silences musical sources. **Stop engine** stops the vehicle. **Stop all** or Esc stops both. Shift+Esc also stops both inside a dialog.
 4. Double-click the Bayan to edit its sampler or low-pass filter. Pin Amplitude to keep it on the Cockpit. **Cockpit**, immediately beside APEX, returns to the parent patch. The instrument keeps playing. Use the chevron to collapse the patch, scroll to zoom, drag empty space to pan and use Fit to see the entire composition. Insertions focus the new branch when fitting every card would make it hard to edit.
-5. **Build** adds a relationship. **Add node** adds individual parts. Drag between sockets or click them in sequence. Select a cable to inspect or disconnect. A measured input offers **Test this input** and **Return to Live**. Test drives that input only. For manual patches from earlier versions, look for Test on the source card.
+5. **Build → Control existing** adds a relationship to a sampler Level or low-pass Cutoff. **Add new branch** creates a separate sound. **Add node** adds individual parts. Drag between sockets or click them in sequence. Select a cable to inspect or disconnect. A measured input offers **Test this input** and **Return to Live**. Test drives that input only. For manual patches from earlier versions, look for Test on the source card.
 6. Select a sound node and Shift-click connected nodes, then **Create instrument**. Pick a name, icon and exposed parameters. The parent displays the boundary sockets. **Save instrument** downloads an independent definition and places a copy in Instruments for this project. **Instruments → Load instrument** imports a saved copy. Vehicle inputs, Recorded engine and Output stay outside. Use one audible exit when saving. An upstream tuning and pads are copied with a reusable voice.
 7. **Open → Examples** contains the historical patches, including filtered Live drive. Choose Add where available. Opening as a new project or choosing Empty patch requires confirmation. **Save → Download project** stores the complete graph, templates, controls and mixer. Use **Open → Open project** to restore stopped. Select the appropriate folders in Library, then start deliberately.
 
 ## Recordings
 
-- While stopped, **Library → Load master folder** reads an extracted library. Expand **Engine recordings** and choose **Use** to assign a validated WAV. The stock player expects the original 92.107 s take within 0.25 s. A file with the right length can still be a different recording. Reopening checks SHA-256. Missing audio leaves the engine silent and driving available.
+- While stopped, **Library → Load master folder** reads an extracted library. In **Engine recordings**, choose **Use** to assign a validated WAV. The stock player expects the original 92.107 s take within 0.25 s. A file with the right length can still be a different recording. Reopening checks SHA-256. Missing audio leaves the engine silent and driving available.
 - Use **Add sample bank** for each additional instrument folder, including its note table. Banks accumulate. Tick **Large collections** before combining several large folders. That permits 384 MiB of sample buffers instead of the normal 256 MiB. Higher device rates or extra files can still exceed the limit. Check Import details after each scan.
 - Choose **Use for new Bayan and Maqam instruments** or select an existing sampler or Bayan and **Choose bank**. For low registers try a C0 or C1 tonic. Notes and mapping lets you check the anchor and edit roots for this instance. Use One shot for finite strikes. Only suitable material receives prepared sustains. **Audition** previews a short excerpt without starting the vehicle.
 - One session can combine several original folders without altering them. One rescan of a moved master relinks its contents. Select independent roots again in a fresh session. Projects store names, relative paths and fingerprints. Old embedded clips remain embedded. Treat these JSON files and **Download private inventory** as private. No upload or background directory access is required.
 
 ## Try the included composition
 
-In the ZIP, open **examples/Second-gear.json**, then **Library → Load master folder → Example Library**. The project reopens with the engine muted, a 370 Hz upper mapping and a Hijaz Bayan. Use Mix to unmute the engine. **examples/Bayan-Instrument.json** is reusable. The repository equivalents are the generated WAV in Stage 01 and the five WAVs in [demo-bank](demo-bank). Select each folder separately if using the checkout.
+Choose **Open → Examples → Second gear**, then **Library → Load included demo bank**. Its saved engine file matches the embedded demo by SHA-256 and plays from that copy. The included folder in the ZIP can also be imported. The project reopens with the engine muted, a 370 Hz upper mapping and a Hijaz Bayan. Use Mix to unmute the engine. **examples/Bayan-Instrument.json** is reusable. The repository equivalents are the generated WAV in Stage 01 and the five WAVs in [demo-bank](demo-bank). Select each folder separately if using the checkout.
 
 If local files are blocked, run this from the extracted directory or this source directory.
 
@@ -43,6 +51,6 @@ If local files are blocked, run this from the extracted directory or this source
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3.1 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
+Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3.2 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
 
-[M3.1 verification](MILESTONE-3.1.md) · [Instrument architecture](INSTRUMENTS.md) · [M4 proposal](M4-ELECTROBAYAN.md) · [M3 reference](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)
+[M3.2 verification](MILESTONE-3.2.md) · [M3.1 verification](MILESTONE-3.1.md) · [Instrument architecture](INSTRUMENTS.md) · [M4 proposal](M4-ELECTROBAYAN.md) · [M3 reference](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)

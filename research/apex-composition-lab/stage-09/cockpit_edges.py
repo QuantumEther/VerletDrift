@@ -162,7 +162,7 @@ def run(tmp):
     check('all examples',True)
     new_empty();click('#save');download('download',file);choose_project(file)
     check('silent project',ev('g.nodes.length===0&&!running&&!live()'))
-    click('#new');click('#create')
+    click('#new');click('[data-choice=branch]');click('#create')
     check('additive build',ev("!!first('filter')"))
     click('#stop')
 

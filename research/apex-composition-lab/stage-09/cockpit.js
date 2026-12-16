@@ -1,7 +1,12 @@
 let tray = '';
 const testRange = (n) => (n.k === 'rpm' ? [0, 6500] : ranges[out(n)]);
 const pinned = (id, key) => g.pins?.some((p) => p.id === id && p.key === key);
-const driver = (id, key) => portFor[key] && srcOf(id, portFor[key]);
+const controlPort = (n, key) => (key === 'level' && n.k === 'voice' ? 'Level' : portFor[key]);
+const driver = (id, key) => {
+  const port = controlPort(by(id), key);
+  return port && srcOf(id, port);
+};
+const drivingTrim = (id, key) => key === 'level' && by(id).k === 'voice';
 const pinHTML = (id, key) =>
   '<button data-pin="' +
   id +
@@ -28,13 +33,20 @@ function parameterHTML({ id, key }, exposed = false) {
         : graphTitle(n)),
     type = plan.types.get(id);
   const [min, max] =
-    n.k === 'map' ? (type === 'Hz' ? [16, 16000] : ranges[type] || limits[key]) : limits[key];
+    n.k === 'map'
+      ? g.links.find((l) => l.a === id)
+        ? socketRange(by(g.links.find((l) => l.a === id).b), g.links.find((l) => l.a === id).i, 'permitted')
+        : limits[key]
+      : limits[key];
   const step = max >= 100 ? 1 : 0.01;
   const title = (exposed ? '' : name + ' · ') + controlLabels[key],
     driven = driver(id, key);
   return (
     '<div class="parameter"><span>' +
     esc(title) +
+    (controlPort(n, key) && Object.hasOwn(ins(n), controlPort(n, key))
+      ? ' <small class="small" title="Accepts a cable">↳</small>'
+      : '') +
     '</span><output data-reading="' +
     id +
     '-' +
@@ -56,7 +68,7 @@ function parameterHTML({ id, key }, exposed = false) {
     '-' +
     key +
     '" ' +
-    (driven ? 'disabled' : '') +
+    (driven && !drivingTrim(id, key) ? 'disabled' : '') +
     '></div>'
   );
 }
@@ -74,9 +86,10 @@ function bindParameters(el) {
     progress(f);
     let before;
     f.oninput = () => {
-      if (driver(id, key)) return;
+      if (driver(id, key) && !drivingTrim(id, key)) return;
       before ??= snapshot();
       by(id).p[key] = +f.value;
+      if (by(id).k === 'map') by(id).p.autoOut = false;
       progress(f);
       compute();
       refreshParameters();
@@ -99,7 +112,8 @@ function refreshParameters() {
       n = by(id);
     if (!n) continue;
     const driven = driver(id, key),
-      v = driven ? values.get(id) : n.p[key];
+      trim = drivingTrim(id, key),
+      v = driven && !trim ? values.get(id) : n.p[key];
     if (document.activeElement !== f && Number.isFinite(v) && +f.value !== v) {
       f.value = v;
       progress(f);
@@ -107,7 +121,7 @@ function refreshParameters() {
     const o = f.parentElement.querySelector('output');
     if (o)
       o.textContent =
-        (driven ? 'Driven · ' : '') +
+        (driven ? (trim ? 'Applied ' + fmt(voiceLevel(n), 3) + ' · trim ' : 'Driven · ') : '') +
         fmt(v, 2) +
         (['cut', 'hz'].includes(key) || (n.k === 'map' && plan.types.get(id) === 'Hz') ? ' Hz' : '');
   }
@@ -169,7 +183,8 @@ function isolate(id, processed = false) {
 }
 function renderPerformance() {
   const sources = g.nodes.filter((n) => sounds.includes(n.k));
-  $('mixToggle').innerHTML = icon('mix') + 'Mix · ' + sources.length;
+  $('mixToggle').innerHTML =
+    icon('mix') + 'Mix · ' + sources.length + '<small id="missingVoices" hidden></small>';
   $('channels').innerHTML = sources
     .map((n) => {
       const other = containerOf(n.id);
@@ -202,7 +217,9 @@ function renderPerformance() {
         n.id +
         '" title="Solo instrument · processed output" class="' +
         (soloSource === n.id ? 'on' : '') +
-        '">S</button></div>'
+        '">S</button><small class="channelStatus" data-status="' +
+        n.id +
+        '"></small></div>'
       );
     })
     .join('');
@@ -226,6 +243,7 @@ function renderPerformance() {
 function enginePath() {
   const m = first('motor');
   if (!m) return 'No engine node';
+  if (missing()) return 'Missing WAV';
   if (solo === m.id && !m.mute) return 'Solo · direct';
   if (!plan.paths.has(m.id)) return 'Unplugged';
   if (m.mute || !m.p.level) return 'Muted';
@@ -274,6 +292,7 @@ function refreshDriver() {
       meter.style.width = clamp(Math.max(...a.members.map((i) => peaks.get(i) || 0)) * 250, 0, 100) + '%';
   }
   refreshParameters();
+  refreshSoundStatus();
 }
 function testControl(n) {
   const [min, max] = testRange(n);
