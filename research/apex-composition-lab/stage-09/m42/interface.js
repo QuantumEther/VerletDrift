@@ -67,7 +67,7 @@ function showInterface42(a) {
       ...outputs42(n).map((port) => ({dir:'out',n:id,port}))
     ];
   }).filter((p) => !entries.some((a) => a.n === p.n && a.port === p.port && a.dir === p.dir));
-  const label = (p) => graphTitle(by(p.n)) + ' · ' + titlePort42(by(p.n), p.port);
+  const label = (p) => graphTitle(by(p.n)) + ' · ' + titlePort42(by(p.n), p.port) + ' · ' + p.n;
   show(a.name + ' · Group interface',
     '<p>Publish the inputs and outputs you want available on the group card.</p>' +
     entries.map((p, i) =>
@@ -134,9 +134,10 @@ function protectedNode42(id) {
 function published42(a) {
   return a.interface ? '<button id="interface42" class="wide">Group interface · ' + a.interface.length + ' sockets</button>' : '';
 }
-function duplicate42(a) {
+function duplicate42(a, connected) {
   try {
-    insertGraph(extractDefinition(a));
+    const incoming = connected ? g.links.filter(l=>a.members.includes(l.b)&&!a.members.includes(l.a)) : [];
+    insertGraph(extractDefinition(a),'',incoming);
   } catch (e) { warn(e.message); }
 }
 

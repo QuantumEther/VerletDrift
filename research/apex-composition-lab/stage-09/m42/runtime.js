@@ -43,7 +43,7 @@ function titlePort42(n, port) {
   return isOutput42(port) ? 'Output' : port;
 }
 function format42(value, type) {
-  if (type === 'Roots') return value ? value.length + ' anchors' : 'Missing bank';
+  if (type === 'Roots') return Array.isArray(value) && value.length ? value.length + ' anchors' : 'No usable anchors';
   if (type === 'Gate') return value ? 'Open' : 'Closed';
   if (type === 'Audio') return 'Audio';
   if (!Number.isFinite(value)) return 'Unavailable';
@@ -75,7 +75,7 @@ function eval42(n) {
     case 'ignition': return vehicle.mode === 'running';
     case 'firing': {
       const rpm = x('RPM', 0);
-      return x('Enable', true) && positive42(rpm) ? (rpm * p.cylinders / 120) * p.harmonic : undefined;
+      return x('Enable', true) === true && positive42(rpm) ? (rpm * p.cylinders / 120) * p.harmonic : undefined;
     }
     case 'transpose': {
       const hz = inputLink42(n.id, 'Pitch') ? pitch : p.hz;
@@ -102,8 +102,7 @@ function eval42(n) {
   }
 }
 function sample42(n) {
-  const l = inputLink42(n.id, 'Bank');
-  return l ? value42(l.a, sourcePort(l)) || [] : bank42(n);
+  return resolveBank42(n).anchors;
 }
 function tick42(n, r, now, quiet) {
   const hz = values.get(n.id);
@@ -122,9 +121,10 @@ function warm42() {
 }
 function diagnose42(n) {
   if (n.k !== 'reedSample') return '';
-  if (!positive42(values.get(n.id))) return 'Pitch unavailable';
-  if (!sample42(n).length) return warm42.pending ? 'Preparing reed bank' : 'Missing or unprepared reed bank';
   if (!plan.paths.has(n.id)) return 'Unrouted audio output';
+  if (n.mute) return 'Muted';
+  if (!positive42(values.get(n.id))) return 'Pitch unavailable · inspect the input or engine gate';
+  if (!sample42(n).length) return warm42.pending ? 'Preparing reed bank' : 'Missing or unprepared reed bank';
   if (from42(n, 'Gain', n.p.gain) === 0 || n.p.level === 0) return 'Zero gain';
   if (!running || notesStopped) return 'Play notes';
   return '';
@@ -140,3 +140,28 @@ function pitchSource42(G, id) {
     upstream = step(upstream);
   }
 }
+
+function resolveBank42(n) {
+  const l = inputLink42(n.id,'Bank');
+  const source = l ? by(l.a) : n;
+  const collection = source?.p.collection;
+  const actual = l ? value42(l.a,sourcePort(l)) : n.k === 'reedSample' ? bank42(n) : [];
+  const anchors = Array.isArray(actual) ? actual : [];
+  const label = collection === 'generated' ? 'Generated sustain' :
+    collection && collection === drivePack?.identity ? 'Prepared V16' : libraryBanks.get(collection)?.name;
+  const status = anchors.length ? anchors.length+' anchors' :
+    (warm42.pending || busy) && label ? 'Loading' :
+    label ? 'No usable anchors' : n.k === 'reedFill' ? 'Historical empty-bank fallback' : 'Missing bank';
+  return {anchors, text:[label,source?.p.profile,status,l ? 'Cable · '+l.a : 'Local'].filter(Boolean).join(' · ')};
+}
+function driveFailure42(error) {
+  const worklet = /worklet|module script|blob:null/i.test(error.message);
+  return '</p><p>' + (worklet
+    ? 'Chromium could not load an AudioWorklet. Run python3 launch.py from the extracted folder and use the printed local HTTP address.'
+    : 'Review the startup error above. Relink a recording in Library if it is unavailable.') + '</p>';
+}
+function cardHeight42(n) {
+  return document.querySelector('[data-node="'+n.id+'"]')?.offsetHeight ||
+    110 + 30*(n.k ? Math.max(Object.keys(ins(n)).length,outputs42(n).length) : Math.max(groupPorts(n).inputs.length,groupPorts(n).outputs.length));
+}
+function cardStride42() { return Math.max(168,...all('#nodes .node').map(n=>n.offsetWidth)) + 58; }

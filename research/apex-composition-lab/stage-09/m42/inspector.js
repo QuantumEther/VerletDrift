@@ -91,7 +91,8 @@ function refreshInspector42(n) {
   Object.entries(ins(n)).forEach(([port,type],i) => {
     const fallback = inputPolicy42(n,port);
     const v = from42(n,port, typeof fallback === 'string' ? undefined : fallback);
-    set('in42-' + i, format42(v,type) + (inputLink42(n.id,port) ? ' · Cable' : ' · Local'));
+    set('in42-' + i, port === 'Bank' ? resolveBank42(n).text :
+      format42(v,type) + (inputLink42(n.id,port) ? ' · Cable' : ' · Local'));
   });
   for (const port of outputs42(n)) {
     const t = endpoint(g,n,undefined,port);
@@ -99,6 +100,6 @@ function refreshInspector42(n) {
   }
   if (n.k === 'reedSample') {
     const voice = rack.get(n.id)?.current;
-    set('rate42', voice ? fmt(voice.a.f * voice.rate, 3) + ' Hz · ' + fmt(voice.rate, 3) + '×' : diagnose42(n) || 'No active anchor');
+    set('rate42', voice ? fmt(voice.a.f * voice.rate, 3) + ' Hz · ' + fmt(voice.rate, 3) + '× · anchor ' + fmt(voice.a.f,2) + ' Hz' + (Math.abs(voice.rate * voice.a.f - values.get(n.id)) > .01 ? ' · Rate limited' : '') : diagnose42(n) || 'No active anchor');
   }
 }

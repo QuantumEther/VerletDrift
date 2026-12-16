@@ -12,8 +12,9 @@ def adapt(filename, source):
         source = source.replace(old, new)
 
     if filename == 'index.tpl':
-        replace('Cockpit · M4.1', 'Cockpit · M4.2 Prototype')
-        replace('<div id="driveRack"></div>', '<div class="prototype42"><span>M4.2 prototype</span> <a href="https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/" target="_blank" rel="noopener">M4.1</a></div><div id="driveRack"></div>')
+        replace('Cockpit · M4.1', 'Cockpit · M4.2.1 Prototype')
+        replace('<small>M4.0</small>', '<small>M4.2.1</small>')
+        replace('<div id="driveRack"></div>', '<div class="prototype42"><span>M4.2.1 prototype</span> <a href="https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/" target="_blank" rel="noopener">M4.1</a></div><div id="driveRack"></div>')
     if filename == 'style.css':
         source += (HERE / 'prototype.css').read_text()
     if filename == 'graph.js':
@@ -30,29 +31,37 @@ def adapt(filename, source):
   if (n.k !== 'map')""")
         replace('    if (n.k === \'coupling\') ops.set(n.id, {});', '''    validateNode42(n, fail);
     if (['coupling', 'noteMode'].includes(n.k)) ops.set(n.id, {});''')
-        replace("!['cents', 'Ratio', 'RPM'].includes(p.unit)", "!['cents', 'Ratio', 'RPM', 'Hz', 'Slip ratio'].includes(p.unit)")
+        replace("!['cents', 'Ratio', 'RPM'].includes(p.unit)", "!numericDomains42.has(p.unit)")
         replace('    let t = endpoint(G, a),', '    let t = endpoint(G, a, undefined, sourcePort(l)),')
         replace("cls(t) === 'cc' && t !== 'Reeds'", "cls(t) === 'cc' && !['Reeds','Roots','Gate'].includes(t)")
         replace('  validateAssemblies(G, index);', '  validateAssemblies(G, index);\n  validateInterface42(G, index, fail);')
         replace('* 164 + 1000', '* 200 + 1000')
         replace('.map((l) => [l.i, signature(G, l.a)])', '.map((l) => [l.i, sourcePort(l), signature(G, l.a)])')
         replace("['edge', 'rate', 'coupling'].includes(n.k)", "['edge', 'rate', 'coupling', 'noteMode'].includes(n.k)")
-        replace('function connect(a, b, i) {','function connect(a, b, i, o = \'out\') {')
-        replace('  let from = plan.types.get(a),', '  let from = endpoint(g, A, undefined, o),')
-        replace("  const insert = from !== to && to !== 'Number' && cls(from) === 'cc' && cls(to) === 'cc' && A.k !== 'map';",
-                """  const strict = prototypeSpecs[A.k] || prototypeSpecs[B.k];
-  if (strict && from !== to && to !== 'Number' && !(A.k === 'map' && from === 'Auto')) {
-    warn('Use an explicit Map Range for ' + unitLabel(from) + ' → ' + unitLabel(to) + '.');
-    return;
+        replace("  return types[0] || 'Auto';", """  const type = types[0] || 'Auto';
+  if (!numeric42(type)) {
+    const l = G.links.find(l => l.a === n.id && ins(sourceBy(G,l.b))[l.i] === type);
+    throw Error('Map Range ' + n.id + ' cannot produce ' + type +
+      (l ? ' for ' + spec[sourceBy(G,l.b).k][0] + ' ' + l.b + '.' + l.i : '') + '. Use a matching signal source.');
   }
-  const insert = !strict && from !== to && to !== 'Number' && cls(from) === 'cc' && cls(to) === 'cc' && A.k !== 'map';""")
-        replace("g.links.push(link(a, id, 'Value'), link(id, b, i));", "g.links.push(link(a, id, 'Value', o), link(id, b, i));")
-        replace('      g.links.push(link(a, b, i));', '      g.links.push(link(a, b, i, o));')
+  return type;""")
+        replace("cls(t) === 'cc' && !['Reeds','Roots','Gate'].includes(t)", "numeric42(t)")
+        replace("if (!outputs42(n).includes(port) && n.k !== 'out')", "if (!outputs42(n).includes(port) && n.k !== 'out')")
+        replace("    let t = endpoint(G, a, undefined, sourcePort(l)),", """    if (!outputs42(a).includes(sourcePort(l))) fail('Unknown source output socket on ' + a.id + '.');
+    let t = endpoint(G, a, undefined, sourcePort(l)),""")
+        start = source.index('function connect(a, b, i)')
+        end = source.index('function newid()',start)
+        source = source[:start] + "const connect = (a,b,i,o = 'out') => connect42(a,b,i,o);\n" + source[end:]
     if filename == 'lifecycle.js':
         replace("!['voice', 'osc'].includes(n.k)", "!['voice', 'osc', 'reedSample'].includes(n.k)")
         replace("    const id = G.links.find((l) => l.b === n.id && l.i === 'Pitch')?.a;",
                 "    const id = n.k === 'reedSample' ? pitchSource42(G,n.id) : G.links.find((l) => l.b === n.id && l.i === 'Pitch')?.a;")
+    if filename == 'vehicle.js':
+        replace("'</p><p>Check the engine WAV in Library or rebuild the private edition from a complete master.</p>'",
+                "driveFailure42(e)")
     if filename == 'audio.js':
+        replace("bankTick(n, r, !!from(n, 'Strike', false))", "bankTick(n, r, from(n, 'Strike', false) === true)")
+        replace("if (from(n, 'Strike', false)) strike(n);", "if (from(n, 'Strike', false) === true) strike(n);")
         replace("(['voice', 'osc'].includes(k) && endedScales.has(srcOf(n.id, 'Pitch')?.id));",
                 "(['voice', 'osc'].includes(k) && endedScales.has(srcOf(n.id, 'Pitch')?.id)) ||\n      (k === 'reedSample' && endedScales.size && endedScales.has(pitchSource42(g,id)));")
 
@@ -111,6 +120,12 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
   else if (!isOutput42(a.port) && isOutput42(port)) connect(id, a.id, a.port, port);""")
         replace("pending.port === 'out'", "isOutput42(pending.port)")
     if filename == 'instruments.js':
+        replace("function insertGraph(d, focus = '')", "function insertGraph(d, focus = '', incoming = [])")
+        replace("    const visible = [...added.filter", """    for (const l of incoming) g.links.push(link(l.a,ids.get(l.b),l.i,sourcePort(l)));
+    const visible = [...added.filter""")
+        replace("      y += n.k ? 165 : 120 + 30 * Math.max(...Object.values(groupPorts(n)).map((p) => p.length));",
+                "      y += cardHeight42(n) + 32;")
+        replace("      n.x = x * 226;", "      n.x = x * cardStride42();")
         replace('function groupPorts(a) {','function groupPorts(a) {\n  const exposed = groupInterface42(a);\n  if (exposed) return exposed;')
         replace('if (!links.length || links.some((l) => !inside(l.b))) outputs.push({ n, port: \'out\' });',
                 """for (const port of outputs42(n)) {
@@ -138,11 +153,12 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
         replace('link(results[0].n.id, dest, \'In\')', 'link(main.n.id, dest, \'In\', main.port)')
         replace("format: 'APEX09-Instrument', version: 1", "format: 'APEX09-Instrument', version: 2")
         replace("    section('Connections') +", """    published42(a) +
-    '<button id="copyGroup42" class="wide">Duplicate instrument</button>' +
+    '<button id="copyGroup42" class="wide">Duplicate with connections</button><button id="copyIndependent42" class="wide">Duplicate independently</button>' +
     section('Connections') +""")
         replace("  $('enterGroup').onclick = () => enterGroup(a.id);", """  $('enterGroup').onclick = () => enterGroup(a.id);
   if ($('interface42')) $('interface42').onclick = () => showInterface42(a);
-  $('copyGroup42').onclick = () => duplicate42(a);""")
+  $('copyGroup42').onclick = () => duplicate42(a,true);
+  $('copyIndependent42').onclick = () => duplicate42(a,false);""")
         replace('const previous = srcOf(outNode.id, \'In\');', """const previous = srcOf(outNode.id, 'In');
     const previousPort = sourcePort(inputLink42(outNode.id, 'In') || {});""")
         replace("link(ids.get(l.a), ids.get(l.b), l.i)", "link(ids.get(l.a), ids.get(l.b), l.i, sourcePort(l))")
@@ -171,12 +187,14 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
         replace("  h += section('Live signal')", "  h += controls42(n,l);\n  h += section('Live signal')")
         replace("  if ($('bankDrive'))", "  bindInspector42(n,bind);\n  if ($('bankDrive'))")
         replace(" { auto: 'Follow destination', cents: 'Cents', Ratio: 'Ratio', RPM: 'RPM' }",
-                " { auto: 'Follow destination', cents: 'Cents', Ratio: 'Ratio', RPM: 'RPM', Hz: 'Hertz', 'Slip ratio': 'Slip ratio' }")
+                " { auto: 'Follow destination', ...Object.fromEntries([...numericDomains42].map(t=>[t,unitLabel(t)])) }")
         replace("  if ($('hits')) $('hits').textContent = pulseCount;", "  if ($('hits')) $('hits').textContent = pulseCount;\n  refreshInspector42(n);")
+    if filename == 'cockpit.js':
+        replace("    'Cockpit',\n    section('Drive')", "    'Cockpit · M4.2.1',\n    section('Drive')")
     if filename == 'diagnostics.js':
         replace('function localSoundIssue(n) {','function localSoundIssue(n) {\n  if (n.k === \'reedSample\') return n.mute ? \'Muted\' : diagnose42(n);')
     if filename == 'app.js':
-        source = '\n'.join((HERE / x).read_text() for x in ('interface.js','recipes.js','inspector.js')) + '\n' + source
+        source = '\n'.join((HERE / x).read_text() for x in ('interface.js','recipes.js','inspector.js','connections.js')) + '\n' + source
         replace("['Inputs', ['keys', ...pedals]],", "['Inputs', ['constantHz','constantRatio','slipTest','ignition','roots','keys', ...pedals]],")
         replace("['Control', ['coupling','map', ...centsMath, 'scale', 'rate', 'edge']],",
                 """['Control', ['firing','transpose','octave','noteMode','pressureCurve','ratioProduct','reedFill','absoluteSlip',
@@ -194,15 +212,15 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
               : 'Restored ' + G.name + '. Start engine or play notes.',""")
         replace("if (o.version !== 1) throw Error('Unsupported instrument version.');",
                 "if (![1,2].includes(o.version)) throw Error('Unsupported instrument version.');")
-        replace("  el.download = name.replace", "  el.download = (obj.version === 5 || obj.format === 'APEX09-Instrument' ? 'M4.2-' : '') + name.replace")
+        replace("  layout: () => change(layoutVisible, true),", "  layout: () => { if (change(layoutVisible,true) && selected) focusNode(selected); },")
+        replace("  el.download = name.replace", "  el.download = (obj.version === 5 || obj.format === 'APEX09-Instrument' ? 'M4.2.1-' : '') + name.replace")
         replace("      validateDefinition(o.graph);\n      closeModal();", """      validateDefinition(o.graph);
       migrate42(o.graph);
       closeModal();""")
-        replace("    if (plugFrom.port === 'out') connect(src, id, port);\n    else connect(id, src, plugFrom.port);",
-                """    if (isOutput42(plugFrom.port)) connect(src, id, port, plugFrom.port);
-    else connect(id, src, plugFrom.port, port);""")
-        replace("isOut = pin.port === 'out',\n          type = isOut ? plan.types.get(pin.id)", "isOut = isOutput42(pin.port),\n          type = isOut ? endpoint(g,source,undefined,pin.port)")
-        replace("""          : k !== 'out' && cls(spec[k][1]) === cls(type)
-            ? ['out']
-            : [];""", """          : outputs42({k}).filter((port) => cls(spec[k][1]) === cls(type));""")
+        start = source.index('function addNode(k,')
+        end = source.index('function palette(pin)',start)
+        source = source[:start] + "const addNode = addNode42;\n" + source[end:]
+        start = source.index("      let options = [''];")
+        end = source.index('      for (let port of options)',start)
+        source = source[:start] + "      const options = options42(k,pin);\n" + source[end:]
     return source

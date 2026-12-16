@@ -23,7 +23,7 @@ def check_player(folder, label, private):
         p.on('request',lambda req: errors.append('Unexpected external request') if not
              req.url.startswith((url,'data:','blob:','about:')) else None)
         p.goto(url)
-        assert 'M4.2 Prototype' in p.title()
+        assert 'M4.2.1 Prototype' in p.title()
         p.click('#go')
         p.wait_for_function("""vehicle.mode==='running' && values.get('fineleft')===248 &&
           peak(finalMeter)>1e-5 && rack.get('low').current && rack.get('high').current""",timeout=60000)
@@ -49,7 +49,7 @@ with TemporaryDirectory() as place, sync_playwright() as pw:
     base=Path(place)
     for kind in ('Public','Private'):
         path=base/kind
-        with ZipFile(args.releases/('APEX-Stage09-M4.2-'+kind+'.zip')) as z:
+        with ZipFile(args.releases/('APEX-Stage09-M4.2.1-'+kind+'.zip')) as z:
             assert not z.testzip()
             z.extractall(path)
         check_player(path,kind,kind=='Private')

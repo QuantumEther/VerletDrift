@@ -114,7 +114,7 @@ def main():
     html=args.player.read_text(encoding='utf8')
     marker='/*LOCAL_DRIVE*/null'
     if html.count(marker)!=1:
-        parser.error('Expected the public M4.0 player')
+        parser.error('Expected a public Stage 09 player with an empty private drive slot')
     bundle=collect(args.library.resolve())
     print('Validated VW, 3 extended takes, shift, left, 57 right and 87 D +',
           len(bundle['tables']),'G tables.')

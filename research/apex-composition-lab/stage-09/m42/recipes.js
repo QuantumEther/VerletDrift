@@ -66,10 +66,20 @@ function layout42(d) {
   }
   return d;
 }
+function six42() {
+  const b=builder42('Six-node Bayan'), {d,add,wire}=b;
+  add('constantHz','pitch',{hz:600}); add('octave','octave');
+  add('reedSample','low'); add('reedSample','high',{profile:'extension',gain:.12});
+  add('mix','hands',{a:1,b:1}); add('out','final');
+  wire('pitch','octave','Pitch'); wire('octave','low','Pitch'); wire('octave','high','Pitch','unfolded');
+  wire('low','hands','A'); wire('high','hands','B'); wire('hands','final','In');
+  return layout42(d);
+}
 function drive42(mode = 'drive') {
+  if (mode === 'six') return six42();
   const names = {
     drive: drivePack ? 'Volkswagen · ElectroBayan' : 'Open road · ElectroBayan',
-    pair: 'Two Bayans · RPM and road', offset: 'One Bayan · RPM plus road',
+    pair: 'Two Bayans · RPM and road', shared:'Two Bayans · shared controllers', offset: 'One Bayan · RPM plus road',
     manual: 'Bayan without a car', slip: 'Slip-driven Bayan · manual test',
     third: 'Third register · independent voice', instrument: 'Bayan · musical inputs'
   };
@@ -125,17 +135,21 @@ function drive42(mode = 'drive') {
   group.interface.find(p => p.id === group.mainOut).n = cabin;
   wire(sum, cabin, 'In'); wire(cabin, mix, 'B'); wire(motor, mix, 'A');
   let end = mix;
-  if (mode === 'pair' || mode === 'offset') {
-    const speed = add('speed', 'speed');
+  if (['pair','offset','shared'].includes(mode)) {
+    const speed = mode === 'shared' ? null : add('speed', 'speed');
     if (mode === 'offset') {
       const map = add('map', 'roadcents', {min:0, max:200, lo:0, hi:700, unit:'cents'});
       wire(speed, map, 'Value'); wire(map, trans, 'Interval');
     } else {
       const other = driveReeds42(b, 'road', 'Road Bayan');
-      const map = add('map', 'roadrpm', {min:0, max:200, lo:930, hi:6500, unit:'RPM'});
-      const fire = add('firing', 'roadfire'), roadCabin = add('cabin', 'roadseat');
+      let fire = firing;
+      if (mode !== 'shared') {
+        const map = add('map', 'roadrpm', {min:0, max:200, lo:930, hi:6500, unit:'RPM'});
+        fire = add('firing', 'roadfire');
+        wire(speed,map,'Value'); wire(map,fire,'RPM'); wire(ignition,fire,'Enable');
+      }
+      const roadCabin = add('cabin', 'roadseat');
       end = add('mix', 'roadmix', {a:1,b:.32});
-      wire(speed, map, 'Value'); wire(map, fire, 'RPM'); wire(ignition, fire, 'Enable');
       wire(fire, other.trans, 'Pitch'); wire(pressure, other.gain, 'A');
       other.group.members.push(roadCabin);
       other.group.interface.find(p => p.id === other.group.mainOut).n = roadCabin;
@@ -146,6 +160,8 @@ function drive42(mode = 'drive') {
   return layout42(d);
 }
 const examples42 = {
+  six: ['Six-node Bayan','A constant, two separately pitched reeds, a mix and Output.'],
+  shared: ['Two Bayans · shared controllers','Both follow the same pitch and expression, with independent processing.'],
   manual: ['Bayan without a car', 'Play notes with the engine off. Edit pitch and expression.'],
   drive: ['Original VW drive', 'Follow the firing frequency and pressure curve through the graph.'],
   slip: ['Slip-driven Bayan', 'Signed manual test → absolute slip → pitch and level.'],
@@ -157,6 +173,6 @@ function open42(id) {
   const d = drive42(id);
   confirmProject(examples42[id][0], () => {
     stop(); home();
-    change(() => {g = d; selected = d.groups[0].id;}, true);
+    change(() => {g = d; selected = d.groups?.[0]?.id || d.nodes[0].id;}, true);
   }, d);
 }

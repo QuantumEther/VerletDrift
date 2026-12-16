@@ -18,13 +18,13 @@ dest = args.destination.resolve()
 if any((p/'.git').is_file() or (p/'.git/HEAD').exists() for p in [dest,*dest.parents]):
     parser.error('Write delivery files outside Git')
 dest.mkdir(exist_ok=True,parents=True)
-prefix = 'APEX-Stage09-M4.2-'
+prefix = 'APEX-Stage09-M4.2.1-'
 guide = '''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
-<link rel=icon href="data:,"><title>APEX M4.2 · Build an ElectroBayan</title>
+<link rel=icon href="data:,"><title>APEX M4.2.1 · Build an ElectroBayan</title>
 <style>body{margin:5vh auto;padding:0 16px;max-width:1000px;background:#101719;color:#d8e5e4;font:16px/1.55 system-ui}
 h1,h2{color:#6de4c5}img{width:100%;height:auto;border-radius:9px}p,ol{max-width:77ch}</style>
 <h1>Build an ElectroBayan</h1>
-<p>Use the M4.2 prototype. The screenshots use generated sounds. The prepared private player uses the original Volkswagen and the V16 reeds.</p>'''
+<p>Use the M4.2.1 prototype. The screenshots use generated sounds. The prepared private player uses the original Volkswagen and the V16 reeds.</p>'''
 steps = [
  ('from-empty','Begin with an empty patch',
   'Open → Empty patch. Add a Pitch constant, Reed sampler and Output. Connect Pitch constant to the sampler’s Pitch, then its audio to Output. Press Play notes.'),
@@ -41,7 +41,7 @@ for key,title,description in steps:
     guide+=f'<h2>{title}</h2><p>{description}</p><img alt="{title}" src="data:image/png;base64,{base64.b64encode(png).decode()}">'
 guide+='<h2>Try another control</h2><p>Open the Slip-driven Bayan example. Play notes with the engine off. Its manual signed test signal maps through Absolute slip to pitch and a separate level. In Third register, the additional tap is available for deliberate routing.</p>'
 (dest/(prefix+'Walkthrough.html')).write_text(guide)
-start='''# Play APEX Stage 09 M4.2
+start='''# Play APEX Stage 09 M4.2.1
 
 Open the included HTML in desktop Chromium. If browser restrictions prevent local audio, run `python3 launch.py` in this folder and use the printed loopback address. Start at low volume.
 
@@ -58,7 +58,7 @@ for private in (False,True):
     entry='APEX-Private.html' if private else 'index.html'
     source=args.private if private else root/'index.html'
     raw=source.read_bytes()
-    assert b'M4.2 Prototype' in raw
+    assert b'M4.2.1 Prototype' in raw
     assert (b'const drivePack=/*LOCAL_DRIVE*/null;' in raw) != private
     shutil.copyfile(source,dest/(name+'.html'))
     with ZipFile(dest/(name+'.zip'),'w',ZIP_DEFLATED,compresslevel=3) as z:
@@ -66,7 +66,7 @@ for private in (False,True):
         z.write(stage/'launch.py','launch.py')
         z.writestr('START-HERE.md',start)
         z.writestr('Guide/Walkthrough.html',guide)
-        z.write(stage/'MILESTONE-4.2.md','Guide/MILESTONE-4.2.md')
+        z.write(stage/'MILESTONE-4.2.1.md','Guide/MILESTONE-4.2.1.md')
         for p in sorted(args.examples.glob('*.json')):
             e=json.loads(p.read_text())
             assert e['reedSet']=='generated' and e['sample'] is None and e['version']==5
