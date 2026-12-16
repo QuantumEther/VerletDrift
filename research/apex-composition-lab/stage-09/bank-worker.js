@@ -24,12 +24,14 @@ function estimatePitch(data, sr) {
   return { root: null, confidence: 0, uncertain: true };
 }
 
-self.onmessage = ({ data: { id, kind, pcm, sr, root, midi } }) => {
+self.onmessage = ({ data: { id, kind, pcm, sr, root, midi, seed } }) => {
   try {
     const value =
-      kind === 'pitch'
-        ? estimatePitch(pcm, sr)
-        : rightTexturePCM(pcm, sr, root, (Math.imul(midi + 1, 2654435761) ^ 0x14ba7a11) >>> 0);
+      kind === 'left'
+        ? eb5Texture(pcm, sr, root, { seconds: 30, flatten: 0.75, overlap: 80 }, seed)
+        : kind === 'pitch'
+          ? estimatePitch(pcm, sr)
+          : rightTexturePCM(pcm, sr, root, (Math.imul(midi + 1, 2654435761) ^ 0x14ba7a11) >>> 0);
     self.postMessage({ id, value }, value.pcm ? [value.pcm.buffer] : []);
   } catch (error) {
     self.postMessage({ id, error: error.message });

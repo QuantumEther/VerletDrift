@@ -23,10 +23,32 @@ function note(hz) {
   return names[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 }
 const spec = {
+  coupling: [
+    'Reed coupling',
+    'Reeds',
+    { RPM: 'RPM', Throttle: 'Ratio' },
+    'tune',
+    'Firing frequency × harmonic ratio. Sends both pitches and pressure gains every 20 ms or later.'
+  ],
+  foundation: ['Foundation', 'Audio', { Drive: 'Reeds' }, 'wave', 'Folded left hand · 35 cent anchor hold.'],
+  extension: [
+    'Extension',
+    'Audio',
+    { Drive: 'Reeds' },
+    'wave',
+    'Continuous right hand · calibrated gap fill and 18 cent hold.'
+  ],
+  cabin: [
+    'Reed cabin',
+    'Audio',
+    { In: 'Audio' },
+    'space',
+    'Driver perspective and the ignition fade for the combined registers.'
+  ],
   motor: [
     'Recorded engine',
     'Audio',
-    {},
+    { RPM: 'RPM' },
     'engine',
     'Original engine playback chain. Driving continues when this source is muted or removed.'
   ],
@@ -46,13 +68,7 @@ const spec = {
   ],
   demand: ['Pedal demand', 'Ratio', {}, 'pedal', 'Requested throttle before the vehicle response.'],
   gear: ['Gear', 'Gear', {}, 'mix', 'Selected physical gear. Reverse is −1 and neutral is 0.'],
-  throttle: [
-    'Throttle',
-    'Ratio',
-    {},
-    'pedal',
-    'A continuous pedal from 0 to 100%. Hold W for full throttle.'
-  ],
+  throttle: ['Throttle', 'Ratio', {}, 'pedal', 'A continuous pedal from 0 to 100%. Hold W for full throttle.'],
   rpm: ['Engine RPM', 'RPM', {}, 'dial', 'Measured engine speed. Use Test to supply a manual RPM.'],
   speed: [
     'Road speed',
@@ -154,8 +170,20 @@ const ranges = {
 };
 const kinds = Object.keys(spec),
   pedals = ['throttle', 'rpm', 'speed', 'brake', 'clutch', 'gear', 'demand'],
-  sounds = ['voice', 'engine', 'osc', 'motor'];
+  sounds = ['voice', 'engine', 'osc', 'motor', 'foundation', 'extension'];
 const defaults = {
+  coupling: {
+    harmonic: 4,
+    cylinders: 4,
+    centsShift: 0,
+    primary: 0.35,
+    fill: 0.72,
+    fold: true,
+    pressure: true,
+    notes: false
+  },
+  foundation: { level: 1, collection: drivePack?.identity || 'generated' },
+  extension: { level: 1, collection: drivePack?.identity || 'generated' },
   motor: { level: 1, source: { kind: 'fixture', name: 'Generated demo' } },
   mix: { a: 0.92, b: 0.23, listen: '' },
   scale: { name: 'Rast', root: C1 * 2, cents: scales.rast },
@@ -169,6 +197,11 @@ const defaults = {
   edge: { limit: 2, cool: 0.24, release: false }
 };
 const limits = {
+  harmonic: [1, 8],
+  cylinders: [1, 12],
+  centsShift: [-100, 100],
+  primary: [0, 1],
+  fill: [0, 1],
   a: [0, 1],
   b: [0, 1],
   root: [16, 1600],
@@ -330,14 +363,7 @@ const recipes = {
   filter: ['Throttle filter', 'Open a low-pass filter as the engine revs.', 'throttle', 'filter', 200, 8000],
   pitch: ['RPM oscillator', 'Map measured RPM to a 90–740 Hz oscillator.', 'rpm', 'pitch', 90, 740],
   steps: ['RPM Maqam', 'Climb the Rast scale using engine RPM.', 'rpm', 'steps', 0, 7],
-  blip: [
-    'Pedal strike',
-    'Trigger a short sample with a rapid throttle press.',
-    'throttle',
-    'strike',
-    2,
-    0.24
-  ],
+  blip: ['Pedal strike', 'Trigger a short sample with a rapid throttle press.', 'throttle', 'strike', 2, 0.24],
   pan: ['Moving reeds', 'Move the Bayan from left to right as speed rises.', 'speed', 'pan', -1, 1],
   lift: ['Clutch release', 'Play a sample on a quick clutch release.', 'clutch', 'release', 2, 0.24]
 };
@@ -463,6 +489,19 @@ function compile(G) {
         fail('Check the range for ' + k + '.');
     }
     const p = n.p;
+    if (n.k === 'coupling') ops.set(n.id, {});
+    if (
+      n.k === 'coupling' &&
+      (!Number.isInteger(p.cylinders) ||
+        ['pressure', 'fold', 'notes'].some((key) => typeof p[key] !== 'boolean'))
+    )
+      fail('Invalid reed settings.');
+    if (
+      ['foundation', 'extension'].includes(n.k) &&
+      p.collection !== 'generated' &&
+      !/^[a-f0-9]{64}$/.test(p.collection)
+    )
+      fail('Unknown drive collection.');
     if (n.k === 'motor') {
       const s = p.source;
       if (
@@ -525,7 +564,9 @@ function compile(G) {
     ports.add(l.b + '/' + l.i);
     let t = endpoint(G, a),
       want = ins(b)[l.i];
-    if (t !== want && !(want === 'Number' && cls(t) === 'cc'))
+    if ((want === 'Reeds' || t === 'Reeds') && (want !== t || a.k !== 'coupling'))
+      fail('Drive needs the complete Reed coupling signal.');
+    if (t !== want && !(want === 'Number' && cls(t) === 'cc' && t !== 'Reeds'))
       fail(
         spec[a.k][0] +
           ' sends ' +
@@ -612,7 +653,7 @@ function installGraph(next, old, fit) {
     ]);
   }
   for (const n of next.order)
-    if (['edge', 'rate'].includes(n.k)) {
+    if (['edge', 'rate', 'coupling'].includes(n.k)) {
       if (plan.ops.has(n.id) && signature(old, n.id) === signature(g, n.id))
         next.ops.set(n.id, plan.ops.get(n.id));
       else gates.delete(n.id);
@@ -697,6 +738,7 @@ const socketBounds = {
 const socketRange = (n, i, kind) =>
   i === 'Degree' ? [0, n.p.cents.length] : socketBounds[i]?.[kind] || ranges[ins(n)[i]] || [0, 1];
 function rangeOf(n, rateMode = 'signed') {
+  if (n.k === 'rpm' && first('motor')?.p.extended) return [930, 10000];
   if (n.k === 'scale') return [n.p.root, n.p.root * 2];
   if (n.k === 'rate') return rateMode === 'signed' ? [-10, 10] : [0, 10];
   if (n.k === 'keys')
@@ -724,6 +766,10 @@ function connect(a, b, i) {
     to = ins(B)[i];
   if (a === b) {
     warn('A node cannot feed itself.');
+    return;
+  }
+  if ((from === 'Reeds' || to === 'Reeds') && from !== to) {
+    warn('Connect Reed coupling directly to a register Drive input.');
     return;
   }
   const insert = from !== to && to !== 'Number' && cls(from) === 'cc' && cls(to) === 'cc' && A.k !== 'map';

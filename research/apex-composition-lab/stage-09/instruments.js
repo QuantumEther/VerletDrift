@@ -12,6 +12,10 @@ const visibleNodes = () =>
 const scaleFor = (n) => (n && srcOf(n.id, 'Pitch')?.k === 'scale' ? srcOf(n.id, 'Pitch') : null);
 const groupIcons = ['wave', 'bank', 'keys', 'sine', 'engine', 'filter', 'space', 'pulse'];
 const controlLabels = {
+  primary: 'Primary',
+  harmonic: 'Harmonic',
+  fill: 'Fill',
+  centsShift: 'Cents',
   hi: 'High',
   lo: 'Low',
   level: 'Level',
@@ -254,9 +258,7 @@ function home() {
 }
 function artwork() {
   const a = assembly(room);
-  $('trail').innerHTML = a
-    ? '<button id="back">' + icon('undo') + 'Patch</button> / ' + esc(a.name)
-    : 'Patch';
+  $('trail').innerHTML = a ? '<button id="back">' + icon('undo') + 'Patch</button> / ' + esc(a.name) : 'Patch';
   if (a) $('back').onclick = home;
   $('counter').textContent = visibleNodes().length + ' cards';
   $('group').hidden = !!room || selection.size < 2;
@@ -617,8 +619,7 @@ function insertGraph(d, focus = '') {
       added[0].id;
   });
   if (ok) {
-    if (keyable() && activeScale()?.id === g.padTarget && d.nodes.some((n) => n.k === 'keys'))
-      setTray('pads');
+    if (keyable() && activeScale()?.id === g.padTarget && d.nodes.some((n) => n.k === 'keys')) setTray('pads');
     fitGraph();
     focusAddition();
     if (d.nodes.some((n) => n.k !== 'motor' && sounds.includes(n.k))) play();
@@ -630,6 +631,7 @@ function instrumentMenu() {
   show(
     'Instruments',
     '<p>Add to the current patch. Driving and existing voices continue.</p>' +
+      choice('coupled', 'tune', 'ElectroBayan', 'Coupled driving registers · shares vehicle inputs.') +
       choice('bayan', 'wave', 'Bayan', 'Play a Maqam through a sampler and low-pass filter.') +
       choice('pitch', 'sine', 'RPM oscillator', '90–740 Hz · follows engine speed.') +
       choice('pan', 'space', 'Moving reeds', 'Road speed moves the sound across the stereo field.') +
@@ -649,7 +651,11 @@ function instrumentMenu() {
   );
   $('loadInstrument').onclick = () => $('file').click();
   choose((id) => {
-    const d = id.startsWith('my') ? copy(g.templates[+id.slice(2)]) : instrumentRecipe(id);
+    const d = id.startsWith('my')
+      ? copy(g.templates[+id.slice(2)])
+      : id === 'coupled'
+        ? reedProject()
+        : instrumentRecipe(id);
     closeModal();
     insertGraph(d, id === 'pitch' ? 'map' : '');
   });
@@ -691,6 +697,7 @@ function examples() {
   show(
     'Examples',
     '<p>Choose a patch to add or open.</p>' +
+      choice('m32', 'engine', 'Open road · M3.2', 'Original direct recording → Output.') +
       Object.keys(assets.examples)
         .map((name) => choice('file:' + name, 'folder', name.replaceAll('-', ' '), 'Packaged example'))
         .join('') +
@@ -699,6 +706,11 @@ function examples() {
         .join('')
   );
   choose((id) => {
+    if (id === 'm32') {
+      const d = directProject();
+      d.nodes[0].p.source = copy(factorySource);
+      return confirmProject(d.name, () => replaceGraph(d), d);
+    }
     if (id.startsWith('file:')) {
       const example = copy(assets.examples[id.slice(5)]);
       if (example.format === 'APEX09-Instrument') {
@@ -731,7 +743,6 @@ function examples() {
         closeModal();
         insertGraph(applyPreferred(factory(id), id), 'map');
       };
-    $('newExample').onclick = () =>
-      confirmProject(title, () => replaceGraph(applyPreferred(factory(id), id)));
+    $('newExample').onclick = () => confirmProject(title, () => replaceGraph(applyPreferred(factory(id), id)));
   });
 }

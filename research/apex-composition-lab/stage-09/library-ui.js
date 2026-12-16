@@ -115,7 +115,7 @@ async function scanLibrary(files, type) {
           task.report.pending.push(
             role +
               (role === 'DG R4'
-                ? ' · Requires a different playback engine'
+                ? ' · Use the private builder for D/G'
                 : ' · Recognized · playback unavailable')
           );
       const engine = plan.roles.get('engine')?.[0],

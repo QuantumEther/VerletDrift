@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M3.2</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>APEX 09 • Cockpit · M4.0</title><style>/*STYLE*/</style></head>
 <body>
 <header>
-  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M3.2</small></strong>
+  <strong class="logo"><svg width="33" height="26" viewBox="0 0 40 32"><path fill="currentColor" d="M0 29 17 2h7L7 29zm11 0L26 5l14 24H22l4-6h3l-3-6-8 12z"/></svg> APEX <em>09</em><small>M4.0</small></strong>
   <button id="home" title="Return to the Cockpit"><i data-i="dial"></i>Cockpit</button>
   <button id="presets" title="Add an instrument"><i data-i="grid"></i>Instruments<i data-i="down"></i></button>
   <button id="new" class="blue" title="Add a control relationship"><i data-i="plus"></i>Build</button>
@@ -15,6 +15,7 @@
 <div class="dash"><strong id="rev">0</strong><span>RPM</span><strong id="velocity">0</strong><span>km/h</span><strong id="ratio">N</strong><span>Gear</span></div>
 <div id="tach"><div></div></div><div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div></div><div class="small" id="plotlabel"></div><div id="readout"></div></div>
 <div id="strip"><button class="mint" id="go"></button><div id="controls"></div></div>
+<div id="driveRack"></div>
 <div id="transport">
 <button id="padToggle"><i data-i="keys"></i>Play</button><button id="mixToggle"><i data-i="mix"></i>Mix</button>
 <button id="noteStop"></button><button id="stop" title="Emergency stop · silence and release pedals (Esc)"><i data-i="stop"></i>Stop all</button>
@@ -40,5 +41,6 @@
 <input id="libraryClip" type="file" accept="audio/*,.wav,.mp3,.flac" hidden>
 <script>/*NATIVE*/</script><script>
 'use strict';
+const drivePack=/*LOCAL_DRIVE*/null;
 const assets=/*DATA*/;
 </script><script>/*CODE*/</script></body></html>

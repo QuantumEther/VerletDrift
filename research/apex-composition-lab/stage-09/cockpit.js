@@ -1,5 +1,5 @@
 let tray = '';
-const testRange = (n) => (n.k === 'rpm' ? [0, 6500] : ranges[out(n)]);
+const testRange = (n) => (n.k === 'rpm' ? [0, 10000] : ranges[out(n)]);
 const pinned = (id, key) => g.pins?.some((p) => p.id === id && p.key === key);
 const controlPort = (n, key) => (key === 'level' && n.k === 'voice' ? 'Level' : portFor[key]);
 const driver = (id, key) => {
@@ -133,6 +133,7 @@ function setTray(name) {
   if (tray === 'mix' && !g.nodes.some((n) => sounds.includes(n.k))) tray = '';
   $('pads').hidden = tray !== 'pads';
   $('channels').hidden = tray !== 'mix';
+  if (tray === 'mix') refreshSoundStatus();
   $('padToggle').classList.toggle('on', tray === 'pads');
   $('mixToggle').classList.toggle('on', tray === 'mix');
 }
@@ -182,6 +183,7 @@ function isolate(id, processed = false) {
   renderPerformance();
 }
 function renderPerformance() {
+  driveStrip();
   const sources = g.nodes.filter((n) => sounds.includes(n.k));
   $('mixToggle').innerHTML =
     icon('mix') + 'Mix · ' + sources.length + '<small id="missingVoices" hidden></small>';
@@ -269,7 +271,8 @@ function refreshDriver() {
   $('rev').textContent = Math.round(s.rpm);
   $('velocity').textContent = fmt(s.speedKmh, 1);
   $('ratio').textContent = s.gear === -1 ? 'R' : s.gear || 'N';
-  $('tach').style.setProperty('--rpm', clamp(s.rpm / 70, 0, 100) + '%');
+  refreshDriveStrip();
+  $('tach').style.setProperty('--rpm', clamp(s.rpm / (first('motor')?.p.extended ? 100 : 70), 0, 100) + '%');
   $('readout').textContent = keyable()
     ? activeScale().p.name + '   /   ' + val(activeScale())
     : 'Opening ' + fmt(100 * s.throttle, 0) + '%';
@@ -321,6 +324,8 @@ function cockpitHelp() {
     'Cockpit',
     section('Drive') +
       '<p>Start engine. Hold A, choose 1, apply throttle with W or the slider, then release A. Shift with 2–6. A disengages the clutch and S brakes. N selects neutral. Esc stops everything. Stop notes leaves the vehicle running.</p>' +
+      section('ElectroBayan') +
+      '<p>Use the S beside Foundation or Extension to hear one hand. Click the name to inspect the active pitch and rate. Change sound opens the pitch controls, bank choices and undoable drive restore. Try a slow sweep through 2,940 RPM.</p>' +
       section('Build while moving') +
       '<p>Instruments adds to your mix. Try RPM oscillator. Change High in the Inspector and use its pin to keep it on the Cockpit. Choose a vehicle input for Test, then return to Live. Mix → S solos the processed instrument. Inside, audition the source or monitor any processor. Return to mix restores normal listening.</p>' +
       section('Play') +

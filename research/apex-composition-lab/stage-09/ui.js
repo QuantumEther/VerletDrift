@@ -139,6 +139,8 @@ function val(n) {
   let v = values.get(n.id),
     t = plan.types.get(n.id);
   if (n.mute) return 'Muted';
+  if (n.k === 'coupling') return v ? fmt(v.foundation.hz)+' / '+fmt(v.extension.hz)+' Hz' : 'Waiting for RPM';
+  if (n.k === 'cabin') return levelDB(peaks.get(n.id));
   if (n.k === 'mix') return n.p.listen ? 'Input ' + n.p.listen.toUpperCase() : 'A + B';
   if (n.k === 'motor') return vehicle.mode === 'off' ? 'Stopped' : fmt(vehicle.rpm, 0) + ' RPM';
   if (n.k === 'out') return levelDB(peaks.get(n.id));

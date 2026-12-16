@@ -11,6 +11,7 @@ def census():
       rpm:vehicle.rpm,gear:vehicle.gear,master:peak(finalMeter)})""") | dev.send('Runtime.getHeapUsage')
 
 try:
+    open_road()
     start()
     ev("""()=>{
       window.original=[engineSession,engineFrame,rack.get("car"),currentBus];
@@ -76,6 +77,7 @@ try:
     }"""))
     click('#stop');wait(250)
     p.reload();wait(300)
+    open_road()
     check('reopen & remove',ev("""()=>{
       insertGraph(bayan());loadPatch(copy(pack()));select(g.groups[0].id);remove();
       return g.nodes.length===2&&g.links.length===1

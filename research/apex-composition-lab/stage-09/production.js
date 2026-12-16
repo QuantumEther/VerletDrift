@@ -5,7 +5,7 @@ let pumping = true,
 const reading09 = () => ({ ...window.ApexApplication.session.snapshot(), time: STATE.time, ignition });
 function publishVehicle(next) {
   pumping = STATE.mode !== 'off' || starting || !!SEQ.active;
-  port09.telemetry(reading09(), phaseBackend);
+  port09.telemetry(reading09(), v15Using() ? 'D/G R4' : phaseBackend);
   if (pumping) requestAnimationFrame(next);
 }
 function release09() {
@@ -23,6 +23,58 @@ port09.host = Object.freeze({
     await decode(await file.arrayBuffer());
     blipOrigin = fixture ? 'Generated engine fixture' : 'Local engine recording';
     return { duration: raw.duration, rate: fs, loops: Object.values(banks).flat().length };
+  },
+  async configure(split, dg, extended, extras) {
+    await ensureAudio();
+    route09(split);
+    port09.wired = false;
+    port09.enabled = dg;
+    port09.loop = LOOP_BUS;
+    port09.report = window.APEX_V15.telemetry;
+    port09.master = MASTER;
+    $('extendedRev').checked = extended;
+    // A direct M3.2 project must never inherit a prior VW's high loops
+    // or shifter after switching to its own recording.
+    if (!extras && port09.prepared) {
+      shiftedReady.clear();
+      knobBuffers = [];
+      for (const spec of SHIFTED_SOURCES)
+        for (const suffix of ['Drive', 'Rapid', 'Coast']) delete banks[spec.prefix + suffix];
+      syncPhaseBanks();
+      port09.prepared = false;
+    }
+    if (extras && !port09.prepared) {
+      for (const spec of SHIFTED_SOURCES) {
+        try {
+          await decodeShifted(extras(spec.factor), spec);
+        } catch (e) {
+          throw Error(spec.factor + '× engine · ' + e.message);
+        }
+      }
+      await decodeKnob(extras('shift'));
+      port09.prepared = true;
+    }
+    if (!dg) port09.dg?.park(true);
+    V15.using = dg;
+    V15_LEGACY_GATE.gain.cancelScheduledValues(AC.currentTime);
+    V15_LEGACY_GATE.gain.value = dg ? 0 : 1;
+  },
+  resetRoute() {
+    if (AC) route09(false);
+  },
+  cabin(input, output) {
+    const gate = AC.createGain();
+    gate.gain.value = split09 ? 0 : 1;
+    if (split09) SEQ.gates.bayan.connect(gate.gain);
+    spatialRoute(input, gate, 'bayan');
+    gate.connect(output);
+    return () => {
+      try {
+        SEQ.gates.bayan.disconnect(gate.gain);
+      } catch {}
+      spatialRemove(input);
+      gate.disconnect();
+    };
   },
   async start(render) {
     ignition++;
@@ -44,6 +96,8 @@ port09.host = Object.freeze({
     return reading09();
   },
   stop() {
+    port09.dg?.park(true);
+    port09.dg?.reset();
     release09();
     seqCancel();
     stopEvent();
@@ -62,7 +116,7 @@ port09.host = Object.freeze({
       limiter: false,
       overrun: false
     });
-    port09.telemetry(reading09(), phaseBackend);
+    port09.telemetry(reading09(), v15Using() ? 'D/G R4' : phaseBackend);
   },
   pedal(key, value) {
     if (key === 'throttle') {
@@ -78,3 +132,25 @@ port09.host = Object.freeze({
   gear: requestGear,
   release: release09
 });
+
+// Open the two existing buses at their real boundaries. The driving graph
+// owns the only return to MASTER. Older projects keep their post-host feed.
+let split09 = false,
+  envelope09;
+function route09(split) {
+  if (split09 === split) return;
+  split09 = split;
+  const engine = EB7.b.Engine;
+  engine.disconnect(split ? MASTER : port09.feed);
+  engine.connect(split ? port09.feed : MASTER);
+  if (split) {
+    SEQ.gates.bayan.disconnect(MASTER);
+    envelope09 = AC.createConstantSource();
+    envelope09.connect(SEQ.gates.bayan);
+    envelope09.start();
+  } else {
+    envelope09.stop();
+    envelope09.disconnect();
+    SEQ.gates.bayan.connect(MASTER);
+  }
+}

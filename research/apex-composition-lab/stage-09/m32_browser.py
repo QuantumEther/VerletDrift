@@ -16,6 +16,7 @@ def inspect_wire():
     until("wireSel?.i==='Level'")
 
 try:
+ open_road()
  with tempfile.TemporaryDirectory() as td:
     folder=library_fixture(Path(td)/'My samples')
     scan(folder/'Demo reeds','bankPick')

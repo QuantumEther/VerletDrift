@@ -19,7 +19,7 @@ def pack(data):
 def production():
     """Link the JS host boundary once at build time. Fail on reference drift."""
     html = (host/'index.html').read_text()
-    # The optional GPU lab has no bank in this migration. Avoid starting its
+    # Extract the renderer independently below. Avoid starting its
     # separate renderer or packaging a second nested application.
     if html.count('  iframe.srcdoc="') != 1:
         raise ValueError('Check optional R4 frame')
@@ -27,9 +27,12 @@ def production():
     hooks = {
         'AC=new (window.AudioContext||window.webkitAudioContext)()': 'AC=frameElement.audio.context',
         'sum.connect(AC.destination)': 'sum.connect(frameElement.audio.inlet)',
-        'await tryKnob();await tryHigh();': '/* No optional banks in the portable player. */',
+        'await tryKnob();await tryHigh();': '/* Optional takes are loaded via the Stage 09 bridge. */',
+        'function v15Link(){try': 'function v15Link(){if(frameElement.audio.dg)return frameElement.audio.dg;try',
         'histCommit();apexSessionSetup();apexWelcome();': (here/'production.js').read_text(),
-        'function mix(){': 'function mix(){if(!frameElement.audio.rendering)return;',
+        'const wanted=new Map(),rpm=clamp(STATE.rpm,idle,audioCeiling())':
+          'const wanted=new Map(),rpm=clamp(port09.wired?port09.rpm:STATE.rpm,idle,audioCeiling())',
+        'function mix(){': 'function mix(){if(!frameElement.audio.rendering||v15Using())return;if(port09.wired&&!port09.attached){fadeLoops(.02);return;}',
         'drawScope();requestAnimationFrame(tick);': 'drawScope();publishVehicle(tick);',
     }
     for key in hooks:
@@ -66,8 +69,11 @@ def bank_dsp():
     rail = section('const R16_FILES={', 'const R16_NAMES=')
     left += rail + 'const railNames = new Set(Object.values(R16_FILES).map(n => n.toLowerCase()));'
     worker = 'const clamp = (x, a, b) => Math.min(b, Math.max(a, x));\n'
-    worker += section('function eb5Rng(seed)', 'function eb5Texture(')
+    worker += section('function eb5Rng(seed)', 'function eb5Selected(')
     worker += section('function rightTexturePCM(', 'function rightTextureBuffer(')
+    left += re.search(r'function coastSmooth.*', source)[0]+'\n'
+    left += section('function extensionGain(', 'function extensionUpdate(')
+    left += re.search(r'function eb5Rng.*',source)[0]+'\n'
     return left, worker + (here/'bank-worker.js').read_text()
 
 
@@ -85,7 +91,17 @@ def build():
     fixture=(lab/'stage-01/fixture/base.wav').read_bytes()
     demos={f.name:encoded(f.read_bytes()) for f in sorted((here/'demo-bank').glob('*.wav'))}
     examples={f.stem:json.loads(f.read_text()) for f in sorted((here/'examples').glob('*.json'))}
-    data = dict(demos=demos, examples=examples, fixtureDigest=hashlib.sha256(fixture).hexdigest(),bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
+    nested=json.loads(re.search(r'^  iframe.srcdoc=(.*);', (host/'index.html').read_text(),re.M)[1])
+    renderer=nested.split('const worklet=`',1)[1].split('`;',1)[0]
+    # Preserve every active DSP operation. Suspend the kernel when detached.
+    assert renderer.count('dgPlan(){') == 1 and renderer.count('process(_,outputs){') == 1
+    renderer=renderer.replace("const m=e.data;", (
+        "const m=e.data;if(m.type==='park'){this.parked=m.value;return;}"
+        "if(m.type==='reset'){this.rpm=this.target=930;this.mix.clear();"
+        "this.dgActive=false;this.dgTable=0;this.diagWrap.clear();return;}"
+    ))
+    renderer=renderer.replace('process(_,outputs){','process(_,outputs){if(this.parked)return true;')
+    data = dict(renderer=renderer,demos=demos, examples=examples, fixtureDigest=hashlib.sha256(fixture).hexdigest(),bankWorker=worker, patches={p.stem: json.loads(p.read_text()) for p in sorted((here/'native').glob('*.json'))},
                 sounds={'Blip': blip}, private=False, host=production(),
                 fixture=pack(fixture))
     if args.private_engine and not args.recordings:
@@ -113,7 +129,7 @@ def build():
     native = [(host/(k+'.js')).read_text() for k in ('quantities','operations','collections','temporal','model')]
     native.append((here/'native/wire.js').read_text())
     js = [dsp] + [(here/(k+'.js')).read_text() for k in (
-        'bank-format','sample-library','graph','audio','bank-playback','vehicle','diagnostics','ui','inspector','library-ui','lifecycle','instruments','cockpit','app'
+        'bank-format','sample-library','graph','drive','r4','audio','bank-playback','vehicle','diagnostics','ui','inspector','library-ui','lifecycle','instruments','cockpit','app'
     )]
     html = (here/'index.tpl').read_text().replace('/*NATIVE*/','\n'.join(native))
     html = html.replace('/*STYLE*/',fonts+(here/'style.css').read_text())

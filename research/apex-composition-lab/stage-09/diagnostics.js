@@ -27,19 +27,22 @@ function projectDependencies(G) {
 
 function localSoundIssue(n) {
   if (n.k === 'motor') {
+    if (n.p.wired && !srcOf(n.id, 'RPM')) return 'Connect physical RPM';
     if (missing()) return 'Missing WAV · relink in Library';
     if (mediaError) return 'Engine WAV unavailable · relink and restart engine';
+  }
+  if (isRegister(n)) {
+    if (!srcOf(n.id, 'Drive')) return 'Connect Reed coupling to Drive';
+    if (!bankOf(n).length && n.p.collection !== 'generated' && n.p.collection !== drivePack?.identity)
+      return 'Missing ' + graphTitle(n) + ' · Change sound';
+    if (!live()) return 'Start engine';
   }
   if (n.k === 'voice') {
     if (isBank(n) && !bankFor(n)) return 'Missing bank · relink ' + n.p.bankRef.name + ' in Library';
     if (n.p.sound === 'Local' && !bank.Local) return 'Missing local sample · load it in Sampler';
   }
   if (n.mute) return 'Muted · unmute ' + componentLabel(n);
-  if (
-    (n.k === 'gain' && values.get(n.id) === 0) ||
-    n.p.level === 0 ||
-    (n.k === 'voice' && voiceLevel(n) === 0)
-  )
+  if ((n.k === 'gain' && values.get(n.id) === 0) || n.p.level === 0 || (n.k === 'voice' && voiceLevel(n) === 0))
     return 'Zero gain · check Level on ' + componentLabel(n);
   return '';
 }
@@ -58,8 +61,7 @@ function sourceIssue(n) {
     return 'Notes stopped · Play notes or use a pad';
   if (n.k !== 'voice') return '';
   if (r?.voice) return '';
-  if (r?.bankHeld || r?.finishedShot)
-    return 'Recording ended · play another note or choose a prepared sustain';
+  if (r?.bankHeld || r?.finishedShot) return 'Recording ended · play another note or choose a prepared sustain';
   if (srcOf(n.id, 'Strike')) return 'Waiting for trigger · move the pedal or use Test hit';
   return samplerIssue(n) || 'Waiting for sample · choose a recording or play a pad';
 }

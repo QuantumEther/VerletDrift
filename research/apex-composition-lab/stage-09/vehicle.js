@@ -84,7 +84,8 @@ async function initializeEngine() {
   frame.title = 'Audio processor';
   frame.inert = true;
   frame.setAttribute('aria-hidden', 'true');
-  frame.audio = { context: ctx, inlet: engineFeed, telemetry };
+  frame.audio = { context: ctx, inlet: ctx.createGain(), feed: engineFeed, telemetry };
+  frame.audio.inlet.connect(engineFeed);
   engineFrame = frame;
   const loaded = new Promise((resolve) => (frame.onload = resolve));
   frame.srcdoc = embedded;
@@ -169,10 +170,49 @@ async function startMotor() {
     if (ticket !== attempt) return;
     if (ctx.state !== 'running') await ctx.resume();
     if (ticket !== attempt) return;
+    const m = first('motor'),
+      port = engineFrame.audio;
+    const original = choiceSource();
+    const preparation = prepareReeds();
+    preparation.catch(() => {});
+    const dg = !!(drivePack && m?.p.dg && choiceSource().digest === drivePack.digest && !mediaError);
+    const split = g.driveEdition === 4;
+    await api.configure(
+      split,
+      dg,
+      !!m?.p.extended,
+      dg ? (key) => takeBytes(key === 'shift' ? drivePack.shift : drivePack.extended[key]) : null
+    );
+    if (dg && !port.dg) {
+      busy = 'Preparing D/G…';
+      port.dg = await loadDG(drivePack, port);
+    }
+    if (ticket !== attempt) return;
+    await preparation;
+    if (!sameSource(original, choiceSource()) || m !== first('motor'))
+      throw Error('Recording changed. Start again.');
+    if (ticket !== attempt) return;
+    if (split !== !!port.split) {
+      for (const r of rack.values())
+        if (r.disposeCabin) {
+          r.disposeCabin();
+          r.disposeCabin = null;
+          r.input.disconnect();
+          r.input.connect(r.exit);
+        }
+      port.inlet.disconnect();
+      port.inlet.connect(split ? master : engineFeed);
+      port.split = split;
+      if (currentBus) {
+        currentBus.disconnect();
+        currentBus.connect(split ? port.master : master);
+      }
+    }
     busy = 'Starting…';
     buttons();
-    renderingRef = mediaError ? null : choiceSource();
+    renderingRef = mediaError ? null : original;
     engineFeed.gain.value = renderingRef ? 1 : 0;
+    notesStopped = false;
     const state = await api.start(!!renderingRef);
     if (ticket !== attempt) return;
     telemetry(state, backend);
@@ -180,6 +220,7 @@ async function startMotor() {
     running = true;
     alertTime = 0;
     syncRack();
+    connectCabins();
     if (mediaError) warn(mediaError + ' · Driving without engine audio. Stop and relink in Library.');
     buttons();
     inspect();
@@ -187,8 +228,10 @@ async function startMotor() {
     if (ticket === attempt) {
       stop();
       show(
-        'Engine unavailable',
-        '<p>' + esc(e.message) + '</p><p>Select Recorded engine to choose a different source.</p>'
+        'Drive preparation stopped',
+        '<p>' +
+          esc(e.message) +
+          '</p><p>Check the engine WAV in Library or rebuild the private edition from a complete master.</p>'
       );
     }
   }

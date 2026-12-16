@@ -1,6 +1,10 @@
-# APEX 09 · M3.2 Cockpit
+# APEX 09 · M4.0 ElectroBayan
 
-Open **index.html** in a current desktop browser. In a release ZIP extract the folder and open the uniquely named M3.2 HTML at its root. Start at a low volume. The public player opens in neutral with a generated recording passing straight to Output. A private player may carry personal audio. Keep it local.
+Open **index.html** for the generated demonstration or **APEX-Private.html** for a prepared personal drive. Start at low volume. Click **Start engine** once. When Running appears, hold **A**, press **1**, apply **W**, release **A** and shift with **2** above 24 km/h.
+
+[Local setup and driving guide](LOCAL-PLAYER.md) · [M4.0 implementation and measurements](MILESTONE-4.0.md)
+
+The private player uses the VW D/G renderer and both V16 registers. GitHub and Pages contain generated media only. Use the S buttons in the sound strip to isolate each hand. Change sound opens bank selection, controls and undoable drive restore. Double-click ElectroBayan to see the complete coupling. **Open → Examples → Open road · M3.2** restores the earlier two-node starting point for the workflows below.
 
 ## Control a Bayan you already have
 
@@ -51,6 +55,6 @@ If local files are blocked, run this from the extracted directory or this source
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the loopback directory](http://127.0.0.1:3000/) and choose the M3.2 HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
+Open [the loopback directory](http://127.0.0.1:3000/) and choose the player HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
 
 [M3.2 verification](MILESTONE-3.2.md) · [M3.1 verification](MILESTONE-3.1.md) · [Instrument architecture](INSTRUMENTS.md) · [M4 proposal](M4-ELECTROBAYAN.md) · [M3 reference](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)

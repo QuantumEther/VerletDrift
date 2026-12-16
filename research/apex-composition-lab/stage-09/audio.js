@@ -131,7 +131,19 @@ function compute(now = performance.now()) {
     let v;
     if (pedals.includes(k)) v = p.test ?? drive[k];
     if (k === 'keys') v = n.p.degree ?? degree;
-    if (k === 'motor') v = vehicle.rpm;
+    if (k === 'motor') {
+      v = vehicle.rpm;
+      const port = engineFrame?.audio;
+      if (port) {
+        port.wired = p.wired || !!srcOf(id, 'RPM');
+        port.rpm = from(n, 'RPM', port.wired ? 0 : vehicle.rpm);
+        port.attached = plan.paths.has(id) && port.rpm > 0;
+        if (!port.attached) port.dg?.park(true);
+      }
+    }
+    if (k === 'coupling') v = couplingTick(n, now);
+    if (isRegister(n)) v = from(n, 'Drive', null)?.[k]?.hz;
+    if (k === 'cabin') v = peaks.get(id);
     if (k === 'mix') v = p.listen || 'both';
     if (k === 'map') {
       const s = srcOf(id, 'Value');
@@ -169,7 +181,16 @@ function compute(now = performance.now()) {
       (notesStopped && k !== 'motor' && sounds.includes(k)) ||
       (['voice', 'osc'].includes(k) && endedScales.has(srcOf(n.id, 'Pitch')?.id));
     target(r.exit.gain, n.mute || quiet ? 0 : 1, 0.006);
-    if (k === 'motor') target(r.input.gain, live() && sameSource(renderingRef, p.source) ? p.level : 0);
+    if (isRegister(n)) registerTick(n, r, now);
+    if (k === 'motor')
+      target(
+        r.input.gain,
+        (!engineFrame?.audio.wired || engineFrame.audio.attached || vehicle.mode === 'cranking') &&
+          live() &&
+          sameSource(renderingRef, p.source)
+          ? p.level
+          : 0
+      );
     if (quiet) continue;
     if (k === 'voice') {
       if (r.sound !== p.sound) {
@@ -296,6 +317,7 @@ function haltRack() {
   b.gain.cancelScheduledValues(ctx.currentTime);
   b.gain.setTargetAtTime(0, ctx.currentTime, 0.009);
   for (const r of old.values()) {
+    closeDriveDevice(r);
     for (const v of r.bankVoices || []) releaseBankVoice(r, v);
     for (const s of [r.gen, r.voice])
       if (s)
@@ -314,6 +336,7 @@ function haltRack() {
 // Reconcile only changed devices and routes. A mixer insertion moves one
 // destination, without recreating the oscillator, held loop or vehicle feed.
 function retire(r) {
+  closeDriveDevice(r);
   if (r.motor) engineFeed.disconnect(r.input);
   for (const v of r.bankVoices || []) disposeBankVoice(r, v);
   for (const src of [r.gen, r.voice])
@@ -329,7 +352,7 @@ function rebuild() {
     currentBus = ctx.createGain();
     currentBus.gain.value = 0;
     currentBus.gain.setTargetAtTime(1, ctx.currentTime, 0.012);
-    currentBus.connect(master);
+    currentBus.connect(engineFrame?.audio.split ? engineFrame.audio.master : master);
   }
   for (const [id, r] of rack) {
     const n = by(id);
@@ -396,6 +419,7 @@ function rebuild() {
       r.merge.connect(r.delay).connect(r.wet).connect(r.exit);
     }
     r.input.connect(r.exit).connect(r.meter);
+    if (isRegister(n)) r.input.gain.value = 0;
     if (k === 'filter') {
       r.input.frequency.value = p.cut;
       r.input.Q.value = p.q;
@@ -423,6 +447,7 @@ function rebuild() {
       if (r.input.gain?.dest !== undefined) r.input.gain.setValueAtTime(r.input.gain.dest, ctx.currentTime);
       r.fresh = false;
     }
+  connectCabins();
   monitorNode();
 }
 function releaseNote(r) {
@@ -462,6 +487,13 @@ function stop() {
   clearTimeout(seq);
   seq = 0;
   haltRack();
+  if (engineFrame?.audio.split) {
+    engineSession.resetRoute();
+    const port = engineFrame.audio;
+    port.split = false;
+    port.inlet.disconnect();
+    port.inlet.connect(engineFeed);
+  }
   peaks.clear();
   solo = soloSource = null;
   buttons();
@@ -552,6 +584,10 @@ function silence() {
 function applied(n) {
   let r = rack.get(n.id);
   if (!r) return 'Press play';
+  if (isRegister(n))
+    return r.current
+      ? fmt(r.current.a.f, 2) + ' Hz × ' + fmt(r.current.rate, 3) + ' · ' + fmt(r.input.gain.value, 4)
+      : 'Released';
   if (n.k === 'motor') return vehicle.mode + ' · ' + backend;
   if (n.k === 'mix') return fmt(r.a.gain.value, 2) + ' / ' + fmt(r.b.gain.value, 2);
   if (n.k === 'filter') return fmt(r.input.frequency.value) + ' Hz';

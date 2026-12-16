@@ -90,3 +90,10 @@ def finish():
     b.close()
     pw.stop()
     assert not errors,errors
+
+def open_road():
+    """Use the preserved two-node fixture for tests authored before M4."""
+    click('#open')
+    click('[data-choice="examples"]')
+    click('[data-choice="m32"]')
+    click('#replace')

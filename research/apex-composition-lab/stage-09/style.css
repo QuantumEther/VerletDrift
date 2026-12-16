@@ -1536,3 +1536,16 @@ body.full :is(#channels, #pins, #pads) {
   color: #ffb5a2;
   font-size: 11px;
 }
+#driveRack {
+  display:flex; gap:8px; align-items:center; overflow:auto; scrollbar-width:thin;
+  margin:0 0 10px; padding-block:1px;
+}
+.drivePart {display:flex;align-items:center; flex:1 0 164px; background:#172126;
+  border:1px solid #304147; border-radius:7px; padding-right:7px;}
+.drivePart.on {border-color:var(--a);background:#193730}
+.drivePart button:first-child {flex:1; justify-content:flex-start; text-align:left; background:none;
+  border:none; height:45px; gap:9px; padding:5px 9px}
+.drivePart small {display:block;font:11px var(--mono);color:#9bbfb9; margin-top:2px;
+  max-width:clamp(106px,11vw,225px); text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.drivePart .hear {height:26px; width:26px; color:var(--a)}
+body.full #driveRack {display:none}

@@ -9,9 +9,7 @@ function dropdown(id, label, o, v) {
     id +
     '">' +
     Object.entries(o)
-      .map(
-        ([a, b]) => '<option value="' + a + '" ' + (a === v ? 'selected' : '') + '>' + esc(b) + '</option>'
-      )
+      .map(([a, b]) => '<option value="' + a + '" ' + (a === v ? 'selected' : '') + '>' + esc(b) + '</option>')
       .join('') +
     '</select></label>'
   );
@@ -129,9 +127,38 @@ function inspect() {
           '</div>';
   }
   if (!l) {
-    if (k === 'motor') {
+    if (k === 'coupling') {
+      h +=
+        param('primary', 'Primary trim') +
+        param('fill', 'Extension fill') +
+        param('harmonic', 'Harmonic ratio', 0.5) +
+        param('cylinders', 'Firing cylinders', 1) +
+        param('centsShift', 'Detune · cents', 1) +
+        [
+          ['fold', 'Fold foundation'],
+          ['pressure', 'Pedal expression'],
+          ['notes', 'Quantize notes']
+        ]
+          .map(([key, label]) => dropdown(key, label, { on: 'On', off: 'Off' }, p[key] ? 'on' : 'off'))
+          .join('') +
+        diag('Pressure / fill', '—', 'expression40') +
+        diag('Texture seed', driveSeed);
+    } else if (isRegister(n)) {
+      h +=
+        param('level', 'Register trim') +
+        diag('Bank', esc(binding(n))) +
+        '<button id="bankDrive" class="wide">Change sound</button>' +
+        diag('Start offset', '—', 'offset40');
+    } else if (k === 'motor') {
       h +=
         param('level', 'Level') +
+        dropdown(
+          'extended',
+          'Redline',
+          { off: '6,500 RPM', on: 'Extended · 10,000 RPM' },
+          p.extended ? 'on' : 'off'
+        ) +
+        diag('Renderer', '—', 'renderer40') +
         section('Engine recording') +
         diag('Source', esc(engineLabel(p.source))) +
         (sameSource(decodedAsset, p.source)
@@ -393,8 +420,7 @@ function inspect() {
     h +=
       '<button id="retain" class="wide" title="Keep this component when its instrument is removed">Keep as independent node</button>';
   el.innerHTML = h;
-  for (const b of all('[data-inspect-link]', el))
-    b.onclick = () => select(id, g.links[+b.dataset.inspectLink]);
+  for (const b of all('[data-inspect-link]', el)) b.onclick = () => select(id, g.links[+b.dataset.inspectLink]);
   if ($('retain'))
     $('retain').onclick = () =>
       change(() => {
@@ -406,6 +432,9 @@ function inspect() {
   const bind = (id, fn) => {
     if ($(id)) $(id).onchange = (e) => change(() => fn(e.target.value));
   };
+  if ($('bankDrive')) $('bankDrive').onclick = driveOptions;
+  for (const key of ['fold', 'notes', 'pressure', 'extended']) bind(key, (v) => (n.p[key] = v === 'on'));
+  if ($('extended')) $('extended').disabled = live() || !!busy;
   if ($('chooseBank')) $('chooseBank').onclick = () => openLibrary('choose', n);
   if ($('fitInput'))
     $('fitInput').onclick = () =>
@@ -530,8 +559,7 @@ function updateInspector() {
   const issue = pathIssue(n, wireSel);
   if ($('actualRpm')) {
     $('actualRpm').textContent = fmt(vehicle.rpm, 0);
-    $('opening').textContent =
-      fmt(100 * vehicle.rawThrottle, 0) + ' → ' + fmt(100 * vehicle.throttle, 1) + '%';
+    $('opening').textContent = fmt(100 * vehicle.rawThrottle, 0) + ' → ' + fmt(100 * vehicle.throttle, 1) + '%';
     $('travel').textContent = fmt(vehicle.clutch * 100, 0) + '%';
   }
   if ($('meterA'))
@@ -554,6 +582,14 @@ function updateInspector() {
     $('applied').textContent = applied(n);
     plotWave($('probe'), rack.get(n.id)?.meter?.buf || [], '#62dfbf', false);
   }
+  if ($('expression40')) {
+    const v = values.get(n.id);
+    $('expression40').textContent = v ? fmt(v.expression, 3) + ' / ' + fmt(v.weight, 4) : 'Stopped';
+  }
+  if ($('offset40')) $('offset40').textContent = fmt(rack.get(n.id)?.current?.offset, 3) + ' s';
+  if ($('renderer40'))
+    $('renderer40').textContent =
+      binding(n) + ' ' + (engineFrame?.audio.actual ? engineFrame.audio.motion : '');
   if ($('hits')) $('hits').textContent = pulseCount;
 }
 function trace() {

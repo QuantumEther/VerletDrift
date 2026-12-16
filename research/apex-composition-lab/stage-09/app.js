@@ -300,9 +300,9 @@ function addNode(k, plugFrom = null, port = '') {
 function palette(pin) {
   const categories = [
     ['Inputs', ['keys', ...pedals]],
-    ['Control', ['map', 'scale', 'rate', 'edge']],
+    ['Control', ['coupling','map', 'scale', 'rate', 'edge']],
     ['Sound', sounds],
-    ['Processing & output', ['filter', 'pan', 'gain', 'mix', 'out']]
+    ['Processing & output', ['cabin','filter', 'pan', 'gain', 'mix', 'out']]
   ];
   let opts = {},
     h = '';
@@ -796,8 +796,13 @@ new ResizeObserver(() => {
   plot = null;
   if (g) transform();
 }).observe(viewport);
-vol(0.55);
-const initial = directProject();
+vol(1);
+const initial = originalDrive();
+if(drivePack){
+  const file=new File([takeBytes(drivePack.engine)],factorySource.name,{type:'audio/wav'});
+  libraryEngines.set(factorySource.digest,{ref:factorySource,file});
+  personalEngineDigest=preferredEngine=factorySource.digest;
+}
 if (assets.private && assets.localEngine) {
   const ref = { name: 'Personal engine.wav', kind: 'file', digest: assets.localEngine.digest };
   const file = new File([bytes(assets.localEngine.data)], ref.name, { type: 'audio/wav' });
