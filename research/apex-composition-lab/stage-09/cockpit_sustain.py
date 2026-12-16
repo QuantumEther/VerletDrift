@@ -56,6 +56,11 @@ try:
   click('#close')
   start()
   mapping=add('pitch')
+  if os.getenv('M41_LIVE_OFFSET') == '1':
+    mapping=ev("""()=>{let id;change(()=>{
+      id=wireDriveMap(by('resolver'),pitchPort,'speed',0,700).id;
+      addRoadSibling(by('resolver'));
+    });return id}""")
   add('pan')
   group=add('bayan')
   select_node(mapping)
@@ -79,7 +84,10 @@ try:
       const v=rack.get(g.groups.find(a=>a.members.some(i=>by(i).k==='filter')).members[0]);
       records.push({...e.data,elapsed:performance.now()-start,rpm:vehicle.rpm,time:vehicle.time,gear:vehicle.gear,
        voice:!!v?.voice,voices:v?.bankVoices?.size||0,continuous:engine===engineSession&&bus===currentBus&&oscillator===rack.get(first("osc").id)?.gen&&held===rack.get(sampler.id)?.voice,
-       a:peak(rack.get('car')?.meter),b:peak(v?.meter)});
+       a:peak(rack.get('car')?.meter),b:peak(v?.meter),
+       reeds:g.nodes.filter(isRegister).map(n=>{
+         const r=rack.get(n.id);return [Number(!!r?.current), (r?.voices?.size ?? 0)-Number(!!r?.current)];
+       })});
     };
     finalMeter.connect(observe09);observe09.connect(ctx.destination)
   }""",probe)
@@ -88,7 +96,7 @@ try:
   phases=[]
   start_time=time.monotonic()
   edits=0
-  while time.monotonic()-start_time<122:
+  while time.monotonic()-start_time<(128 if os.getenv('M41_LIVE_OFFSET') == '1' else 122):
     elapsed=time.monotonic()-start_time
     phase='edit' if mode!='matrix' else ['steady','cycles','controls','navigation','folder','dense'][min(5,int(elapsed/20))]
     if not phases or phases[-1]['name']!=phase:
@@ -131,7 +139,9 @@ try:
   data.update(mode=mode,phases=phases,nodes=ev('g.nodes.length'),edits=edits,audio=last['frames']/last['rate'],coverage=last['frames']/last['rate']/data['seconds'],
       simultaneous=sum(1 for x in rows if x['voice'] and x['a']>1e-5 and x['b']>1e-5),last=last,
       maxSilence=last['longest']/last['rate'],rpmRange=[min(x['rpm'] for x in rows),max(x['rpm'] for x in rows)],
-      maxVoices=max(x['voices'] for x in rows))
+      maxVoices=max(x['voices'] for x in rows),
+      maxActiveReeds=max(sum(a for a,_ in x['reeds']) for x in rows),
+      maxRetiringReeds=max(sum(r for _,r in x['reeds']) for x in rows))
   ev("window.oldRack=[...rack.values()]")
   click('#stop');wait(500)
   data['checks']={'coverage':0.9<=data['coverage']<=1.01,'clock':last['gaps']==0,'noClip':last['clips']==0,

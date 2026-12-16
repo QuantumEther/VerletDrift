@@ -47,7 +47,8 @@ def run():
     until('vehicle.mode==="running"',timeout=60000)
     click('#go')
     p.add_script_tag(path='compare_drive.js')
-    meta=ev('ref=>compareDrive(ref)',historical())
+    musical=os.environ.get('M41_MUSICAL') == '1'
+    meta=ev('([ref,musical])=>compareDrive(ref,musical)',[historical(),musical])
     print('Rendered',meta['sr'],meta['frames'],flush=True)
     def channel(i,j):
         encoded=ev("""([i,j])=>{
@@ -57,6 +58,11 @@ def run():
         }""",[i,j])
         return np.frombuffer(base64.b64decode(encoded),'<f4')
     pcm=np.array([[channel(i,j) for j in range(6)] for i in range(3)])
+    if musical:
+        np.savez(out/'road.npz',pcm=np.array([channel(1,6),channel(1,7)]))
+        assert np.array_equal(pcm[0,0],pcm[1,0]) and np.array_equal(pcm[0,0],pcm[2,0])
+        assert np.max(np.abs(pcm[0,1:3]-pcm[1,1:3]))<1e-6
+        assert np.max(np.abs(pcm[0,1:3]-pcm[2,1:3]))>1e-4
     assert np.isfinite(pcm).all()
     np.savez(out/'renders.npz',pcm=pcm)
     (out/'trace.json').write_text(json.dumps(meta))

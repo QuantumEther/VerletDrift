@@ -23,12 +23,15 @@ try:
     p.locator('#d-demand').press('Home')
     until('vehicle.rpm<1300')
     gear2()
+    if os.getenv('M41_SIBLINGS') == '1':ev('window.testRoadSibling=true')
     data=ev("""async ()=>{
       const baseline=[g.nodes.length,g.links.length,rack.size,engineSession,currentBus,rack.get('car')];
       const stale=[];
       let max=0;
       for(let i=0;i<100;i++){
-        if(!insertGraph(reedProject()))throw Error('Insertion');
+        const inserted=window.testRoadSibling ? change(()=>{selected=addRoadSibling(first('coupling')).sibling.id})
+          : insertGraph(reedProject());
+        if(!inserted)throw Error('Insertion');
         const instance=assembly(selected);
         for(const id of instance.members)if(isRegister(by(id)))stale.push(rack.get(id));
         await new Promise(requestAnimationFrame);

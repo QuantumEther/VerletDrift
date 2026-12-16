@@ -109,7 +109,7 @@ function inspect() {
     c +
     '">' +
     icon(spec[k][3], 21) +
-    esc(l ? 'Cable' : spec[k][0]) +
+    esc(l ? 'Cable' : k === 'coupling' ? reedOwnerLabel(n) + ' · Reed coupling' : spec[k][0]) +
     '</h2><p>' +
     esc(l ? graphTitle(n) + ' → ' + graphTitle(by(l.b)) + ' / ' + l.i : nodeDescription(k)) +
     '</p>';
@@ -128,7 +128,9 @@ function inspect() {
   }
   if (!l) {
     if (k === 'coupling') {
-      h +=
+      h += '<button class="wide" id="inspectReedControl">Control existing</button>' +
+        reedRelationships(n) +
+        dropdown('pitchBypass', 'Dynamic pitch offset', { off: 'Use cable', on: 'Bypass · 0 cents' }, p.pitchBypass ? 'on' : 'off') +
         param('primary', 'Primary trim') +
         param('fill', 'Extension fill') +
         param('harmonic', 'Harmonic ratio', 0.5) +
@@ -245,6 +247,9 @@ function inspect() {
               '</div>'
           )
           .join('');
+    } else if (centsMath.includes(k)) {
+      h += diag('Arithmetic', '—', 'centsArithmetic') +
+        dropdown('bypass', 'Arithmetic', { off: 'Process', on: 'Bypass second input' }, p.bypass ? 'on' : 'off');
     } else if (k === 'map') {
       const f = srcOf(id, 'Value');
       h +=
@@ -281,8 +286,12 @@ function inspect() {
       const editRange = [Math.min(rng[0], p.lo, p.hi), Math.max(rng[1], p.lo, p.hi)];
       h +=
         section('Output · ' + unitLabel(u)) +
+        dropdown('mapUnit', 'Output unit', { auto: 'Follow destination', cents: 'Cents', Ratio: 'Ratio', RPM: 'RPM' }, p.unit || 'auto') +
         diag('Destination range', rng.join(' to ')) +
         diag('Output bounds', p.autoOut ? 'Automatic' : 'Saved / manual') +
+        dropdown('bypass', 'Map', { off: 'Process', on: 'Bypass · use destination default' }, p.bypass ? 'on' : 'off') +
+        (u === 'cents' ? diag('Low / high', fmt(p.lo / 100, 3) + ' / ' + fmt(p.hi / 100, 3) + ' semitones') : '') +
+
         param('lo', 'Low', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', editRange) +
         param('hi', 'High', u === 'Degree' || u === 'Hz' ? 1 : 0.01, '', editRange);
     } else if (k === 'voice') {
@@ -432,8 +441,15 @@ function inspect() {
   const bind = (id, fn) => {
     if ($(id)) $(id).onchange = (e) => change(() => fn(e.target.value));
   };
-  if ($('bankDrive')) $('bankDrive').onclick = driveOptions;
-  for (const key of ['fold', 'notes', 'pressure', 'extended']) bind(key, (v) => (n.p[key] = v === 'on'));
+  if ($('bankDrive')) $('bankDrive').onclick = () => driveOptions(n.id);
+  if ($('inspectReedControl')) $('inspectReedControl').onclick = () => controlExisting(n.id);
+  bindReedRelationships(el);
+  for (const key of ['fold', 'notes', 'pressure', 'extended', 'pitchBypass', 'bypass']) bind(key, (v) => (n.p[key] = v === 'on'));
+  if ($('mapUnit')) $('mapUnit').onchange = (e) => change(() => {
+    const unit = e.target.value;
+    if (unit === 'auto') delete p.unit;
+    else p.unit = unit;
+  });
   if ($('extended')) $('extended').disabled = live() || !!busy;
   if ($('chooseBank')) $('chooseBank').onclick = () => openLibrary('choose', n);
   if ($('fitInput'))
@@ -536,10 +552,17 @@ function inspect() {
   updateInspector();
 }
 function updateInspector() {
+  refreshReedRelationships();
   if ($('tracebody')) $('tracebody').innerHTML = trace();
   let n = by(selected);
   if (!n || !$('numeric')) return;
   $('numeric').textContent = val(n);
+  if ($('centsArithmetic')) {
+    const add = n.k === 'addCents';
+    const a = from(n, add ? 'A' : 'Offset', 0), b = from(n, add ? 'B' : 'Depth', add ? 0 : 1);
+    $('centsArithmetic').textContent = fmt(a, 2) + ' cents ' + (add ? '+ ' : '× ') + fmt(b, 3) +
+      (add ? ' cents' : ' ratio') + ' → ' + centsText(values.get(n.id)) + (n.p.bypass ? ' · Bypassed' : '');
+  }
   if ($('mapInput')) {
     const f = srcOf(n.id, 'Value'),
       raw = values.get(f?.id);
@@ -570,6 +593,8 @@ function updateInspector() {
     $('receiving').textContent =
       dst.k === 'mix'
         ? levelDB(peak(rack.get(dst.id)?.[wireSel.i.toLowerCase() + 'Meter']))
+        : dst.k === 'coupling' && wireSel.i === pitchPort ? centsText(values.get(dst.id)?.offset ?? 0)
+          : dst.k === 'coupling' && wireSel.i === levelPort ? fmt((values.get(dst.id)?.level ?? 1) * 100) + '%'
         : cls(out(dst)) === 'ac'
           ? applied(dst)
           : val(dst);

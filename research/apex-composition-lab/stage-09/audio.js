@@ -147,12 +147,20 @@ function compute(now = performance.now()) {
     if (k === 'mix') v = p.listen || 'both';
     if (k === 'map') {
       const s = srcOf(id, 'Value');
-      if (s) {
+      if (s && !p.bypass) {
         const incoming = values.get(s.id);
         const mapped = s.k === 'rate' && p.rateMode ? mapRate(incoming, p.rateMode) : incoming;
         if (Number.isFinite(mapped)) v = mappedValue(p, mapped);
         if (plan.types.get(id) === 'Degree' && v != null) v = Math.round(v);
       }
+    }
+    if (k === 'addCents') {
+      const a = from(n, 'A', 0), b = from(n, 'B', 0);
+      v = boundedControl(p.bypass ? a : a + b, 0, ...centsBounds);
+    }
+    if (k === 'multiplyCents') {
+      const offset = from(n, 'Offset', 0), depth = boundedControl(from(n, 'Depth', 1), 1, 0, 1);
+      v = boundedControl(p.bypass ? offset : offset * depth, 0, ...centsBounds);
     }
     if (k === 'scale') {
       let idx = clamp(Math.round(from(n, 'Degree', p.degree ?? degree)), 0, p.cents.length);

@@ -203,13 +203,19 @@ async function buildTextures() {
   }
 }
 
+const boundedControl = (value, fallback, low, high) =>
+  Number.isFinite(value) ? clamp(value, low, high) : fallback;
+
 // One coherent control packet per resolver. Never treat the packet as a scalar.
-function reedControl(rpm, throttle, p, left, state) {
+function reedControl(rpm, throttle, p, left, state, offset = 0, level = 1) {
   if (!(rpm > 0 && Number.isFinite(rpm))) {
     state.low = state.high = null;
     return null;
   }
-  const raw = ((rpm * p.cylinders) / 120) * p.harmonic;
+  const base = ((rpm * p.cylinders) / 120) * p.harmonic;
+  offset = boundedControl(offset, 0, ...centsBounds);
+  level = boundedControl(level, 1, 0, 1);
+  const raw = base * 2 ** (offset / 1200);
   const folded = p.fold ? raw * 2 ** -Math.floor(Math.log2(raw / 196)) : raw;
   const mode = p.notes ? 'notes' : 'track';
   const lo = extensionTarget(folded, mode, state.low ?? null);
@@ -219,11 +225,15 @@ function reedControl(rpm, throttle, p, left, state) {
   const detune = 2 ** (p.centsShift / 1200),
     f = hi.f * detune;
   const expression = p.pressure ? 0.24 + 0.76 * Math.sqrt(clamp(throttle, 0, 1)) : 1;
-  const gain = p.primary * expression,
+  const gain = p.primary * expression * level,
     weight = extensionGain(f, left, p.fill);
   return {
     expression,
     weight,
+    base,
+    offset,
+    level,
+    nominalGain: p.primary * expression,
     foundation: { hz: lo.f * detune, gain },
     extension: { hz: f, gain: gain * weight }
   };
@@ -237,7 +247,10 @@ function couplingTick(n, now) {
   if (state.packet && now - state.time < 20) return state.packet;
   const left = g.nodes.find((a) => a.k === 'foundation' && srcOf(a.id, 'Drive') === n);
   state.time = now;
-  state.packet = reedControl(from(n, 'RPM', 0), from(n, 'Throttle', 0), n.p, left ? bankOf(left) : [], state);
+  state.packet = reedControl(
+    from(n, 'RPM', 0), from(n, 'Throttle', 0), n.p, left ? bankOf(left) : [], state,
+    n.p.pitchBypass ? 0 : from(n, 'Pitch offset', 0), from(n, 'Level multiplier', 1)
+  );
   return state.packet;
 }
 function selectReed(bank, hz, previous, right) {
@@ -307,12 +320,14 @@ function reedVoice(r, selection, t, right) {
 function registerTick(n, r, now) {
   const right = n.k === 'extension',
     t = ctx.currentTime;
-  const target = plan.paths.has(n.id) && from(n, 'Drive', null)?.[n.k];
+  const packet = plan.paths.has(n.id) ? from(n, 'Drive', null) : null;
+  const target = packet?.[n.k];
   if (target && now - r.lastControl < 20) return;
   r.lastControl = now;
   r.voices ??= new Set();
   r.random ??= eb5Rng([...n.id].reduce((s, c) => Math.imul(s, 31) + c.charCodeAt(0), driveSeed));
-  const choice = target && (!right || target.gain > 0) && selectReed(bankOf(n), target.hz, r.current?.a, right);
+  const choice = target && (!right || target.gain > 0 ||
+    (packet.level === 0 && packet.weight > 0 && packet.nominalGain > 0)) && selectReed(bankOf(n), target.hz, r.current?.a, right);
   if (!choice) {
     if (right) {
       for (const v of r.voices) releaseReed(r, v, t, true, true);
@@ -342,34 +357,32 @@ function closeDriveDevice(r) {
 
 function driveStrip() {
   const el = $('driveRack');
-  const rows = g.nodes.filter((n) => n.k === 'motor' || isRegister(n));
-  el.innerHTML =
-    rows
-      .map(
-        (n) =>
-          '<div class="drivePart"><button data-show="' +
-          n.id +
-          '" title="Show in graph">' +
-          icon(spec[n.k][3], 16) +
-          '<span>' +
-          (n.k === 'motor' ? 'Engine' : graphTitle(n)) +
-          '<small id="binding-' +
-          n.id +
-          '"></small></span></button><button class="hear" data-hear="' +
-          n.id +
-          '" aria-label="Hear alone · ' +
-          graphTitle(n) +
-          '" title="Hear alone">S</button></div>'
-      )
-      .join('') + '<button id="replaceDrive" title="Recordings, controls and restore">Change sound</button>';
+  const x = el.querySelector('.driveVoices')?.scrollLeft ?? 0;
+  const chip = (n, text, label) =>
+    '<div class="drivePart"><button data-show="' + n.id + '" title="' + esc(label + ' · Show in graph') + '">' +
+    icon(spec[n.k][3], 16) + '<span>' + esc(text) + '<small id="binding-' + n.id + '"></small></span></button>' +
+    '<button class="hear" data-hear="' + n.id + '" aria-label="' + esc('Hear alone · ' + label) +
+    '" title="Unprocessed tap">S</button></div>';
+  const owners = g.nodes.filter((n) => n.k === 'coupling');
+  const rows = g.nodes.filter((n) => n.k === 'motor' || (isRegister(n) && !srcOf(n.id, 'Drive')));
+  el.innerHTML = '<div class="driveVoices" tabindex="0" aria-label="Driving instruments">' +
+    rows.map((n) => chip(n, n.k === 'motor' ? 'Engine' : graphTitle(n), graphTitle(n))).join('') +
+    owners.map((c) => {
+      const title = reedOwnerLabel(c);
+      return '<div class="reedCard"><div class="row reedTitle"><button data-reed="' + c.id +
+        '" title="' + esc(title + ' · What controls this sound?') + '">' + icon('tune', 15) + '<span>' + esc(title) +
+        '</span></button></div><div class="row reedTaps">' +
+        drivenRegisters(c).map((n) => chip(n, graphTitle(n), title + ' · ' + graphTitle(n))).join('') +
+        '</div></div>';
+    }).join('') + '</div><button id="replaceDrive" title="Recordings, controls and restore">Change sound</button>';
   for (const b of all('[data-hear]', el)) b.onclick = () => isolate(b.dataset.hear);
   for (const b of all('[data-show]', el)) b.onclick = () => showDriveNode(b.dataset.show);
-  $('replaceDrive').onclick = driveOptions;
+  for (const b of all('[data-reed]', el)) b.onclick = () => driveOptions(b.dataset.reed);
+  $('replaceDrive').onclick = () => driveOptions();
+  el.querySelector('.driveVoices').scrollLeft = x;
   document.querySelector('.ticks').innerHTML = (
     first('motor')?.p.extended ? [0, 2, 4, 6, 8, 10] : [0, 1, 2, 3, 4, 5, 6, 7]
-  )
-    .map((x) => '<span>' + x + '</span>')
-    .join('');
+  ).map((x) => '<span>' + x + '</span>').join('');
   refreshDriveStrip();
 }
 function showDriveNode(id) {
@@ -415,59 +428,51 @@ function refreshDriveStrip() {
     el.closest('.drivePart').classList.toggle('on', solo === n.id);
   }
 }
-function driveOptions() {
-  const m = first('motor'),
-    c = first('coupling');
-  const items = g.nodes.filter((n) => isRegister(n) || n.k === 'motor');
-  show(
-    'Driving sound',
-    '<p>Start in neutral. Hold A, select 1, apply W and release A. S beside a sound isolates it. Click its name to edit the wiring.</p>' +
-      (c ? '<button class="wide" id="controlReeds">Edit pitch, pressure &amp; fill</button>' : '') +
-      items
-        .map(
-          (n) =>
-            section(graphTitle(n)) +
-            '<p>' +
-            esc(binding(n)) +
-            '</p><div class="row">' +
-            '<button data-locate="' +
-            n.id +
-            '">Show in graph</button><button data-listen="' +
-            n.id +
-            '">Hear alone</button></div>' +
-            (isRegister(n)
-              ? registerMenu(n)
-              : '<button class="wide" id="swapEngine">Choose engine WAV in Library</button>')
-        )
-        .join('') +
-      (m
-        ? '<p>Original VW D/G requires the complete private player. Other WAVs use V14. Stop before switching engines.</p>'
-        : '') +
-      '<button class="wide" id="relinkDrive">Add or relink sample folder</button>' +
-      '<button id="originalDrive" class="wide">Restore original drive</button><p>Replaces the open graph in one undoable edit. Saved files stay intact.</p>'
-  );
-  $('relinkDrive').onclick = () => {
+function drivenRegisters(c) {
+  return g.nodes.filter((n) => isRegister(n) && srcOf(n.id, 'Drive') === c);
+}
+function driveOptions(id) {
+  const c = by(id)?.k === 'coupling' ? by(id) : srcOf(id, 'Drive');
+  const owners = g.nodes.filter((n) => n.k === 'coupling');
+  const items = c ? drivenRegisters(c) : g.nodes.filter((n) => n.k === 'motor' || (isRegister(n) && !srcOf(n.id, 'Drive')));
+  const seed = c && drivenRegisters(c).find((n) => processedExit(n.id));
+  const isolated = seed && drivenRegisters(c).some((n) => soloSource === n.id);
+  show(c ? reedOwnerLabel(c) : 'Driving sound',
+    (c
+      ? '<div class="row"><button id="controlReeds">Edit pitch, pressure &amp; fill</button><button id="addReedControl">Control existing</button></div>' +
+        (seed ? '<button class="wide" id="soloReed">' + (isolated ? 'Return to mix' : 'Hear alone') + '</button>' : '') +
+        reedRelationships(c)
+      : owners.map((n) => choice(n.id, 'tune', reedOwnerLabel(n), 'ElectroBayan · coupled registers')).join('') +
+        (owners.length === 1 ? '<button class="wide" id="controlReeds">Edit pitch, pressure &amp; fill</button>' : '')) +
+    items.map((n) => section(graphTitle(n)) + '<p>' + esc(binding(n)) + '</p><div class="row">' +
+      '<button data-locate="' + n.id + '">Show in graph</button><button data-listen="' + n.id + '">Hear alone</button></div>' +
+      (isRegister(n) ? registerMenu(n) : '<button class="wide" id="swapEngine">Choose engine WAV in Library</button>')
+    ).join('') +
+    (c ? '<p>Register taps are taken before the shared reed cabin. Instrument Solo monitors its processed exit.</p>' : '') +
+    '<button class="wide" id="relinkDrive">Add or relink sample folder</button>' +
+    (c ? '' : '<button id="originalDrive" class="wide">Restore original drive</button><p>Replace the graph in one undoable edit. Save a copy to keep the open patch.</p>'));
+  if (!c) choose(driveOptions);
+  $('relinkDrive').onclick = () => { closeModal(); openLibrary(); };
+  if ($('controlReeds')) $('controlReeds').onclick = () => showDriveNode((c || owners[0]).id);
+  if ($('addReedControl')) $('addReedControl').onclick = () => controlExisting(c.id);
+  if ($('soloReed')) $('soloReed').onclick = () => {
     closeModal();
-    openLibrary();
+    isolate(isolated ? soloSource : seed.id, true);
+    driveOptions(c.id);
   };
-  if (c) $('controlReeds').onclick = () => showDriveNode(c.id);
-  if (m)
-    $('swapEngine').onclick = () => {
-      closeModal();
-      openLibrary();
-    };
-  for (const b of all('[data-locate]')) b.onclick = () => showDriveNode(b.dataset.locate);
-  for (const b of all('[data-listen]'))
-    b.onclick = () => {
-      closeModal();
-      isolate(b.dataset.listen);
-    };
-  for (const n of items.filter(isRegister))
-    $('bank' + n.id).onchange = (e) => {
-      closeModal();
-      change(() => (n.p.collection = e.target.value));
-    };
-  $('originalDrive').onclick = () => {
+  if ($('swapEngine')) $('swapEngine').onclick = () => { closeModal(); openLibrary(); };
+  for (const b of all('[data-locate]', body9)) b.onclick = () => showDriveNode(b.dataset.locate);
+  for (const b of all('[data-listen]', body9)) b.onclick = () => {
+    closeModal();
+    isolate(b.dataset.listen);
+  };
+  for (const n of items.filter(isRegister)) $('bank' + n.id).onchange = (e) => {
+    closeModal();
+    change(() => (n.p.collection = e.target.value));
+    if (c) driveOptions(c.id);
+  };
+  if (c) bindReedRelationships(body9);
+  if ($('originalDrive')) $('originalDrive').onclick = () => {
     closeModal();
     stop();
     home();

@@ -150,7 +150,7 @@ function groupCard(a) {
     'px"><div class="title">' +
     icon(a.icon, 17) +
     '<span>' +
-    esc(a.name) +
+    esc(groupDisplay(a)) +
     '</span>' +
     icon('grid', 13) +
     '</div>' +
@@ -393,6 +393,7 @@ function inspectAssembly(a) {
     samplers = a.members.map(by).filter((n) => n.k === 'voice'),
     v = samplers.length === 1 ? samplers[0] : null,
     s = scaleFor(v);
+  const resolver = a.members.map(by).find((n) => n.k === 'coupling');
   el.innerHTML =
     '<h2 class="ac">' +
     icon(a.icon, 21) +
@@ -400,6 +401,8 @@ function inspectAssembly(a) {
     '</h2><label class="field">Instance name<input type="text" id="instanceName" maxlength="32" value="' +
     esc(a.name) +
     '"></label><p>Double-click to edit inside. Use Cockpit to return.</p><button class="mint wide" id="enterGroup">Edit inside</button>' +
+    (resolver ? '<div class="row"><button id="groupControls">Control existing</button>' +
+      '<button id="groupCoupling">Reed coupling</button></div>' : '') +
     (samplers.length
       ? (v ? '<p>' + esc(isBank(v) ? v.p.bankRef.name : v.p.sound) + '</p>' : '') +
         '<button id="groupBank" class="wide">Choose bank</button>'
@@ -446,9 +449,9 @@ function inspectAssembly(a) {
   };
   input.onchange = () => {
     const name = input.value.trim();
-    if (!name || instanceName(name, false, a) !== name) {
+    if (!name) {
       input.value = a.name;
-      warn('Choose a unique, nonempty instance name.');
+      warn('Enter a name for the instrument.');
       return;
     }
     change(() => {
@@ -456,6 +459,10 @@ function inspectAssembly(a) {
     });
   };
   $('enterGroup').onclick = () => enterGroup(a.id);
+  if (resolver) {
+    $('groupControls').onclick = () => controlExisting(resolver.id);
+    $('groupCoupling').onclick = () => showDriveNode(resolver.id);
+  }
   if (samplers.length) $('groupBank').onclick = () => openLibrary('choose', v);
   if (s)
     $('groupScale').onclick = () => {
@@ -697,6 +704,7 @@ function examples() {
   show(
     'Examples',
     '<p>Choose a patch to add or open.</p>' +
+      Object.entries(driveExamples).map(([id, [title, text]]) => choice(id, 'wave', title, text)).join('') +
       choice('m32', 'engine', 'Open road · M3.2', 'Original direct recording → Output.') +
       Object.keys(assets.examples)
         .map((name) => choice('file:' + name, 'folder', name.replaceAll('-', ' '), 'Packaged example'))
@@ -706,6 +714,7 @@ function examples() {
         .join('')
   );
   choose((id) => {
+    if (Object.hasOwn(driveExamples, id)) return openDriveExample(id);
     if (id === 'm32') {
       const d = directProject();
       d.nodes[0].p.source = copy(factorySource);

@@ -48,7 +48,7 @@ function choose(fn) {
 function builder() {
   show(
     'Build',
-    choice('control', 'map', 'Control existing', 'Connect a vehicle input to an existing Level or Cutoff.') +
+    choice('control', 'map', 'Control existing', 'Connect a vehicle input to an instrument or effect.') +
       choice('branch', 'plus', 'Add new branch', 'Use a recipe to add a separate sound.') +
       choice('blank', 'grid', 'Start empty', 'Choose nodes and connect them yourself.')
   );
@@ -58,9 +58,9 @@ function builder() {
     if (id === 'blank') confirmProject('Empty patch', () => replaceGraph(factory('blank')));
   });
 }
-function controlExisting() {
+function controlExisting(preferred = selected) {
   const targets = g.nodes.flatMap((n) =>
-    n.k === 'voice' ? [{ n, port: 'Level' }] : n.k === 'filter' ? [{ n, port: 'Cutoff' }] : []
+    n.k === 'coupling' ? [{ n, port: 'Driving sound' }] : n.k === 'voice' ? [{ n, port: 'Level' }] : n.k === 'filter' ? [{ n, port: 'Cutoff' }] : []
   );
   if (!targets.length) {
     show(
@@ -70,8 +70,11 @@ function controlExisting() {
     $('backBuild').onclick = builder;
     return;
   }
-  const targetMap = Object.fromEntries(targets.map((t) => [t.n.id, componentLabel(t.n) + ' · ' + t.port]));
-  const defaultTarget = targets.find(({ n }) => selected === n.id || selected === containerOf(n.id)?.id);
+  const targetMap = Object.fromEntries(targets.map((t) => [t.n.id, (t.n.k === 'coupling' ? reedOwnerLabel(t.n) + ' · ElectroBayan' : componentLabel(t.n) + ' · ' + t.port)]));
+  const preferredGroup = assembly(preferred) || containerOf(preferred);
+  const preferredCoupling = srcOf(preferred, 'Drive');
+  const defaultTarget = targets.find(({ n }) => n.id === preferred || n === preferredCoupling) ||
+    (preferredGroup && targets.find(({ n }) => preferredGroup.members.includes(n.id)));
   show(
     'Control existing',
     dropdown('controlTarget', 'Destination', targetMap, defaultTarget?.n.id || targets[0].n.id) +
@@ -79,7 +82,7 @@ function controlExisting() {
         'controlSource',
         'Source',
         Object.fromEntries(pedals.map((k) => [k, spec[k][0]])),
-        'throttle'
+        defaultTarget?.n.k === 'coupling' ? 'speed' : 'throttle'
       ) +
       '<div class="row"><label class="field">From<input id="controlLow" type="number" step="any"></label><label class="field">To<input id="controlHigh" type="number" step="any"></label></div>' +
       '<p id="controlPreview"></p><button id="applyControl" class="mint wide">Connect to existing</button>'
@@ -89,7 +92,15 @@ function controlExisting() {
     current?.k === 'map' &&
     g.links.filter((l) => l.a === current.id).length === 1 &&
     (srcOf(current.id, 'Value') === source || current.auto === 'support');
+  const fields = $('controlLow').closest('.row');
   function preview() {
+    const reed = target().n.k === 'coupling';
+    fields.hidden = reed;
+    $('applyControl').textContent = reed ? 'Choose relationship' : 'Connect to existing';
+    if (reed) {
+      $('controlPreview').textContent = 'Choose how this source affects ' + reedOwnerLabel(target().n) + '.';
+      return;
+    }
     const { n, port } = target(),
       k = $('controlSource').value,
       source = first(k),
@@ -132,6 +143,7 @@ function controlExisting() {
   $('applyControl').onclick = () => {
     const { n, port } = target(),
       k = $('controlSource').value;
+    if (n.k === 'coupling') return reedActions(n.id, k);
     const [lo, hi] = [$('controlLow').valueAsNumber, $('controlHigh').valueAsNumber];
     const [lower, upper] = socketRange(n, port, 'permitted');
     if (![lo, hi].every((v) => Number.isFinite(v) && v >= lower && v <= upper)) {
@@ -188,7 +200,10 @@ function controlExisting() {
 }
 function placeControl(n, x, y) {
   const occupied = [...g.nodes, ...(g.groups || [])];
-  while (occupied.some((a) => Math.abs(a.x - x) < 185 && Math.abs(a.y - y) < 150)) y += 176;
+  const height = (a) => a.k ? 94 + 28 * Object.keys(ins(a)).length :
+    94 + 28 * Math.max(...Object.values(groupPorts(a)).map((ports) => ports.length));
+  while (occupied.some((a) => a !== n && Math.abs(a.x - x) < 192 &&
+    y < a.y + height(a) + 18 && y + height(n) + 18 > a.y)) y += 190;
   n.x = x;
   n.y = y;
 }
@@ -271,10 +286,9 @@ function addNode(k, plugFrom = null, port = '') {
     n = node(k, id),
     src = plugFrom?.id;
   let ok = change(() => {
-    if (!src) {
-      n.x = (viewport.clientWidth * 0.5 - ox) / zoom - 84;
-      n.y = (viewport.clientHeight * 0.5 - oy) / zoom - 60;
-      while (g.nodes.some((a) => Math.abs(a.x - n.x) < 180 && Math.abs(a.y - n.y) < 150)) n.x += 212;
+    {
+      placeControl(n, (viewport.clientWidth * 0.5 - ox) / zoom - 84,
+        (viewport.clientHeight * 0.5 - oy) / zoom - 60);
       if (!g.nodes.length) {
         n.x = 0;
         n.y = 1000;
@@ -290,17 +304,17 @@ function addNode(k, plugFrom = null, port = '') {
     g.nodes.push(n);
     selected = id;
   }, !src);
-  if (ok && !src) focusAddition();
+  if (ok && !src) focusNode(selected);
   if (ok && src) {
     if (plugFrom.port === 'out') connect(src, id, port);
     else connect(id, src, plugFrom.port);
-    change(layoutVisible, true);
+    focusNode(selected);
   }
 }
 function palette(pin) {
   const categories = [
     ['Inputs', ['keys', ...pedals]],
-    ['Control', ['coupling','map', 'scale', 'rate', 'edge']],
+    ['Control', ['coupling','map', ...centsMath, 'scale', 'rate', 'edge']],
     ['Sound', sounds],
     ['Processing & output', ['cabin','filter', 'pan', 'gain', 'mix', 'out']]
   ];

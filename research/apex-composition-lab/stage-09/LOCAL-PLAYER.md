@@ -34,3 +34,7 @@ Use the printed address if the browser does not open. Only the player is served 
 - **Change sound → Restore original drive** stops the car and replaces the graph. Undo recovers the previous graph. **Open → Examples → Open road · M3.2** opens the earlier direct project.
 
 The personal edition supplied to the owner also has the original two manual C1 presets. Building from the public ZIP and master alone keeps generated manual C1 sounds. Those pads are independent of the driven hands. Neither player starts a MIDI file.
+
+## M4.1 road-speed relationships
+
+While driving, click the ElectroBayan name and choose **Control existing → Road speed**. Add a second Bayan for an independent pitch line, or add a pitch offset to keep one coupled pair following both inputs. Open **What controls this sound?** to see live targets and jump to the editable cables. Use **Open → Examples** to try both arrangements with the current edition's recordings. See [M4.1 results](MILESTONE-4.1.md).

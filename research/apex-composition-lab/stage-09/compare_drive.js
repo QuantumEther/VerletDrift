@@ -1,5 +1,5 @@
 // Browser-only matched component bench. Loaded by compare_drive.py outside the player.
-async function compareDrive(ref) {
+async function compareDrive(ref, musical = false) {
   if (!drivePack) throw Error('Run against your own private edition');
   const sr = ctx.sampleRate,
     count = 360,
@@ -35,6 +35,15 @@ async function compareDrive(ref) {
     [345, 930, 0],
     [360, 930, 0]
   ];
+  if (musical) keys.splice(1, 0, [7, 930, 0], [12, 3000, .85], [19, 1200, 0]);
+  const road = [[0, 0], [45, 0], [90, 13], [150, 26], [180, 36], [215, 51],
+    [235, 57], [269, 85], [300, 107], [359, 0]];
+  function roadSpeed(i) {
+    const j = road.findIndex(([time]) => time > i);
+    if (j < 1) return 0;
+    const [a, near] = road[j - 1], [b, far] = road[j];
+    return near + (far - near) * (i - a) / (b - a);
+  }
   let slope = 0;
   const trace = Array.from({ length: count }, (_, i) => {
     const j = keys.findIndex((k) => k[0] > i),
@@ -47,6 +56,7 @@ async function compareDrive(ref) {
     return {
       rpm,
       throttle,
+      speed: roadSpeed(i),
       state:
         (throttle < 0.04 && rpm > 1030) || a[3] ? 'overrun' : throttle > 0.68 && slope > 700 ? 'rapid' : 'rise'
     };
@@ -91,16 +101,20 @@ async function compareDrive(ref) {
     return { x, choices };
   }
   const seed = (id) => eb5Rng([...id].reduce((s, c) => Math.imul(s, 31) + c.charCodeAt(0), driveSeed));
-  async function render(legacy) {
+  async function render(legacy, type = 'original') {
     const raw = engine(legacy ? ref.worklet : assets.renderer);
-    const ac = new OfflineAudioContext(6, frames, sr),
-      merge = ac.createChannelMerger(6);
+    const ac = new OfflineAudioContext(type === 'pair' ? 8 : 6, frames, sr),
+      merge = ac.createChannelMerger(type === 'pair' ? 8 : 6);
     const make = () => ac.createGain(),
       low = make(),
       high = make(),
       reeds = make(),
       sum = make();
     low.gain.value = high.gain.value = 0;
+    const pair = type === 'pair';
+    const channels = pair ? 8 : 6;
+    const roadInputs = pair ? [make(), make()] : [];
+    for (const tap of roadInputs) tap.gain.value = 0;
     const motor = ac.createBufferSource();
     motor.buffer = ac.createBuffer(1, frames, sr);
     motor.buffer.copyToChannel(raw.x, 0);
@@ -122,6 +136,13 @@ async function compareDrive(ref) {
       ['bayan', reeds]
     ])
       cabin(ac, node, node, master, key, 'driver');
+    if (pair) {
+      const roadReeds = make(), blend = make();
+      blend.gain.value = .32;
+      roadInputs.forEach((tap, i) => { tap.connect(roadReeds); tap.connect(merge, 0, 6 + i); });
+      cabin(ac, roadReeds, roadReeds, blend, 'bayan', 'driver');
+      blend.connect(master);
+    }
     master.gain.value = 0.7 * 0.65;
     headroom.gain.value = 10 ** (-3 / 20);
     limit.threshold.value = -3;
@@ -129,7 +150,16 @@ async function compareDrive(ref) {
     limit.ratio.value = 12;
     limit.attack.value = 0.003;
     limit.release.value = 0.1;
-    master.connect(headroom).connect(limit).connect(split);
+    master.connect(headroom).connect(limit);
+    if (musical) {
+      const safety = ac.createDynamicsCompressor();
+      safety.threshold.value = -7;
+      safety.ratio.value = 14;
+      safety.knee.value = 3;
+      safety.attack.value = .002;
+      safety.release.value = .12;
+      limit.connect(safety).connect(split);
+    } else limit.connect(split);
     split.connect(merge, 0, 4);
     split.connect(merge, 1, 5);
     merge.connect(ac.destination);
@@ -146,24 +176,32 @@ async function compareDrive(ref) {
       ac
     );
     const slots = [low, high].map((input, i) => ({ input, voices: new Set(), random: rng[i] }));
-    const q = {},
-      log = [];
+    const q = {}, roadQ = {}, log = [], roadLog = [];
+    const roadSlots = roadInputs.map((input, i) => ({ input, voices: new Set(), random: seed('road' + i) }));
+    function playTargets(v, bankSlots) {
+      const roots = [];
+      for (const [j, k] of ['foundation', 'extension'].entries()) {
+        const r = bankSlots[j],
+          a = selectReed(prepared[k], v[k].hz, r.current?.a, j);
+        register(r, a, ac.currentTime, !!j);
+        r.input.gain.setTargetAtTime(v[k].gain, ac.currentTime, j ? 0.045 : 0.04);
+        roots.push(a.a.f);
+      }
+      return [v.foundation.hz, v.extension.hz, v.weight, ...roots];
+    }
     function step(i) {
       const s = trace[i];
       if (legacy) {
         log.push(old(s, 1000 + ((i * block) / sr) * 1000));
         return;
       }
-      const v = reedControl(s.rpm, s.throttle, defaults.coupling, prepared.foundation, q);
-      const roots = [];
-      for (const [j, k] of ['foundation', 'extension'].entries()) {
-        const r = slots[j],
-          a = selectReed(prepared[k], v[k].hz, r.current?.a, j);
-        register(r, a, ac.currentTime, !!j);
-        r.input.gain.setTargetAtTime(v[k].gain, ac.currentTime, j ? 0.045 : 0.04);
-        roots.push(a.a.f);
+      const cents = type === 'offset' ? mappedValue({ min: 0, max: 200, lo: 0, hi: 700 }, s.speed) : 0;
+      const v = reedControl(s.rpm, s.throttle, defaults.coupling, prepared.foundation, q, cents);
+      log.push(playTargets(v, slots));
+      if (pair) {
+        const rpm = mappedValue({ min: 0, max: 200, lo: 930, hi: 6500 }, s.speed);
+        roadLog.push(playTargets(reedControl(rpm, s.throttle, defaults.coupling, prepared.foundation, roadQ), roadSlots));
       }
-      log.push([v.foundation.hz, v.extension.hz, v.weight, ...roots]);
     }
     step(0);
     const events = trace.slice(1).map((_, i) =>
@@ -174,7 +212,14 @@ async function compareDrive(ref) {
     );
     const result = await ac.startRendering();
     await Promise.all(events);
-    return { log, choices: raw.choices, pcm: Array.from({ length: 6 }, (_, i) => result.getChannelData(i)) };
+    return { log, roadLog, choices: raw.choices, pcm: Array.from({ length: channels }, (_, i) => result.getChannelData(i)) };
+  }
+  if (musical) {
+    const original = await render(false);
+    const pair = await render(false, 'pair');
+    const offset = await render(false, 'offset');
+    window.comparison = [original, pair, offset];
+    return { sr, frames, block, controls: trace, log: [original.log, pair.log, offset.log, pair.roadLog] };
   }
   const a = await render(true),
     repeat = await render(true),

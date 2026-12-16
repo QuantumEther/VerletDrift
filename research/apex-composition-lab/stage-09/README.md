@@ -58,3 +58,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 Open [the loopback directory](http://127.0.0.1:3000/) and choose the player HTML if necessary. Substitute `py -3` on Windows. Use Ctrl+C to stop the server. Keep the server bound to loopback.
 
 [M3.2 verification](MILESTONE-3.2.md) · [M3.1 verification](MILESTONE-3.1.md) · [Instrument architecture](INSTRUMENTS.md) · [M4 proposal](M4-ELECTROBAYAN.md) · [M3 reference](MILESTONE-3.md) · [Earlier sound library design](SOUND-LIBRARY.md) · [Earlier migration](MIGRATION.md)
+
+## M4.1 musical relationships
+
+Choose the ElectroBayan in the Cockpit, then **Control existing → Road speed**. Add an independent road voice, replace the pitch source or add a cents offset to the existing RPM drive. See the editable examples, [M4.1 report](MILESTONE-4.1.md) and [private player instructions](LOCAL-PLAYER.md).

@@ -25,10 +25,10 @@ const pinHTML = (id, key) =>
 function parameterHTML({ id, key }, exposed = false) {
   const n = by(id),
     name =
-      containerOf(id)?.name ||
+      (containerOf(id) && groupDisplay(containerOf(id))) ||
       (n.k === 'map' && ownersOf(n).length
         ? ownersOf(n)
-            .map((a) => a.name)
+            .map(groupDisplay)
             .join(' + ')
         : graphTitle(n)),
     type = plan.types.get(id);
@@ -192,7 +192,7 @@ function renderPerformance() {
       const other = containerOf(n.id);
       const siblings = other?.members.map(by).filter((m) => sounds.includes(m.k));
       const name = other
-        ? other.name + (siblings.length > 1 ? ' · ' + (siblings.indexOf(n) + 1) : '')
+        ? groupDisplay(other) + (isRegister(n) ? ' · ' + graphTitle(n) : siblings.length > 1 ? ' · ' + (siblings.indexOf(n) + 1) : '')
         : graphTitle(n);
       return (
         '<div class="channel"><button class="chan" data-reveal="' +
@@ -217,7 +217,7 @@ function renderPerformance() {
         esc(name) +
         '">M</button><button data-solo="' +
         n.id +
-        '" title="Solo instrument · processed output" class="' +
+        '" aria-label="' + esc('Solo instrument · ' + name) + '" title="Solo instrument · processed output" class="' +
         (soloSource === n.id ? 'on' : '') +
         '">S</button><small class="channelStatus" data-status="' +
         n.id +
@@ -333,6 +333,7 @@ function cockpitHelp() {
       section('Create') +
       '<p>Drag between sockets. Shift-click connected nodes including a sound source. Choose Create instrument. Keep vehicle inputs and Output outside. Save instrument stores a reusable copy and downloads a file.</p>' +
       section('Recordings & projects') +
+      '<p>Click an ElectroBayan name and choose Control existing → Road speed. Add a second voice or keep RPM and add a pitch offset. What controls this sound? reveals the cables and live targets. Open → Examples includes both arrangements and a clutch/brake variation.</p>' +
       '<p>Library adds folders to this session. Assign an engine WAV while stopped. For the unfiltered reference, solo Recorded engine at full level. Save stores a project. Reopen stopped and relink your folders. Keep project files private. Open → Examples includes filtered Live drive.</p>'
   );
 }

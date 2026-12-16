@@ -2,7 +2,7 @@ function componentLabel(n) {
   const group = containerOf(n.id);
   if (!group) return graphTitle(n) + ' · ' + n.id;
   const siblings = group.members.map(by).filter((x) => x.k === n.k);
-  return group.name + (siblings.length > 1 ? ' · ' + graphTitle(n) + ' ' + (siblings.indexOf(n) + 1) : '');
+  return groupDisplay(group) + (siblings.length > 1 ? ' · ' + graphTitle(n) + ' ' + (siblings.indexOf(n) + 1) : '');
 }
 
 function projectDependencies(G) {
@@ -16,6 +16,9 @@ function projectDependencies(G) {
   const banks = G.nodes
     .filter((n) => n?.p && isBank(n) && !bankFor(n))
     .map((n) => n.p.bankRef?.name || 'Sample bank');
+  const missingReeds = G.nodes.some((n) => isRegister(n) && n.p?.collection !== 'generated' &&
+    n.p?.collection !== drivePack?.identity && !libraryBanks.has(n.p?.collection));
+  if (missingReeds) messages.push('Missing sustained reeds · use the matching private player or relink the bank in Library.');
   if (banks.length)
     messages.push(
       'Missing banks · ' +

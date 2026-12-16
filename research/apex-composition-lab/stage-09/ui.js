@@ -139,6 +139,7 @@ function val(n) {
   let v = values.get(n.id),
     t = plan.types.get(n.id);
   if (n.mute) return 'Muted';
+  if (n.k === 'map' && n.p.bypass) return 'Bypassed';
   if (n.k === 'coupling') return v ? fmt(v.foundation.hz)+' / '+fmt(v.extension.hz)+' Hz' : 'Waiting for RPM';
   if (n.k === 'cabin') return levelDB(peaks.get(n.id));
   if (n.k === 'mix') return n.p.listen ? 'Input ' + n.p.listen.toUpperCase() : 'A + B';
@@ -155,6 +156,7 @@ function val(n) {
   if (n.k === 'pan' || t === 'Pan')
     return v === 0 ? 'Center' : fmt(Math.abs(v) * 100, 0) + (v < 0 ? '% L' : '% R');
   if (t === 'Auto') return fmt(v, 3);
+  if (t === 'cents') return fmt(v, 2) + ' cents';
   return fmt(v, 2) + ' Hz';
 }
 function graphTitle(n) {
@@ -178,7 +180,7 @@ function jack(n, i) {
     '" data-id="' +
     n.id +
     '" aria-label="' +
-    esc(graphTitle(n)) +
+    esc(containerOf(n.id) ? groupDisplay(containerOf(n.id)) + ' · ' + graphTitle(n) : graphTitle(n)) +
     ' ' +
     (input ? 'input ' : 'output ') +
     label +
@@ -299,7 +301,7 @@ function overview() {
   $('world').style.visibility = panel.hidden ? 'visible' : 'hidden';
   if (panel.hidden) return;
   const items = visibleNodes();
-  const label = (n) => (n.k ? graphTitle(n) : n.name);
+  const label = (n) => (n.k ? graphTitle(n) : groupDisplay(n));
   const cards = items.map((n) => {
     const ids = n.members || [n.id];
     const incoming = g.links
@@ -339,7 +341,7 @@ function overview() {
     g.nodes.length +
     ' nodes · ' +
     g.links.length +
-    ' cables</span><select aria-label="Focus node" id="findNode"><option value="">Find node…</option>' +
+    ' cables</span><button id="editView">Edit at 100%</button><select aria-label="Focus node" id="findNode"><option value="">Find node…</option>' +
     items.map((n) => '<option value="' + n.id + '">' + esc(label(n) + ' · ' + n.id) + '</option>').join('') +
     '</select></div>' +
     '<div class="mapcards">' +
@@ -349,6 +351,7 @@ function overview() {
     cards.filter((_, i) => items[i].k && !sounds.includes(items[i].k) && items[i].k !== 'out').join('') +
     '</div>';
   for (const el of all('[data-focus]', panel)) el.onclick = () => focusNode(el.dataset.focus);
+  $('editView').onclick = () => focusNode(viewBy(selected) && items.some((n) => n.id === selected) ? selected : items[0].id);
   $('findNode').onchange = (e) => {
     if (e.target.value) focusNode(e.target.value);
   };

@@ -9,26 +9,6 @@ function instanceName(base, numbered = true, skip = null) {
     if (!used.has(name.toLowerCase())) return name;
   }
 }
-function prepareInstances(G) {
-  const names = G.groups?.map((a) => a.name.trim().toLowerCase()) || [];
-  const seen = new Set();
-  for (const a of G.groups || []) {
-    const name = a.name.trim();
-    const duplicate = names.filter((t) => t === name.toLowerCase()).length > 1;
-    a.name = name;
-    if (duplicate || seen.has(name.toLowerCase())) {
-      for (let i = 1; ; i++) {
-        const suffix = ' ' + i,
-          candidate = name.slice(0, 32 - suffix.length).trimEnd() + suffix;
-        if (!G.groups.some((b) => b !== a && b.name.toLowerCase() === candidate.toLowerCase())) {
-          a.name = candidate;
-          break;
-        }
-      }
-    }
-    seen.add(a.name.toLowerCase());
-  }
-}
 // Keep the M3 mapping controls directly editable on the parent patch.
 function instrumentRecipe(key) {
   if (key === 'bayan') return bayan();

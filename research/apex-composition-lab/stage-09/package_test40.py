@@ -11,8 +11,9 @@ import os
 parser=argparse.ArgumentParser()
 parser.add_argument('out',type=Path)
 parser.add_argument('library',type=Path)
+parser.add_argument('--milestone',choices=('4.0','4.1'),default='4.0')
 args=parser.parse_args()
-prefix='APEX-Stage09-M4.0-'
+prefix='APEX-Stage09-M'+args.milestone+'-'
 def open_local(folder,kind):
     server=Popen([sys.executable,'launch.py','--no-browser'],cwd=folder,stdout=PIPE,text=True)
     try:
@@ -23,6 +24,18 @@ def open_local(folder,kind):
         p.goto(url)
         if kind=='guide':
             assert p.evaluate('document.images.length===4&&Array.from(document.images).every(i=>i.naturalWidth>0)')
+        elif kind=='comparison' and args.milestone=='4.1':
+            p.click('#play')
+            p.wait_for_function('playing && voices.size===14')
+            p.select_option('#take',index=1)
+            p.select_option('#tap','roadFoundation')
+            p.check('#match')
+            p.wait_for_timeout(150)
+            assert p.evaluate("voices.get('1/roadFoundation').gain.gain.value>.9")
+            p.select_option('#take',index=2)
+            assert p.input_value('#tap')=='master'
+            p.click('#play')
+            assert p.evaluate('!playing && voices.size===0')
         elif kind=='comparison':
             p.click('#play')
             p.wait_for_function('voices.length===10 && document.getElementById("head").value>0')
@@ -45,6 +58,13 @@ def open_local(folder,kind):
                 p.wait_for_function("engineFrame.audio.actual?.dgChoice==='G'")
                 p.keyboard.up('w')
                 p.wait_for_function("engineFrame.audio.actual?.dgChoice==='D'")
+            if args.milestone=='4.1':
+                p.click('[data-reed="resolver"]')
+                p.click('#addReedControl')
+                p.click('#applyControl')
+                p.click('[data-choice="offset"]')
+                p.click('#applyReeds')
+                assert p.evaluate("srcOf('resolver',pitchPort).p.hi===700 && live()")
             p.click('#stop')
         p.close()
     finally:

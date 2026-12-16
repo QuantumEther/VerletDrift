@@ -1,0 +1,47 @@
+# Stage 09 M4.1 · Build musical relationships by ear
+
+[Local player and preparation](LOCAL-PLAYER.md) · [Instrument architecture](INSTRUMENTS.md) · [M4.0 results](MILESTONE-4.0.md)
+
+## Play
+
+Start the prepared private player and wait for Running. Hold A, choose first gear, raise the throttle and release A. Shift to second above 24 km/h. The factory drive opens with the VW and one RPM-driven ElectroBayan. The public player has generated sounds.
+
+Click **ElectroBayan → Control existing → Road speed → Choose relationship**.
+
+- **Add a second Bayan** leaves the original controls in place, gives the new voice its own pair of registers and cabin, and adds a visible 32% mix input. The new base follows 930–6,500 equivalent RPM across 0–200 km/h. Rev in neutral to hear it hold pitch as the RPM voice moves. The RPM voice can fall while the road voice rises on an upshift.
+- **Add pitch offset** keeps the selected base cable. At 100 km/h the new map adds 350 cents. At 200 km/h it adds 700 cents. Set High to zero or a negative value. Bypass from Reed coupling and keep the cable.
+- **Replace pitch source** previews the occupied socket before swapping only the base input. One Undo restores the previous source. The 32% sibling blend and the pitch offset belong to their specific actions.
+- Open **Examples** for the two arrangements and a clutch/brake variation. The confirmation names the project before opening it. Save edits before leaving a project.
+- Use **What controls this sound?** for current source chains, target and playback-target frequencies, bank readiness and mixer level. Open a cable from the relationship row or jump to its source. Group Solo monitors the processed cabin. An individual register tap comes before the common cabin.
+- In the clutch example, Road speed feeds Map Range, then Scale offset. Clutch travel sets the depth. Brake goes through a reversed 1→0 map to Level multiplier, so throttle still controls expression. To let a road Bayan fade in from rest, add its own speed-to-level map. Use a small upper input bound for a fade that finishes early in first gear.
+
+## Control contract
+
+A Reed coupling accepts a single source at each socket. RPM and throttle keep their M4.0 contracts. The optional Pitch offset is an interval in cents with a ±2,400 cent safety bound. The optional Level multiplier is a ratio clamped to [0,1]. A disconnected, bypassed or unavailable offset uses zero. A missing level uses one. A connected zero silences the coupled pair through the existing gain smoothers.
+
+The coupling computes firing frequency from the connected base RPM and multiplies it by 2^(cents/1200). Foundation can fold into [196,392) Hz. Extension receives the unfolded value. The historical note handling, fine adjustment of ±100 cents, fill law and selected Foundation bank follow in their original order. Each hand receives its own target from the same packet. Control packet updates retain the existing minimum 20 ms interval, while playback follows the existing audio-clock smoothers and releases. Application of a large interval can change the Foundation octave or hit a playback-rate bound. Targets and constrained playback targets appear separately in the relationship view. A positive road offset cannot excite a zero base RPM. Both paths release after the vehicle stops.
+
+**Add offsets** sums cents. Empty inputs contribute zero. Bypass passes A. **Scale offset** multiplies a cents signal by a ratio. Empty offset contributes zero and empty depth uses one. Bypass passes Offset. Both saturate at ±2,400 cents. Map Range clamps its input, has editable endpoints and can explicitly declare cents, RPM or ratio as its output. Bypassing a map makes its output unavailable, so the receiving socket uses its default. Incompatible typed arithmetic cables and cycles are rejected before installation. Legacy automatic insertion for earlier destination types remains available.
+
+Instrument actions target the persistent node ID. Duplicate names can be retained and disambiguated in controls. Saved graphs still use the Stage 09 v4 project container. M4.1 loads earlier projects as saved. Graphs with the new ports or arithmetic require M4.1 or a later compatible reader. The public examples use generated resources when downloaded as JSON. Open the named examples from inside the private player to use the prepared VW and reed banks. Saved private projects and sustain bank references should stay local.
+
+## Evidence
+
+The starting commit was `3780cd1b17a984b17e1d5a0453bf5bfc7d0e60c6`. The original private 18-node, 21-cable project reopened on baseline with R4 D/G and all four register buffers active. Both Foundation targets were 248 Hz at idle. In a neutral rev the Extension reached approximately 578 Hz on the RPM instrument and held 124 Hz on the road instrument. The global sound editor resolved to the first coupling, and the two pairs of register buttons had the same labels.
+
+- All 154 historical controls and 41 new cases passed against production code. The historical maximum fill error was zero and fold error 3.85 × 10⁻¹³ cent. A deliberate +0.02 gain error failed the external checker.
+- Independent offline comparisons started both M4 builds with the same recorded buffers, drive input, sample rate and seeds. D/G PCM was identical. Zero-offset pitch targets and anchor choices matched. Residuals relative to M4.0 were below −140 dB RMS on both processed channels. Renderer comparisons use shared prepared bank data within each session and fixed cabin processing. Live Chromium checks separately exercised ignition, both D/G modes, launch, shift, lift, stop, restart and the editor. These are separate from subjective or physical speaker verification.
+- The private listening page loops a matched synthetic drive trace with the actual recordings and three arrangements. Its native-level mix applies fixed driver cabin and output processing. Raw engine PCM is identical across all three. Original and paired pre-cabin RPM register PCM differ by at most 7.46 × 10⁻⁹ in sample amplitude. Adding the offset changes those registers. The page shows target curves on a common clock, independent register taps and optional RMS compensation. It does not contain the original user performance or feed audio back into the driving instrument.
+- The initial comparable sustained check logged 115.0 s of render in 126.5 s on M4.0 and 123.0 s in 129.3 s on M4.1, both under other build/test load. M4.0 had eight strict timestamp discontinuities, no missing blocks and no repeated blocks. M4.1 had six strict discontinuities, three absent blocks and no repeated blocks, with an 8.7 ms longest measured silence. The independent counters had zero ordering errors. No clipping in either run. Timestamp jumps happened in the earlier build too, often repeating a timestamp before catching up. The clock assertion remains strict. These runs do not measure physical output continuity.
+- The public and prepared private editor passed guided transactions, direct socket wiring for cents × clutch ratio, the inverse brake map, graph validation, pre-master isolation, group Solo, repeated names with four instruments at both requested desktop sizes, example opening and save/reopen. The original v4 project remained at 18 nodes and 21 cables and resolved all four registers with the prepared library. M3.2 control, relink, mapping and resource checks passed along with the earlier instrument lifecycle checks.
+- The 100 guided road-sibling insertion/removal cycles kept the original graph counts, rack, engine and bus. The removed register racks had no retained voices after settling. This run reached approximately 1.57 GiB in the largest sampled process. It reached Running in 13.8 s while other tests ran. Cold ignition also completed in approximately 9.9 s in the private editor journey.
+- The existing orchestra and unsupported acoustic layers stay outside this milestone. The installed branch, Pages status and final package checks are listed in the delivery record.
+
+## Reproduce
+
+Use desktop Chromium, Playwright and Python. Build with `python3 build.py`. Rebuild a private player using [the offline preparation guide](LOCAL-PLAYER.md). Use a writable directory outside a Git checkout for captures and private output.
+
+- Set `M41_CASES` and `M41_OBSERVED` to the supplied cases and an external output path. Run `python3 drive_test41.py`. Run the reference pack's `node check.mjs observed.json` outside Git. Set `APEX_ENTRY` to test a prepared private player. An optional `M41_PROJECT` points to the original local v4 project. `M41_SCREENS` and `M41_EXAMPLES` capture only generated-edition material.
+- Set `M4_VECTORS` for `python3 drive_test40.py`. Run the M3.2 control, mapping and resource regressions on the public player. For cleanup use `M41_SIBLINGS=1 python3 drive_cycles.py`. For a sustained run with both an offset and a second Bayan use `M41_LIVE_OFFSET=1 python3 cockpit_sustain.py` with `M3_PROOF` outside Git.
+- For the private three-way comparison set `M41_MUSICAL=1`, `APEX_ENTRY` to the prepared local player and `M3_PROOF` to an external folder. Run `python3 compare_drive.py` followed by `python3 compare_music.py`. Open Listen.html locally. The bench requires the checked-out historical kernels, NumPy and a private prepared player. Keep the generated audio and plots private.
+- See `release_drive.py --help` and `package_test40.py --help`. Use the M4.1 option for releases and the private master for the relocated offline checks.

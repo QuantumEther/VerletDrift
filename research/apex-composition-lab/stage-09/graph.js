@@ -26,7 +26,7 @@ const spec = {
   coupling: [
     'Reed coupling',
     'Reeds',
-    { RPM: 'RPM', Throttle: 'Ratio' },
+    { RPM: 'RPM', Throttle: 'Ratio', 'Pitch offset': 'cents', 'Level multiplier': 'Ratio' },
     'tune',
     'Firing frequency × harmonic ratio. Sends both pitches and pressure gains every 20 ms or later.'
   ],
@@ -86,6 +86,8 @@ const spec = {
     'map',
     'Scales a control to the destination range. Endpoints can be reversed.'
   ],
+  addCents: ['Add offsets', 'cents', { A: 'cents', B: 'cents' }, 'plus', 'Adds two pitch intervals in cents. An empty input contributes zero.'],
+  multiplyCents: ['Scale offset', 'cents', { Offset: 'cents', Depth: 'Ratio' }, 'tune', 'Scales a pitch interval by a ratio from 0 to 1. Empty depth uses 1.'],
   scale: [
     'Maqam',
     'Hz',
@@ -157,7 +159,10 @@ const spec = {
     'Final patch signal. The master fader and safety compressor follow this point.'
   ]
 };
+const centsBounds = [-2400, 2400];
+const centsMath = ['addCents', 'multiplyCents'];
 const ranges = {
+  cents: centsBounds,
   Ratio: [0, 1],
   Gear: [-1, 6],
   RPM: [930, 6500],
@@ -434,8 +439,8 @@ function endpoint(G, n, seen = new Set()) {
       let t = sourceBy(G, l.b);
       return t.k === 'map' ? 'Number' : ins(t)[l.i];
     });
-  const types = [...new Set(destinations.filter((v) => v !== 'Number'))];
-  if (types.length > 1) throw Error('This map already has a different output unit. Use a second Map Range.');
+  const types = [...new Set([n.p.unit, ...destinations].filter((v) => v && v !== 'Number'))];
+  if (types.length > 1) throw Error('Map output units disagree. Match the destination or use a separate Map Range.');
   return types[0] || 'Auto';
 }
 function compile(G) {
@@ -523,6 +528,12 @@ function compile(G) {
         (p.rateMode !== undefined && !Object.hasOwn(rateModes, p.rateMode)))
     )
       fail('Invalid mapping options.');
+    if ((n.k === 'map' || centsMath.includes(n.k)) && p.bypass !== undefined && typeof p.bypass !== 'boolean')
+      fail('Invalid bypass setting.');
+    if (n.k === 'coupling' && p.pitchBypass !== undefined && typeof p.pitchBypass !== 'boolean')
+      fail('Invalid pitch bypass setting.');
+    if (n.k === 'map' && p.unit !== undefined && !['cents', 'Ratio', 'RPM'].includes(p.unit))
+      fail('Unknown map output unit.');
     if (n.k === 'map' && p.min === p.max) fail('Input endpoints must differ.');
     if (n.k === 'osc' && !['sine', 'triangle', 'square', 'sawtooth'].includes(p.wave))
       fail('Unsupported oscillator.');
@@ -702,7 +713,6 @@ function replaceGraph(G) {
   future = [];
   g = G;
   plan = p;
-  prepareInstances(g);
   reconcilePads();
   if (first('motor')) g.engine = copy(first('motor').p.source);
   room = rootView = null;
@@ -729,6 +739,8 @@ function mapRate(value, mode) {
 const mappedValue = (p, v) => wireMapValue({ fromLow: p.min, fromHigh: p.max, toLow: p.lo, toHigh: p.hi }, v);
 const pitchRange = [16, 12000];
 const socketBounds = {
+  'Pitch offset': { suggested: [0, 700], permitted: centsBounds },
+  Offset: { suggested: [0, 700], permitted: centsBounds },
   Pitch: { suggested: [90, 740], permitted: pitchRange },
   Cutoff: { suggested: [200, 8000], permitted: limits.cut },
   RPM: { suggested: ranges.RPM, permitted: limits.rpm },
@@ -772,6 +784,11 @@ function connect(a, b, i) {
     warn('Connect Reed coupling directly to a register Drive input.');
     return;
   }
+  if ((to === 'cents' || from === 'cents' || centsMath.includes(B.k)) && from !== to &&
+      !(A.k === 'map' && from === 'Auto') && to !== 'Number') {
+    warn('Cannot connect ' + unitLabel(from) + ' to ' + unitLabel(to) + '. Use an explicit Map Range.');
+    return;
+  }
   const insert = from !== to && to !== 'Number' && cls(from) === 'cc' && cls(to) === 'cc' && A.k !== 'map';
   const ok = change(() => {
     releaseAutomation(b);
@@ -795,8 +812,7 @@ function connect(a, b, i) {
       g.links.push(link(a, id, 'Value'), link(id, b, i));
       selected = id;
       const m = by(id);
-      m.x = (A.x + B.x) / 2;
-      m.y = Math.max(A.y, B.y) + 170;
+      placeControl(m, (A.x + B.x) / 2, Math.max(A.y, B.y) + 170);
       if (room) assembly(room).members.push(id);
     } else {
       if (B.k === 'map' && B.p.autoIn) fitMapInput(B, A);
