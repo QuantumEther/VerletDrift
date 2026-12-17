@@ -1,4 +1,4 @@
-"""Launch extracted and moved public/private M4.4 players over local HTTP."""
+"""Launch extracted and moved public/private M4.5 players over local HTTP."""
 import os
 from argparse import ArgumentParser
 from pathlib import Path
@@ -23,7 +23,7 @@ def check_player(folder, label, private):
         p.on('request',lambda req: errors.append('Unexpected external request') if not
              req.url.startswith((url,'data:','blob:','about:')) else None)
         p.goto(url)
-        assert 'M4.4 · SmartCG-1' in p.title()
+        assert 'M4.5 · SmartCG-1' in p.title()
         p.click('#go')
         p.wait_for_function("""vehicle.mode==='running' && values.get('fineleft')===248 &&
           peak(finalMeter)>1e-5 && rack.get('low').current && rack.get('high').current""",timeout=60000)
@@ -55,7 +55,7 @@ with TemporaryDirectory() as place, sync_playwright() as pw:
     base=Path(place)
     for kind in ('Public','Private'):
         path=base/kind
-        with ZipFile(args.releases/('APEX-Stage09-M4.4-'+kind+'.zip')) as z:
+        with ZipFile(args.releases/('APEX-Stage09-M4.5-'+kind+'.zip')) as z:
             assert not z.testzip()
             z.extractall(path)
         check_player(path,kind,kind=='Private')

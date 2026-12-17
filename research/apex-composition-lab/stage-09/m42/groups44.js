@@ -57,11 +57,17 @@ function read44(a,p){
   const type=input?ins(n)[p.port]:endpoint(g,n,undefined,p.port);
   const id=input?l?.a:n.id;
   if(type==='Audio')return id&&running&&rack.get(id)?.meter?levelDB(peak(rack.get(id).meter)):'Audio';
-  const value=id?value42(id,input?sourcePort(l):p.port):inputPolicy42(n,p.port);
+  const raw=id?value42(id,input?sourcePort(l):p.port):inputPolicy42(n,p.port);
+  const value=input&&raw===bypass45?inputPolicy42(n,p.port):raw;
   if(typeof value==='string')return type+' · '+value;
   return Number.isFinite(value)?fmt(value,3)+' '+type:value==null?type+' · —':format42(value,type);
 }
 function paint44(){
+  for(const el of all('#inside [data-reading45]')){
+    const [id,pid]=el.dataset.reading45.split('/');
+    const a=assembly(id),p=a?.interface?.find(p=>p.id===pid);
+    if(p){const reading=read44(a,p);if(el.textContent!==reading)el.textContent=reading;}
+  }
   const readout=$('traceValue44');
   if(trace44&&readout){
     const [id,pid]=trace44.split('/'),a=presentationGroup44(assembly(id)),p=a?.interface.find(p=>p.id===pid);
@@ -243,7 +249,7 @@ function toggle44(id){
     $('world').animate([{opacity:.55},{opacity:1}],{duration:225});
   transform();
 }
-function tracePort44(key){
+function tracePort44(key, includeControls=false){
   const [id,pid]=key.split('/'),a=presentationGroup44(assembly(id)),p=a?.interface?.find(x=>x.id===pid);
   if(!p){endTrace44();return;}
   cancelLink();wireSel=null;trace44=key;
@@ -253,7 +259,7 @@ function tracePort44(key){
   for(const n of walk)for(const l of g.links){
     const next=incoming?l.b:l.a;
     if((incoming?l.a:l.b)!==n||!a.members.includes(next))continue;
-    if(!incoming&&ins(by(l.b))[l.i]!=='Audio'&&out(by(p.n))==='Audio')continue;
+    if(!includeControls&&!incoming&&ins(by(l.b))[l.i]!=='Audio'&&out(by(p.n))==='Audio')continue;
     edges.add(routingKey431(l));
     if(!visited.has(next)){visited.add(next);walk.push(next);}
   }
@@ -273,7 +279,9 @@ function tracePort44(key){
     (room?'':('<button class="wide" data-follow44="'+key+'">Follow inside ↗</button>'))+
     section((incoming?'Group Input → ':'Group Output ← ')+esc(p.port))+
     '<button class="wide" data-reveal44="'+p.n+'">'+label(p.n)+'</button>'+
-    section(incoming?'Downstream dependencies':'Upstream dependencies')+
+    (!incoming&&out(by(p.n))==='Audio'?'<button class="wide" data-dependencies45="'+key+'">'+
+      (includeControls?'Show audio path only':'Show pitch, gain and bank dependencies')+'</button>':'')+
+    section(incoming?'Downstream dependencies':includeControls?'Signal and control dependencies':out(by(p.n))==='Audio'?'Upstream audio path':'Upstream dependencies')+
     walk.slice(1).map(n=>'<button class="wide" data-reveal44="'+n+'">'+label(n)+'</button>').join('')+
     '<button class="wide" data-end44>End trace</button>';
 }
@@ -325,6 +333,7 @@ function setup44(){
       focusPanel44(id,p.dir);tracePort44(d.follow44);
     }
     if(d.trace44)tracePort44(d.trace44);
+    if(d.dependencies45)tracePort44(d.dependencies45,el.textContent.startsWith('Show pitch'));
 
     if(d.end44!==undefined){endTrace44();inspect();}
     if(d.reveal44){
@@ -363,7 +372,7 @@ function setup44(){
 function traceChoices44(a){
   return '<button class="wide" data-toggle44="'+a.id+'">'+(open44.has(a.id)?'Collapse':'Expand')+' inline</button>'+
     section('Follow signal')+(a.interface||[]).map(p=>'<button class="wide" data-trace44="'+a.id+'/'+p.id+'">'+
-      esc(p.label)+' · '+esc(read44(a,p))+'</button>').join('');
+      esc(p.label)+' · <span data-reading45="'+a.id+'/'+p.id+'">'+esc(read44(a,p))+'</span></button>').join('');
 }
 function cableChoice44(l){
   const owners=new Set([containerOf(l.a),containerOf(l.b)]);

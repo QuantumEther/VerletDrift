@@ -2,6 +2,8 @@
 
 [Open M4.4 Smart Cable Groups](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/m42/) or read the [instrument guide](MILESTONE-4.4.md) and [cable routing guide](MILESTONE-4.3.1.md).
 
+[Open M4.5](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/m42/) and read the [M4.5 guide](MILESTONE-4.5.md).
+
 Open **index.html** for the generated demonstration or **APEX-Private.html** for a prepared personal drive. Start at low volume. Click **Start engine** once. When Running appears, hold **A**, press **1**, apply **W**, release **A** and shift with **2** above 24 km/h.
 
 [Local setup and driving guide](LOCAL-PLAYER.md) · [M4.0 implementation and measurements](MILESTONE-4.0.md)

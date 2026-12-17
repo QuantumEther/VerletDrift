@@ -93,14 +93,16 @@ function refreshInspector42(n) {
   const set = (id, text) => { const e = $(id); if (e && e.textContent !== text) e.textContent = text; };
   if (wireSel) {
     const port = sourcePort(wireSel), t = endpoint(g,n,undefined,port);
-    if (t !== 'Audio') set('receiving', format42(value42(n.id,port),t));
+    if (t !== 'Audio') set('receiving', value42(n.id,port)===bypass45?'Bypassed · receiver policy':format42(value42(n.id,port),t));
     return;
   }
   Object.entries(ins(n)).forEach(([port,type],i) => {
     const fallback = inputPolicy42(n,port);
-    const v = from42(n,port, typeof fallback === 'string' ? undefined : fallback);
+    const l = inputLink42(n.id,port), raw=l&&value42(l.a,sourcePort(l));
+    const local=typeof fallback==='string'?undefined:fallback;
+    const v = port==='Pitch'?pitch45(n):from42(n,port,local);
     set('in42-' + i, port === 'Bank' ? resolveBank42(n).text :
-      format42(v,type) + (inputLink42(n.id,port) ? ' · Cable' : ' · Local'));
+      format42(v,type) + (raw===bypass45 ? ' · Local via bypass' : l ? ' · Cable' : ' · Local'));
   });
   for (const port of outputs42(n)) {
     const t = endpoint(g,n,undefined,port);

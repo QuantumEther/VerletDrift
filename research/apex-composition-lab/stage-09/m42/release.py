@@ -18,9 +18,9 @@ dest = args.destination.resolve()
 if any((p/'.git').is_file() or (p/'.git/HEAD').exists() for p in [dest,*dest.parents]):
     parser.error('Write delivery files outside Git')
 dest.mkdir(exist_ok=True,parents=True)
-prefix = 'APEX-Stage09-M4.4-'
+prefix = 'APEX-Stage09-M4.5-'
 guide = '''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
-<link rel=icon href="data:,"><title>APEX M4.4 · Smart Cable Groups</title>
+<link rel=icon href="data:,"><title>APEX M4.5 · Smart Cable Groups</title>
 <style>body{margin:5vh auto;padding:0 16px;max-width:1000px;background:#101719;color:#d8e5e4;font:16px/1.55 system-ui}
 h1,h2{color:#6de4c5}img{width:100%;height:auto;border-radius:9px}p,ol{max-width:77ch}</style>
 <h1>Follow a signal through an instrument</h1>
@@ -28,17 +28,10 @@ h1,h2{color:#6de4c5}img{width:100%;height:auto;border-radius:9px}p,ol{max-width:
 <nav><button id="prev">← Previous</button> <select aria-label="Walkthrough step" id="step"></select> <button id="next">Next →</button></nav>
 <style>nav{position:sticky;top:0;background:#101719;padding:12px 0}button,select{font:inherit;background:#203135;border:1px solid #487068;color:#dcfcf6;border-radius:6px;padding:7px;max-width:100%}button:disabled{opacity:.5}img{cursor:zoom-in}img.large{width:1440px;cursor:zoom-out}</style>'''
 steps = [
- ('before','Previous workspace','In M4.3.1 the internal multiplier is visible. Its Pressure curve connection disappears at the boundary.'),
- ('collapsed','Find the instrument','Select ElectroBayan from the graph overview or click its Cockpit button. Select Expand inline or click ⊞ on the card.'),
- ('inline','Stay in the patch','The enclosure contains the same processors. Drag its title to move it. Use Inputs and Outputs above the canvas to zoom in at either end.'),
- ('inputs','Read the interface','Group Input shows external sources and local settings. In the drive patch Transpose uses 0 cents and Level uses 1. Drag either interface header to reposition the card.'),
- ('trace1','Follow Pitch','Select Pitch to see Firing frequency and its destination. Select the destination in the inspector to focus the first Transpose.'),
- ('trace3','Trace Expression','Choose Expression to see both gain branches. Pick Pressure curve to reveal the source, then Follow inside to return. End trace restores the normal inspector.'),
- ('trace5','Trace Mix backwards','Choose Outputs and click Mix. Follow the external destination or trace Reed cabin back to the internal mixer and register voices.'),
- ('after','Enter and edit','Double-click the instrument title or choose Edit inside. The Patch breadcrumb returns to the parent. Inline and dedicated editing share the same positions and wiring.'),
- ('waypoint','Preserve a cable','Drag an internal cable to add a waypoint. Select Lock route in the inspector. Use the same handle in either presentation.'),
- ('two','Compare instruments','Open Examples → Two Bayans · shared controllers. Expand both instruments and change the gain of one. Use the separate Inputs and Outputs controls to compare them.'),
- ('frozen','Save a performance layout','Choose Routing → Frozen, then Layout Lock. Save → Download project. Open the saved file again to recover the view. Try the included Frozen-group.json with the public player and unlock the layout to make changes.')
+ ('guided-map','Connect Road speed','Open Instruments and choose Modular ElectroBayan · driving. Select the new instance, then Build → Control existing. Choose its Transpose socket, Road speed, and an editable 0 to 700 cent map.'),
+ ('group-input','Inspect the second instrument','Expand the instrument and choose Inputs. Pitch retains Firing frequency and Expression retains Pressure curve.'),
+ ('gain-trace','Follow Expression','Select Expression to see its source and both register gains. In Edit inside, adjust the first Multiply ratios node’s Local B to set this instance’s Level.'),
+ ('primitives-1440','Wire a patch','Start empty and add Keyboard, Maqam, voice, filter and Output. Arrange and Fit. Drag the output jacks to the next compatible input.')
 ]
 for key,title,description in steps:
     png=(args.screens/(key+'.png')).read_bytes()
@@ -63,7 +56,7 @@ document.querySelector('#next').onclick=()=>show(picker.selectedIndex+1);
 show(0);
 </script>'''
 (dest/(prefix+'Walkthrough.html')).write_text(guide)
-start='''# Play APEX Stage 09 M4.4
+start='''# Play APEX Stage 09 M4.5
 
 Open the included HTML in desktop Chromium. If browser restrictions prevent local audio, run `python3 launch.py` in this folder and use the printed loopback address. Start at low volume.
 
@@ -82,7 +75,7 @@ for private in (False,True):
     entry='APEX-Private.html' if private else 'index.html'
     source=args.private if private else root/'index.html'
     raw=source.read_bytes()
-    assert 'M4.4 · SmartCG-1'.encode() in raw
+    assert 'M4.5 · SmartCG-1'.encode() in raw
     assert (b'const drivePack=/*LOCAL_DRIVE*/null;' in raw) != private
     shutil.copyfile(source,dest/(name+'.html'))
     with ZipFile(dest/(name+'.zip'),'w',ZIP_DEFLATED,compresslevel=3) as z:
@@ -90,8 +83,8 @@ for private in (False,True):
         z.write(stage/'launch.py','launch.py')
         z.writestr('START-HERE.md',start)
         z.writestr('Guide/Walkthrough.html',guide)
-        z.write(stage/'MILESTONE-4.4.md','Guide/MILESTONE-4.4.md')
-        for example in ('Frozen-group.json',):
+        z.write(stage/'MILESTONE-4.5.md','Guide/MILESTONE-4.5.md')
+        for example in ('Two-Bayans.json',):
             z.write(args.screens/example,'Examples/'+example)
         for p in sorted(args.examples.glob('*.json')):
             e=json.loads(p.read_text())

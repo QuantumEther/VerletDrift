@@ -75,7 +75,7 @@ function masterSummary43() {
     const other=nodes.filter(n=>!assigned.includes(n));
     const states=other.reduce((result,n)=>{
       const source=effectiveSource43(n), id=source.p.collection;
-      const label=id==='generated'?'generated':libraryBanks.has(id)||id===drivePack?.identity?'custom or bundled':'unavailable';
+      const label=id==='generated'?'generated':reedBinding45(g,n).label?'custom or bundled':'unavailable';
       result[label]=(result[label]||0)+1;
       return result;
     },{});

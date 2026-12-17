@@ -226,4 +226,5 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
     from m42.master_build import adapt_master
     from m42.routing_build import adapt_routing
     from m42.groups_build import adapt_groups
-    return adapt_groups(filename,adapt_routing(filename, adapt_master(filename,source)))
+    from m42.stability_build import adapt_stability
+    return adapt_stability(filename, adapt_groups(filename,adapt_routing(filename, adapt_master(filename,source))))

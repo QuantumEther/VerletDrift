@@ -34,9 +34,17 @@ const inputLink42 = (id, port) => g.links.find((l) => l.b === id && l.i === port
 const isOutput42 = (port) => port === 'out' || port === 'unfolded';
 const outputs42 = (n) => n.k === 'out' ? [] : n.k === 'octave' ? ['out', 'unfolded'] : ['out'];
 const value42 = (id, port = 'out') => values.get(port === 'out' ? id : id + '/' + port);
+const bypass45 = Symbol('Map Range bypass');
+function pitch45(n) {
+  const l = inputLink42(n.id, 'Pitch');
+  if (!l) return n.p.hz;
+  const value = value42(l.a, sourcePort(l));
+  return value === bypass45 ? n.p.hz : value;
+}
 function from42(n, key, fallback) {
   const l = inputLink42(n.id, key);
-  return (l && value42(l.a, sourcePort(l))) ?? fallback;
+  const value = l && value42(l.a, sourcePort(l));
+  return value === bypass45 ? fallback : value ?? fallback;
 }
 function titlePort42(n, port) {
   if (n.k === 'octave' && isOutput42(port)) return port === 'out' ? 'Folded' : 'Unfolded';
@@ -78,7 +86,7 @@ function eval42(n) {
       return x('Enable', true) === true && positive42(rpm) ? (rpm * p.cylinders / 120) * p.harmonic : undefined;
     }
     case 'transpose': {
-      const hz = inputLink42(n.id, 'Pitch') ? pitch : p.hz;
+      const hz = pitch45(n);
       return positive42(hz) ? hz * 2 ** (boundedControl(x('Interval', p.interval), p.interval, ...centsBounds) / 1200) : undefined;
     }
     case 'octave':
@@ -98,7 +106,7 @@ function eval42(n) {
     case 'roots': return bank42(n);
     case 'reedFill':
       return positive42(pitch) ? extensionGain(pitch, x('Bank', []), p.fill) : 0;
-    case 'reedSample': return inputLink42(n.id, 'Pitch') ? pitch : p.hz;
+    case 'reedSample': return pitch45(n);
   }
 }
 function sample42(n) {
@@ -142,13 +150,9 @@ function pitchSource42(G, id) {
 }
 
 function resolveBank42(n) {
-  const l = inputLink42(n.id,'Bank');
-  const source = l ? by(l.a) : n;
-  const collection = source?.p.collection;
+  const {edge:l,source,label} = reedBinding45(g,n);
   const actual = l ? value42(l.a,sourcePort(l)) : n.k === 'reedSample' ? bank42(n) : [];
   const anchors = Array.isArray(actual) ? actual : [];
-  const label = collection === 'generated' ? 'Generated sustain' :
-    collection && collection === drivePack?.identity ? 'Prepared V16' : libraryBanks.get(collection)?.name;
   const status = anchors.length ? anchors.length+' anchors' :
     (warm42.pending || busy) && label ? 'Loading' :
     label ? 'No usable anchors' : n.k === 'reedFill' ? 'Historical empty-bank fallback' : 'Missing bank';

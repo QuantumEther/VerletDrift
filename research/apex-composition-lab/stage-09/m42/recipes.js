@@ -6,7 +6,11 @@ function builder42(title) {
 }
 function addPublish42(a, dir, n, port, label) {
   const bindings = a.interface ??= [];
-  const last = Math.max(a.portSerial || 0, ...bindings.map((p) => +p.id.slice(1)));
+  const existing = new Set(bindings.map(p => p.id));
+  const history = Number.isSafeInteger(a.portSerial) && a.portSerial >= 0 && a.portSerial < 1e9 ? a.portSerial : 0;
+  let last = Math.max(history, ...bindings.map(p => Number(p.id.slice(1))).filter(Number.isSafeInteger));
+  if (last >= Number.MAX_SAFE_INTEGER) throw Error('Published socket ID limit reached.');
+  while (existing.has('p' + (last + 1))) last++;
   a.portSerial = last + 1;
   const id = 'p' + a.portSerial;
   bindings.push({id, dir, n, port, label});

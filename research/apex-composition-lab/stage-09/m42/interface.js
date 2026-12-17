@@ -77,7 +77,7 @@ function showInterface42(a) {
       '<button data-binding-down="' + i + '" aria-label="Move ' + esc(p.label) + ' down">↓</button>' +
       '<button data-binding-hide="' + i + '">Hide</button></div>' +
       '<button data-binding-node="' + p.n + '">Open ' + esc(label(p)) + '</button><small>' +
-      esc(p.dir + ' · ' + p.id + ' · ' + affected42(a, p).length + ' external cables') + '</small>' +
+      esc(p.dir + ' · ' + p.id + ' · ' + affected42(a, p).length + (affected42(a, p).length === 1 ? ' external cable' : ' external cables')) + '</small>' +
       (p.dir === 'out' && out(by(p.n)) === 'Audio' ?
         (mainOutput42(a)?.id === p.id ? '<small>Main output for insertion</small>' :
           '<button data-binding-main="' + p.id + '">Use as main output</button>') : '') + '</div>'
