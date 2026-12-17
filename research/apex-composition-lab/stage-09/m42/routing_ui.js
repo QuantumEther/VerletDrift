@@ -4,7 +4,7 @@ const routingViews431 = new Map();
 const routingStats431 = {passes:0, evaluated:0, changed:0, searches:0, solves:0, solveMs:0, geometryMs:0};
 const routing431 = () => ({...routingDefaults431,...g.routing});
 const routingKey431 = l => JSON.stringify([l.a,sourcePort(l),l.b,l.i]);
-const routingScope431 = () => room || '';
+const routingScope431 = () => context44?.id ?? room ?? '';
 let routeDrag431, routeFrame431 = 0, placement431, routeHover431;
 const svg431 = name => document.createElementNS('http://www.w3.org/2000/svg',name);
 const sameRoute431 = (a,b) => JSON.stringify(a)===JSON.stringify(b);
@@ -31,28 +31,31 @@ function validateRouting431(G,fail) {
   }
 }
 function routeRecord431(l,create=false) {
-  const scope=routingScope431() || '@root';
+  const scope=scopeOf44(l) || '@root';
   if(!create)return l.visual?.routes?.[scope] || {};
   l.visual ??= {};
   l.visual.routes ??= {};
   return l.visual.routes[scope] ??= {};
 }
-function routeState431() {
-  const key=routingScope431();
+function routeState431(key=routingScope431()) {
   if(!routingViews431.has(key))routingViews431.set(key,{cards:new Map(), sockets:new Map(), edges:new Map()});
   return routingViews431.get(key);
 }
 function measureRouting431(state) {
   const zoomNow = new DOMMatrixReadOnly(getComputedStyle($('world')).transform).a || 1;
   const cards=new Map(), sockets=new Map();
-  for(const el of all('#nodes .node')){
-    const id=el.dataset.node, n=viewBy(id), box=el.getBoundingClientRect();
+  for(const el of scene44().nodes.querySelectorAll('.node')){
+    const id=el.dataset.node, n=scene44().positions.get(id)||viewBy(id), box=el.getBoundingClientRect();
     const card={id,l:n.x,t:n.y,r:n.x+el.offsetWidth,b:n.y+el.offsetHeight};
     cards.set(id,card);
     for(const jack of el.querySelectorAll('.jack[data-id][data-port]')){
       const {id:node,port}=jack.dataset, row=jack.getBoundingClientRect(), output=isOutput42(port);
-      sockets.set(JSON.stringify([node,port]),{id,output,dy:(row.top+row.height/2-box.top)/zoomNow});
+      sockets.set(JSON.stringify([node,port]),{id,output,dy:Math.round((row.top+row.height/2-box.top)/zoomNow*64)/64});
     }
+  }
+  for(const panel of scene44().panels||[]){
+    const id='@'+panel.dataset.side,l=parseFloat(panel.style.left),t=parseFloat(panel.style.top);
+    cards.set(id,{id,l,t,r:l+panel.offsetWidth,b:t+panel.offsetHeight});
   }
   state.cards=cards;state.sockets=sockets;
   for(const key of routingViews431.keys())if(key&&!assembly(key))routingViews431.delete(key);
@@ -72,11 +75,11 @@ function addCable431(state,x) {
   return {group,hit,line};
 }
 function rebuildLayer431(state) {
-  const svg=$('lines');
+  const svg=scene44().svg;
   if(svg.firstChild===state.cables)return;
   state.crossPending=true;
   state.cables=svg431('g');state.masks=svg431('defs');state.pins=svg431('g');
-  const draft=svg431('path');draft.id='draft';draft.setAttribute('class','wire cc active');
+  const draft=svg431('path');draft.id=scene44().shell?'draft-'+scene44().id:'draft';draft.setAttribute('class','wire cc active');
   svg.replaceChildren(state.cables,state.masks,draft,state.pins);
   for(const x of state.edges.values())x.dom=null;
 }
@@ -96,7 +99,7 @@ function separateCrossings431(state) {
     }
     if(!points.length)return;
     const mask=svg431('mask'), base=svg431('rect'), r=x.route.bounds;
-    mask.id='route-gap-'+index;
+    mask.id='route-gap-'+scene44().id+'-'+index;
     for(const [k,v] of Object.entries({maskUnits:'userSpaceOnUse',x:r.l-20,y:r.t-20,width:r.r-r.l+40,height:r.b-r.t+40}))mask.setAttribute(k,v);
     for(const k of ['x','y','width','height'])base.setAttribute(k,mask.getAttribute(k));
     base.setAttribute('fill','white');mask.append(base);
@@ -107,8 +110,11 @@ function separateCrossings431(state) {
     state.masks.append(mask);x.dom.line.setAttribute('mask','url(#'+mask.id+')');
   });
 }
-function traceRouting431() {
-  const state=routeState431(), sel=wireSel&&routingKey431(wireSel), focus=sel||routeHover431;
+function traceRouting431(){
+  for(const scene of scenes44.values())traceScene44(scene);
+}
+function traceScene44(scene) {
+  const state=routeState431(scene.id), sel=wireSel&&routingKey431(wireSel), focus=sel||routeHover431;
   if(!state.pins)return;
   for(const [key,x] of state.edges){
     x.dom?.group.classList.toggle('dim431',!!focus&&focus!==key);
@@ -122,7 +128,20 @@ function traceRouting431() {
     v.setAttribute('cx',cx);v.setAttribute('cy',cy);v.setAttribute('r',6);state.pins.append(v);
   });
 }
-function updateRouting431({measure=false, moved, preview=false, force, noCapture=false}={}) {
+function updateRouting431(options={}){
+  if(options.moved&&active44()){
+    arrangeScenes44();
+    options={...options,measure:true,moved:null};
+  }
+  try{
+    for(const scene of scenes44.values()){
+      context44=scene;
+      routeScene44(options);
+      if(scene.a)routeBindings44(scene,routeState431(),options.preview,options.force==='all');
+    }
+  }finally{context44=null;}
+}
+function routeScene44({measure=false, moved, preview=false, force, noCapture=false}={}) {
   const begin=performance.now(), state=routeState431(), prefs=routing431();
   routingStats431.passes++;
   rebuildLayer431(state);
@@ -138,7 +157,8 @@ function updateRouting431({measure=false, moved, preview=false, force, noCapture
   const edges=new Map(), fans=new Map();
   g.links.forEach((l,i)=>{
     const source=JSON.stringify([l.a,sourcePort(l)]), target=JSON.stringify([l.b,l.i]);
-    const from=viewId(l.a),to=viewId(l.b);
+    if(scopeOf44(l)!==scene44().id)return;
+    const from=scene44().a?l.a:viewId(l.a),to=scene44().a?l.b:viewId(l.b);
     if(from===to&&!room)return;
     const s=terminal431(state,source),e=terminal431(state,target);
     if(!s||!e)return;
@@ -201,7 +221,7 @@ function updateRouting431({measure=false, moved, preview=false, force, noCapture
   if(!preview&&(changed||state.lastBridges!==prefs.bridges||state.crossPending)){
     separateCrossings431(state);state.lastBridges=prefs.bridges;state.crossPending=false;
   }else if(preview&&changed)state.crossPending=true;
-  traceRouting431();
+  traceScene44(scene44());
   routingStats431.solveMs+=solveCost;
   routingStats431.geometryMs+=performance.now()-begin-solveCost;
   $('routingOptions431').textContent='Routing · '+({live:'Live',release:'On release',frozen:'Frozen'})[prefs.mode];
@@ -233,7 +253,7 @@ function openRouting431(){
   menu.hidden=false;
   menu.innerHTML='<strong>Cable routing</strong><label>Appearance <select data-pref431="style"><option value="adaptive">Adaptive</option><option value="technical">Technical</option></select></label>'+
     '<label>Computation <select data-pref431="mode"><option value="live">Live</option><option value="release">On release</option><option value="frozen">Frozen</option></select></label>'+
-    [['suggest','Placement suggestions'],['magnet','Magnetic placement (Alt bypasses)'],['bridges','Separate cable crossings']].map(([key,title])=>
+    [['suggest','Placement suggestions'],['magnet','Magnetic placement (Alt bypasses)'],['bridges','Separate cable crossings'],['noMotion','Reduce group motion']].map(([key,title])=>
       '<label><input type="checkbox" data-pref431="'+key+'">'+title+'</label>').join('')+
     '<small>Drag a cable or double-click it to set a waypoint. Double-click a waypoint to remove it.</small>';
   for(const field of menu.querySelectorAll('[data-pref431]')){
@@ -245,7 +265,7 @@ function openRouting431(){
 }
 function routeInspector431(l){
   const disabled=routing431().layout?' disabled':'';
-  const x=routeState431().edges.get(routingKey431(l)),v=routeRecord431(l);
+  const x=routeState431(scopeOf44(l)).edges.get(routingKey431(l)),v=routeRecord431(l);
   return section('Cable routing')+'<p>'+[v.lock?'Route locked':routing431().mode==='frozen'?'Frozen route':'Automatic route',
     x?.route?.suspended?'Waypoint suspended':v.via?.length?v.via.length+' waypoint(s)':'',
     x?.route?.buried?'Socket covered by a card':'',
@@ -262,7 +282,7 @@ function initializeRouting431(){
   $('inside').addEventListener('click',e=>{
     const action=e.target.closest('[data-route431]')?.dataset.route431;
     if(!action||!wireSel||routing431().layout)return;
-    const key=routingKey431(wireSel),x=routeState431().edges.get(key);
+    const key=routingKey431(wireSel),x=routeState431(scopeOf44(wireSel)).edges.get(key);
     if(!x)return;
     routeCommand431(()=>{
       const v=routeRecord431(x.l,true);
@@ -273,11 +293,11 @@ function initializeRouting431(){
       if(action==='reset')delete v.via;
     },action==='lock'?undefined:key);
   });
-  $('lines').addEventListener('pointerover',e=>{
+  $('world').addEventListener('pointerover',e=>{
     const index=e.target.dataset.wire;
     if(index!=null){routeHover431=routingKey431(g.links[+index]);traceRouting431();}
   });
-  $('lines').addEventListener('pointerout',e=>{
+  $('world').addEventListener('pointerout',e=>{
     if(e.target.dataset.wire!=null&&routeHover431){routeHover431=null;traceRouting431();}
   });
   document.addEventListener('pointerdown',e=>{
@@ -292,7 +312,8 @@ function initializeRouting431(){
 }
 function pointRouting431(e){
   const r=viewport.getBoundingClientRect();
-  return [(e.clientX-r.left-ox)/zoom,(e.clientY-r.top-oy)/zoom].map(x=>Math.round(x*10)/10);
+  const scene=scenes44.get(scopeOf44(wireSel));
+  return [(e.clientX-r.left-ox)/zoom-(scene?.dx||0),(e.clientY-r.top-oy)/zoom-(scene?.dy||0)].map(x=>Math.round(x*10)/10);
 }
 function putWaypoint431(x,p,pin){
   const v=routeRecord431(x.l,true);
@@ -318,7 +339,7 @@ function startRoutePointer431(e,index){
   const l=index!=null?g.links[+index]:pin!=null?wireSel:null;
   if(!l)return false;
   if(wireSel!==l)select(l.a,l);
-  const key=routingKey431(l), x=routeState431().edges.get(key);
+  const key=routingKey431(l), x=routeState431(scopeOf44(wireSel)).edges.get(key);
   if(!x||routing431().layout||x.visual.lock)return true;
   routeDrag431={key,l,pin:pin==null?null:+pin,before:snapshot(),visual:l.visual?copy(l.visual):undefined,
     x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -337,7 +358,7 @@ function moveRoutePointer431(e){
   return true;
 }
 function applyRoutePointer431(d){
-  const x=routeState431().edges.get(d.key);
+  const x=routeState431(scopeOf44(d.l)).edges.get(d.key);
   if(!x||!d.point)return;
   d.pin=putWaypoint431(x,d.point,d.pin);
   if(d.pin!==null)updateRouting431({force:d.key,noCapture:true});
@@ -359,7 +380,7 @@ function doubleRoutePointer431(e){
   if(pin==null&&index==null)return false;
   const l=pin!=null?wireSel:g.links[+index];
   if(!l||routing431().layout||routeRecord431(l).lock)return true;
-  const key=routingKey431(l),x=routeState431().edges.get(key);
+  const key=routingKey431(l),x=routeState431(scopeOf44(wireSel)).edges.get(key);
   if(!x)return true;
   routeCommand431(()=>{
     if(pin!=null)routeRecord431(l,true).via.splice(+pin,1);
@@ -368,7 +389,7 @@ function doubleRoutePointer431(e){
   return true;
 }
 function placementCandidate431(n){
-  const state=routeState431(), home=state.cards.get(n.id);
+  const state=routeState431(inner44(n.id)), home=state.cards.get(n.id);
   if(!home)return null;
   const others=[...state.cards.values()].filter(r=>r.id!==n.id);
   const linked=[...state.edges.values()].filter(x=>x.from===n.id||x.to===n.id);
@@ -400,11 +421,14 @@ function displayPlacement431(s){
   let el=$('placementGhost431');
   if(!el){el=document.createElement('div');el.id='placementGhost431';$('world').append(el);}
   el.hidden=!s;$('acceptRoutePlacement431').hidden=!s;
-  if(s)Object.assign(el.style,{left:s.x+'px',top:s.y+'px',width:s.w+'px',height:s.h+'px'});
+  if(s){
+    const scene=scenes44.get(inner44(s.id));
+    Object.assign(el.style,{left:(s.x+scene.dx)+'px',top:(s.y+scene.dy)+'px',width:s.w+'px',height:s.h+'px'});
+  }
 }
 function clearPlacement431(){displayPlacement431(null);}
 function acceptPlacement431(){
-  const s=placement431, n=s&&viewBy(s.id), el=s&&all('#nodes .node').find(x=>x.dataset.node===s.id);
+  const s=placement431, n=s&&viewBy(s.id), el=s&&all('#world .node').find(x=>x.dataset.node===s.id);
   if(!s||!n||!el||routing431().layout)return;
   const before=snapshot();
   n.x=s.x;n.y=s.y;el.style.left=n.x+'px';el.style.top=n.y+'px';clearPlacement431();
@@ -417,13 +441,13 @@ function moving431(d,e){
     routeFrame431=0;
     const prefs=routing431();
     updateRouting431({moved:d.item.id,preview:prefs.mode==='release'});
-    if(prefs.suggest||prefs.magnet)displayPlacement431(placementCandidate431(d.item));
+    if((!open44.size||inner44(d.item.id))&&(prefs.suggest||prefs.magnet))displayPlacement431(placementCandidate431(d.item));
   });
 }
 function endNodeRouting431(d,e) {
   if(!d.moved431)return;
   cancelAnimationFrame(routeFrame431);routeFrame431=0;
-  const prefs=routing431(),s=prefs.suggest||prefs.magnet?placementCandidate431(d.item):null;
+  const prefs=routing431(),s=(!open44.size||inner44(d.item.id))&&(prefs.suggest||prefs.magnet)?placementCandidate431(d.item):null;
   if(prefs.magnet&&!e.altKey&&s){
     d.item.x=s.x;d.item.y=s.y;d.el.style.left=s.x+'px';d.el.style.top=s.y+'px';
     clearPlacement431();
@@ -448,7 +472,7 @@ function cancelRoutingDrag431(){
 }
 function signalFingerprint431(G){
   const {routing,nodes,groups,links,...rest}=G;
-  const withoutPosition=({x,y,...other})=>other;
+  const withoutPosition=({x,y,panels44,...other})=>other;
   return JSON.stringify([rest,nodes.map(withoutPosition),groups?.map(withoutPosition),links.map(routingKey431)]);
 }
 function pruneRouting431(G){

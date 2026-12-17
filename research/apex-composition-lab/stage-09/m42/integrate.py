@@ -225,4 +225,5 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
         source = source[:start] + "      const options = options42(k,pin);\n" + source[end:]
     from m42.master_build import adapt_master
     from m42.routing_build import adapt_routing
-    return adapt_routing(filename, adapt_master(filename,source))
+    from m42.groups_build import adapt_groups
+    return adapt_groups(filename,adapt_routing(filename, adapt_master(filename,source)))

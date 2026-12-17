@@ -55,13 +55,18 @@ function applyCandidate42(next) {
   return change(()=>{({g,selected,uid}=next);});
 }
 function insertCandidate42(k,pin,port) {
-  if (room && ['out','motor',...pedals].includes(k))
+  const owner=adding44||room;
+  if (owner && ['out','motor',...pedals].includes(k))
     throw Error('Add vehicle and Output nodes on the parent patch.');
   const n = node(k,newid());
   if (k === 'motor') n.p.source = copy(choiceSource());
   placeControl(n,(viewport.clientWidth*.5-ox)/zoom-84,(viewport.clientHeight*.5-oy)/zoom-60);
   g.nodes.push(n);
-  if (room) assembly(room).members.push(n.id);
+  if (owner){
+    const scene=scenes44.get(owner);
+    n.x-=scene?.dx||0;n.y-=scene?.dy||0;
+    assembly(owner).members.push(n.id);
+  }
   if (g.name === 'Empty patch') g.name='My instrument';
   selected=n.id;
   if (!pin) return 'standalone';
@@ -75,7 +80,9 @@ function connect42(a,b,i,o) {
     warn('Inserted an editable Map Range.',false);
 }
 function addNode42(k,pin,port) {
-  if (applyCandidate42(candidate42(()=>insertCandidate42(k,pin,port)))) focusNode(selected);
+  const next=candidate42(()=>insertCandidate42(k,pin,port));
+  adding44=null;
+  if(applyCandidate42(next))focusNode(selected);
 }
 function options42(k,pin) {
   const ports=pin ? (isOutput42(pin.port) ? Object.keys(spec[k][2]) : outputs42({k})) : [''];

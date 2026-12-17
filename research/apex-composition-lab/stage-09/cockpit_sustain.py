@@ -121,6 +121,22 @@ try:
         select_node(mapping)
         for v in [490,410,600,550]:field('hi',v)
     if phase in ('edit','dense'):field('hi',370 if edits%2 else 740)
+    if os.getenv('M44_GROUPS') and edits%3==0:
+      ev("focusNode('reeds')")
+      click('.instrument [data-toggle44="reeds"]')
+      click('[data-side44="reeds/in"]')
+      click('.portal44 [data-trace44="reeds/p3"]')
+      click('[data-end44]')
+      ev("focusNode('primary')")
+      card=p.locator('[data-node="primary"] .title').bounding_box()
+      x,y=card['x']+24,card['y']+12
+      p.mouse.move(x,y);p.mouse.down()
+      p.mouse.move(x+(12 if edits%2 else -12),y,steps=4);p.mouse.up()
+      click('#routingOptions431')
+      p.select_option('[data-pref431="mode"]',['release','frozen','live'][(edits//3)%3])
+      click('#routingOptions431')
+      click('#nav44 [data-toggle44="reeds"]')
+      select_node(mapping)
     if os.getenv('M431_ROUTING') and edits%3==0:
       ev("focusNode('car')")
       box=p.locator('[data-node="car"] .title').bounding_box()

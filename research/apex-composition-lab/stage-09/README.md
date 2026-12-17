@@ -1,6 +1,6 @@
 # APEX 09 · M4.0 ElectroBayan
 
-[Open the M4.3.1 prototype](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/m42/) or read the [cable routing guide](MILESTONE-4.3.1.md).
+[Open M4.4 Smart Cable Groups](https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/m42/) or read the [instrument guide](MILESTONE-4.4.md) and [cable routing guide](MILESTONE-4.3.1.md).
 
 Open **index.html** for the generated demonstration or **APEX-Private.html** for a prepared personal drive. Start at low volume. Click **Start engine** once. When Running appears, hold **A**, press **1**, apply **W**, release **A** and shift with **2** above 24 km/h.
 
