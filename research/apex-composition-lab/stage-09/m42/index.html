@@ -10620,6 +10620,18 @@ const Router431=(()=>{
           const probes=[['lane',[a,[mid,a[1]],[mid,b[1]],b]],['shelf',[a,[a[0],y],[b[0],y],b]],
             ['north',[a,[a[0],Math.min(a[1],b[1])-18],[b[0],Math.min(a[1],b[1])-18],b]],
             ['south',[a,[a[0],Math.max(a[1],b[1])+18],[b[0],Math.max(a[1],b[1])+18],b]]];
+          // Backward routes around adjacent cards need alternatives to the same
+          // nearest obstacle boundary. Give scoring two clear shelves beyond it.
+          if(b[0]<a[0]){
+            const between=boxes.filter(r=>r.l<=a[0]&&r.r>=b[0]&&
+              r.t<Math.max(a[1],b[1])+65&&r.b>Math.min(a[1],b[1])-65);
+            const top=Math.min(a[1],b[1],...between.map(r=>r.t));
+            const bottom=Math.max(a[1],b[1],...between.map(r=>r.b));
+            for(const lane of [top,bottom,top-16,bottom+16]){
+              const q=[a,[a[0],lane],[b[0],lane],b];
+              if(clear(q,boxes))probes.push(['rail',q]);
+            }
+          }
           if(history?.spine?.length>3&&!via.length){
             const h=history.spine.slice(1,-1),aa=h[0],bb=h.at(-1);
             probes.unshift(['keep',[a,[aa[0],a[1]],...h,[bb[0],b[1]],b]]);
