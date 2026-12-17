@@ -1,0 +1,6108 @@
+[
+  {
+    "mode": "copyGroup42",
+    "steps": [
+      {
+        "stage": "before",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.05256316065788269,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "final",
+              "i": "In"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      },
+      {
+        "stage": "after duplicate",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.0527103953063488,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "n2",
+              "i": "Pitch"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "n8",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 1
+        }
+      },
+      {
+        "stage": "undo",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.05335383862257004,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "final",
+              "i": "In"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      },
+      {
+        "stage": "redo",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.05407135188579559,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "n2",
+              "i": "Pitch"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "n8",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 1
+        }
+      },
+      {
+        "stage": "reopen",
+        "state": {
+          "running": false,
+          "mode": "off",
+          "master": 0,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "n2",
+              "i": "Pitch"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "n8",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "mode": "copyIndependent42",
+    "steps": [
+      {
+        "stage": "before",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.051337651908397675,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "final",
+              "i": "In"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      },
+      {
+        "stage": "after duplicate",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.058399371802806854,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 1
+        }
+      },
+      {
+        "stage": "undo",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.05505075678229332,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "final",
+              "i": "In"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      },
+      {
+        "stage": "redo",
+        "state": {
+          "running": true,
+          "mode": "running",
+          "master": 0.058287035673856735,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 1
+        }
+      },
+      {
+        "stage": "reopen",
+        "state": {
+          "running": false,
+          "mode": "off",
+          "master": 0,
+          "groups": [
+            {
+              "id": "reeds",
+              "name": "ElectroBayan",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "transpose",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "primary",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "seat",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            },
+            {
+              "id": "n17",
+              "name": "ElectroBayan 1",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ],
+              "interface": [
+                {
+                  "id": "p1",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Pitch",
+                  "label": "Pitch"
+                },
+                {
+                  "id": "p2",
+                  "dir": "in",
+                  "n": "n2",
+                  "port": "Interval",
+                  "label": "Transpose"
+                },
+                {
+                  "id": "p3",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "A",
+                  "label": "Expression"
+                },
+                {
+                  "id": "p4",
+                  "dir": "in",
+                  "n": "n8",
+                  "port": "B",
+                  "label": "Level"
+                },
+                {
+                  "id": "p5",
+                  "dir": "out",
+                  "n": "n16",
+                  "port": "out",
+                  "label": "Mix"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "o": "out",
+              "b": "octave",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "out",
+              "b": "noteleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "octave",
+              "o": "unfolded",
+              "b": "noteright",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteleft",
+              "o": "out",
+              "b": "fineleft",
+              "i": "Pitch"
+            },
+            {
+              "a": "noteright",
+              "o": "out",
+              "b": "fineright",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineleft",
+              "o": "out",
+              "b": "low",
+              "i": "Pitch"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "high",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "low",
+              "i": "Gain"
+            },
+            {
+              "a": "highgain",
+              "o": "out",
+              "b": "high",
+              "i": "Gain"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "low",
+              "i": "Bank"
+            },
+            {
+              "a": "rightbank",
+              "o": "out",
+              "b": "high",
+              "i": "Bank"
+            },
+            {
+              "a": "leftbank",
+              "o": "out",
+              "b": "weight",
+              "i": "Bank"
+            },
+            {
+              "a": "fineright",
+              "o": "out",
+              "b": "weight",
+              "i": "Pitch"
+            },
+            {
+              "a": "primary",
+              "o": "out",
+              "b": "highgain",
+              "i": "A"
+            },
+            {
+              "a": "weight",
+              "o": "out",
+              "b": "highgain",
+              "i": "B"
+            },
+            {
+              "a": "low",
+              "o": "out",
+              "b": "hands",
+              "i": "A"
+            },
+            {
+              "a": "high",
+              "o": "out",
+              "b": "hands",
+              "i": "B"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "fire",
+              "i": "RPM"
+            },
+            {
+              "a": "running",
+              "o": "out",
+              "b": "fire",
+              "i": "Enable"
+            },
+            {
+              "a": "rpm",
+              "o": "out",
+              "b": "car",
+              "i": "RPM"
+            },
+            {
+              "a": "fire",
+              "o": "out",
+              "b": "transpose",
+              "i": "Pitch"
+            },
+            {
+              "a": "opening",
+              "o": "out",
+              "b": "pressure",
+              "i": "Input"
+            },
+            {
+              "a": "pressure",
+              "o": "out",
+              "b": "primary",
+              "i": "A"
+            },
+            {
+              "a": "hands",
+              "o": "out",
+              "b": "seat",
+              "i": "In"
+            },
+            {
+              "a": "seat",
+              "o": "out",
+              "b": "sum",
+              "i": "B"
+            },
+            {
+              "a": "car",
+              "o": "out",
+              "b": "sum",
+              "i": "A"
+            },
+            {
+              "a": "n2",
+              "o": "out",
+              "b": "n3",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "out",
+              "b": "n4",
+              "i": "Pitch"
+            },
+            {
+              "a": "n3",
+              "o": "unfolded",
+              "b": "n5",
+              "i": "Pitch"
+            },
+            {
+              "a": "n4",
+              "o": "out",
+              "b": "n6",
+              "i": "Pitch"
+            },
+            {
+              "a": "n5",
+              "o": "out",
+              "b": "n7",
+              "i": "Pitch"
+            },
+            {
+              "a": "n6",
+              "o": "out",
+              "b": "n13",
+              "i": "Pitch"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n14",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n13",
+              "i": "Gain"
+            },
+            {
+              "a": "n12",
+              "o": "out",
+              "b": "n14",
+              "i": "Gain"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n13",
+              "i": "Bank"
+            },
+            {
+              "a": "n10",
+              "o": "out",
+              "b": "n14",
+              "i": "Bank"
+            },
+            {
+              "a": "n9",
+              "o": "out",
+              "b": "n11",
+              "i": "Bank"
+            },
+            {
+              "a": "n7",
+              "o": "out",
+              "b": "n11",
+              "i": "Pitch"
+            },
+            {
+              "a": "n8",
+              "o": "out",
+              "b": "n12",
+              "i": "A"
+            },
+            {
+              "a": "n11",
+              "o": "out",
+              "b": "n12",
+              "i": "B"
+            },
+            {
+              "a": "n13",
+              "o": "out",
+              "b": "n15",
+              "i": "A"
+            },
+            {
+              "a": "n14",
+              "o": "out",
+              "b": "n15",
+              "i": "B"
+            },
+            {
+              "a": "n15",
+              "o": "out",
+              "b": "n16",
+              "i": "In"
+            },
+            {
+              "a": "sum",
+              "o": "out",
+              "b": "n18",
+              "i": "A",
+              "returnPath": true
+            },
+            {
+              "a": "n16",
+              "o": "out",
+              "b": "n18",
+              "i": "B",
+              "returnPath": true
+            },
+            {
+              "a": "n18",
+              "o": "out",
+              "b": "final",
+              "i": "In",
+              "returnPath": true
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "history": 0
+        }
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,167 @@
+{
+  "steps": [
+    {
+      "action": "palette",
+      "kind": "map",
+      "id": "n16"
+    },
+    {
+      "action": "wire",
+      "source": "n14",
+      "target": "n16",
+      "inlet": "Value",
+      "actual": {
+        "a": "n14",
+        "o": "out",
+        "b": "n16",
+        "i": "Value"
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n17"
+    },
+    {
+      "action": "wire",
+      "source": "n11",
+      "target": "n17",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n11",
+        "o": "out",
+        "b": "n17",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n16",
+      "target": "n17",
+      "inlet": "Interval",
+      "actual": {
+        "a": "n16",
+        "o": "out",
+        "b": "n17",
+        "i": "Interval"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n17",
+      "target": "n2",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n17",
+        "o": "out",
+        "b": "n2",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n13",
+      "target": "n7",
+      "inlet": "Gain",
+      "actual": {
+        "a": "n13",
+        "o": "out",
+        "b": "n7",
+        "i": "Gain"
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "pan",
+      "id": "n18"
+    },
+    {
+      "action": "palette",
+      "kind": "map",
+      "id": "n19"
+    },
+    {
+      "action": "wire",
+      "source": "n12",
+      "target": "n19",
+      "inlet": "Value",
+      "actual": {
+        "a": "n12",
+        "o": "out",
+        "b": "n19",
+        "i": "Value"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n19",
+      "target": "n18",
+      "inlet": "Pan",
+      "actual": {
+        "a": "n19",
+        "o": "out",
+        "b": "n18",
+        "i": "Pan"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n9",
+      "target": "n18",
+      "inlet": "In",
+      "actual": {
+        "a": "n9",
+        "o": "out",
+        "b": "n18",
+        "i": "In"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n18",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n18",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "compound relationships at idle",
+      "reading": {
+        "rpm": 930,
+        "speed": 0,
+        "throttle": 0,
+        "basePitch": 124,
+        "speedInterval": -2400,
+        "combinedPitch": 31,
+        "pan": -1,
+        "constantReed": {
+          "hz": 220,
+          "gain": 0.24
+        },
+        "peak": 0.005176745820790529
+      }
+    },
+    {
+      "action": "compound relationships moving",
+      "reading": {
+        "rpm": 2131.9186946114232,
+        "speed": 15.599037583328691,
+        "throttle": 0.9999999570839861,
+        "basePitch": 284.25582594818974,
+        "speedInterval": -2025.6230980001114,
+        "combinedPitch": 88.21957221259959,
+        "pan": 0.9999999141679723,
+        "constantReed": {
+          "hz": 220,
+          "gain": 0.9999999836919146
+        },
+        "peak": 0.02334968000650406
+      }
+    }
+  ],
+  "errors": []
+}

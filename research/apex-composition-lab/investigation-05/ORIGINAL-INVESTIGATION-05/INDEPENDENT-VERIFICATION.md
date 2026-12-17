@@ -1,0 +1,14 @@
+# Adversarial verification
+
+- The first Build modal attempt targeted an exact visible glyph rather than its accessible Close name. Corrected the locator. No application defect attributed.
+- Entering the overview hides the editing graph. The original automated Expand click timed out before switching to Edit at 100%. Two subsequent clean sessions confirmed expansion and tracing. “Follow inside” focuses the inline panel when the group is already open. It preserves graph state. The initial hypothesis that it failed to enter is disproved for that workflow.
+- Two early construction runs used a nonexistent master-meter name and an ID for a field that is rendered with data-field. Corrected both. The revised runs captured playing, saved and reopened graphs, plus raw analyser buffers independently of rendered text.
+- Source suggested bypass emits an absent value. Oscillator handling established that the destination-default label can be true for some receivers. A clean UI run on a sounding 220 Hz mapped reed demonstrated silence and recovery without changing the wiring.
+- The malformed allocator graph was first found using compile, then reopened through the normal project input. Publish failed in the broken fixture and succeeded after removing the single allocator field. This distinguishes the invalid allocator from invalid interface targets.
+- Synthetic bank pairing was verified before and after reload in a fresh browser context. Same identity and one usable anchor were restored. The short second WAV was decoded and pitched but produced no suitable sustain region. The data do not establish why its sustain finder rejected it.
+- Timed normal application installs and the temporary profiling response are kept separate. The profiling harness adds timestamps around state reconciliation while leaving the executed graph logic the same.
+- After recording independent initial results, inspected existing groups-qa.json and routing-qa.json. They record prior cases on two scopes, independent trim, layout and waypoint preservation. This report does not count them as independently rerun. No claim is made that the defects reported here were previously unknown to maintainers.
+
+The generated fixtures and scripts are reproduction material, not proposed application changes. Physical speaker behavior, audio quality preference, private recording compatibility and worklet timestamp behavior over extended sessions remain unverified.
+
+Representative visible sockets reproduced the automatic editable map for RPM → Oscillator Pitch, the explicit-map requirement for RPM → Reed sampler Pitch, the rejected RPM → Audio wire and the direct audio connection. The physical socket drag attempt did not open a catalogue. It is an inconclusive gesture trial rather than evidence of a drag defect. See EVIDENCE/compat-ui.json.

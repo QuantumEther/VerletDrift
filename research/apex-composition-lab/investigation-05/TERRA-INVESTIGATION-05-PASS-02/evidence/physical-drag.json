@@ -1,0 +1,138 @@
+[
+  {
+    "file": "dual-out.json",
+    "port": "unfolded",
+    "steps": [
+      {
+        "label": "drag replacement",
+        "before": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ],
+        "after": [
+          {
+            "a": "n1",
+            "o": "unfolded",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      },
+      {
+        "label": "undo",
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      },
+      {
+        "label": "redo",
+        "links": [
+          {
+            "a": "n1",
+            "o": "unfolded",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "coordinates": {
+      "a": {
+        "x": 643.015625,
+        "y": 694.4375,
+        "width": 70.984375,
+        "height": 24
+      },
+      "b": {
+        "x": 534,
+        "y": 868.4375,
+        "width": 51.125,
+        "height": 24
+      },
+      "viewport": {
+        "x": 0,
+        "y": 463.6875,
+        "width": 1108.8125,
+        "height": 459.640625
+      }
+    }
+  },
+  {
+    "file": "dual-unfolded.json",
+    "port": "out",
+    "steps": [
+      {
+        "label": "drag replacement",
+        "before": [
+          {
+            "a": "n1",
+            "o": "unfolded",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ],
+        "after": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      },
+      {
+        "label": "undo",
+        "links": [
+          {
+            "a": "n1",
+            "o": "unfolded",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      },
+      {
+        "label": "redo",
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "coordinates": {
+      "a": {
+        "x": 656.25,
+        "y": 664.4375,
+        "width": 57.75,
+        "height": 24
+      },
+      "b": {
+        "x": 534,
+        "y": 868.4375,
+        "width": 51.125,
+        "height": 24
+      },
+      "viewport": {
+        "x": 0,
+        "y": 463.6875,
+        "width": 1108.8125,
+        "height": 459.640625
+      }
+    }
+  }
+]

@@ -1,0 +1,195 @@
+{
+  "steps": [
+    {
+      "label": "fresh project before library import",
+      "decoded": [],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "generated",
+          "actual": "Generated sustain · foundation · No usable anchors · Local",
+          "anchors": 0
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "generated",
+          "actual": "Generated sustain · foundation · No usable anchors · Local",
+          "anchors": 0
+        }
+      ],
+      "issues": []
+    },
+    {
+      "label": "two generated WAVs imported",
+      "decoded": [
+        {
+          "id": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "name": "qa-bank",
+          "entries": [
+            {
+              "root": 220.06969745994894,
+              "duration": 2.3995238095238096
+            },
+            {
+              "root": 440.55780911759956
+            }
+          ]
+        }
+      ],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "generated",
+          "actual": "Generated sustain · foundation · No usable anchors · Local",
+          "anchors": 0
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "generated",
+          "actual": "Generated sustain · foundation · No usable anchors · Local",
+          "anchors": 0
+        }
+      ],
+      "issues": []
+    },
+    {
+      "label": "first sampler pinned to imported bank",
+      "decoded": [
+        {
+          "id": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "name": "qa-bank",
+          "entries": [
+            {
+              "root": 220.06969745994894,
+              "duration": 2.3995238095238096
+            },
+            {
+              "root": 440.55780911759956
+            }
+          ]
+        }
+      ],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "qa-bank · foundation · 1 anchors · Local",
+          "anchors": 1
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "generated",
+          "actual": "Generated sustain · foundation · No usable anchors · Local",
+          "anchors": 0
+        }
+      ],
+      "issues": []
+    },
+    {
+      "label": "second sampler shares resource by identity",
+      "decoded": [
+        {
+          "id": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "name": "qa-bank",
+          "entries": [
+            {
+              "root": 220.06969745994894,
+              "duration": 2.3995238095238096
+            },
+            {
+              "root": 440.55780911759956
+            }
+          ]
+        }
+      ],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "qa-bank · foundation · 1 anchors · Local",
+          "anchors": 1
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "qa-bank · foundation · 1 anchors · Local",
+          "anchors": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "label": "both profiles resolve same anchor object",
+      "first": true
+    },
+    {
+      "label": "fresh browser opens without local bank",
+      "decoded": [],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "foundation · Missing bank · Local",
+          "anchors": 0
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "foundation · Missing bank · Local",
+          "anchors": 0
+        }
+      ],
+      "issues": []
+    },
+    {
+      "label": "visible resource summary",
+      "status": "0 decoded banks · 0 validated engine WAV · 0 missing · 0 issues"
+    },
+    {
+      "label": "same folder relinks by identity",
+      "decoded": [
+        {
+          "id": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "name": "qa-bank",
+          "entries": [
+            {
+              "root": 220.06969745994894,
+              "duration": 2.3995238095238096
+            },
+            {
+              "root": 440.55780911759956
+            }
+          ]
+        }
+      ],
+      "samplers": [
+        {
+          "id": "n2",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "qa-bank · foundation · 1 anchors · Local",
+          "anchors": 1
+        },
+        {
+          "id": "n4",
+          "profile": "foundation",
+          "source": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+          "actual": "qa-bank · foundation · 1 anchors · Local",
+          "anchors": 1
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "errors": []
+}

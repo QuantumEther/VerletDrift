@@ -1,0 +1,784 @@
+{
+  "steps": [
+    {
+      "label": "created",
+      "graph": {
+        "name": "My instrument",
+        "nodes": [
+          {
+            "id": "n1",
+            "k": "osc",
+            "p": {
+              "hz": 220,
+              "wave": "sine",
+              "level": 0.25
+            },
+            "x": 440,
+            "y": 1014.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n2",
+            "k": "osc",
+            "p": {
+              "hz": 221,
+              "wave": "sine",
+              "level": 0.25
+            },
+            "x": 440,
+            "y": 1203.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n3",
+            "k": "mix",
+            "p": {
+              "a": 0.6,
+              "b": 0.6,
+              "listen": ""
+            },
+            "x": 440,
+            "y": 1392.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n4",
+            "k": "gain",
+            "p": {
+              "gain": 0.4
+            },
+            "x": 440,
+            "y": 1596.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n5",
+            "k": "out",
+            "p": {},
+            "x": 440,
+            "y": 1800.919708029197,
+            "mute": false
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n3",
+            "i": "A"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n3",
+            "i": "B"
+          },
+          {
+            "a": "n3",
+            "o": "out",
+            "b": "n4",
+            "i": "In"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n5",
+            "i": "In"
+          }
+        ]
+      }
+    },
+    {
+      "label": "reopened",
+      "graph": {
+        "name": "My instrument",
+        "nodes": [
+          {
+            "id": "n1",
+            "k": "osc",
+            "p": {
+              "hz": 220,
+              "wave": "sine",
+              "level": 0.25
+            },
+            "x": 440,
+            "y": 1014.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n2",
+            "k": "osc",
+            "p": {
+              "hz": 221,
+              "wave": "sine",
+              "level": 0.25
+            },
+            "x": 440,
+            "y": 1203.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n3",
+            "k": "mix",
+            "p": {
+              "a": 0.6,
+              "b": 0.6,
+              "listen": ""
+            },
+            "x": 440,
+            "y": 1392.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n4",
+            "k": "gain",
+            "p": {
+              "gain": 0.4
+            },
+            "x": 440,
+            "y": 1596.919708029197,
+            "mute": false
+          },
+          {
+            "id": "n5",
+            "k": "out",
+            "p": {},
+            "x": 440,
+            "y": 1800.919708029197,
+            "mute": false
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n3",
+            "i": "A"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n3",
+            "i": "B"
+          },
+          {
+            "a": "n3",
+            "o": "out",
+            "b": "n4",
+            "i": "In"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n5",
+            "i": "In"
+          }
+        ]
+      },
+      "running": false
+    }
+  ],
+  "samples": [
+    {
+      "t": 2587,
+      "rms": 0.011438097927841123,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2645.7000000001863,
+      "rms": 0.007747805190937498,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2701.899999999907,
+      "rms": 0.002038687996746109,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2755,
+      "rms": 0.0089729922059721,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2808.2000000001863,
+      "rms": 0.01597327816624413,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2860.5,
+      "rms": 0.023091050174512753,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2914.5,
+      "rms": 0.029848535793876318,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 2968.100000000093,
+      "rms": 0.03537315332336332,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3021.2999999998137,
+      "rms": 0.039979356871785096,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3075.2000000001863,
+      "rms": 0.04426933641689761,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3127.7000000001863,
+      "rms": 0.04663521862706323,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3181.100000000093,
+      "rms": 0.047219346163945776,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3233.7999999998137,
+      "rms": 0.04701721951832007,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3296.2000000001863,
+      "rms": 0.045356342006406807,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3350.2000000001863,
+      "rms": 0.04272805385030528,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3405.899999999907,
+      "rms": 0.03773341579575507,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3460.600000000093,
+      "rms": 0.032485524216989366,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3513.600000000093,
+      "rms": 0.025400293558779468,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3566.7000000001863,
+      "rms": 0.01917705948452167,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3619.899999999907,
+      "rms": 0.012371902324179812,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3675.2999999998137,
+      "rms": 0.0037734233826412548,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3728.399999999907,
+      "rms": 0.004589436720182811,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3802.600000000093,
+      "rms": 0.014408765830133388,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3857.100000000093,
+      "rms": 0.02279454561934995,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3911.7999999998137,
+      "rms": 0.02910992123956251,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 3967.600000000093,
+      "rms": 0.0356775893093501,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4021.5,
+      "rms": 0.039703469497959804,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4075.7000000001863,
+      "rms": 0.04373742403489453,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4135.899999999907,
+      "rms": 0.04635958229208908,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4197.399999999907,
+      "rms": 0.047804643923086775,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4255.200000000186,
+      "rms": 0.04684577396520788,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4310.600000000093,
+      "rms": 0.04445526914970142,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4363.5,
+      "rms": 0.04150864960333662,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4416.899999999907,
+      "rms": 0.03667879855284245,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4474.799999999814,
+      "rms": 0.030458313021557746,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4529,
+      "rms": 0.024469909907954293,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4582.100000000093,
+      "rms": 0.01769204887949479,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4635.200000000186,
+      "rms": 0.009106876121318743,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4698.899999999907,
+      "rms": 0.0020635452894113586,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4754.5,
+      "rms": 0.00895944827070729,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4807.399999999907,
+      "rms": 0.015891046715520503,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4860.799999999814,
+      "rms": 0.02299720415741754,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4915.5,
+      "rms": 0.029863525389428717,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 4970.100000000093,
+      "rms": 0.03548846326070321,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5023.299999999814,
+      "rms": 0.040119876358946566,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5077.5,
+      "rms": 0.04412530111360239,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5132.899999999907,
+      "rms": 0.04651957754109448,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5197.100000000093,
+      "rms": 0.04711557817966765,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5253.200000000186,
+      "rms": 0.046703161442947234,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5306.100000000093,
+      "rms": 0.0447261590988471,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5358.299999999814,
+      "rms": 0.041956076573557495,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5411.600000000093,
+      "rms": 0.03760589907097111,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5464.700000000186,
+      "rms": 0.03127551354554185,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5518.200000000186,
+      "rms": 0.025472455262444613,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5572.100000000093,
+      "rms": 0.0192673161515564,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5624.200000000186,
+      "rms": 0.010731834349440108,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5678.100000000093,
+      "rms": 0.003774766259018229,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5731.100000000093,
+      "rms": 0.004556563960571844,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5784,
+      "rms": 0.01312194671430934,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5837.100000000093,
+      "rms": 0.020113578096688397,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5895.899999999907,
+      "rms": 0.028035598424687728,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 5950.200000000186,
+      "rms": 0.03351778999271467,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6004.700000000186,
+      "rms": 0.03910291332210576,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6058.700000000186,
+      "rms": 0.04254205133828428,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6111.299999999814,
+      "rms": 0.04556645191100705,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6163.399999999907,
+      "rms": 0.047379903491980145,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6217.5,
+      "rms": 0.04758706746239342,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6271,
+      "rms": 0.04610440801231548,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6324,
+      "rms": 0.043287285098752015,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6376.600000000093,
+      "rms": 0.0402194324423397,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6429.200000000186,
+      "rms": 0.03550776853308716,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6483.399999999907,
+      "rms": 0.03054348920994221,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6535.799999999814,
+      "rms": 0.023121173900933337,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6595.600000000093,
+      "rms": 0.014857035961489856,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6649.5,
+      "rms": 0.007944845915650568,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6703.799999999814,
+      "rms": 0.0024234928891406363,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6758.100000000093,
+      "rms": 0.008927381820608279,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6810.799999999814,
+      "rms": 0.015804740402122444,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6864,
+      "rms": 0.023861498833517108,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6918.600000000093,
+      "rms": 0.029927864591807633,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 6972.200000000186,
+      "rms": 0.0354373411710215,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7027.700000000186,
+      "rms": 0.04102442553975878,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7085,
+      "rms": 0.044810985700572195,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7146.600000000093,
+      "rms": 0.04682693480828267,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7202.200000000186,
+      "rms": 0.0470771272566075,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7258.700000000186,
+      "rms": 0.04697310507395644,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7311.899999999907,
+      "rms": 0.04488685871751971,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7364.899999999907,
+      "rms": 0.04098377703784892,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7418,
+      "rms": 0.03661713973355719,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7471.200000000186,
+      "rms": 0.031239154291882395,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7524,
+      "rms": 0.024663833313304826,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7576.200000000186,
+      "rms": 0.017668444747175164,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7629.600000000093,
+      "rms": 0.010750558784147579,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7682.5,
+      "rms": 0.0037737828503565034,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7734.399999999907,
+      "rms": 0.006122113013968365,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7786.299999999814,
+      "rms": 0.013136534236683123,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7843.600000000093,
+      "rms": 0.020147496178797113,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7900.299999999814,
+      "rms": 0.02802276515084526,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 7954.200000000186,
+      "rms": 0.03476586254893692,
+      "running": true,
+      "context": "running"
+    },
+    {
+      "t": 8007,
+      "rms": 0.03896432188517609,
+      "running": true,
+      "context": "running"
+    }
+  ],
+  "errors": []
+}

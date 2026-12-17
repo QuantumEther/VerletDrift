@@ -1,0 +1,355 @@
+{
+  "steps": [
+    {
+      "action": "start empty",
+      "initial": []
+    },
+    {
+      "action": "palette",
+      "kind": "constantHz",
+      "id": "n1"
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n2"
+    },
+    {
+      "action": "palette",
+      "kind": "out",
+      "id": "n3"
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n2",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n2",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n2",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n2",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "play single register",
+      "reading": {
+        "mode": "off",
+        "hz": 220,
+        "masterDB": "-32.0 dBFS",
+        "peak": 0.015193218365311623
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n4"
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n5"
+    },
+    {
+      "action": "palette",
+      "kind": "mix",
+      "id": "n6"
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n5",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n5",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n5",
+      "target": "n4",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n5",
+        "o": "out",
+        "b": "n4",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n2",
+      "target": "n6",
+      "inlet": "A",
+      "actual": {
+        "a": "n2",
+        "o": "out",
+        "b": "n6",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n4",
+      "target": "n6",
+      "inlet": "B",
+      "actual": {
+        "a": "n4",
+        "o": "out",
+        "b": "n6",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n6",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n6",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "two register control",
+      "fields": []
+    },
+    {
+      "action": "two-register live",
+      "reading": [
+        {
+          "id": "n2",
+          "hz": 220,
+          "gain": 0.2,
+          "peak": 0.022138362750411034
+        },
+        {
+          "id": "n4",
+          "hz": 329.6275569128699,
+          "gain": 0.12,
+          "peak": 0.013734976761043072
+        }
+      ]
+    },
+    {
+      "action": "reopen two register",
+      "reading": {
+        "mode": "off",
+        "running": false,
+        "nodes": 6,
+        "links": 6
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n7"
+    },
+    {
+      "action": "palette",
+      "kind": "constantHz",
+      "id": "n8"
+    },
+    {
+      "action": "wire",
+      "source": "n8",
+      "target": "n7",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n8",
+        "o": "out",
+        "b": "n7",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "mix",
+      "id": "n9"
+    },
+    {
+      "action": "wire",
+      "source": "n6",
+      "target": "n9",
+      "inlet": "A",
+      "actual": {
+        "a": "n6",
+        "o": "out",
+        "b": "n9",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n7",
+      "target": "n9",
+      "inlet": "B",
+      "actual": {
+        "a": "n7",
+        "o": "out",
+        "b": "n9",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n9",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n9",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "three registers",
+      "reading": [
+        {
+          "id": "n2",
+          "hz": 220,
+          "peak": 0.0027343351393938065
+        },
+        {
+          "id": "n4",
+          "hz": 329.6275569128699,
+          "peak": 0.001577910385094583
+        },
+        {
+          "id": "n7",
+          "hz": 220,
+          "peak": 0.0029554155189543962
+        }
+      ]
+    },
+    {
+      "action": "palette",
+      "kind": "rpm",
+      "id": "n10"
+    },
+    {
+      "action": "palette",
+      "kind": "firing",
+      "id": "n11"
+    },
+    {
+      "action": "wire",
+      "source": "n10",
+      "target": "n11",
+      "inlet": "RPM",
+      "actual": {
+        "a": "n10",
+        "o": "out",
+        "b": "n11",
+        "i": "RPM"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n11",
+      "target": "n2",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n11",
+        "o": "out",
+        "b": "n2",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "throttle",
+      "id": "n12"
+    },
+    {
+      "action": "palette",
+      "kind": "pressureCurve",
+      "id": "n13"
+    },
+    {
+      "action": "wire",
+      "source": "n12",
+      "target": "n13",
+      "inlet": "Input",
+      "actual": {
+        "a": "n12",
+        "o": "out",
+        "b": "n13",
+        "i": "Input"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n13",
+      "target": "n2",
+      "inlet": "Gain",
+      "actual": {
+        "a": "n13",
+        "o": "out",
+        "b": "n2",
+        "i": "Gain"
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "speed",
+      "id": "n14"
+    },
+    {
+      "action": "palette",
+      "kind": "map",
+      "id": "n15"
+    },
+    {
+      "action": "wire",
+      "source": "n14",
+      "target": "n15",
+      "inlet": "Value",
+      "actual": {
+        "a": "n14",
+        "o": "out",
+        "b": "n15",
+        "i": "Value"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n15",
+      "target": "n4",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n15",
+        "o": "out",
+        "b": "n4",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "controller swaps",
+      "reading": {
+        "mode": "off",
+        "road": 90,
+        "pressure": 0.24
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,1460 @@
+/goal Conduct Investigation 05 — an independent, comprehensive, evidence-driven quality assurance and architectural investigation of the APEX Stage 09 modular node system, with particular emphasis on the M4.4 SmartCG-1 implementation. Continue until the investigation has produced a reproducible assessment of the system's correctness, reliability, usability, scalability and architectural readiness for constructing substantially more complex musical instruments.
+
+======================================================================
+INVESTIGATION 05
+NODE SYSTEM INTEGRITY, EXPRESSIVENESS AND SCALABILITY
+======================================================================
+
+You are acting as an independent senior QA engineer, visual programming systems researcher, DSP software investigator and usability evaluator.
+
+You have no responsibility to defend the existing implementation or previous engineering decisions.
+
+Your responsibility is to establish what is actually true about the system.
+
+You are encouraged to exercise independent judgment, formulate hypotheses, design experiments, discover unanticipated failure modes, challenge existing assumptions and investigate interesting behavior beyond the explicitly enumerated tests.
+
+The investigation should determine whether the current node system provides a sufficiently trustworthy foundation for the continued reconstruction of the historical Stage 06 synthesizer through user-constructed modular graphs.
+
+This is an INVESTIGATION mission.
+
+Do not implement fixes in the application.
+
+======================================================================
+1. PROJECT AND BASELINE
+======================================================================
+
+Repository:
+https://github.com/QuantumEther/VerletDrift
+
+Existing development branch:
+feature/apex-stage09-cockpit-m3-2
+
+Last known M4.4 commit:
+3b7a7abeda45cc0736f001659c142f5f2c1eae36
+
+Primary application directory:
+research/apex-composition-lab/stage-09/m42/
+
+Public application:
+https://quantumether.github.io/VerletDrift/research/apex-composition-lab/stage-09/m42/
+
+The parent Stage 09 directory contains an older application. Do not accidentally investigate that version as the primary target.
+
+At the beginning:
+
+- Establish the actual repository revision.
+- Record the current branch and remote HEAD.
+- Record the application version displayed by the running application.
+- Establish whether the deployed application and repository build correspond.
+- Record the browser, browser version, viewport, operating environment and relevant execution constraints.
+- Record any differences from the expected M4.4 baseline.
+- Pin a reproducible investigation baseline.
+- If the branch advances during the investigation, preserve the original baseline and document the newer revision separately.
+
+If the public deployment is inaccessible, run the corresponding application locally through HTTP using an isolated copy.
+
+Do not abandon the investigation merely because GitHub Pages cannot be accessed.
+
+Use the generated demonstration sounds for the primary investigation.
+
+Private recordings are unnecessary for most of this mission.
+
+======================================================================
+2. NON-DESTRUCTIVE INVESTIGATION RULES
+======================================================================
+
+The existing repository and application must remain intact.
+
+- Do not create a new development branch.
+- Do not commit.
+- Do not push.
+- Do not deploy.
+- Do not change GitHub Pages settings.
+- Do not open GitHub issues or pull requests.
+- Do not modify the original application source.
+- Do not overwrite existing user work.
+- Do not upload private recordings or project data.
+- Do not purchase services or invoke paid external agents.
+- Do not create recurring tasks or scheduled automations.
+
+You may:
+
+- Create independent QA scripts.
+- Create temporary test harnesses.
+- Use isolated copies of the application.
+- Instrument an isolated test copy when necessary.
+- Generate synthetic test signals, sample banks and project fixtures.
+- Use Playwright, Chromium, Python, JavaScript and other appropriate local testing tools.
+- Inspect source code and application architecture.
+- Record screenshots, videos, measurements and machine-readable evidence.
+- Create reports and downloadable investigation packages.
+
+Keep all investigation files outside the original application source tree.
+
+Clearly distinguish behavior observed in an unmodified application from behavior observed under instrumentation.
+
+Do not allow the investigation harness to become the source of the defects you report.
+
+======================================================================
+3. INVESTIGATION STRATEGY
+======================================================================
+
+Perform the investigation in three substantially independent passes.
+
+PASS A — BLACK-BOX EXPLORATION
+
+Begin by operating the application as a technically experienced user encountering it for the first time.
+
+Avoid reading implementation details, previous QA reports and developer explanations until this pass has been recorded.
+
+Use the visible application controls.
+
+Attempt to understand the node system through its behavior, visual language, labels, interactions and feedback.
+
+Record:
+
+- What you expected to happen.
+- What actually happened.
+- What you could understand without documentation.
+- What required experimentation.
+- What appeared impossible.
+- What appeared misleading.
+- What surprised you.
+- What was particularly well designed.
+
+Save this assessment before proceeding.
+
+PASS B — WHITE-BOX INVESTIGATION
+
+Inspect the actual implementation, compiler, graph representation, runtime, routing system, serialization, group architecture, validation logic and audio-processing relationships.
+
+Compare the implementation with the behavior observed during Pass A.
+
+Investigate architectural causes, invariants and systemic weaknesses.
+
+Develop systematic and automated tests.
+
+PASS C — ADVERSARIAL VERIFICATION
+
+Attempt to disprove your own findings.
+
+Reproduce important defects from clean application sessions.
+
+Investigate alternative explanations.
+
+Check whether the behavior is intentional, recoverable, a limitation of the test environment, or a genuine application defect.
+
+Review previous QA reports and documented limitations only after completing the independent initial assessment.
+
+Classify previously known defects separately from newly discovered defects.
+
+Do not assume previous verification claims are correct.
+
+Do not assume they are incorrect either.
+
+======================================================================
+4. WORK PACKAGE A — COMPLETE NODE & SOCKET INVENTORY
+======================================================================
+
+Establish a comprehensive inventory of the current node system.
+
+For every available node kind, document:
+
+- User-facing name.
+- Internal identifier.
+- Category.
+- Purpose.
+- Available inputs.
+- Available outputs.
+- Input and output quantities.
+- Units.
+- Valid numerical ranges.
+- Defaults.
+- Local values.
+- Hidden parameters.
+- Optional parameters.
+- Required dependencies.
+- Internal state.
+- Behavior when disconnected.
+- Behavior when connected.
+- Runtime dependencies.
+- Whether it can be created through the visible UI.
+- Whether it can be used independently of a vehicle.
+- Whether it is a primitive operation, composite operation, resource, instrument or specialized processor.
+
+Identify:
+
+- Nodes that represent multiple unrelated operations.
+- Nodes with ambiguous names.
+- Hidden dependencies.
+- Hardcoded assumptions.
+- Duplicate functionality.
+- Operations that could be generalized.
+- Parameters which mathematically influence the result but are inadequately represented.
+- Functionality implemented in code but inaccessible through the visible node editor.
+
+Produce a machine-readable node and socket catalog.
+
+This catalog should be sufficiently precise to serve as a foundation for future technical documentation.
+
+======================================================================
+5. WORK PACKAGE B — EXHAUSTIVE SOCKET COMPATIBILITY
+======================================================================
+
+Investigate the complete connection compatibility model.
+
+Enumerate every relevant source output socket against every relevant destination input socket.
+
+Use individual sockets, including multiple sockets belonging to the same node kind.
+
+Do not substitute a node-kind matrix for a socket-level matrix.
+
+For each tested combination, establish:
+
+1. Can the source be created through the UI?
+2. Can the destination be created through the UI?
+3. Is the connection offered by the palette?
+4. Is it offered through drag-to-create?
+5. Is it possible through direct socket dragging?
+6. Is it accepted by the graph validator?
+7. Does it require an automatically inserted adapter?
+8. Does it compile?
+9. Does it execute correctly?
+10. Does the resulting connection have meaningful semantics?
+11. Does the feedback accurately describe the result?
+12. Does it survive save and reopen?
+
+Distinguish at least these outcomes:
+
+- Direct connection accepted.
+- Connection accepted through automatic adaptation.
+- Explicit user-selected conversion required.
+- Rejected correctly.
+- Rejected incorrectly.
+- Offered but rejected.
+- Hidden but valid.
+- Accepted but semantically meaningless.
+- Accepted but fails at runtime.
+- Accepted but produces an incorrect result.
+- Unreachable through the UI.
+- Invalid test fixture.
+- Inconclusive.
+- Untested.
+
+Do not classify a successful automatically adapted connection as a rejection.
+
+Detect connections which silently insert unexpected operations.
+
+Investigate type safety across:
+
+- Continuous numerical controls.
+- Ratios.
+- Frequencies.
+- RPM.
+- Speed.
+- Pitch.
+- Cents.
+- Gain.
+- Gates.
+- Events.
+- Audio.
+- Sample-bank resources.
+- Structured signals.
+- Other quantities present in the implementation.
+
+Pay particular attention to distinctions between quantities that share numerical representations but have different meanings.
+
+Investigate both over-restriction and excessive permissiveness.
+
+A source should be capable of driving an appropriate parameter through a meaningful mapping even when that source was not anticipated by the original instrument designer.
+
+Produce a complete compatibility matrix, coverage report and explanation of exclusions.
+
+If exhaustive interactive testing is computationally prohibitive, perform exhaustive lower-level enumeration and verify representative cases from every outcome class through the actual visible UI. Report the two coverage levels separately.
+
+======================================================================
+6. WORK PACKAGE C — MATHEMATICAL AND SEMANTIC CORRECTNESS
+======================================================================
+
+For every computational node, establish its actual mathematical transfer function wherever practical.
+
+Determine what the user would reasonably infer from its visible representation.
+
+Compare that interpretation against actual behavior.
+
+Investigate:
+
+- Addition.
+- Multiplication.
+- Gain.
+- Scaling.
+- Range mapping.
+- Clamping.
+- Normalization.
+- Frequency conversion.
+- Pitch transposition.
+- Octave folding.
+- Note tracking.
+- Pressure curves.
+- Register weighting.
+- Sample selection.
+- Gate processing.
+- Event generation.
+- Mixing.
+- Filtering.
+- Stereo processing.
+- Other implemented transformations.
+
+Construct independent reference calculations.
+
+Use controlled test vectors including:
+
+- Zero.
+- One.
+- Negative values where applicable.
+- Fractional values.
+- Minimum and maximum values.
+- Values immediately outside valid ranges.
+- Boundary transitions.
+- Reversed ranges.
+- Identical mapping endpoints.
+- Rapidly changing inputs.
+- Disconnected inputs.
+- Reconnected inputs.
+- Multiple simultaneous input changes.
+
+Where appropriate, use synthetic fixtures to investigate non-finite or malformed numerical inputs without modifying the original application.
+
+Establish whether the system exhibits:
+
+- Unexpected clamping.
+- Undocumented multiplication.
+- Undocumented offsets.
+- Hidden normalization.
+- Unit confusion.
+- Numerical instability.
+- Discontinuities.
+- Stale state.
+- Inconsistent local defaults.
+- Unexpected dependencies on unrelated controls.
+
+For each node, ask:
+
+Could a technically competent user predict the output from the information visible on the node itself?
+
+If additional information is required, identify exactly where it is located and whether its location is sufficiently discoverable.
+
+Distinguish mathematical errors from correct but inadequately communicated mathematics.
+
+======================================================================
+7. WORK PACKAGE D — GRAPH TRANSACTIONS AND HISTORY
+======================================================================
+
+Investigate the integrity of all graph-editing operations.
+
+Include:
+
+- Node creation.
+- Drag-to-create.
+- Direct connections.
+- Automatically adapted connections.
+- Connection replacement.
+- Rejected connections.
+- Disconnections.
+- Node deletion.
+- Group creation.
+- Group deletion.
+- Ungrouping.
+- Duplication.
+- Instrument duplication.
+- Renaming.
+- Publishing sockets.
+- Hiding published sockets.
+- Reordering sockets.
+- Parameter modification.
+- Sample-bank assignment.
+- Arrangement.
+- Cable waypoint creation.
+- Cable locking.
+- Layout changes.
+- Undo.
+- Redo.
+- Cancellation.
+- Save and reopen.
+
+Define and test transactional invariants.
+
+A successful logical editing gesture should produce the appropriate coherent history entry.
+
+An unsuccessful or cancelled operation should preserve all unrelated state.
+
+Capture state before and after operations, including where applicable:
+
+- Node count.
+- Edge count.
+- Node identities.
+- Edge identities.
+- Group membership.
+- Published interfaces.
+- Project name.
+- Selection.
+- Local values.
+- Resource bindings.
+- Undo depth.
+- Redo depth.
+- Runtime devices.
+- Active voices.
+- Routing state.
+- Layout state.
+
+Separate semantic state, presentation state and transient runtime state when comparing snapshots.
+
+Investigate whether the application can reach a state from which normal user operations cannot recover.
+
+Test realistic sequences involving unsuccessful operations, history exhaustion, capacity boundaries and repeated edits.
+
+Investigate whether Undo and Redo remain coherent while audio is running.
+
+======================================================================
+8. WORK PACKAGE E — SMARTCG-1 GROUP INTEGRITY
+======================================================================
+
+Investigate the complete M4.4 group implementation.
+
+Treat this as a central component of the mission.
+
+Test:
+
+- Compact groups.
+- Dedicated internal editing.
+- Inline expansion.
+- Multiple simultaneously expanded groups.
+- Group Input cards.
+- Group Output cards.
+- Published inputs.
+- Published outputs.
+- Local defaults.
+- External sources.
+- Internal destinations.
+- Signal tracing.
+- Shared controllers.
+- Independent instances.
+- Group duplication.
+- Group interface editing.
+- Group deletion.
+- Ungrouping.
+- Internal node creation and removal.
+- Saving and restoring presentation state.
+
+For each published socket, identify the exact relationship between:
+
+External source
+→ Parent group socket
+→ Internal interface representation
+→ Actual internal processing socket
+→ Downstream processing
+→ Group output
+→ External destination
+
+Establish whether every visible cable accurately represents a real relationship.
+
+Check for:
+
+- Phantom connections.
+- Missing connections.
+- Incorrectly displayed connections.
+- Visually connected but semantically disconnected sockets.
+- Incorrect group ownership.
+- Stale labels.
+- Stale numerical readings.
+- Incorrect source or destination names.
+- Ambiguous multiple destinations.
+- Incorrect highlighting.
+- Trace leakage between instruments.
+- Local parameters presented as external connections.
+- External connections presented as local defaults.
+
+Test navigation from both directions.
+
+Can a user begin at an external controller, enter a group, locate the internal destination, follow the consequences and return to the original controller without losing their understanding?
+
+Test whether collapsing, expanding, entering and leaving groups preserves:
+
+- Musical behavior.
+- Graph topology.
+- Internal layout.
+- Parent layout.
+- Routing preferences.
+- Cable identity.
+- Parameter values.
+- Appropriate camera and selection context.
+
+Investigate nested group support and its architectural limitations.
+
+If nesting is intentionally unsupported, assess whether the current implementation communicates this correctly and whether its architecture could support it in the future.
+
+Do not implement nesting.
+
+======================================================================
+9. WORK PACKAGE F — SMART CABLE ROUTING AND INTERACTION
+======================================================================
+
+Investigate the intelligent cable routing system as a visual and computational subsystem.
+
+Test all currently available routing styles and routing update modes.
+
+Include:
+
+- Direct horizontal connections.
+- Short connections.
+- Long connections.
+- Reverse-direction connections.
+- Vertically aligned sockets.
+- Nearly overlapping sockets.
+- Multiple outputs from one socket.
+- Dense parallel cables.
+- Crossing cables.
+- Crowded nodes.
+- Obstructed sockets.
+- Moving obstacles.
+- Moving endpoints.
+- Expanded group boundaries.
+- Multiple expanded group boundaries.
+- Manual waypoints.
+- Locked cables.
+- Frozen routing.
+- Layout Lock.
+- Recalculation.
+- Zooming and panning.
+
+Investigate:
+
+- Avoidable cable-node intersections.
+- Cables appearing behind unrelated nodes.
+- Excessive detours.
+- Unnecessary bends.
+- Abrupt route changes.
+- Crossing angles.
+- Fan-out quality.
+- Parallel spacing.
+- Socket approach quality.
+- Hit-testing accuracy.
+- Whether a visually selected cable is the actual selected cable.
+- Whether cable motion preserves the user's mental map.
+
+Perform small-displacement experiments.
+
+Move a node in increments of one or a few pixels and observe whether unrelated cables change their geometry.
+
+Measure when possible:
+
+- Number of recalculated routes.
+- Number of modified routes.
+- Total path length.
+- Maximum path displacement.
+- Number of intersections.
+- Solver execution time.
+- Rendering cost.
+- Frequency of full-graph recalculation.
+
+Assess whether the routing system performs unnecessary work when:
+
+- The graph is idle.
+- Only a numerical parameter changes.
+- The display is panned.
+- The user zooms.
+- A single isolated node moves.
+- Routing is frozen.
+
+Distinguish visually imperfect but geometrically unavoidable cases from avoidable routing defects.
+
+Collect representative visual evidence.
+
+======================================================================
+10. WORK PACKAGE G — USER-CONSTRUCTED MUSICAL INSTRUMENTS
+======================================================================
+
+This is one of the most important parts of the investigation.
+
+Determine whether the application is genuinely usable as a modular musical construction environment.
+
+Use the visible editor for these challenges.
+
+Do not satisfy a construction challenge by directly injecting a finished graph through JavaScript or loading an existing preset.
+
+Existing presets may be inspected afterward for comparison.
+
+Attempt at least the following:
+
+CHALLENGE 1
+Construct a playable single-register Bayan from an empty patch.
+
+CHALLENGE 2
+Construct a two-register Bayan from an empty patch with independent tuning and gain.
+
+CHALLENGE 3
+Construct a three-register Bayan.
+
+CHALLENGE 4
+Construct a Bayan whose pitch is driven by engine RPM.
+
+CHALLENGE 5
+Construct a Bayan whose pitch is driven by road speed.
+
+CHALLENGE 6
+Construct a single instrument whose pitch is meaningfully influenced by both RPM and road speed.
+
+CHALLENGE 7
+Construct two instruments sharing a controller while preserving independent processing.
+
+CHALLENGE 8
+Construct an instrument where throttle affects expression without directly changing pitch.
+
+CHALLENGE 9
+Replace an instrument's original controller with a substantially different controller through an appropriate mapping.
+
+Demonstrate the degree of independence between musical parameters and vehicle-specific sources.
+
+CHALLENGE 10
+Construct a functional instrument that does not require the vehicle simulation or running engine.
+
+CHALLENGE 11
+Reconstruct as much as possible of the default M4.4 ElectroBayan from an empty patch using primitive nodes.
+
+CHALLENGE 12
+Construct an original musical relationship that you devise independently and that is not already represented by a supplied example.
+
+For each challenge, report:
+
+- Whether it was completed.
+- The exact construction procedure.
+- Required nodes.
+- Required connections.
+- Unexpected difficulties.
+- Number and nature of significant user interactions.
+- Whether documentation was required.
+- Whether an undocumented workaround was necessary.
+- Whether the result actually behaves as intended.
+- Whether it survives saving and reopening.
+- Whether a more elegant construction exists.
+
+Classify every challenge as:
+
+A. Possible and intuitive.
+B. Possible with moderate experimentation.
+C. Possible but unnecessarily difficult.
+D. Possible only through an obscure workaround.
+E. Implemented internally but inaccessible through the visible editor.
+F. Architecturally impossible with the existing primitives.
+G. Inconclusive due to environmental or resource limitations.
+
+Substantiate any claim of impossibility through further investigation.
+
+Preserve successfully constructed example projects as downloadable JSON fixtures wherever practical.
+
+======================================================================
+11. WORK PACKAGE H — AUDIO RUNTIME INTEGRITY
+======================================================================
+
+Investigate whether the visual graph truthfully corresponds to the audio-processing graph.
+
+Use generated recordings and controlled synthetic inputs.
+
+Where possible, measure actual rendered output.
+
+Investigate:
+
+- Requested pitch versus rendered pitch.
+- Requested gain versus actual gain.
+- Connected versus disconnected controllers.
+- Local values versus effective values.
+- Register independence.
+- Sample selection.
+- Mixing relationships.
+- Muting.
+- Soloing.
+- Filtering.
+- Audio routing.
+- Stereo preservation.
+- Repeated sample triggering.
+- Gate transitions.
+- Live editing.
+- Instrument creation and removal while playing.
+- Group expansion and navigation during playback.
+- Audio continuity.
+- Unreleased voices.
+- Redundant processing devices.
+- Silence.
+- Clipping.
+- Unexpected discontinuities.
+
+Use deterministic inputs, matched seeds and controlled reference renders where applicable.
+
+Do not infer correct audio output solely from a moving graphical meter.
+
+Distinguish:
+
+- UI value correctness.
+- Runtime parameter correctness.
+- Rendered audio correctness.
+- Browser scheduling behavior.
+- Physical audio-device behavior.
+- Subjective acoustic quality.
+
+The previous application has exhibited intermittent AudioWorklet timestamp anomalies.
+
+Investigate relevant symptoms if encountered, but do not allow this single issue to consume the entire investigation.
+
+Use an independent browser audio control experiment where necessary to distinguish application defects from browser behavior.
+
+Do not claim physical speaker continuity or subjective listening quality without suitable evidence.
+
+======================================================================
+12. WORK PACKAGE I — RESOURCES AND SAMPLE-BANK RELATIONSHIPS
+======================================================================
+
+Investigate the relationship between node ownership, instruments and sample resources.
+
+Use generated or synthetic sample banks where private assets are unavailable.
+
+Test:
+
+- Creating a sampler before loading a bank.
+- Creating a sampler after loading a bank.
+- Replacing banks.
+- Shared bank references.
+- Independent bank references.
+- Master folder loading where suitable fixtures exist.
+- Missing banks.
+- Missing individual notes.
+- Invalid resources.
+- Cancelled loading.
+- Duplicated instruments.
+- Removed instruments.
+- Project reopening.
+- Resource relinking.
+- Overrides and pinned assignments.
+
+Establish whether a user can reliably determine:
+
+- Which bank a sampler actually uses.
+- Why that bank was selected.
+- Whether a fallback is active.
+- Whether a recording is genuine or generated.
+- Whether another instrument shares the resource.
+- What will happen when the master folder changes.
+
+Investigate whether graphical information agrees with the actual audio buffers used during playback.
+
+Do not fabricate conclusions about private recording compatibility when the recordings are unavailable.
+
+======================================================================
+13. WORK PACKAGE J — STATEFUL AND PROPERTY-BASED TESTING
+======================================================================
+
+Design a reproducible stateful test harness.
+
+Generate sequences of valid and invalid user operations.
+
+Use recorded deterministic random seeds.
+
+Include a mixture of:
+
+- Successful operations.
+- Rejected operations.
+- Cancelled operations.
+- Undo.
+- Redo.
+- Group transitions.
+- Parameter edits.
+- Resource changes.
+- Connections.
+- Disconnections.
+- Duplication.
+- Deletion.
+- Saving.
+- Reopening.
+
+Test invariants after every operation wherever practical.
+
+Examples of expected properties:
+
+1. A graph may not contain dangling references.
+2. Every semantic edge must refer to existing compatible endpoints.
+3. Group membership must remain valid.
+4. Published sockets must resolve to valid members and ports.
+5. A rejected operation must not produce unrelated semantic mutations.
+6. A presentation-only operation must not modify musical processing.
+7. Save and reopen must preserve equivalent semantic behavior.
+8. Independent instruments must not unexpectedly share mutable settings.
+9. Shared controllers must consistently affect their intended consumers.
+10. Removing an instrument must preserve unrelated instruments.
+11. Undo and Redo must restore the corresponding coherent state.
+12. A graph accepted by the validator should be executable.
+13. A graph offered through the visible palette should have a coherent completion path.
+14. Valid numerical operations must not unexpectedly propagate non-finite values.
+15. An idle graph must not accumulate unbounded background work.
+
+Define additional properties based on your discoveries.
+
+Use metamorphic testing where appropriate.
+
+For example, compare the musical results of equivalent graphs before and after:
+
+- Renaming.
+- Grouping.
+- Ungrouping.
+- Rearrangement.
+- Expansion.
+- Collapse.
+- Routing changes.
+- Equivalent mathematical transformations.
+- Save and reopen.
+- Duplicating and subsequently removing an independent copy.
+
+When a randomized failure occurs, minimize the sequence to the smallest practical reproducible case.
+
+Preserve:
+
+- Random seed.
+- Original sequence.
+- Minimized sequence.
+- Initial fixture.
+- Expected invariant.
+- Observed violation.
+- Evidence.
+- Recovery procedure.
+
+Report the number of sequences, operations, seeds and actual coverage achieved.
+
+Prioritize meaningful coverage over artificially impressive test counts.
+
+======================================================================
+14. WORK PACKAGE K — PERFORMANCE AND SCALABILITY
+======================================================================
+
+Investigate the scalability of the actual editor.
+
+Use graph sizes approximately corresponding to:
+
+- 10 nodes.
+- 20 nodes.
+- 40 nodes.
+- 60 nodes.
+- 80 nodes.
+- 90 nodes.
+- Current maximum supported capacity.
+
+Respect application limits and investigate the behavior at those limits.
+
+Create distinct graph families:
+
+- Sparse graphs.
+- Dense connected graphs.
+- Deep processing chains.
+- High fan-out control networks.
+- Many musical voices.
+- Multiple shared controllers.
+- Multiple instruments.
+- Multiple expanded groups.
+- Mixed control, audio and resource dependencies.
+
+Do not represent collections of disconnected constant nodes as equivalent to complex musical compositions.
+
+Measure separately where feasible:
+
+- Graph validation.
+- Graph compilation.
+- Graph rendering.
+- DOM creation.
+- Layout measurement.
+- Cable solving.
+- Cable rendering.
+- Group expansion.
+- Group collapse.
+- Group entry and return.
+- Parameter editing.
+- Node dragging.
+- Pan and zoom.
+- Undo and Redo.
+- Project serialization.
+- Runtime graph reconciliation.
+- Audio thread behavior.
+- Memory usage.
+- Idle computation.
+
+Record median, high-percentile and worst observed measurements with sufficient repetitions for the statistics to be meaningful.
+
+Include baseline measurements and environmental limitations.
+
+Avoid interpreting a single timing sample as a reliable benchmark.
+
+Identify the actual dominant costs before suggesting optimizations.
+
+Determine whether a performance problem originates in routing, rendering, layout measurement, audio processing, unnecessary reconstruction, algorithmic scaling or another subsystem.
+
+Investigate performance degradation over repeated operations with equivalent starting and ending graph sizes.
+
+Distinguish retained objects and normal garbage collection behavior from demonstrated memory leaks.
+
+======================================================================
+15. WORK PACKAGE L — USER EXPERIENCE AND COGNITIVE LOAD
+======================================================================
+
+Evaluate the application as a visual programming environment intended for creative exploration.
+
+Investigate whether:
+
+- The visible graph explains the actual musical process.
+- A user can understand how a signal is generated.
+- A user can understand what modifies a signal.
+- A user can determine where a signal terminates.
+- A user can predict the effect of modifying a parameter.
+- A user can identify why an instrument is silent.
+- A user can discover compatible operations.
+- A user can recover from a failed experiment.
+- A user can navigate complex graphs without losing spatial orientation.
+- The interface maintains a coherent mental model.
+
+Pay attention to:
+
+- Excessive zooming.
+- Clipped nodes.
+- Overlapping controls.
+- Inspector dependence.
+- Ambiguous terminology.
+- Visually identical operations with different meanings.
+- Visually different operations with equivalent meanings.
+- Misleading status messages.
+- Stale information.
+- Missing units.
+- Missing operation descriptions.
+- Confusing local versus external control relationships.
+- Selection consistency.
+- Feedback during dragging.
+- Discoverability of advanced functionality.
+- Unnecessary interaction costs.
+
+Test representative viewport sizes, including:
+
+- 1280 × 800.
+- 1366 × 768.
+- 1440 × 900.
+- 1920 × 1080.
+- A larger desktop viewport if available.
+
+Assess the user experience at realistic working zoom levels.
+
+Capture screenshots illustrating particularly important conclusions.
+
+Separate objective usability defects from subjective aesthetic preferences.
+
+Do not propose a wholesale interface redesign unless the evidence demonstrates a structural necessity.
+
+Preserve and identify successful design decisions.
+
+======================================================================
+16. WORK PACKAGE M — ARCHITECTURAL READINESS FOR STAGE 06
+======================================================================
+
+The long-term objective is to reconstruct the acoustic and musical sophistication of the historical Stage 06 system through an editable modular architecture.
+
+Locate the relevant historical Stage 06 implementations and architectural documentation in the repository.
+
+Identify the most relevant historical reference versions using available evidence. Explain the selection.
+
+Investigate what the current Stage 09 node system can express.
+
+Construct a capability comparison covering, where historically relevant:
+
+- Recorded engine synthesis.
+- Pitch relationships.
+- Register coupling.
+- Multiple Bayan voices.
+- Independent manuals.
+- Articulation.
+- Sample selection.
+- Dynamic response.
+- Mechanical layers.
+- Vehicle telemetry.
+- Event generation.
+- Musical scales and tuning.
+- Harmonic relationships.
+- MIDI-related processing.
+- Spatial processing.
+- Environmental acoustics.
+- Resonating objects.
+- Cathedral Field concepts.
+- Other historically implemented musical behaviors.
+
+For each capability, classify:
+
+1. Reproducible through existing visible primitive nodes.
+2. Reproducible through an existing specialized node.
+3. Reproducible through a reasonable composition of existing operations.
+4. Reproducible only through hidden or hardcoded behavior.
+5. Requires a missing generalized primitive.
+6. Requires a specialized DSP or resource subsystem.
+7. Requires a deeper architectural change.
+8. Insufficient evidence to determine.
+
+Identify which missing capabilities are fundamental prerequisites for many future features.
+
+Investigate potential needs for:
+
+- General arithmetic.
+- Comparisons.
+- Conditional selection.
+- Curves.
+- Interpolation.
+- Temporal state.
+- Derivatives and rate-of-change.
+- Integration.
+- Smoothing.
+- Envelopes.
+- Thresholds.
+- Hysteresis.
+- Event generation.
+- Explicit conversions.
+- Modulation.
+- Reusable subgraphs.
+- Iteration or voice replication.
+- Polyphony.
+- Parameter aggregation.
+- Typed resource processing.
+
+Do not assume every historical implementation should be translated literally into individual nodes.
+
+Distinguish useful modularity from unnecessary decomposition.
+
+Identify where specialized atomic instruments or DSP operators are appropriate.
+
+Do not implement the historical features during this mission.
+
+The desired result is an evidence-backed architectural roadmap.
+
+======================================================================
+17. INVESTIGATOR AUTONOMY
+======================================================================
+
+The preceding work packages define the minimum investigation framework.
+
+You are explicitly encouraged to discover worthwhile investigations that I have not anticipated.
+
+Reserve a meaningful portion of the investigation for open-ended exploration.
+
+Ask yourself regularly:
+
+- What assumption is the application making that nobody has tested?
+- What operation appears safe individually but becomes unsafe in combination?
+- What information is silently lost?
+- What operation would a creative user reasonably attempt?
+- What happens when the user does something the original designer did not anticipate?
+- Can the interface disagree with the underlying graph?
+- Can the underlying graph disagree with the runtime?
+- Can the runtime disagree with the rendered audio?
+- Could a visually plausible composition be mathematically or musically incorrect?
+- Is an apparent architectural limitation actually a discoverability problem?
+- Is an apparently successful operation only superficially successful?
+
+Pursue promising hypotheses.
+
+If an unexpected discovery is more consequential than a routine remaining test, adjust the investigation priorities and document the reason.
+
+Do not artificially constrain yourself to confirming the original hypotheses.
+
+======================================================================
+18. EVIDENCE AND DEFECT CLASSIFICATION
+======================================================================
+
+Assign stable finding identifiers using the prefix:
+
+INV05-001
+INV05-002
+INV05-003
+...
+
+For each finding record:
+
+- Identifier.
+- Short descriptive title.
+- Category.
+- Severity.
+- Confidence.
+- Affected revision.
+- Environment.
+- Initial state.
+- Minimal reproduction steps.
+- Expected behavior.
+- Actual behavior.
+- Evidence.
+- Reproduction frequency.
+- User consequences.
+- Recovery procedure.
+- Suspected or established root cause.
+- Relevant source files and functions.
+- Proposed regression test.
+- Suggested corrective direction.
+- Relationship to other findings.
+- Whether previously known or newly discovered.
+
+Use severity levels:
+
+S0 — Critical
+Data loss, unrecoverable project corruption, severe runtime failure or similarly consequential behavior.
+
+S1 — Major
+Incorrect musical behavior, misleading signal processing, broken core operations or serious workflow obstruction.
+
+S2 — Moderate
+Recoverable defects, inconsistent behavior, significant usability problems or performance degradation.
+
+S3 — Minor
+Local visual defects, minor inconsistencies and limited inconvenience.
+
+S4 — Observation
+Architectural concerns, design opportunities, potential limitations and unconfirmed risks.
+
+Use confidence levels:
+
+CONFIRMED
+Reproduced from an independent clean state with suitable evidence.
+
+PROBABLE
+Strong evidence with incomplete reproduction or unresolved environmental uncertainty.
+
+HYPOTHESIS
+A plausible concern requiring further investigation.
+
+DISPROVED
+Further testing demonstrated that the suspected defect was incorrect.
+
+Distinguish:
+
+- Application defects.
+- Architectural limitations.
+- Intended restrictions.
+- Usability problems.
+- Documentation problems.
+- Environmental limitations.
+- Testing-harness errors.
+- Subjective design preferences.
+
+Do not inflate defect counts by reporting multiple symptoms of one cause as unrelated critical defects.
+
+Do not impose a minimum number of findings.
+
+A result showing that a suspected defect does not exist is a valuable result.
+
+======================================================================
+19. QUALITY ASSURANCE OF YOUR OWN INVESTIGATION
+======================================================================
+
+Your own testing methods must be treated as potentially fallible.
+
+For every major conclusion:
+
+- Attempt to reproduce it from a clean session.
+- Investigate whether a testing probe modified the application state.
+- Check whether a legitimate automatic adapter or fallback explains the behavior.
+- Verify that the application revision is correct.
+- Verify that each connection targets the intended socket.
+- Verify that the interaction occurred through an accessible path.
+- Verify that a recovery mechanism has not been overlooked.
+- Check whether a warning represents successful adaptation rather than rejection.
+- Check whether an apparent failure is caused by browser restrictions.
+- Compare automated findings with visible interactive behavior.
+
+Use positive and negative control experiments where applicable.
+
+Demonstrate that your test harness is capable of detecting both successful and unsuccessful outcomes.
+
+Maintain a section titled:
+
+"Suspected defects that did not survive verification"
+
+Explain the original suspicion, the experiment that disproved it and the resulting correction.
+
+Retain contradictory evidence.
+
+Do not rewrite the investigation history to imply that every original assessment was correct.
+
+======================================================================
+20. CHECKPOINTS AND INVESTIGATION CONTINUITY
+======================================================================
+
+This mission is intentionally substantial.
+
+Maintain a persistent investigation ledger and checkpoint files.
+
+Create the following at the beginning of the investigation:
+
+INVESTIGATION-05-PLAN.md
+INVESTIGATION-05-STATE.json
+INVESTIGATION-05-LOG.md
+INVESTIGATION-05-FINDINGS.json
+
+Record:
+
+- Baseline revision.
+- Completed work packages.
+- Partially completed work packages.
+- Remaining work packages.
+- Test coverage.
+- Current hypotheses.
+- Confirmed findings.
+- Disproved findings.
+- Environmental limitations.
+- Evidence locations.
+- Next recommended action.
+- Time and resource consumption where measurable.
+
+Update these files after every major work package and sufficiently frequently during long-running experiments.
+
+The investigation must be recoverable if the Goal is interrupted, paused, the context is compacted, a browser crashes, or an execution session must be restarted.
+
+Do not rely exclusively on conversational memory.
+
+If resuming an existing investigation, inspect the checkpoint evidence first and continue from the last verified state.
+
+Avoid repeating completed expensive investigations without justification.
+
+Provide concise progress updates at meaningful milestones.
+
+Do not stop after producing a plan.
+
+Proceed autonomously through the authorized investigation.
+
+Do not repeatedly ask for permission to perform routine non-destructive tests.
+
+======================================================================
+21. TIME AND RESOURCE MANAGEMENT
+======================================================================
+
+Use an initial target investigation budget of approximately 90 minutes.
+
+This is a planning target, not a requirement to consume time unnecessarily.
+
+Prioritize the following if execution resources become constrained:
+
+Priority 1:
+- Graph integrity.
+- Mathematical correctness.
+- Connection compatibility.
+- SmartCG-1 correctness.
+- User construction challenges.
+- Independently reproducible serious defects.
+
+Priority 2:
+- Stateful and metamorphic testing.
+- Runtime and audio relationships.
+- Resource ownership.
+- Navigation and usability.
+- Performance measurements.
+
+Priority 3:
+- Extended stress testing.
+- Historical capability comparison.
+- Architectural roadmap.
+- Additional exploratory investigations.
+
+Complete a useful early preliminary checkpoint before undertaking expensive exhaustive tests.
+
+Do not spend the entire investigation on a single difficult issue.
+
+Do not allow one unavailable dependency to prevent unrelated testing.
+
+If full coverage cannot be achieved within the available execution budget, produce a rigorous partial report, identify precisely what remains untested and preserve a continuation plan.
+
+Distinguish actual completed coverage from intended coverage.
+
+If execution limits are reached, do not claim that the full investigation is complete.
+
+Avoid unnecessary API consumption, redundant screenshots, excessively large raw logs and repeated source-code ingestion.
+
+Preserve sufficient evidence for independent reproduction.
+
+======================================================================
+22. REQUIRED DELIVERABLES
+======================================================================
+
+Prepare a downloadable investigation package containing, where applicable:
+
+01 — EXECUTIVE-SUMMARY.md
+
+A concise assessment understandable without reading the full report.
+
+02 — FULL-INVESTIGATION-REPORT.md
+
+Detailed methods, observations, findings and conclusions.
+
+03 — DEFECT-REGISTER.json
+
+Machine-readable findings with stable identifiers.
+
+04 — DEFECT-REGISTER.csv
+
+A sortable human-readable defect register.
+
+05 — NODE-CATALOG.json
+
+Complete node and socket inventory with mathematical and semantic descriptions.
+
+06 — COMPATIBILITY-MATRIX.csv
+
+Socket-level compatibility and actual execution results.
+
+07 — INVARIANTS-AND-PROPERTY-TESTS.md
+
+Defined invariants, generated sequences, coverage and violations.
+
+08 — CONSTRUCTION-CHALLENGES.md
+
+Results of the practical instrument-building challenges.
+
+09 — SMARTCG-1-AUDIT.md
+
+Dedicated assessment of groups, interfaces, signal tracing and routing.
+
+10 — PERFORMANCE-REPORT.md
+
+Measurements, representative distributions and bottleneck analysis.
+
+11 — STAGE06-CAPABILITY-MAP.md
+
+Historical functionality versus current architectural capabilities.
+
+12 — ARCHITECTURAL-RECOMMENDATIONS.md
+
+Prioritized, evidence-backed recommendations.
+
+13 — INDEPENDENT-VERIFICATION.md
+
+Reproduction attempts, disproved hypotheses, testing errors and corrections.
+
+14 — TEST-HARNESS/
+
+Reusable investigation scripts with instructions and dependencies.
+
+15 — EVIDENCE/
+
+Relevant screenshots, recordings, measurements and minimized reproduction cases.
+
+16 — EXAMPLE-PROJECTS/
+
+Successfully constructed musical projects and diagnostic fixtures.
+
+17 — INTERACTIVE-REPORT.html
+
+A self-contained, locally viewable HTML report with:
+
+- Executive summary.
+- Filterable defect register.
+- Severity and confidence filters.
+- Expandable reproduction instructions.
+- Coverage information.
+- Captioned screenshots.
+- Performance charts where supported by actual measurements.
+- Node and socket compatibility visualization.
+- Navigation between findings and supporting evidence.
+
+Prioritize the accuracy and usefulness of the report over decorative styling.
+
+18 — INVESTIGATION-05-CHECKPOINT/
+
+Investigation plan, persistent state and continuation instructions.
+
+19 — CODEX-REMEDIATION-BRIEF.md
+
+A separate engineering handoff document containing confirmed defects, recommended correction order, architectural dependencies and proposed acceptance tests.
+
+Do not implement the remediation brief.
+
+Package these deliverables into:
+
+APEX-Investigation-05-Terra-QA.zip
+
+Provide the executive summary and interactive HTML separately as well.
+
+Verify that the generated files open correctly, that evidence links resolve, and that the downloadable package contains the reported artifacts.
+
+Do not produce empty placeholder reports merely to satisfy the requested directory structure.
+
+======================================================================
+23. FINAL ASSESSMENT
+======================================================================
+
+At the end of the investigation, answer the following questions directly and independently.
+
+1. Can the node system currently be trusted as a musical construction environment?
+
+2. Which parts are demonstrably reliable?
+
+3. Which parts appear reliable but are insufficiently verified?
+
+4. Which parts are fundamentally misleading?
+
+5. Can a user understand a graph without having to inspect the source code?
+
+6. Can a user predict the consequences of changing a connection?
+
+7. Does the graphical representation accurately correspond to the runtime processing?
+
+8. Can complex instruments be constructed without hardcoded vehicle-specific dependencies?
+
+9. Does SmartCG-1 meaningfully solve the loss of context when entering groups?
+
+10. Is the present architecture capable of supporting substantially larger compositions?
+
+11. Which missing generalized primitives would unlock the greatest amount of musical functionality?
+
+12. Which historical Stage 06 capabilities remain impossible to reproduce?
+
+13. What are the five most consequential defects or limitations?
+
+14. What should the next implementation milestone address?
+
+15. Which existing design decisions should be preserved?
+
+16. Which problems require a localized correction, and which require architectural reconsideration?
+
+17. What did you discover that was not anticipated in this investigation prompt?
+
+18. What remains uncertain?
+
+Give a candid engineering judgment.
+
+Do not flatter the project owner.
+
+Do not exaggerate deficiencies to demonstrate investigative value.
+
+Do not treat complexity or sophistication as evidence of correctness.
+
+Do not assume that a more generalized architecture is automatically a better architecture.
+
+Do not interpret the completion of existing automated tests as proof of overall system reliability.
+
+The ultimate objective is to help the project owner make informed engineering decisions and develop a node-based musical system whose behavior can be understood, predicted, trusted and creatively extended.
+
+======================================================================
+24. GOAL COMPLETION CONDITIONS
+======================================================================
+
+The Goal is successfully completed when:
+
+- A reproducible baseline has been established.
+- The independent black-box investigation has been recorded.
+- The node system and its important architectural relationships have been examined.
+- Priority investigations have been executed with measurable coverage.
+- Meaningful user construction challenges have been attempted.
+- Serious findings have been independently reproduced or appropriately qualified.
+- The testing methodology has itself been challenged.
+- Evidence has been preserved.
+- Unresolved questions and untested areas have been explicitly documented.
+- The investigation package has been generated and validated.
+- An actionable, prioritized engineering assessment has been delivered.
+- No unauthorized changes have been made to the original application or repository.
+
+If a complete investigation is prevented by a genuine execution limit or technical blocker, produce the maximum useful verified result and preserve a resumable checkpoint.
+
+Begin now.

@@ -1,0 +1,7 @@
+# Pass A — first use before reading source or previous assessments
+
+At 1440 × 1000 on headless Chromium 156 on Debian 13, the locally served pinned Stage 09 / m42 page identified itself as M4.4 · SmartCG-1. The default generated demo exposed nine patch cards and an overview reporting 23 nodes and 27 cables. The overview's distinction between the larger graph and the nine cards needed inference. The initial selected Recorded engine inspector clearly showed source, RPM, applied state, path and peak. The separate Control, Event and Audio headings gave an initial vocabulary without showing which specific unit conversions would be permitted.
+
+I expected Start engine and a held W to move the running engine out of idle. At the approximately 1.4-second capture, it was still cranking, reported zero RPM, and had generated audio according to the live meter. No judgment about the eventual outcome follows from that timing. Build presented three useful starting intents, including a Start empty path. The automation attempt to click through from the modal back to the palette was inconclusive; its selector was not a user-facing defect. No construction or navigation impossibility was established in this first pass.
+
+Evidence: initial.png, engine.png, build.png and pass-a.log. This pass used rendered text and screenshots from an unmodified application. No source or previous QA was consulted before this record.

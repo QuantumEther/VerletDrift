@@ -1,0 +1,6582 @@
+[
+  {
+    "name": "copyGroup42",
+    "steps": [
+      {
+        "stage": "loaded",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "n2",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "n8",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n17",
+          "running": false,
+          "room": null
+        }
+      },
+      {
+        "stage": "edit duplicate gain",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "n2",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "n8",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "undo",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "n2",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "n8",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "redo",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "n2",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "n8",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "reopen edited",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "n2",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "n8",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n2",
+          "running": false,
+          "room": "n17"
+        }
+      }
+    ]
+  },
+  {
+    "name": "copyIndependent42",
+    "steps": [
+      {
+        "stage": "loaded",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n17",
+          "running": false,
+          "room": null
+        }
+      },
+      {
+        "stage": "edit duplicate gain",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "undo",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "redo",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n8",
+          "running": false,
+          "room": "n17"
+        }
+      },
+      {
+        "stage": "reopen edited",
+        "state": {
+          "groups": [
+            {
+              "id": "reeds",
+              "members": [
+                "transpose",
+                "octave",
+                "noteleft",
+                "noteright",
+                "fineleft",
+                "fineright",
+                "primary",
+                "leftbank",
+                "rightbank",
+                "weight",
+                "highgain",
+                "low",
+                "high",
+                "hands",
+                "seat"
+              ]
+            },
+            {
+              "id": "n17",
+              "members": [
+                "n2",
+                "n3",
+                "n4",
+                "n5",
+                "n6",
+                "n7",
+                "n8",
+                "n9",
+                "n10",
+                "n11",
+                "n12",
+                "n13",
+                "n14",
+                "n15",
+                "n16"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "transpose",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "octave",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "noteleft",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "noteright",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "fineleft",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "fineright",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "primary",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.35
+              }
+            },
+            {
+              "id": "leftbank",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "rightbank",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "weight",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "highgain",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "low",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "high",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "hands",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "final",
+              "k": "out",
+              "p": {}
+            },
+            {
+              "id": "car",
+              "k": "motor",
+              "p": {
+                "level": 1,
+                "source": {
+                  "kind": "fixture",
+                  "name": "Generated demo"
+                },
+                "dg": false,
+                "wired": true
+              }
+            },
+            {
+              "id": "rpm",
+              "k": "rpm",
+              "p": {}
+            },
+            {
+              "id": "running",
+              "k": "ignition",
+              "p": {}
+            },
+            {
+              "id": "fire",
+              "k": "firing",
+              "p": {
+                "cylinders": 4,
+                "harmonic": 4
+              }
+            },
+            {
+              "id": "opening",
+              "k": "throttle",
+              "p": {}
+            },
+            {
+              "id": "pressure",
+              "k": "pressureCurve",
+              "p": {
+                "minimum": 0.24,
+                "maximum": 1,
+                "exponent": 0.5,
+                "bypass": false
+              }
+            },
+            {
+              "id": "seat",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "sum",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n2",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n3",
+              "k": "octave",
+              "p": {
+                "fold": true,
+                "pivot": 196
+              }
+            },
+            {
+              "id": "n4",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n5",
+              "k": "noteMode",
+              "p": {
+                "notes": false
+              }
+            },
+            {
+              "id": "n6",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n7",
+              "k": "transpose",
+              "p": {
+                "interval": 0,
+                "hz": 220
+              }
+            },
+            {
+              "id": "n8",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 0.12
+              }
+            },
+            {
+              "id": "n9",
+              "k": "roots",
+              "p": {
+                "profile": "foundation",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n10",
+              "k": "roots",
+              "p": {
+                "profile": "extension",
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n11",
+              "k": "reedFill",
+              "p": {
+                "fill": 0.72
+              }
+            },
+            {
+              "id": "n12",
+              "k": "ratioProduct",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "gain": 1
+              }
+            },
+            {
+              "id": "n13",
+              "k": "reedSample",
+              "p": {
+                "profile": "foundation",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n14",
+              "k": "reedSample",
+              "p": {
+                "profile": "extension",
+                "hz": 220,
+                "gain": 0.2,
+                "level": 1,
+                "collection": "generated"
+              }
+            },
+            {
+              "id": "n15",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 1,
+                "listen": ""
+              }
+            },
+            {
+              "id": "n16",
+              "k": "cabin",
+              "p": {}
+            },
+            {
+              "id": "n18",
+              "k": "mix",
+              "p": {
+                "a": 1,
+                "b": 0.32,
+                "listen": ""
+              }
+            }
+          ],
+          "links": [
+            {
+              "a": "transpose",
+              "b": "octave",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "octave",
+              "b": "noteright",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "noteleft",
+              "b": "fineleft",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "noteright",
+              "b": "fineright",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineleft",
+              "b": "low",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "high",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "low",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "highgain",
+              "b": "high",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "low",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "rightbank",
+              "b": "high",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "leftbank",
+              "b": "weight",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "fineright",
+              "b": "weight",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "primary",
+              "b": "highgain",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "weight",
+              "b": "highgain",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "low",
+              "b": "hands",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "high",
+              "b": "hands",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "fire",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "running",
+              "b": "fire",
+              "i": "Enable",
+              "o": "out"
+            },
+            {
+              "a": "rpm",
+              "b": "car",
+              "i": "RPM",
+              "o": "out"
+            },
+            {
+              "a": "fire",
+              "b": "transpose",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "opening",
+              "b": "pressure",
+              "i": "Input",
+              "o": "out"
+            },
+            {
+              "a": "pressure",
+              "b": "primary",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "hands",
+              "b": "seat",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "seat",
+              "b": "sum",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "car",
+              "b": "sum",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n2",
+              "b": "n3",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n4",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n3",
+              "b": "n5",
+              "i": "Pitch",
+              "o": "unfolded"
+            },
+            {
+              "a": "n4",
+              "b": "n6",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n5",
+              "b": "n7",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n6",
+              "b": "n13",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n14",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n13",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n12",
+              "b": "n14",
+              "i": "Gain",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n13",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n10",
+              "b": "n14",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n9",
+              "b": "n11",
+              "i": "Bank",
+              "o": "out"
+            },
+            {
+              "a": "n7",
+              "b": "n11",
+              "i": "Pitch",
+              "o": "out"
+            },
+            {
+              "a": "n8",
+              "b": "n12",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n11",
+              "b": "n12",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n13",
+              "b": "n15",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n14",
+              "b": "n15",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n15",
+              "b": "n16",
+              "i": "In",
+              "o": "out"
+            },
+            {
+              "a": "sum",
+              "b": "n18",
+              "i": "A",
+              "o": "out"
+            },
+            {
+              "a": "n16",
+              "b": "n18",
+              "i": "B",
+              "o": "out"
+            },
+            {
+              "a": "n18",
+              "b": "final",
+              "i": "In",
+              "o": "out"
+            }
+          ],
+          "selected": "n2",
+          "running": false,
+          "room": "n17"
+        }
+      }
+    ]
+  }
+]

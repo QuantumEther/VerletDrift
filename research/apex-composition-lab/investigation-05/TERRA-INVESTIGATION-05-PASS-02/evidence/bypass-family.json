@@ -1,0 +1,252 @@
+[
+  {
+    "kind": "osc",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "hz": 220,
+      "wave": "sine",
+      "level": 0.55
+    }
+  },
+  {
+    "kind": "osc",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": 220,
+    "local": {
+      "hz": 220,
+      "wave": "sine",
+      "level": 0.55
+    }
+  },
+  {
+    "kind": "voice",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "sound": "Authority",
+      "hz": 65.40639132514966,
+      "root": 32.70319566257483,
+      "level": 0.76
+    }
+  },
+  {
+    "kind": "voice",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": 65.40639132514966,
+    "local": {
+      "sound": "Authority",
+      "hz": 65.40639132514966,
+      "root": 32.70319566257483,
+      "level": 0.76
+    }
+  },
+  {
+    "kind": "reedSample",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "profile": "foundation",
+      "hz": 220,
+      "gain": 0.2,
+      "level": 1,
+      "collection": "generated"
+    }
+  },
+  {
+    "kind": "reedSample",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": null,
+    "local": {
+      "profile": "foundation",
+      "hz": 220,
+      "gain": 0.2,
+      "level": 1,
+      "collection": "generated"
+    }
+  },
+  {
+    "kind": "transpose",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "interval": 0,
+      "hz": 220
+    }
+  },
+  {
+    "kind": "transpose",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": null,
+    "local": {
+      "interval": 0,
+      "hz": 220
+    }
+  },
+  {
+    "kind": "octave",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "fold": true,
+      "pivot": 196
+    }
+  },
+  {
+    "kind": "octave",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": null,
+    "local": {
+      "fold": true,
+      "pivot": 196
+    }
+  },
+  {
+    "kind": "noteMode",
+    "inlet": "Pitch",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "notes": false
+    }
+  },
+  {
+    "kind": "noteMode",
+    "inlet": "Pitch",
+    "bypass": true,
+    "map": null,
+    "effective": null,
+    "local": {
+      "notes": false
+    }
+  },
+  {
+    "kind": "filter",
+    "inlet": "Cutoff",
+    "bypass": false,
+    "map": 330,
+    "effective": 330,
+    "local": {
+      "cut": 4800,
+      "q": 0.65
+    }
+  },
+  {
+    "kind": "filter",
+    "inlet": "Cutoff",
+    "bypass": true,
+    "map": null,
+    "effective": 4800,
+    "local": {
+      "cut": 4800,
+      "q": 0.65
+    }
+  },
+  {
+    "kind": "gain",
+    "inlet": "Level",
+    "bypass": false,
+    "map": 330,
+    "effective": 1,
+    "local": {
+      "gain": 0.7
+    }
+  },
+  {
+    "kind": "gain",
+    "inlet": "Level",
+    "bypass": true,
+    "map": null,
+    "effective": 0.7,
+    "local": {
+      "gain": 0.7
+    }
+  },
+  {
+    "kind": "pan",
+    "inlet": "Pan",
+    "bypass": false,
+    "map": 330,
+    "effective": 1,
+    "local": {
+      "pan": 0,
+      "wet": 0.28
+    }
+  },
+  {
+    "kind": "pan",
+    "inlet": "Pan",
+    "bypass": true,
+    "map": null,
+    "effective": 0,
+    "local": {
+      "pan": 0,
+      "wet": 0.28
+    }
+  },
+  {
+    "kind": "engine",
+    "inlet": "RPM",
+    "bypass": false,
+    "map": 330,
+    "effective": 930,
+    "local": {
+      "rpm": 1850,
+      "level": 0.65
+    }
+  },
+  {
+    "kind": "engine",
+    "inlet": "RPM",
+    "bypass": true,
+    "map": null,
+    "effective": 1850,
+    "local": {
+      "rpm": 1850,
+      "level": 0.65
+    }
+  },
+  {
+    "kind": "firing",
+    "inlet": "RPM",
+    "bypass": false,
+    "map": 330,
+    "effective": 44,
+    "local": {
+      "cylinders": 4,
+      "harmonic": 4
+    }
+  },
+  {
+    "kind": "firing",
+    "inlet": "RPM",
+    "bypass": true,
+    "map": null,
+    "effective": null,
+    "local": {
+      "cylinders": 4,
+      "harmonic": 4
+    }
+  }
+]

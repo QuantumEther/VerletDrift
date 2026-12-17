@@ -1,0 +1,1576 @@
+{
+  "steps": [
+    {
+      "label": "initial",
+      "running": true,
+      "mode": "running",
+      "master": 0.05330544710159302,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p1",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Pitch",
+            "label": "Pitch"
+          },
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "fire",
+          "o": "out",
+          "b": "transpose",
+          "i": "Pitch"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 0,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": 124,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": 248,
+          "peak": 0.010514242574572563
+        },
+        {
+          "id": "high",
+          "value": 124,
+          "peak": 0.003524893196299672
+        }
+      ]
+    },
+    {
+      "label": "hidden",
+      "running": true,
+      "mode": "running",
+      "master": 0.05194532126188278,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 1,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": 220,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": 220,
+          "peak": 0.009260259568691254
+        },
+        {
+          "id": "high",
+          "value": 220,
+          "peak": 0.00207481998950243
+        }
+      ]
+    },
+    {
+      "label": "undo",
+      "running": true,
+      "mode": "running",
+      "master": 0.053467802703380585,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p1",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Pitch",
+            "label": "Pitch"
+          },
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "fire",
+          "o": "out",
+          "b": "transpose",
+          "i": "Pitch"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 0,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": 124,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": 248,
+          "peak": 0.009058068506419659
+        },
+        {
+          "id": "high",
+          "value": 124,
+          "peak": 0.003506677458062768
+        }
+      ]
+    },
+    {
+      "label": "redo",
+      "running": true,
+      "mode": "running",
+      "master": 0.05402784049510956,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 1,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": 220,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": 220,
+          "peak": 0.010181799530982971
+        },
+        {
+          "id": "high",
+          "value": 220,
+          "peak": 0.002230472397059202
+        }
+      ]
+    },
+    {
+      "label": "second undo",
+      "running": true,
+      "mode": "running",
+      "master": 0.052094779908657074,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p1",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Pitch",
+            "label": "Pitch"
+          },
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "fire",
+          "o": "out",
+          "b": "transpose",
+          "i": "Pitch"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 0,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": 124,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": 248,
+          "peak": 0.009136907756328583
+        },
+        {
+          "id": "high",
+          "value": 124,
+          "peak": 0.003242694539949298
+        }
+      ]
+    },
+    {
+      "label": "reopen",
+      "running": false,
+      "mode": "off",
+      "master": 0,
+      "group": {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p1",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Pitch",
+            "label": "Pitch"
+          },
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": 5,
+        "mainOut": "p5"
+      },
+      "links": [
+        {
+          "a": "transpose",
+          "o": "out",
+          "b": "octave",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "out",
+          "b": "noteleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "octave",
+          "o": "unfolded",
+          "b": "noteright",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteleft",
+          "o": "out",
+          "b": "fineleft",
+          "i": "Pitch"
+        },
+        {
+          "a": "noteright",
+          "o": "out",
+          "b": "fineright",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineleft",
+          "o": "out",
+          "b": "low",
+          "i": "Pitch"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "high",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "low",
+          "i": "Gain"
+        },
+        {
+          "a": "highgain",
+          "o": "out",
+          "b": "high",
+          "i": "Gain"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "low",
+          "i": "Bank"
+        },
+        {
+          "a": "rightbank",
+          "o": "out",
+          "b": "high",
+          "i": "Bank"
+        },
+        {
+          "a": "leftbank",
+          "o": "out",
+          "b": "weight",
+          "i": "Bank"
+        },
+        {
+          "a": "fineright",
+          "o": "out",
+          "b": "weight",
+          "i": "Pitch"
+        },
+        {
+          "a": "primary",
+          "o": "out",
+          "b": "highgain",
+          "i": "A"
+        },
+        {
+          "a": "weight",
+          "o": "out",
+          "b": "highgain",
+          "i": "B"
+        },
+        {
+          "a": "low",
+          "o": "out",
+          "b": "hands",
+          "i": "A"
+        },
+        {
+          "a": "high",
+          "o": "out",
+          "b": "hands",
+          "i": "B"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "fire",
+          "i": "RPM"
+        },
+        {
+          "a": "running",
+          "o": "out",
+          "b": "fire",
+          "i": "Enable"
+        },
+        {
+          "a": "rpm",
+          "o": "out",
+          "b": "car",
+          "i": "RPM"
+        },
+        {
+          "a": "fire",
+          "o": "out",
+          "b": "transpose",
+          "i": "Pitch"
+        },
+        {
+          "a": "opening",
+          "o": "out",
+          "b": "pressure",
+          "i": "Input"
+        },
+        {
+          "a": "pressure",
+          "o": "out",
+          "b": "primary",
+          "i": "A"
+        },
+        {
+          "a": "hands",
+          "o": "out",
+          "b": "seat",
+          "i": "In"
+        },
+        {
+          "a": "seat",
+          "o": "out",
+          "b": "sum",
+          "i": "B"
+        },
+        {
+          "a": "car",
+          "o": "out",
+          "b": "sum",
+          "i": "A"
+        },
+        {
+          "a": "sum",
+          "o": "out",
+          "b": "final",
+          "i": "In"
+        }
+      ],
+      "history": 0,
+      "nodes": [
+        {
+          "id": "transpose",
+          "value": null,
+          "peak": null
+        },
+        {
+          "id": "primary",
+          "value": 0.08399999999999999,
+          "peak": null
+        },
+        {
+          "id": "low",
+          "value": null,
+          "peak": null
+        },
+        {
+          "id": "high",
+          "value": null,
+          "peak": null
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "confirmText": "This removes the following external connections in one undoable edit.\n\nFiring frequency → Transpose pitch · Pitch\nCancel\nHide and disconnect"
+}

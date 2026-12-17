@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "case": "reopen corrupt serial",
+      "serial": "invalid"
+    },
+    {
+      "case": "publish through UI",
+      "reading": {
+        "serial": "invalid",
+        "ports": 5,
+        "warning": "Broken or duplicate published socket in ElectroBayan. Repair its binding or explicitly remove it."
+      }
+    },
+    {
+      "case": "publish with allocator metadata removed",
+      "reading": {
+        "serial": 6,
+        "ports": 6
+      }
+    }
+  ],
+  "pageErrors": []
+}

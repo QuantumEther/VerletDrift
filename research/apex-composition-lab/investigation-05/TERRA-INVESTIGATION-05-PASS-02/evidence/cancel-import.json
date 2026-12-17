@@ -1,0 +1,124 @@
+{
+  "steps": [
+    {
+      "label": "before",
+      "running": true,
+      "vehicle": "running",
+      "banks": [
+        "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a"
+      ],
+      "issues": [],
+      "task": false,
+      "roots": [
+        [
+          {
+            "id": "leftbank",
+            "collection": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+            "anchors": 1
+          },
+          {
+            "id": "rightbank",
+            "collection": "generated",
+            "anchors": 29
+          }
+        ],
+        [
+          {
+            "id": "n9",
+            "collection": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+            "anchors": 1
+          },
+          {
+            "id": "n10",
+            "collection": "generated",
+            "anchors": 29
+          }
+        ]
+      ],
+      "samplers": [
+        {
+          "id": "low",
+          "actual": "qa-bank · foundation · 1 anchors · Cable · leftbank",
+          "peak": 0.013493618927896023
+        },
+        {
+          "id": "high",
+          "actual": "Generated sustain · extension · 29 anchors · Cable · rightbank",
+          "peak": 0.0050964332185685635
+        },
+        {
+          "id": "n13",
+          "actual": "qa-bank · foundation · 1 anchors · Cable · n9",
+          "peak": 0.013486085459589958
+        },
+        {
+          "id": "n14",
+          "actual": "Generated sustain · extension · 29 anchors · Cable · n10",
+          "peak": 0.004901719745248556
+        }
+      ]
+    },
+    {
+      "label": "after cancel",
+      "running": true,
+      "vehicle": "running",
+      "banks": [
+        "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a"
+      ],
+      "issues": [
+        "note058.wav · Import cancelled.",
+        "Import cancelled. Completed banks were retained."
+      ],
+      "task": false,
+      "roots": [
+        [
+          {
+            "id": "leftbank",
+            "collection": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+            "anchors": 1
+          },
+          {
+            "id": "rightbank",
+            "collection": "generated",
+            "anchors": 29
+          }
+        ],
+        [
+          {
+            "id": "n9",
+            "collection": "8cd920acdda8bbe0cc9ef4fb04dfe74540de1fc59c116937b4ad9f5e675cd22a",
+            "anchors": 1
+          },
+          {
+            "id": "n10",
+            "collection": "generated",
+            "anchors": 29
+          }
+        ]
+      ],
+      "samplers": [
+        {
+          "id": "low",
+          "actual": "qa-bank · foundation · 1 anchors · Cable · leftbank",
+          "peak": 0.013545801863074303
+        },
+        {
+          "id": "high",
+          "actual": "Generated sustain · extension · 29 anchors · Cable · rightbank",
+          "peak": 0.00523214228451252
+        },
+        {
+          "id": "n13",
+          "actual": "qa-bank · foundation · 1 anchors · Cable · n9",
+          "peak": 0.013546856120228767
+        },
+        {
+          "id": "n14",
+          "actual": "Generated sustain · extension · 29 anchors · Cable · n10",
+          "peak": 0.00555443624034524
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

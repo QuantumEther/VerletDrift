@@ -1,0 +1,492 @@
+{
+  "steps": [
+    {
+      "action": "start empty",
+      "initial": []
+    },
+    {
+      "action": "palette",
+      "kind": "rpm",
+      "id": "n1"
+    },
+    {
+      "action": "palette",
+      "kind": "ignition",
+      "id": "n2"
+    },
+    {
+      "action": "palette",
+      "kind": "firing",
+      "id": "n3"
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n4"
+    },
+    {
+      "action": "palette",
+      "kind": "octave",
+      "id": "n5"
+    },
+    {
+      "action": "palette",
+      "kind": "noteMode",
+      "id": "n6"
+    },
+    {
+      "action": "palette",
+      "kind": "noteMode",
+      "id": "n7"
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n8"
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n9"
+    },
+    {
+      "action": "palette",
+      "kind": "throttle",
+      "id": "n10"
+    },
+    {
+      "action": "palette",
+      "kind": "pressureCurve",
+      "id": "n11"
+    },
+    {
+      "action": "palette",
+      "kind": "ratioProduct",
+      "id": "n12"
+    },
+    {
+      "action": "local parameter",
+      "name": "gain",
+      "value": 0.35
+    },
+    {
+      "action": "palette",
+      "kind": "roots",
+      "id": "n13"
+    },
+    {
+      "action": "palette",
+      "kind": "roots",
+      "id": "n14"
+    },
+    {
+      "action": "extension profile",
+      "role": "rightbank"
+    },
+    {
+      "action": "palette",
+      "kind": "reedFill",
+      "id": "n15"
+    },
+    {
+      "action": "palette",
+      "kind": "ratioProduct",
+      "id": "n16"
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n17"
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n18"
+    },
+    {
+      "action": "extension profile",
+      "role": "high"
+    },
+    {
+      "action": "palette",
+      "kind": "mix",
+      "id": "n19"
+    },
+    {
+      "action": "local parameter",
+      "name": "a",
+      "value": 1
+    },
+    {
+      "action": "local parameter",
+      "name": "b",
+      "value": 1
+    },
+    {
+      "action": "palette",
+      "kind": "cabin",
+      "id": "n20"
+    },
+    {
+      "action": "palette",
+      "kind": "motor",
+      "id": "n21"
+    },
+    {
+      "action": "palette",
+      "kind": "mix",
+      "id": "n22"
+    },
+    {
+      "action": "palette",
+      "kind": "out",
+      "id": "n23"
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n3",
+      "inlet": "RPM",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n3",
+        "i": "RPM"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n2",
+      "target": "n3",
+      "inlet": "Enable",
+      "actual": {
+        "a": "n2",
+        "o": "out",
+        "b": "n3",
+        "i": "Enable"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n3",
+      "target": "n4",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n3",
+        "o": "out",
+        "b": "n4",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n4",
+      "target": "n5",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n4",
+        "o": "out",
+        "b": "n5",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n5",
+      "target": "n6",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n5",
+        "o": "out",
+        "b": "n6",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n5",
+      "target": "n7",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n5",
+        "o": "unfolded",
+        "b": "n7",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n6",
+      "target": "n8",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n6",
+        "o": "out",
+        "b": "n8",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n7",
+      "target": "n9",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n7",
+        "o": "out",
+        "b": "n9",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n8",
+      "target": "n17",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n8",
+        "o": "out",
+        "b": "n17",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n9",
+      "target": "n18",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n9",
+        "o": "out",
+        "b": "n18",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n10",
+      "target": "n11",
+      "inlet": "Input",
+      "actual": {
+        "a": "n10",
+        "o": "out",
+        "b": "n11",
+        "i": "Input"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n11",
+      "target": "n12",
+      "inlet": "A",
+      "actual": {
+        "a": "n11",
+        "o": "out",
+        "b": "n12",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n12",
+      "target": "n17",
+      "inlet": "Gain",
+      "actual": {
+        "a": "n12",
+        "o": "out",
+        "b": "n17",
+        "i": "Gain"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n16",
+      "target": "n18",
+      "inlet": "Gain",
+      "actual": {
+        "a": "n16",
+        "o": "out",
+        "b": "n18",
+        "i": "Gain"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n13",
+      "target": "n17",
+      "inlet": "Bank",
+      "actual": {
+        "a": "n13",
+        "o": "out",
+        "b": "n17",
+        "i": "Bank"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n14",
+      "target": "n18",
+      "inlet": "Bank",
+      "actual": {
+        "a": "n14",
+        "o": "out",
+        "b": "n18",
+        "i": "Bank"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n13",
+      "target": "n15",
+      "inlet": "Bank",
+      "actual": {
+        "a": "n13",
+        "o": "out",
+        "b": "n15",
+        "i": "Bank"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n9",
+      "target": "n15",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n9",
+        "o": "out",
+        "b": "n15",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n12",
+      "target": "n16",
+      "inlet": "A",
+      "actual": {
+        "a": "n12",
+        "o": "out",
+        "b": "n16",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n15",
+      "target": "n16",
+      "inlet": "B",
+      "actual": {
+        "a": "n15",
+        "o": "out",
+        "b": "n16",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n17",
+      "target": "n19",
+      "inlet": "A",
+      "actual": {
+        "a": "n17",
+        "o": "out",
+        "b": "n19",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n18",
+      "target": "n19",
+      "inlet": "B",
+      "actual": {
+        "a": "n18",
+        "o": "out",
+        "b": "n19",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n19",
+      "target": "n20",
+      "inlet": "In",
+      "actual": {
+        "a": "n19",
+        "o": "out",
+        "b": "n20",
+        "i": "In"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n21",
+      "inlet": "RPM",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n21",
+        "i": "RPM"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n20",
+      "target": "n22",
+      "inlet": "A",
+      "actual": {
+        "a": "n20",
+        "o": "out",
+        "b": "n22",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n21",
+      "target": "n22",
+      "inlet": "B",
+      "actual": {
+        "a": "n21",
+        "o": "out",
+        "b": "n22",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n22",
+      "target": "n23",
+      "inlet": "In",
+      "actual": {
+        "a": "n22",
+        "o": "out",
+        "b": "n23",
+        "i": "In"
+      }
+    },
+    {
+      "action": "from-scratch live",
+      "reading": {
+        "mode": "running",
+        "nodes": 23,
+        "links": 27,
+        "master": "-38.4 dBFS",
+        "branches": [
+          {
+            "hz": 248,
+            "gain": 0.08399999999999999,
+            "peak": 0
+          },
+          {
+            "hz": 124,
+            "gain": 0.030239999999999996,
+            "peak": 0
+          }
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,386 @@
+{
+  "steps": [
+    {
+      "label": "100 plus 200",
+      "values": [
+        {
+          "id": "n1",
+          "kind": "constantHz",
+          "value": 100,
+          "p": {
+            "hz": 100
+          }
+        },
+        {
+          "id": "n2",
+          "kind": "constantHz",
+          "value": 200,
+          "p": {
+            "hz": 200
+          }
+        },
+        {
+          "id": "n3",
+          "kind": "map",
+          "value": 100,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n4",
+          "kind": "map",
+          "value": 200,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "addCents",
+          "value": 300,
+          "p": {}
+        },
+        {
+          "id": "n6",
+          "kind": "map",
+          "value": 300,
+          "p": {
+            "lo": 16,
+            "hi": 2000,
+            "min": 16,
+            "max": 2000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n7",
+          "kind": "osc",
+          "value": 300,
+          "p": {
+            "hz": 220,
+            "wave": "sine",
+            "level": 0.55
+          }
+        },
+        {
+          "id": "n8",
+          "kind": "out",
+          "value": null,
+          "p": {}
+        }
+      ],
+      "links": [
+        {
+          "a": "n1",
+          "o": "out",
+          "b": "n3",
+          "i": "Value"
+        },
+        {
+          "a": "n2",
+          "o": "out",
+          "b": "n4",
+          "i": "Value"
+        },
+        {
+          "a": "n3",
+          "o": "out",
+          "b": "n5",
+          "i": "A"
+        },
+        {
+          "a": "n4",
+          "o": "out",
+          "b": "n5",
+          "i": "B"
+        },
+        {
+          "a": "n5",
+          "o": "out",
+          "b": "n6",
+          "i": "Value"
+        },
+        {
+          "a": "n6",
+          "o": "out",
+          "b": "n7",
+          "i": "Pitch"
+        },
+        {
+          "a": "n7",
+          "o": "out",
+          "b": "n8",
+          "i": "In"
+        }
+      ],
+      "master": 0.3077852129936218
+    },
+    {
+      "label": "300 plus 200",
+      "values": [
+        {
+          "id": "n1",
+          "kind": "constantHz",
+          "value": 300,
+          "p": {
+            "hz": 300
+          }
+        },
+        {
+          "id": "n2",
+          "kind": "constantHz",
+          "value": 200,
+          "p": {
+            "hz": 200
+          }
+        },
+        {
+          "id": "n3",
+          "kind": "map",
+          "value": 300,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n4",
+          "kind": "map",
+          "value": 200,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "addCents",
+          "value": 500,
+          "p": {}
+        },
+        {
+          "id": "n6",
+          "kind": "map",
+          "value": 500,
+          "p": {
+            "lo": 16,
+            "hi": 2000,
+            "min": 16,
+            "max": 2000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n7",
+          "kind": "osc",
+          "value": 500,
+          "p": {
+            "hz": 220,
+            "wave": "sine",
+            "level": 0.55
+          }
+        },
+        {
+          "id": "n8",
+          "kind": "out",
+          "value": null,
+          "p": {}
+        }
+      ],
+      "links": [
+        {
+          "a": "n1",
+          "o": "out",
+          "b": "n3",
+          "i": "Value"
+        },
+        {
+          "a": "n2",
+          "o": "out",
+          "b": "n4",
+          "i": "Value"
+        },
+        {
+          "a": "n3",
+          "o": "out",
+          "b": "n5",
+          "i": "A"
+        },
+        {
+          "a": "n4",
+          "o": "out",
+          "b": "n5",
+          "i": "B"
+        },
+        {
+          "a": "n5",
+          "o": "out",
+          "b": "n6",
+          "i": "Value"
+        },
+        {
+          "a": "n6",
+          "o": "out",
+          "b": "n7",
+          "i": "Pitch"
+        },
+        {
+          "a": "n7",
+          "o": "out",
+          "b": "n8",
+          "i": "In"
+        }
+      ],
+      "master": 0.30780094861984253
+    },
+    {
+      "label": "second input above its map range",
+      "values": [
+        {
+          "id": "n1",
+          "kind": "constantHz",
+          "value": 1000,
+          "p": {
+            "hz": 1000
+          }
+        },
+        {
+          "id": "n2",
+          "kind": "constantHz",
+          "value": 1200,
+          "p": {
+            "hz": 1200
+          }
+        },
+        {
+          "id": "n3",
+          "kind": "map",
+          "value": 1000,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n4",
+          "kind": "map",
+          "value": 1000,
+          "p": {
+            "lo": 0,
+            "hi": 1000,
+            "min": 0,
+            "max": 1000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "addCents",
+          "value": 2000,
+          "p": {}
+        },
+        {
+          "id": "n6",
+          "kind": "map",
+          "value": 2000,
+          "p": {
+            "lo": 16,
+            "hi": 2000,
+            "min": 16,
+            "max": 2000,
+            "autoIn": false,
+            "autoOut": false
+          }
+        },
+        {
+          "id": "n7",
+          "kind": "osc",
+          "value": 2000,
+          "p": {
+            "hz": 220,
+            "wave": "sine",
+            "level": 0.55
+          }
+        },
+        {
+          "id": "n8",
+          "kind": "out",
+          "value": null,
+          "p": {}
+        }
+      ],
+      "links": [
+        {
+          "a": "n1",
+          "o": "out",
+          "b": "n3",
+          "i": "Value"
+        },
+        {
+          "a": "n2",
+          "o": "out",
+          "b": "n4",
+          "i": "Value"
+        },
+        {
+          "a": "n3",
+          "o": "out",
+          "b": "n5",
+          "i": "A"
+        },
+        {
+          "a": "n4",
+          "o": "out",
+          "b": "n5",
+          "i": "B"
+        },
+        {
+          "a": "n5",
+          "o": "out",
+          "b": "n6",
+          "i": "Value"
+        },
+        {
+          "a": "n6",
+          "o": "out",
+          "b": "n7",
+          "i": "Pitch"
+        },
+        {
+          "a": "n7",
+          "o": "out",
+          "b": "n8",
+          "i": "In"
+        }
+      ],
+      "master": 0.3078014850616455
+    }
+  ],
+  "errors": []
+}

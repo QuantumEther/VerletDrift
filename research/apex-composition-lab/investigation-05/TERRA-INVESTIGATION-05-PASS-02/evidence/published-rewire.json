@@ -1,0 +1,2720 @@
+[
+  {
+    "pass": 0,
+    "steps": [
+      {
+        "label": "initial",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "fire",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 124,
+        "low": 248,
+        "high": 124,
+        "history": 1,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 124 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -42.6 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.2 dBFS"
+      },
+      {
+        "label": "constant connected",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -41.0 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.3 dBFS"
+      },
+      {
+        "label": "undo",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "fire",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 124,
+        "low": 248,
+        "high": 124,
+        "history": 1,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 124 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -45.5 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.4 dBFS"
+      },
+      {
+        "label": "redo",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -41.9 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.3 dBFS"
+      },
+      {
+        "label": "incompatible replacement",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -43.7 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.2 dBFS"
+      },
+      {
+        "label": "reopen",
+        "running": false,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 0,
+        "status": "pand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · Audio\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Play notes\n\nElectroBayan · Reed sampler · Extension 2 · Play notes\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nEngine stopped · Start engine · Play notes · Play notes\nMASTER\n100%\n−∞ dBFS"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "pass": 1,
+    "steps": [
+      {
+        "label": "initial",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "fire",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 124,
+        "low": 248,
+        "high": 124,
+        "history": 1,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 124 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -42.9 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.3 dBFS"
+      },
+      {
+        "label": "constant connected",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -41.5 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.3 dBFS"
+      },
+      {
+        "label": "undo",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "fire",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 124,
+        "low": 248,
+        "high": 124,
+        "history": 1,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 124 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -45.1 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.4 dBFS"
+      },
+      {
+        "label": "redo",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -40.4 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.6 dBFS"
+      },
+      {
+        "label": "incompatible replacement",
+        "running": true,
+        "links": [
+          {
+            "a": "transpose",
+            "o": "out",
+            "b": "octave",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "out",
+            "b": "noteleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "octave",
+            "o": "unfolded",
+            "b": "noteright",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteleft",
+            "o": "out",
+            "b": "fineleft",
+            "i": "Pitch"
+          },
+          {
+            "a": "noteright",
+            "o": "out",
+            "b": "fineright",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineleft",
+            "o": "out",
+            "b": "low",
+            "i": "Pitch"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "high",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "low",
+            "i": "Gain"
+          },
+          {
+            "a": "highgain",
+            "o": "out",
+            "b": "high",
+            "i": "Gain"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "low",
+            "i": "Bank"
+          },
+          {
+            "a": "rightbank",
+            "o": "out",
+            "b": "high",
+            "i": "Bank"
+          },
+          {
+            "a": "leftbank",
+            "o": "out",
+            "b": "weight",
+            "i": "Bank"
+          },
+          {
+            "a": "fineright",
+            "o": "out",
+            "b": "weight",
+            "i": "Pitch"
+          },
+          {
+            "a": "primary",
+            "o": "out",
+            "b": "highgain",
+            "i": "A"
+          },
+          {
+            "a": "weight",
+            "o": "out",
+            "b": "highgain",
+            "i": "B"
+          },
+          {
+            "a": "low",
+            "o": "out",
+            "b": "hands",
+            "i": "A"
+          },
+          {
+            "a": "high",
+            "o": "out",
+            "b": "hands",
+            "i": "B"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "fire",
+            "i": "RPM"
+          },
+          {
+            "a": "running",
+            "o": "out",
+            "b": "fire",
+            "i": "Enable"
+          },
+          {
+            "a": "rpm",
+            "o": "out",
+            "b": "car",
+            "i": "RPM"
+          },
+          {
+            "a": "opening",
+            "o": "out",
+            "b": "pressure",
+            "i": "Input"
+          },
+          {
+            "a": "pressure",
+            "o": "out",
+            "b": "primary",
+            "i": "A"
+          },
+          {
+            "a": "hands",
+            "o": "out",
+            "b": "seat",
+            "i": "In"
+          },
+          {
+            "a": "seat",
+            "o": "out",
+            "b": "sum",
+            "i": "B"
+          },
+          {
+            "a": "car",
+            "o": "out",
+            "b": "sum",
+            "i": "A"
+          },
+          {
+            "a": "sum",
+            "o": "out",
+            "b": "final",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "transpose",
+            "i": "Pitch"
+          }
+        ],
+        "group": {
+          "id": "reeds",
+          "name": "ElectroBayan",
+          "icon": "wave",
+          "x": 440,
+          "y": 800,
+          "members": [
+            "transpose",
+            "octave",
+            "noteleft",
+            "noteright",
+            "fineleft",
+            "fineright",
+            "primary",
+            "leftbank",
+            "rightbank",
+            "weight",
+            "highgain",
+            "low",
+            "high",
+            "hands",
+            "seat"
+          ],
+          "exposed": [
+            {
+              "id": "primary",
+              "key": "gain"
+            },
+            {
+              "id": "weight",
+              "key": "fill"
+            }
+          ],
+          "interface": [
+            {
+              "id": "p1",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Pitch",
+              "label": "Pitch"
+            },
+            {
+              "id": "p2",
+              "dir": "in",
+              "n": "transpose",
+              "port": "Interval",
+              "label": "Transpose"
+            },
+            {
+              "id": "p3",
+              "dir": "in",
+              "n": "primary",
+              "port": "A",
+              "label": "Expression"
+            },
+            {
+              "id": "p4",
+              "dir": "in",
+              "n": "primary",
+              "port": "B",
+              "label": "Level"
+            },
+            {
+              "id": "p5",
+              "dir": "out",
+              "n": "seat",
+              "port": "out",
+              "label": "Mix"
+            }
+          ],
+          "portSerial": 5,
+          "mainOut": "p5"
+        },
+        "value": 220,
+        "low": 220,
+        "high": 220,
+        "history": 2,
+        "status": " return.\n\nEdit insideExpand inline\nFOLLOW SIGNAL\nPitch · 220 HzTranspose · 0 centsExpression · 0.24 RatioLevel · 1 RatioMix · -45.0 dBFS\nPERFORMANCE\nGain\n0.35\nFill\n0.72\n\nElectroBayan · Reed sampler · Foundation 1 · Passing signal\n\nElectroBayan · Reed sampler · Extension 2 · Passing signal\n\nGroup interface · 5 socketsDuplicate with connectionsDuplicate independently\nCONNECTIONS\nTranspose pitch · Pitch\nHz\nTranspose pitch · Interval\ncents\nMultiply ratios · A\nRatio\nMultiply ratios · B\nRatio\nReed cabin · out\nAudio\nREUSE\nSave instrumentUngroupRemove instrument\nSignal at output\nMASTER\n100%\n-25.6 dBFS"
+      }
+    ],
+    "errors": []
+  }
+]

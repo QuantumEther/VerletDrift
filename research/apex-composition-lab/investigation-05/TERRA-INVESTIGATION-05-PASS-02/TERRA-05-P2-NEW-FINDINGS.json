@@ -1,0 +1,60 @@
+[
+  {
+    "revision": "3b7a7abeda45cc0736f001659c142f5f2c1eae36",
+    "environment": "Debian 13, Chromium 156 headless, local isolated application, viewport 1440 × 1000",
+    "prior_status": "Independently discovered in Pass 02. Earlier external knowledge is unverified.",
+    "id": "INV05-007",
+    "title": "Octave fold shows both output sockets as connected when only one is wired",
+    "category": "Graph presentation",
+    "severity": "S3",
+    "confidence": "CONFIRMED",
+    "initial": "Empty graph with Octave fold and Transpose pitch.",
+    "steps": "Connect only Folded to Transpose Pitch. Inspect both socket circles. Save and reopen. Repeat in a clean session using only Unfolded.",
+    "expected": "Only the output socket supplying a cable displays the used indicator.",
+    "actual": "Both sockets display the used class and filled circle while the graph has one link identifying the correct source port.",
+    "evidence": [
+      "evidence/dual-socket.json",
+      "evidence/dual-out.png",
+      "evidence/dual-unfolded.png",
+      "projects/dual-out.json",
+      "projects/dual-unfolded.json"
+    ],
+    "frequency": "Both alternative outputs in separate clean sessions and after reopening.",
+    "impact": "An unused branch can be mistaken for an active path while debugging a two-register instrument.",
+    "recovery": "Inspect the individual cable or serialized source port.",
+    "cause": "jack marks output used for any link with the node ID and does not compare the link source port.",
+    "source": "m42/index.html, jack and sourcePort",
+    "acceptance": "For both outputs separately and together, assert each visual indicator exactly matches links for that source port, including after reload and inside a group.",
+    "correction": "Compare sourcePort(link) to the current output port when computing connected state.",
+    "related": "INV05-003"
+  },
+  {
+    "revision": "3b7a7abeda45cc0736f001659c142f5f2c1eae36",
+    "environment": "Debian 13, Chromium 156 headless, local isolated application, viewport 1440 × 1000",
+    "prior_status": "Independently discovered in Pass 02. Earlier external knowledge is unverified.",
+    "id": "INV05-008",
+    "title": "Fitting a Map to Absolute slip uses signed rather than magnitude bounds",
+    "category": "Suggested range and musical semantics",
+    "severity": "S2",
+    "confidence": "CONFIRMED",
+    "initial": "slip-expression.json running, signed manual slip transformed through Absolute slip and Map into multiplied oscillator gain.",
+    "steps": "Set Slip test to zero. Inspect Map input bounds and use Fit to source. Change From to zero. Repeat at +0.5 and -0.5, then save and reopen.",
+    "expected": "The source-specific fit should represent the nonnegative output of Absolute slip, or communicate that the suggested input range is the entire signed type domain.",
+    "actual": "Fit suggests and installs -1 to 1. Zero slip maps to 0.5, yielding gain 0.2 with a 0.4 multiplier and an audible oscillator. Changing From to zero gives zero gain and silence.",
+    "evidence": [
+      "evidence/slip-expression.json",
+      "evidence/slip-fit-control.json",
+      "evidence/range-family.json",
+      "projects/slip-expression.json",
+      "projects/slip-expression-corrected.json"
+    ],
+    "frequency": "Two independent clean UI sessions with a manually corrected control and saved reopen.",
+    "impact": "A user accepting the source-fit suggestion can construct a zero-slip expression mapping with unintended nonzero volume and reduced control range.",
+    "recovery": "Set the input bounds manually to 0 and 1, or to the intended narrower physical magnitude range.",
+    "cause": "rangeOf uses a generic Slip ratio type domain of -1 to 1 for the output of absoluteSlip, despite Math.abs producing nonnegative values.",
+    "source": "m42/index.html, rangeOf, fitMapInput, eval42; runtime.js",
+    "acceptance": "Fit source bounds for Absolute slip, verify zero and positive/negative half-slip output, and preserve manual overrides after save/reopen.",
+    "correction": "Provide source-specific suggested output ranges and clearly distinguish recommendations from guaranteed bounds.",
+    "related": "INV05-002"
+  }
+]

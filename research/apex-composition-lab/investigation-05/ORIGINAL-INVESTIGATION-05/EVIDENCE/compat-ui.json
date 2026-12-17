@@ -1,0 +1,100 @@
+[
+  {
+    "case": "legacy numeric adapter RPM → Oscillator Pitch",
+    "result": {
+      "source": "n1",
+      "link": {
+        "a": "n5",
+        "o": "out",
+        "b": "n2",
+        "i": "Pitch"
+      },
+      "maps": [
+        {
+          "id": "n5",
+          "settings": {
+            "lo": 90,
+            "hi": 740,
+            "min": 930,
+            "max": 6500,
+            "autoIn": true,
+            "autoOut": true
+          }
+        }
+      ],
+      "detail": "Inserted an editable Map Range"
+    }
+  },
+  {
+    "case": "explicit mapping required RPM → Reed sampler Pitch",
+    "result": {
+      "source": "n1",
+      "link": null,
+      "maps": [
+        {
+          "id": "n5",
+          "settings": {
+            "lo": 90,
+            "hi": 740,
+            "min": 930,
+            "max": 6500,
+            "autoIn": true,
+            "autoOut": true
+          }
+        }
+      ],
+      "detail": "Use an explicit Map Range for RPM → Hz."
+    }
+  },
+  {
+    "case": "audio mismatch RPM → Output In",
+    "result": {
+      "source": "n1",
+      "link": null,
+      "maps": [
+        {
+          "id": "n5",
+          "settings": {
+            "lo": 90,
+            "hi": 740,
+            "min": 930,
+            "max": 6500,
+            "autoIn": true,
+            "autoOut": true
+          }
+        }
+      ],
+      "detail": "cannot feed Output · In (Audio)."
+    }
+  },
+  {
+    "case": "direct audio Oscillator → Output In",
+    "result": {
+      "source": "n2",
+      "link": {
+        "a": "n2",
+        "o": "out",
+        "b": "n4",
+        "i": "In"
+      },
+      "maps": [
+        {
+          "id": "n5",
+          "settings": {
+            "lo": 90,
+            "hi": 740,
+            "min": 930,
+            "max": 6500,
+            "autoIn": true,
+            "autoOut": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "case": "physical socket drag menus",
+    "heading": "Add node · Patch",
+    "choices": []
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "pass": 1,
+    "errors": [],
+    "expandedWithoutGraphChanges": true,
+    "expanded": [
+      "reeds"
+    ],
+    "bindings": [
+      "Pitch\nFiring frequency\nHz · —",
+      "Transpose\nLocal\n0 cents",
+      "Expression\nPressure curve\n0.24 Ratio",
+      "Level\nLocal\n1 Ratio",
+      "Mix\nMix\nAudio"
+    ],
+    "interface": [
+      {
+        "id": "p1",
+        "dir": "in",
+        "n": "transpose",
+        "port": "Pitch",
+        "label": "Pitch"
+      },
+      {
+        "id": "p2",
+        "dir": "in",
+        "n": "transpose",
+        "port": "Interval",
+        "label": "Transpose"
+      },
+      {
+        "id": "p3",
+        "dir": "in",
+        "n": "primary",
+        "port": "A",
+        "label": "Expression"
+      },
+      {
+        "id": "p4",
+        "dir": "in",
+        "n": "primary",
+        "port": "B",
+        "label": "Level"
+      },
+      {
+        "id": "p5",
+        "dir": "out",
+        "n": "seat",
+        "port": "out",
+        "label": "Mix"
+      }
+    ],
+    "outputTrace": {
+      "title": "ElectroBayan / Mix",
+      "value": "Audio",
+      "listed": [
+        "Mix · sum",
+        "Reed cabin · seat",
+        "Mix · hands",
+        "Reed sampler · Foundation · low",
+        "Reed sampler · Extension · high"
+      ]
+    },
+    "inputTrace": {
+      "title": "ElectroBayan / Pitch",
+      "value": "Hz · —",
+      "listed": [
+        "Firing frequency · fire",
+        "Transpose pitch · transpose",
+        "Octave fold · octave",
+        "Note tracking · noteleft",
+        "Note tracking · noteright",
+        "Transpose pitch · fineleft",
+        "Transpose pitch · fineright",
+        "Reed sampler · Foundation · low",
+        "Reed sampler · Extension · high",
+        "Extension weight · weight",
+        "Mix · hands",
+        "Multiply ratios · highgain",
+        "Reed cabin · seat"
+      ]
+    },
+    "inside": null,
+    "graphPreserved": true
+  },
+  {
+    "pass": 2,
+    "errors": [],
+    "expandedWithoutGraphChanges": true,
+    "expanded": [
+      "reeds"
+    ],
+    "bindings": [
+      "Pitch\nFiring frequency\nHz · —",
+      "Transpose\nLocal\n0 cents",
+      "Expression\nPressure curve\n0.24 Ratio",
+      "Level\nLocal\n1 Ratio",
+      "Mix\nMix\nAudio"
+    ],
+    "interface": [
+      {
+        "id": "p1",
+        "dir": "in",
+        "n": "transpose",
+        "port": "Pitch",
+        "label": "Pitch"
+      },
+      {
+        "id": "p2",
+        "dir": "in",
+        "n": "transpose",
+        "port": "Interval",
+        "label": "Transpose"
+      },
+      {
+        "id": "p3",
+        "dir": "in",
+        "n": "primary",
+        "port": "A",
+        "label": "Expression"
+      },
+      {
+        "id": "p4",
+        "dir": "in",
+        "n": "primary",
+        "port": "B",
+        "label": "Level"
+      },
+      {
+        "id": "p5",
+        "dir": "out",
+        "n": "seat",
+        "port": "out",
+        "label": "Mix"
+      }
+    ],
+    "outputTrace": {
+      "title": "ElectroBayan / Mix",
+      "value": "Audio",
+      "listed": [
+        "Mix · sum",
+        "Reed cabin · seat",
+        "Mix · hands",
+        "Reed sampler · Foundation · low",
+        "Reed sampler · Extension · high"
+      ]
+    },
+    "inputTrace": {
+      "title": "ElectroBayan / Pitch",
+      "value": "Hz · —",
+      "listed": [
+        "Firing frequency · fire",
+        "Transpose pitch · transpose",
+        "Octave fold · octave",
+        "Note tracking · noteleft",
+        "Note tracking · noteright",
+        "Transpose pitch · fineleft",
+        "Transpose pitch · fineright",
+        "Reed sampler · Foundation · low",
+        "Reed sampler · Extension · high",
+        "Extension weight · weight",
+        "Mix · hands",
+        "Multiply ratios · highgain",
+        "Reed cabin · seat"
+      ]
+    },
+    "inside": null,
+    "graphPreserved": true
+  }
+]

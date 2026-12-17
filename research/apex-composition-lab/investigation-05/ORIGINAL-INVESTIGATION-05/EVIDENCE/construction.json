@@ -1,0 +1,145 @@
+{
+  "steps": [
+    {
+      "action": "start empty",
+      "initial": []
+    },
+    {
+      "action": "palette",
+      "kind": "constantHz",
+      "id": "n1"
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n2"
+    },
+    {
+      "action": "palette",
+      "kind": "out",
+      "id": "n3"
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n2",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n2",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n2",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n2",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "play single register",
+      "reading": {
+        "mode": "off",
+        "hz": 220,
+        "masterDB": "-35.8 dBFS",
+        "peak": 0.010112429969012737
+      }
+    },
+    {
+      "action": "palette",
+      "kind": "reedSample",
+      "id": "n4"
+    },
+    {
+      "action": "palette",
+      "kind": "transpose",
+      "id": "n5"
+    },
+    {
+      "action": "palette",
+      "kind": "mix",
+      "id": "n6"
+    },
+    {
+      "action": "wire",
+      "source": "n1",
+      "target": "n5",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n1",
+        "o": "out",
+        "b": "n5",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n5",
+      "target": "n4",
+      "inlet": "Pitch",
+      "actual": {
+        "a": "n5",
+        "o": "out",
+        "b": "n4",
+        "i": "Pitch"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n2",
+      "target": "n6",
+      "inlet": "A",
+      "actual": {
+        "a": "n2",
+        "o": "out",
+        "b": "n6",
+        "i": "A"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n4",
+      "target": "n6",
+      "inlet": "B",
+      "actual": {
+        "a": "n4",
+        "o": "out",
+        "b": "n6",
+        "i": "B"
+      }
+    },
+    {
+      "action": "wire",
+      "source": "n6",
+      "target": "n3",
+      "inlet": "In",
+      "actual": {
+        "a": "n6",
+        "o": "out",
+        "b": "n3",
+        "i": "In"
+      }
+    },
+    {
+      "action": "two register control",
+      "fields": []
+    },
+    {
+      "action": "reopen two register",
+      "reading": {
+        "mode": "off",
+        "running": false,
+        "nodes": 6,
+        "links": 6
+      }
+    }
+  ],
+  "errors": []
+}

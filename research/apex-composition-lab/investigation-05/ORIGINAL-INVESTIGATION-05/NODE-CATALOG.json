@@ -1,0 +1,1902 @@
+[
+  {
+    "kind": "coupling",
+    "name": "Reed coupling",
+    "description": "Firing frequency × harmonic ratio. Sends both pitches and pressure gains every 20 ms or later.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "historical two-register control law"
+    ],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "RPM",
+        "unit": "RPM",
+        "suggested": [
+          930,
+          6500
+        ],
+        "permitted": [
+          930,
+          6500
+        ]
+      },
+      {
+        "port": "Throttle",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "Pitch offset",
+        "unit": "cents",
+        "suggested": [
+          0,
+          700
+        ],
+        "permitted": [
+          -2400,
+          2400
+        ]
+      },
+      {
+        "port": "Level multiplier",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Reeds"
+      }
+    ],
+    "defaults": {
+      "harmonic": 4,
+      "cylinders": 4,
+      "centsShift": 0,
+      "primary": 0.35,
+      "fill": 0.72,
+      "fold": true,
+      "pressure": true,
+      "notes": false
+    },
+    "parameterLimits": {
+      "harmonic": [
+        1,
+        8
+      ],
+      "cylinders": [
+        1,
+        12
+      ],
+      "centsShift": [
+        -100,
+        100
+      ],
+      "primary": [
+        0,
+        1
+      ],
+      "fill": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "foundation",
+    "name": "Foundation",
+    "description": "Folded left hand · 35 cent anchor hold.",
+    "icon": "wave",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Reeds input",
+      "sustain bank"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Drive",
+        "unit": "Reeds",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "level": 1,
+      "collection": "generated"
+    },
+    "parameterLimits": {
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "extension",
+    "name": "Extension",
+    "description": "Continuous right hand · calibrated gap fill and 18 cent hold.",
+    "icon": "wave",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Reeds input",
+      "sustain bank"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Drive",
+        "unit": "Reeds",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "level": 1,
+      "collection": "generated"
+    },
+    "parameterLimits": {
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "cabin",
+    "name": "Reed cabin",
+    "description": "Driver perspective and the ignition fade for the combined registers.",
+    "icon": "space",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "audio rack",
+      "vehicle camera/state"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "In",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "motor",
+    "name": "Recorded engine",
+    "description": "Original engine playback chain. Driving continues when this source is muted or removed.",
+    "icon": "engine",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle",
+      "engine worklet",
+      "selected engine recording or generated fixture"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": true,
+    "inputs": [
+      {
+        "port": "RPM",
+        "unit": "RPM",
+        "suggested": [
+          930,
+          6500
+        ],
+        "permitted": [
+          930,
+          6500
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "level": 1,
+      "source": {
+        "kind": "fixture",
+        "name": "Generated demo"
+      }
+    },
+    "parameterLimits": {
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "mix",
+    "name": "Mix",
+    "description": "Blend two audio sources. Listen to either input or the sum.",
+    "icon": "mix",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "A",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "B",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "a": 0.92,
+      "b": 0.23,
+      "listen": ""
+    },
+    "parameterLimits": {
+      "a": [
+        0,
+        1
+      ],
+      "b": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "keys",
+    "name": "Note pads",
+    "description": "Select a degree with the pads or computer keys. Play scale steps through the full table.",
+    "icon": "keys",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "pad state"
+    ],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Degree"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "demand",
+    "name": "Pedal demand",
+    "description": "Requested throttle before the vehicle response.",
+    "icon": "pedal",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "gear",
+    "name": "Gear",
+    "description": "Selected physical gear. Reverse is −1 and neutral is 0.",
+    "icon": "mix",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Gear"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "throttle",
+    "name": "Throttle",
+    "description": "Actual engine opening, 0 to 100%. The pedal request precedes the opening.",
+    "icon": "pedal",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "rpm",
+    "name": "Engine RPM",
+    "description": "Measured engine speed in RPM. Use W to rev. The stock idle is 930 RPM and redline is 6,500 RPM.",
+    "icon": "dial",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "RPM"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "speed",
+    "name": "Road speed",
+    "description": "Measured road speed in km/h. Select a gear to accelerate.",
+    "icon": "dial",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "km/h"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "brake",
+    "name": "Brake",
+    "description": "Brake demand · hold S for 100%.",
+    "icon": "pedal",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "clutch",
+    "name": "Clutch",
+    "description": "Measured clutch travel · hold A to disengage fully.",
+    "icon": "pedal",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [
+      "vehicle telemetry or test override"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "map",
+    "name": "Map Range",
+    "description": "Scales a control to the destination range. Endpoints can be reversed.",
+    "icon": "map",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Value",
+        "unit": "Number",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Auto"
+      }
+    ],
+    "defaults": {
+      "lo": 0,
+      "hi": 1,
+      "min": 0,
+      "max": 1,
+      "autoIn": true,
+      "autoOut": true
+    },
+    "parameterLimits": {
+      "lo": [
+        -20000,
+        20000
+      ],
+      "hi": [
+        -20000,
+        20000
+      ],
+      "min": [
+        -20000,
+        20000
+      ],
+      "max": [
+        -20000,
+        20000
+      ]
+    }
+  },
+  {
+    "kind": "addCents",
+    "name": "Add offsets",
+    "description": "Adds two pitch intervals in cents. An empty input contributes zero.",
+    "icon": "plus",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "A",
+        "unit": "cents",
+        "suggested": [
+          -2400,
+          2400
+        ],
+        "permitted": [
+          -2400,
+          2400
+        ]
+      },
+      {
+        "port": "B",
+        "unit": "cents",
+        "suggested": [
+          -2400,
+          2400
+        ],
+        "permitted": [
+          -2400,
+          2400
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "cents"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "multiplyCents",
+    "name": "Scale offset",
+    "description": "Scales a pitch interval by a ratio from 0 to 1. Empty depth uses 1.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Offset",
+        "unit": "cents",
+        "suggested": [
+          0,
+          700
+        ],
+        "permitted": [
+          -2400,
+          2400
+        ]
+      },
+      {
+        "port": "Depth",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "cents"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "scale",
+    "name": "Maqam",
+    "description": "Edit intervals in cents. Tap a number to hear it. The octave follows the last degree.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Degree",
+        "unit": "Degree",
+        "suggested": [
+          0,
+          7
+        ],
+        "permitted": [
+          0,
+          7
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "name": "Rast",
+      "root": 65.40639132514966,
+      "cents": [
+        0,
+        200,
+        350,
+        500,
+        700,
+        900,
+        1050
+      ]
+    },
+    "parameterLimits": {
+      "root": [
+        16,
+        1600
+      ]
+    }
+  },
+  {
+    "kind": "rate",
+    "name": "Rate of change",
+    "description": "Signed pedal movement per second. Positive on press, negative on release.",
+    "icon": "activity",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "previous input and control timestamp"
+    ],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Input",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Rate"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "edge",
+    "name": "Threshold",
+    "description": "Fire once when the rate crosses the threshold. The cooldown prevents double strikes.",
+    "icon": "pulse",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "previous threshold state and cooldown"
+    ],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Rate",
+        "unit": "Rate",
+        "suggested": [
+          0,
+          10
+        ],
+        "permitted": [
+          0,
+          10
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Trigger"
+      }
+    ],
+    "defaults": {
+      "limit": 2,
+      "cool": 0.24,
+      "release": false
+    },
+    "parameterLimits": {
+      "limit": [
+        0.1,
+        100
+      ],
+      "cool": [
+        0.04,
+        3
+      ]
+    }
+  },
+  {
+    "kind": "voice",
+    "name": "Sampler",
+    "description": "Loops a recorded C1 reed or your own sample. A trigger cable changes it to one-shot playback.",
+    "icon": "wave",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "selected sample or generated voice"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ]
+      },
+      {
+        "port": "Strike",
+        "unit": "Trigger",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "Level",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "sound": "Authority",
+      "hz": 65.40639132514966,
+      "root": 32.70319566257483,
+      "level": 0.76
+    },
+    "parameterLimits": {
+      "hz": [
+        20,
+        12000
+      ],
+      "root": [
+        16,
+        1600
+      ],
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "osc",
+    "name": "Oscillator",
+    "description": "Continuous oscillator. Pitch accepts hertz. Use Map Range for a vehicle input.",
+    "icon": "sine",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "hz": 220,
+      "wave": "sine",
+      "level": 0.55
+    },
+    "parameterLimits": {
+      "hz": [
+        20,
+        12000
+      ],
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "engine",
+    "name": "Engine tone",
+    "description": "A synthetic harmonic engine for testing filter and spatial mappings.",
+    "icon": "engine",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "RPM",
+        "unit": "RPM",
+        "suggested": [
+          930,
+          6500
+        ],
+        "permitted": [
+          930,
+          6500
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "rpm": 1850,
+      "level": 0.65
+    },
+    "parameterLimits": {
+      "rpm": [
+        930,
+        6500
+      ],
+      "level": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "filter",
+    "name": "Low-pass",
+    "description": "Cuts high frequencies. A connected control takes over the cutoff.",
+    "icon": "filter",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "In",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "Cutoff",
+        "unit": "Hz",
+        "suggested": [
+          200,
+          8000
+        ],
+        "permitted": [
+          40,
+          16000
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "cut": 4800,
+      "q": 0.65
+    },
+    "parameterLimits": {
+      "cut": [
+        40,
+        16000
+      ],
+      "q": [
+        0.1,
+        8
+      ]
+    }
+  },
+  {
+    "kind": "gain",
+    "name": "Gain",
+    "description": "Adjust signal level or connect a control.",
+    "icon": "volume",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "In",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "Level",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "gain": 0.7
+    },
+    "parameterLimits": {
+      "gain": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "pan",
+    "name": "Stereo field",
+    "description": "Stereo position with a short cross-channel reflection. Use headphones for the clearest movement.",
+    "icon": "space",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "Web Audio rack"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "In",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      },
+      {
+        "port": "Pan",
+        "unit": "Pan",
+        "suggested": [
+          -1,
+          1
+        ],
+        "permitted": [
+          -1,
+          1
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "pan": 0,
+      "wet": 0.28
+    },
+    "parameterLimits": {
+      "pan": [
+        -1,
+        1
+      ],
+      "wet": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "out",
+    "name": "Output",
+    "description": "Final patch signal. The master fader and safety compressor follow this point.",
+    "icon": "volume",
+    "category": "processing",
+    "visiblePalette": true,
+    "rootOnly": true,
+    "singleInstance": true,
+    "runtimeDependencies": [],
+    "targetClass": "master",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "In",
+        "unit": "Audio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ]
+      }
+    ],
+    "outputs": [],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "constantHz",
+    "name": "Pitch constant",
+    "description": "A locally set musical frequency.",
+    "icon": "dial",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "hz": 220
+    },
+    "parameterLimits": {
+      "hz": [
+        20,
+        12000
+      ]
+    }
+  },
+  {
+    "kind": "constantRatio",
+    "name": "Ratio constant",
+    "description": "A locally set value from zero to one.",
+    "icon": "dial",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {
+      "value": 0.62
+    },
+    "parameterLimits": {
+      "value": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "slipTest",
+    "name": "Slip test · manual",
+    "description": "Signed manual test signal. This is not vehicle telemetry.",
+    "icon": "pedal",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Slip ratio"
+      }
+    ],
+    "defaults": {
+      "slip": 0.1
+    },
+    "parameterLimits": {
+      "slip": [
+        -1,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "absoluteSlip",
+    "name": "Absolute slip",
+    "description": "Converts signed slip into magnitude.",
+    "icon": "map",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Input",
+        "unit": "Slip ratio",
+        "suggested": [
+          -1,
+          1
+        ],
+        "permitted": [
+          -1,
+          1
+        ],
+        "displayedDefault": 0
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Slip ratio"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "ignition",
+    "name": "Engine running",
+    "description": "Opens when the driving simulation reaches Running.",
+    "icon": "engine",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "vehicle mode"
+    ],
+    "targetClass": "control",
+    "vehicleSource": true,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Gate"
+      }
+    ],
+    "defaults": {},
+    "parameterLimits": {}
+  },
+  {
+    "kind": "firing",
+    "name": "Firing frequency",
+    "description": "RPM × synthesis cylinders ÷ 120 × harmonic.",
+    "icon": "engine",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "RPM",
+        "unit": "RPM",
+        "suggested": [
+          930,
+          6500
+        ],
+        "permitted": [
+          930,
+          6500
+        ],
+        "displayedDefault": 0
+      },
+      {
+        "port": "Enable",
+        "unit": "Gate",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": true
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "cylinders": 4,
+      "harmonic": 4
+    },
+    "parameterLimits": {
+      "cylinders": [
+        1,
+        12
+      ],
+      "harmonic": [
+        1,
+        8
+      ]
+    }
+  },
+  {
+    "kind": "transpose",
+    "name": "Transpose pitch",
+    "description": "Multiplies pitch by 2 raised to cents / 1,200. A cable takes over the local interval.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ],
+        "displayedDefault": 220
+      },
+      {
+        "port": "Interval",
+        "unit": "cents",
+        "suggested": [
+          -2400,
+          2400
+        ],
+        "permitted": [
+          -2400,
+          2400
+        ],
+        "displayedDefault": 0
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "interval": 0,
+      "hz": 220
+    },
+    "parameterLimits": {
+      "interval": [
+        -2400,
+        2400
+      ],
+      "hz": [
+        20,
+        12000
+      ]
+    }
+  },
+  {
+    "kind": "octave",
+    "name": "Octave fold",
+    "description": "Sends a folded pitch and an independent, unmodified pitch.",
+    "icon": "map",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ],
+        "displayedDefault": "Required"
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Folded",
+        "unit": "Hz"
+      },
+      {
+        "port": "unfolded",
+        "label": "Unfolded",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "fold": true,
+      "pivot": 196
+    },
+    "parameterLimits": {
+      "pivot": [
+        40,
+        1000
+      ]
+    }
+  },
+  {
+    "kind": "noteMode",
+    "name": "Note tracking",
+    "description": "Continuous or historical equal-tempered tracking with note retention.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "per-node retained note"
+    ],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ],
+        "displayedDefault": "Required"
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Hz"
+      }
+    ],
+    "defaults": {
+      "notes": false
+    },
+    "parameterLimits": {}
+  },
+  {
+    "kind": "pressureCurve",
+    "name": "Pressure curve",
+    "description": "Floor + (ceiling − floor) × input raised to exponent.",
+    "icon": "map",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Input",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": 0
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {
+      "minimum": 0.24,
+      "maximum": 1,
+      "exponent": 0.5,
+      "bypass": false
+    },
+    "parameterLimits": {
+      "minimum": [
+        0,
+        1
+      ],
+      "maximum": [
+        0,
+        1
+      ],
+      "exponent": [
+        0.15,
+        4
+      ]
+    }
+  },
+  {
+    "kind": "ratioProduct",
+    "name": "Multiply ratios",
+    "description": "Multiplies two ratios and the local trim.",
+    "icon": "mix",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "A",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": 1
+      },
+      {
+        "port": "B",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": 1
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {
+      "a": 1,
+      "b": 1,
+      "gain": 1
+    },
+    "parameterLimits": {
+      "a": [
+        0,
+        1
+      ],
+      "b": [
+        0,
+        1
+      ],
+      "gain": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "roots",
+    "name": "Sustain bank reference",
+    "description": "Names the bank supplying the weighting reference. This socket carries no audio.",
+    "icon": "bank",
+    "category": "inputs",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "local or generated sustain bank"
+    ],
+    "targetClass": "resource",
+    "vehicleSource": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Roots"
+      }
+    ],
+    "defaults": {
+      "profile": "foundation",
+      "collection": "generated"
+    },
+    "parameterLimits": {}
+  },
+  {
+    "kind": "reedFill",
+    "name": "Extension weight",
+    "description": "The historical frequency-dependent fill law with an explicit bank reference.",
+    "icon": "tune",
+    "category": "control",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [],
+    "targetClass": "control",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ],
+        "displayedDefault": "Required"
+      },
+      {
+        "port": "Bank",
+        "unit": "Roots",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": "Historical missing-bank fallback"
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Ratio"
+      }
+    ],
+    "defaults": {
+      "fill": 0.72
+    },
+    "parameterLimits": {
+      "fill": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "kind": "reedSample",
+    "name": "Reed sampler",
+    "description": "Sustained bank playback with anchor retention, calibrated texture gain and smooth voice handover.",
+    "icon": "wave",
+    "category": "sound",
+    "visiblePalette": true,
+    "rootOnly": false,
+    "singleInstance": false,
+    "runtimeDependencies": [
+      "resolved sustain bank",
+      "Web Audio register player"
+    ],
+    "targetClass": "audio",
+    "vehicleSource": false,
+    "inputs": [
+      {
+        "port": "Pitch",
+        "unit": "Hz",
+        "suggested": [
+          90,
+          740
+        ],
+        "permitted": [
+          16,
+          12000
+        ],
+        "displayedDefault": 220
+      },
+      {
+        "port": "Gain",
+        "unit": "Ratio",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": 0.2
+      },
+      {
+        "port": "Bank",
+        "unit": "Roots",
+        "suggested": [
+          0,
+          1
+        ],
+        "permitted": [
+          0,
+          1
+        ],
+        "displayedDefault": "Local bank selection"
+      }
+    ],
+    "outputs": [
+      {
+        "port": "out",
+        "label": "Output",
+        "unit": "Audio"
+      }
+    ],
+    "defaults": {
+      "profile": "foundation",
+      "hz": 220,
+      "gain": 0.2,
+      "level": 1,
+      "collection": "generated"
+    },
+    "parameterLimits": {
+      "hz": [
+        20,
+        12000
+      ],
+      "gain": [
+        0,
+        1
+      ],
+      "level": [
+        0,
+        1
+      ]
+    }
+  }
+]

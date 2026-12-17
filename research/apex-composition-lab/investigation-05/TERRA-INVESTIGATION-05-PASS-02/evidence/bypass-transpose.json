@@ -1,0 +1,530 @@
+[
+  {
+    "pass": 0,
+    "steps": [
+      {
+        "label": "mapped",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.02502843178808689
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": 0.013486530631780624
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": 294.94505494505495,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.03808388113975525
+      },
+      {
+        "label": "bypassed",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.024825071915984154
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": null,
+            "local": 220,
+            "peak": 0
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": null,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": null,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.033782485872507095
+      },
+      {
+        "label": "restored",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.02243218757212162
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": 0.014689256437122822
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": 294.94505494505495,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.03467195853590965
+      }
+    ],
+    "errors": []
+  },
+  {
+    "pass": 1,
+    "steps": [
+      {
+        "label": "mapped",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.022762620821595192
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": 0.013485780917108059
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": 294.94505494505495,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.033670589327812195
+      },
+      {
+        "label": "bypassed",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.023700064048171043
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": null,
+            "local": 220,
+            "peak": 0
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": null,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": null,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.03195471316576004
+      },
+      {
+        "label": "restored",
+        "running": true,
+        "values": [
+          {
+            "id": "n1",
+            "kind": "constantHz",
+            "value": 220,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n2",
+            "kind": "reedSample",
+            "value": 220,
+            "local": 220,
+            "peak": 0.02502785623073578
+          },
+          {
+            "id": "n4",
+            "kind": "reedSample",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": 0.013856133446097374
+          },
+          {
+            "id": "n5",
+            "kind": "transpose",
+            "value": 441.9182631139575,
+            "local": 220,
+            "peak": null
+          },
+          {
+            "id": "n7",
+            "kind": "map",
+            "value": 294.94505494505495,
+            "local": null,
+            "peak": null
+          }
+        ],
+        "links": [
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n2",
+            "i": "Pitch"
+          },
+          {
+            "a": "n5",
+            "o": "out",
+            "b": "n4",
+            "i": "Pitch"
+          },
+          {
+            "a": "n2",
+            "o": "out",
+            "b": "n6",
+            "i": "A"
+          },
+          {
+            "a": "n4",
+            "o": "out",
+            "b": "n6",
+            "i": "B"
+          },
+          {
+            "a": "n6",
+            "o": "out",
+            "b": "n3",
+            "i": "In"
+          },
+          {
+            "a": "n1",
+            "o": "out",
+            "b": "n7",
+            "i": "Value"
+          },
+          {
+            "a": "n7",
+            "o": "out",
+            "b": "n5",
+            "i": "Pitch"
+          }
+        ],
+        "master": 0.03686792030930519
+      }
+    ],
+    "errors": []
+  }
+]

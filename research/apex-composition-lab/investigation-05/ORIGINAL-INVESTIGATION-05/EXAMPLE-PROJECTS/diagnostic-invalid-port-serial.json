@@ -1,0 +1,532 @@
+{
+  "format": "APEX09",
+  "version": 5,
+  "graph": {
+    "name": "Open road · ElectroBayan",
+    "nodes": [
+      {
+        "id": "transpose",
+        "k": "transpose",
+        "p": {
+          "interval": 0,
+          "hz": 220
+        },
+        "x": 452,
+        "y": 900,
+        "mute": false
+      },
+      {
+        "id": "octave",
+        "k": "octave",
+        "p": {
+          "fold": true,
+          "pivot": 196
+        },
+        "x": 678,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "noteleft",
+        "k": "noteMode",
+        "p": {
+          "notes": false
+        },
+        "x": 904,
+        "y": 900,
+        "mute": false
+      },
+      {
+        "id": "noteright",
+        "k": "noteMode",
+        "p": {
+          "notes": false
+        },
+        "x": 904,
+        "y": 1100,
+        "mute": false
+      },
+      {
+        "id": "fineleft",
+        "k": "transpose",
+        "p": {
+          "interval": 0,
+          "hz": 220
+        },
+        "x": 1130,
+        "y": 900,
+        "mute": false
+      },
+      {
+        "id": "fineright",
+        "k": "transpose",
+        "p": {
+          "interval": 0,
+          "hz": 220
+        },
+        "x": 1130,
+        "y": 1100,
+        "mute": false
+      },
+      {
+        "id": "primary",
+        "k": "ratioProduct",
+        "p": {
+          "a": 1,
+          "b": 1,
+          "gain": 0.35
+        },
+        "x": 452,
+        "y": 1100,
+        "mute": false
+      },
+      {
+        "id": "leftbank",
+        "k": "roots",
+        "p": {
+          "profile": "foundation",
+          "collection": "generated"
+        },
+        "x": 0,
+        "y": 1200,
+        "mute": false
+      },
+      {
+        "id": "rightbank",
+        "k": "roots",
+        "p": {
+          "profile": "extension",
+          "collection": "generated"
+        },
+        "x": 0,
+        "y": 1400,
+        "mute": false
+      },
+      {
+        "id": "weight",
+        "k": "reedFill",
+        "p": {
+          "fill": 0.72
+        },
+        "x": 1356,
+        "y": 1100,
+        "mute": false
+      },
+      {
+        "id": "highgain",
+        "k": "ratioProduct",
+        "p": {
+          "a": 1,
+          "b": 1,
+          "gain": 1
+        },
+        "x": 1582,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "low",
+        "k": "reedSample",
+        "p": {
+          "profile": "foundation",
+          "hz": 220,
+          "gain": 0.2,
+          "level": 1,
+          "collection": "generated"
+        },
+        "x": 1356,
+        "y": 900,
+        "mute": false
+      },
+      {
+        "id": "high",
+        "k": "reedSample",
+        "p": {
+          "profile": "extension",
+          "hz": 220,
+          "gain": 0.2,
+          "level": 1,
+          "collection": "generated"
+        },
+        "x": 1808,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "hands",
+        "k": "mix",
+        "p": {
+          "a": 1,
+          "b": 1,
+          "listen": ""
+        },
+        "x": 2034,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "final",
+        "k": "out",
+        "p": {},
+        "x": 880,
+        "y": 800,
+        "mute": false
+      },
+      {
+        "id": "car",
+        "k": "motor",
+        "p": {
+          "level": 1,
+          "source": {
+            "kind": "fixture",
+            "name": "Generated demo"
+          },
+          "dg": false,
+          "wired": true
+        },
+        "x": 220,
+        "y": 800,
+        "mute": false
+      },
+      {
+        "id": "rpm",
+        "k": "rpm",
+        "p": {},
+        "x": 0,
+        "y": 800,
+        "mute": false
+      },
+      {
+        "id": "running",
+        "k": "ignition",
+        "p": {},
+        "x": 0,
+        "y": 1005,
+        "mute": false
+      },
+      {
+        "id": "fire",
+        "k": "firing",
+        "p": {
+          "cylinders": 4,
+          "harmonic": 4
+        },
+        "x": 220,
+        "y": 1005,
+        "mute": false
+      },
+      {
+        "id": "opening",
+        "k": "throttle",
+        "p": {},
+        "x": 0,
+        "y": 1210,
+        "mute": false
+      },
+      {
+        "id": "pressure",
+        "k": "pressureCurve",
+        "p": {
+          "minimum": 0.24,
+          "maximum": 1,
+          "exponent": 0.5,
+          "bypass": false
+        },
+        "x": 220,
+        "y": 1210,
+        "mute": false
+      },
+      {
+        "id": "seat",
+        "k": "cabin",
+        "p": {},
+        "x": 2260,
+        "y": 1000,
+        "mute": false
+      },
+      {
+        "id": "sum",
+        "k": "mix",
+        "p": {
+          "a": 1,
+          "b": 1,
+          "listen": ""
+        },
+        "x": 660,
+        "y": 800,
+        "mute": false
+      }
+    ],
+    "links": [
+      {
+        "a": "transpose",
+        "o": "out",
+        "b": "octave",
+        "i": "Pitch"
+      },
+      {
+        "a": "octave",
+        "o": "out",
+        "b": "noteleft",
+        "i": "Pitch"
+      },
+      {
+        "a": "octave",
+        "o": "unfolded",
+        "b": "noteright",
+        "i": "Pitch"
+      },
+      {
+        "a": "noteleft",
+        "o": "out",
+        "b": "fineleft",
+        "i": "Pitch"
+      },
+      {
+        "a": "noteright",
+        "o": "out",
+        "b": "fineright",
+        "i": "Pitch"
+      },
+      {
+        "a": "fineleft",
+        "o": "out",
+        "b": "low",
+        "i": "Pitch"
+      },
+      {
+        "a": "fineright",
+        "o": "out",
+        "b": "high",
+        "i": "Pitch"
+      },
+      {
+        "a": "primary",
+        "o": "out",
+        "b": "low",
+        "i": "Gain"
+      },
+      {
+        "a": "highgain",
+        "o": "out",
+        "b": "high",
+        "i": "Gain"
+      },
+      {
+        "a": "leftbank",
+        "o": "out",
+        "b": "low",
+        "i": "Bank"
+      },
+      {
+        "a": "rightbank",
+        "o": "out",
+        "b": "high",
+        "i": "Bank"
+      },
+      {
+        "a": "leftbank",
+        "o": "out",
+        "b": "weight",
+        "i": "Bank"
+      },
+      {
+        "a": "fineright",
+        "o": "out",
+        "b": "weight",
+        "i": "Pitch"
+      },
+      {
+        "a": "primary",
+        "o": "out",
+        "b": "highgain",
+        "i": "A"
+      },
+      {
+        "a": "weight",
+        "o": "out",
+        "b": "highgain",
+        "i": "B"
+      },
+      {
+        "a": "low",
+        "o": "out",
+        "b": "hands",
+        "i": "A"
+      },
+      {
+        "a": "high",
+        "o": "out",
+        "b": "hands",
+        "i": "B"
+      },
+      {
+        "a": "rpm",
+        "o": "out",
+        "b": "fire",
+        "i": "RPM"
+      },
+      {
+        "a": "running",
+        "o": "out",
+        "b": "fire",
+        "i": "Enable"
+      },
+      {
+        "a": "rpm",
+        "o": "out",
+        "b": "car",
+        "i": "RPM"
+      },
+      {
+        "a": "fire",
+        "o": "out",
+        "b": "transpose",
+        "i": "Pitch"
+      },
+      {
+        "a": "opening",
+        "o": "out",
+        "b": "pressure",
+        "i": "Input"
+      },
+      {
+        "a": "pressure",
+        "o": "out",
+        "b": "primary",
+        "i": "A"
+      },
+      {
+        "a": "hands",
+        "o": "out",
+        "b": "seat",
+        "i": "In"
+      },
+      {
+        "a": "seat",
+        "o": "out",
+        "b": "sum",
+        "i": "B"
+      },
+      {
+        "a": "car",
+        "o": "out",
+        "b": "sum",
+        "i": "A"
+      },
+      {
+        "a": "sum",
+        "o": "out",
+        "b": "final",
+        "i": "In"
+      }
+    ],
+    "groups": [
+      {
+        "id": "reeds",
+        "name": "ElectroBayan",
+        "icon": "wave",
+        "x": 440,
+        "y": 800,
+        "members": [
+          "transpose",
+          "octave",
+          "noteleft",
+          "noteright",
+          "fineleft",
+          "fineright",
+          "primary",
+          "leftbank",
+          "rightbank",
+          "weight",
+          "highgain",
+          "low",
+          "high",
+          "hands",
+          "seat"
+        ],
+        "exposed": [
+          {
+            "id": "primary",
+            "key": "gain"
+          },
+          {
+            "id": "weight",
+            "key": "fill"
+          }
+        ],
+        "interface": [
+          {
+            "id": "p1",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Pitch",
+            "label": "Pitch"
+          },
+          {
+            "id": "p2",
+            "dir": "in",
+            "n": "transpose",
+            "port": "Interval",
+            "label": "Transpose"
+          },
+          {
+            "id": "p3",
+            "dir": "in",
+            "n": "primary",
+            "port": "A",
+            "label": "Expression"
+          },
+          {
+            "id": "p4",
+            "dir": "in",
+            "n": "primary",
+            "port": "B",
+            "label": "Level"
+          },
+          {
+            "id": "p5",
+            "dir": "out",
+            "n": "seat",
+            "port": "out",
+            "label": "Mix"
+          }
+        ],
+        "portSerial": "invalid",
+        "mainOut": "p5"
+      }
+    ],
+    "driveEdition": 4,
+    "engine": {
+      "kind": "fixture",
+      "name": "Generated demo"
+    }
+  },
+  "presentation44": {
+    "expanded": [],
+    "views": {},
+    "inside": null,
+    "view": {
+      "ox": 146.61363636363637,
+      "oy": -606.7272727272727,
+      "zoom": 0.7784090909090909
+    }
+  },
+  "degree": 0,
+  "cockpit": {
+    "tray": "",
+    "view": {
+      "zoom": 0.7784090909090909,
+      "ox": 146.61363636363637,
+      "oy": -606.7272727272727
+    },
+    "selection": "car",
+    "preferredBank": null,
+    "preferredEngine": null,
+    "fold": false
+  },
+  "reedSet": "generated",
+  "volume": 1,
+  "loop": false,
+  "sample": null
+}
