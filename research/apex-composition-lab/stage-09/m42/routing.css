@@ -1,0 +1,15 @@
+/* Cable routing controls and visual overlays share the Stage 09 palette. */
+#routeMenu431 { position:absolute; z-index:12; top:100%; right:7px; width:min(270px,90vw); padding:14px; border:1px solid #495569; border-radius:8px; background:#1b222d; color:#e7edf4; box-shadow:0 12px 32px #0007; }
+#routeMenu431 label { display:flex; align-items:center; gap:9px; margin:.6em 0; }
+#routeMenu431 label select { margin-left:auto; }
+#routeMenu431 small { display:block; line-height:1.45; color:#b8c5d6; }
+#layoutLock431[aria-pressed=true] { border-color:#e4b570; color:#f0c98e; }
+#acceptRoutePlacement431[hidden],#placementGhost431[hidden],#routeMenu431[hidden] {display:none;}
+#placementGhost431 { box-sizing:border-box; position:absolute; z-index:3; border:1px dashed #9ed5e4; border-radius:8px; background:#9ed5e411; pointer-events:none; }
+#lines .dim431 { opacity:.24; }
+#lines .wire.active { stroke-dasharray:none; }
+#lines .wire.conflict431 { stroke-dasharray:6 5; opacity:.72; }
+#lines .pin431 { fill:#222e3d; stroke:#d4edf6; stroke-width:2; cursor:move; pointer-events:all; }
+#lines .pin431.suspended431 { stroke:#f5bc76; stroke-dasharray:3 2; }
+#lines .hit { stroke-width:13; cursor:grab; }
+#tools { position:relative; }

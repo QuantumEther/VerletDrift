@@ -121,6 +121,14 @@ try:
         select_node(mapping)
         for v in [490,410,600,550]:field('hi',v)
     if phase in ('edit','dense'):field('hi',370 if edits%2 else 740)
+    if os.getenv('M431_ROUTING') and edits%3==0:
+      ev("focusNode('car')")
+      box=p.locator('[data-node="car"] .title').bounding_box()
+      x,y=box['x']+34,box['y']+12
+      p.mouse.move(x,y);p.mouse.down()
+      p.mouse.move(x+(17 if edits%2 else -17),y+9,steps=6)
+      p.mouse.up()
+      select_node(mapping)
     edits+=1
     p.locator('#d-demand').press('Home')
     wait(1300)

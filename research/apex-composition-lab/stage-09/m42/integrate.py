@@ -224,4 +224,5 @@ function renderRegisterTarget(n, r, now, right, target, bank, keep) {
         end = source.index('      for (let port of options)',start)
         source = source[:start] + "      const options = options42(k,pin);\n" + source[end:]
     from m42.master_build import adapt_master
-    return adapt_master(filename,source)
+    from m42.routing_build import adapt_routing
+    return adapt_routing(filename, adapt_master(filename,source))
